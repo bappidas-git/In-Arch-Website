@@ -1186,3 +1186,242 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
    - A real screen-reader pass of the stacked table and the hidden headings.
 5. **Prompt 19:** Studio has no in-page primary button, so the dock's "Start a project" is the primary action throughout and "Talk to the studio" is secondary, as specified. Confirm in the CTA review.
 6. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-28 — Prompt 09: Expertise / Services
+
+**Branch:** `claude/jolly-ptolemy-jzkani`, from `e3737ff` (prompt 08 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`, built in the worktree `../inarch-baseline` and served on port 8081 for parity (removed afterwards). For the bundle comparison, the prompt-08 state was built in place (stash) and then restored.
+
+**Starting state, confirmed:**
+- Prompts 01–08 are done:
+  - the kit (`Accordion` controlled and uncontrolled, `LottieIcon`, `LineIcon`, `Chip`, `Frame`, `Picture`, `TextLink`, `Button`, `LinkProvider`);
+  - `useMotionScope`, with `data-m-now` and the reveal gate;
+  - the shell (`usePageReady`, the masthead tone from the first section, the dock's `data-primary-cta` yield, `TLink`);
+  - the lead modal with `context.label`;
+  - the data: `services.js` (`e01`–`e07`), `process.js`, `faqs.js`, and `studioContent.js` with the seven differentiators;
+  - the image key `expertise-interiors`.
+- Home's ledger links to `/expertise#e01`–`#e07` and its process link to `/expertise#process`. The footer's Services column links to `#e01`–`#e07`. Studio is finished.
+- Owner decisions read from `00_INDEX.md` §12. None conflicts with the data in `src/data/`, so nothing needed reconciling. Applied here:
+  - D-06: the seven services as listed;
+  - D-03: no email link;
+  - D-13: no Icons8 asset ships, so no credit is owed;
+  - D-02: `expertiseTitles` is untouched (prompt 15).
+- Prompt 02's build log says the open-licence photographs (`expertise-atmosphere`, `expertise-drawing`) were **not** obtained. The hero therefore uses the in-house line drawing.
+- The §6 lead paragraph was already captured as `studioContent.differentiatorsIntro.text`, so no `whyIntro` was added.
+- No new content gap was found, so `00_INDEX.md` is unchanged.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Sections | `src/pages/Expertise/sections/ExpertiseHero`, `ServiceLedger`, `WhySection`, `ProcessSection`, `FaqSection`, `ChooserSection` (each `.jsx` + `.module.css`) |
+| Tests | `src/pages/Expertise/__tests__/ExpertisePage.test.jsx` (26 tests); `src/utils/__tests__/seo.test.js` (5); `src/utils/__tests__/hashScroll.test.js` (3) |
+
+**Rewritten** (same paths and default export): `src/pages/Expertise/ExpertisePage.jsx`, `ExpertisePage.module.css`.
+
+**Changed**
+
+- `src/utils/seo.js`:
+  - `generateFaqSchema(items)` (pure; `FAQPage`, with `Question` / `acceptedAnswer`);
+  - `'schema-faq'` in `PUBLIC_SCHEMA_IDS`;
+  - `injectPageSchemas()` injects it when the page config has `faq` (an array of ids, resolved through `faqsById`) and removes it otherwise.
+- `src/config/seo.js`:
+  - `pages.expertise`: title, description, keywords from `serviceTitles`, `services: true`, `faq` set to all eight ids, and the breadcrumb from the navigation ("Expertise");
+  - the header comments;
+  - the `expertiseData` import is removed. `industriesData` stays.
+- `src/utils/hashScroll.js`: `hashToId` returns `''` when the hash cannot be decoded (Deviation 7).
+- `src/motion/useMotionScope.js`: `data-m-origin` for `data-m="rule"` (Deviation 8).
+- `src/data/services.js`: `shortTitle` on each service (Deviation 9). `src/data/__tests__/content.test.js`: one test for it.
+- `CHANGELOG.md`.
+
+**Deleted:** `src/pages/Expertise/sections/HeroSection.jsx` + `.module.css`, `ExpertiseAccordion.jsx` + `.module.css`, `CtaSection.jsx` + `.module.css`.
+- Before deleting, a search found no importer other than the page.
+- `src/data/expertiseData.js` is untouched. Only the admin's `LeadManagement.jsx` imports it now.
+- `src/animations/` and `src/styles/layout.module.css` are now used only by the old Contact and Industries pages (prompts 11, 13 and 14).
+
+**Not changed:** `src/App.jsx`. The route, the lazy import path and its `preload()` handle were already right.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing.
+- `expertiseData.js` shows no diff against the baseline.
+- `siteConfig.js`, `webhookSubmit.js`, `App.jsx` and `SEOHead.jsx` show no diff against `e3737ff`.
+- `pages.admin` is unchanged.
+
+### Decisions
+
+1. **The deep-link contract, as built.**
+   - `ServiceLedger` owns the open item as state, the old accordion's way:
+     - `e01` is open on arrival unless the hash names a service;
+     - a hash effect keyed on `location.key` opens it;
+     - `scheduleRefresh()` runs on every change of the open item;
+     - single-open, and all closed is a legal state.
+   - The kit `Accordion` is controlled (`openId`, `onToggle`) with `openOnHash={false}`. The router owns hashes, because a router navigation fires no `hashchange`.
+   - The ledger is styled through `[data-accordion-header]` from its own module: the header is at least 72 px tall, and the number, title, tagline and plus stay the kit's. The kit itself is unchanged.
+2. **Landing waits for ScrollTrigger.** This was found by the matrix: on-page links to `#e04` and `#e07` did not move the page.
+   - Opening an item queues `ScrollTrigger.refresh()` for the next frame, and a refresh ends by putting back the scroll position it recorded (an instant scroll). That stopped the smooth scroll (ScrollManager's, and the ledger's) one frame after it started.
+   - Arrivals only worked because ScrollManager's retries scroll again later.
+   - The ledger now schedules a refresh, waits for ScrollTrigger's `refresh` event (with a 250 ms fallback), and lands one animation frame later.
+   - Landing in the event handler itself was not enough. Instrumented, Chromium dropped a smooth scroll requested in the same task as the refresh's instant restore in 2 of 6 runs. With the extra frame it landed 14 of 14 times.
+3. **A hash that names nothing** (`#e08`–`#e10`, `#nonsense`) is ignored: the ledger keeps `e01` open and nothing scrolls.
+   - ScrollManager skips its top reset whenever the URL has a hash. Arriving through the curtain from a scrolled page with `#e09` therefore kept the old offset.
+   - `ExpertisePage` jumps to the top **on arrival only** when the hash names no element on the page.
+   - I read "the page stays at the top of the ledger" as: the page stays at its top, with the ledger in its default state. A hash change while on the page leaves the scroll position alone.
+4. **The sticky index (from 1024 px)** is a `nav` named "Services index". It is rendered only while `(min-width: 1024px)` matches (`useMatchMedia`), so it is not in the DOM below that.
+   - Its entries are router links to `#e0N`. Pressing one goes through the deep-link path: it opens the item, lands it 32 px from the top and updates the URL.
+   - The open item carries `aria-current="true"` and a 6 px terracotta-500 dot.
+   - It is sticky at `--expertise-sticky-top` (120 px) in a column stretched to the ledger.
+5. **The ledger rows fade (opacity), they do not rise.** A transform on a row, or on any ancestor, changes `getBoundingClientRect` while the reveal runs, so a deep link measured during a rise would land 24–40 px off. The FAQ list fades for the same reason (`#faq-q3`).
+6. **The Interior Design (`e02`) panel:**
+   - `expertise-interiors` (4:5 only) sits beside the text from 1024 px. Below that it sits under the text, at most 20rem wide.
+   - Every panel's 48 px icon is rendered only while its item is open, so the closed panels request nothing.
+   - From 1024 to 1279 px that panel's scope list is one column, and every ledger header gives the title two thirds of the row (Deviation 12).
+7. **Why IN-ARCH (desktop):** one `<ol>` in a column-flow grid of 4 rows. Items 05–07 are offset 96 px with `position: relative; top`.
+   - A CSS `translate` was tried first and was silently reset: GSAP folds the individual transform properties into its own `transform` when it animates the rise.
+   - The offset leaves the list's height alone, because row 04 is taller than 96 px.
+8. **The process.**
+   - **The active step** is the last step whose top has passed the middle of the viewport. An IntersectionObserver on the top half of the viewport (`rootMargin: 0 0 -50% 0`) calls back as a step's top crosses the middle, and the answer is recomputed from all seven steps.
+     - Studio's zero-height middle-line observer missed step 07 after an instant jump (an 810 px scroll step in the frame capture).
+     - It reports only items that are *crossing* the line.
+   - **Desktop panel:** seven slides (numeral at display-2xl, "03 / 07", icon at 96 px) share one grid cell and cross-fade over 400 ms.
+     - Each panel icon is a static `LineIcon` until its step first becomes active. It then becomes a `LottieIcon` and plays once.
+     - The panel is centred on the middle line: `top: max(120px, 50svh − half its height)`.
+   - **Phones:** each step's icon sits on a 1 px line. The line is drawn per step from below the icon to the next step (`data-m="rule"` from the top). The last step has none.
+   - Lottie paths get `vector-effect: non-scaling-stroke`, so the 48 px canvases keep the static set's 1.5 px line at 32 and 96 px.
+     - lottie-web trims by cutting geometry, not with dash arrays, so this is safe.
+     - Without it the stroke would be 1 px and 3 px.
+   - Hidden icons never load: the list's icons are `display: none` on desktop and the panel is `display: none` below 1024 px, and an IntersectionObserver never reports a box-less element.
+9. **The FAQ:**
+   - the items are `faq-q1`…`faq-q8`, so `#faq-q3` opens that question;
+   - every toggle calls `scheduleRefresh()` through `onToggle`;
+   - hyphenated words in the questions ("In-Arch") sit in a `nowrap` span. The balanced display heading broke "In-" / "Arch" at 390 px, and the words are unchanged.
+10. **The headings, sources and context:**
+    - the ledger has a visible eyebrow "01 — Services" (`aria-hidden`) and a visually hidden `h2` "Services", which names the region;
+    - "Discuss this service" calls `openLeadModal('expertise-e0N', { service_interest: title, context: { label: 'Expertise — ' + title } })`;
+    - the chips call `openLeadModal('expertise-closing', { service_interest: value, context: { label: 'Expertise — chooser' } })`;
+    - nothing on the page carries `data-primary-cta`, so the dock is the primary action throughout.
+11. **The hero:**
+    - the drawing is 14 absolutely placed 1 px lines on a 36 × 24 unit 3:2 box (the accent is 2 px), each `data-m="rule"` + `data-m-origin` + `data-m-now`, staggered by 0.07 s after the lede;
+    - the lede's place comes from `studio.address` (`heroLede()`);
+    - the in-page links are kit `TextLink`s to `#services`, `#process` and `#faq`, in a `nav` named "On this page";
+    - the hero is about 70 svh from 1024 px (`min-height: 70svh`, the content on its foot) and content-height on phones.
+12. **The chooser:** a 2-column grid on phones, so long titles wrap inside equal chips at least 52 px tall; natural widths from 768 px. Its bottom padding clears the dock, as on Home's closing.
+13. **Copy that names a number:** "Seven services" and "Seven steps" are the prompt's words. Tests tie them to `services.length` (7). The page shows no fee, timeline, team, guarantee or rating; a test scans the rendered text for them.
+14. **Bundle:**
+    - Main JS is 602,419 B (196,472 B gzip), against 606,277 / 198,023 B for the prompt-08 build: **1.5 KB gzip smaller**. `config/seo.js` no longer pulls the ten old expertise areas into main.
+    - The Expertise chunk is 21.6 KB (7.5 KB gzip) of JS and 16.5 KB (3.9 KB gzip) of CSS.
+    - There are 24 JS files (23 before). The extra file is lottie-web's player (46.7 KB gzip), which a production page imports for the first time; `LottieIcon` loads it only on demand.
+    - No chunk contains `__lab`.
+
+### Deviations from the prompt
+
+1. **The SEO title goes through the site template:** "Architectural Design Services in Patna | IN-ARCH". The prompt writes "… — IN-ARCH". Every other IN-ARCH page uses `%s | IN-ARCH` (prompt 04's template; prompt 08 did the same), and the words are the PDF §12 title.
+2. **The chooser headline has one italic phrase,** "Not sure which service *you need?*". The prompt gives the words without one, but the contract gives every headline one (as prompt 08 did for its vision). The words are unchanged.
+3. **The h1 breaks after "Seven services."** At 1440 px, without the break the accent phrase began at the end of line one ("… services. *One* / *considered process.*"). The words are unchanged.
+4. **The ledger has an eyebrow and a hidden `h2`** (Decision 10). The prompt gives the section no heading, but the rules require an `h2` and a name for every section; "01" completes the 02 / 03 / 04 numbering.
+5. **The ledger rows and the FAQ list fade instead of rising** (Decision 5).
+6. **An unknown hash sends an arrival to the top of the page** (Decision 3). This is a page-level guard; ScrollManager is unchanged.
+7. **`src/utils/hashScroll.js` is changed** (it is not in the file list). A hash with a malformed escape (`/#%`, `/expertise#%E0%A4%A`) made `decodeURIComponent` throw inside ScrollManager's effect, and the whole app went blank on every route, the baseline included. `hashToId` now returns `''` for it. The QA list requires "unknown hashes do nothing harmful". The admin never has a hash, and parity is identical.
+8. **`useMotionScope` gains `data-m-origin`** (left, right, top or bottom) so a rule can draw from either end and vertical lines can draw. The prompt asks for lines that draw from their ends with `scaleX` / `scaleY`, through `src/motion`. The change is additive: a rule without the attribute draws from the left as before.
+9. **`services.js` gains `shortTitle`** (Decision 4). The prompt asks for short titles in the index, and no title may be typed into a component. Each one is its title's own leading words, and a content test checks that.
+10. **The process panel's icons animate once each, on first activation** (Decision 8), instead of all at once as the panel enters. **Its stroke stays 1.5 px** (non-scaling).
+11. **Below 1024 px the `e02` photograph is shown** under the panel text (at most 20rem). The prompt places it only "beside the text (from 1024)".
+12. **From 1024 to 1279 px:** the ledger header's title takes 2fr against the tagline's 1fr (1.55fr from 1280 px), and the `e02` scope list is one column. At 1024 px the titles otherwise broke into three lines, and the two scope columns beside the photograph were about 170 px wide.
+13. **Extra exports, for tests and later prompts:**
+    - `ExpertiseHero`: `heroLede`, `JUMP_LINKS`, `PLAN`, `lineStyle`;
+    - `ServiceLedger`: `DEFAULT_OPEN_ID`, `serviceIdFromHash`, `discussArgs`;
+    - `WhySection`: `FIRST_COLUMN`;
+    - `ProcessSection`: `stepCount`;
+    - `FaqSection`: `faqItemId`, `keepHyphenated`;
+    - `ChooserSection`: `CHOICES`, `CHOOSER_SOURCE`, `chooserArgs`;
+    - the title ids.
+14. **The QA passes were driven with Playwright** (as in prompts 01–08). The scripts stayed in the session scratchpad.
+
+### Evidence
+
+- **`npm test -- --watchAll=false`:** 25 suites, **335 tests, all passing** (300 before: 26 page, 5 SEO, 3 `hashToId`, 1 content), with no console output. The page test stubs `fetch`, because CRA's jsdom polyfills it with XHR.
+- **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 14).
+- **Content against the PDF** (`pdftotext -layout`, whitespace and quote marks normalised): all **115** strings are found word for word. That covers 7 descriptions, 62 scope items, 7 differentiator titles and sentences, the §6 heading and paragraph, 7 step titles and descriptions, and 8 questions and answers. The counts are 7 / 7 / 7 / 8. The tests tie the rendered page to the same data.
+- **Deep-link matrix, 390 × 844 and 1440 × 900:**
+  - The hashes were `#e01`, `#e04`, `#e07`, `#services`, `#process`, `#faq`, `#e09` and `#nonsense`.
+  - Each was tried four ways: typed directly; from `/about` scrolled to 2500 px, through the curtain (the transition context's own `navigate`); a router link while on the page, scrolled near the FAQ; and a native address-bar fragment change.
+  - **128/128 pass, twice, on the final build.** Known targets land 32 px from the top, with the header above the dock. The service hashes open exactly their item. Unknown hashes leave `e01` open, with the arrival at the top and an on-page change not moving the page. No errors.
+- **Malformed hashes** `/expertise#%E0%A4%A`, `/about#%E0%A4%A` and `/#%`: the page renders with one `h1` and no errors. Before the fix, and on the baseline, `main` was empty with a `URIError`.
+- **Interactions (Playwright, 58/58), at 1440 and 390:**
+  - no Lottie request on first load;
+  - one `schema-services` (7 items, `/expertise#e0N`) and one `schema-faq` (8 questions);
+  - the index is present at 1440 and absent at 390;
+  - Enter opens `e03` (single-open, `aria-controls` = `e03-panel`), and Space closes it (all closed, no index entry current);
+  - the index marks the open item and is sticky, and an index entry opens `e06` and lands it at 32 px;
+  - after closing `e01` (the page is about 1000 px shorter), a Why item reveals when its top is at 80 % of the viewport, so the refresh ran;
+  - "Discuss this service" on `e02` and `e06` and a chooser chip each open the sheet with the service selected and "From: Expertise — …"; Escape returns focus to the button;
+  - the stored leads have `source` `expertise-e02`, `expertise-e06` and `expertise-closing`, the matching `service_interest` and `context_label`, and all 21 frozen keys;
+  - "Something else" is pre-selected from its chip;
+  - no Lottie request 2.5 screens above the process; scrolling through it requests each of the 7 JSON files once, and every visible icon plays;
+  - after navigating to `/about` both schemas are gone; on `/` `schema-services` is present without `schema-faq`; `/admin/login` and the 404 carry no JSON-LD.
+- **Layout** at 360 × 800, 390 × 844, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and 844 × 390, with `e01`, `e04` and `e05` open in turn:
+  - no horizontal overflow, and no element of `main` past the viewport;
+  - every link and button in `main` is at least 44 × 44, and no text is below 12 px;
+  - no clipped text: the long titles wrap in the ledger, the index (short titles) and the chips;
+  - the sticky process panel is released before the FAQ (its bottom above the section's end) at 1024, 1280, 1440 and 1920;
+  - the frames were looked at by eye at every size.
+- **Keyboard** (390 touch, 1440): in `main`, 27 / 34 stops in a logical order (the in-page links, the index from 1024, the ledger headers, "Discuss this service", the FAQ headers, the chips). Every stop has a 2 px solid ring (terracotta-700 on light and sand, terracotta-300 on dark), and **no focused control is ever under the visible dock**.
+- **Contrast, computed per text run at 390 and 1440:** all pass.
+  - The lowest is terracotta-700 labels on sand, 5.17:1. Then ivory labels 5.77:1, ink-2 on sand 7.30:1, terracotta-300 on forest 7.74:1 and mist 8.93:1.
+  - Control borders are 3.42:1 (accordion toggles on ivory) and 5.54:1 (chips on forest).
+  - The italic accents are display size only: terracotta-500 at 3.36–3.75:1 on sand and ivory (≥ 26 px), terracotta-300 at 7.74:1 on forest.
+  - No text sits on a photograph.
+- **Reduced motion** (390, 1440): all 53 `data-m` elements are at opacity 1 with no transform before any scroll; there is no SplitText and **no Lottie request**; the panel switches with no transition.
+- **Accessibility tree:**
+  - one `h1`, then the `h2`s with `h3`s below them;
+  - eight named regions;
+  - the navs "Primary", "On this page", "Services index" and "Footer";
+  - the photograph has its manifest alt text, is lazy, and has `width` / `height` and `sizes`;
+  - no control without a name.
+- **`public-check` (production build on PHP, 10 routes × 7 widths + reduced motion): 81/90 clean**, and **`/expertise` is 9/9**, re-run on the final build. The 9 failures are the pre-existing legacy `/contact` card-label contrast (prompt 01, Open item 7), the same as prompts 01–08.
+- **`node scripts/qa/lead-flow.js`:** 37/37 at 390 and 37/37 at 1440, on the final build.
+- **Admin parity:**
+  - Calibration (baseline against itself): 32/34, then 34/34. The two misses were the dashboard race on the baseline.
+  - **Baseline against this branch:** 33/34, 34/34, then on the final build 33/34 and **34/34**. Each miss was `dashboard-768`, noted by the harness as "at http://127.0.0.1:8081 never showed the seeded leads": the **baseline** side, the pre-existing race (prompt 03, Open item 1).
+- **Regression pass** (production build on PHP, Playwright; **54/54** on the final build):
+  - **Routes:** the nine routes at 390 and 1440 have one `h1`, `main` / `nav` / `footer` and no overflow.
+    - `/expertise` is "Architectural Design Services in Patna | IN-ARCH", `index, follow`.
+    - The pending routes and the 404 are `noindex`.
+    - The old pages keep their titles.
+  - **The sheet from three CTAs** at both widths (`expertise-e02`, the chooser's "Interior Design" chip and the dock's "Start a project"): focus inside, scroll locked, Escape closes it, scroll unlocked, focus back on the opener.
+  - **Enquiries:**
+    - a real enquiry from `e02`'s "Discuss this service" succeeds, stored as `expertise-e02` / Interior Design;
+    - the same mobile through `/contact` gives `duplicate: true` and the notice.
+  - **Admin**, with 12 leads:
+    - `/admin` redirects to login; login works; the dashboard shows the lead in Recent Enquiries, the count and a CSV export;
+    - the leads page: search (one row); Status, Interested In ("Interior Design"), Source (`expertise-e02`) and Date Range, then Clear All; sorting by Name both ways; pagination ("11–12 of 12");
+    - inline status (saved `contacted`); bulk select with "Delete Selected" and its cancelled confirm (all 12 kept); CSV export (contains the lead) and import ("Imported 0 leads (12 duplicates skipped)"); row delete (Cancel keeps it, Delete removes it);
+    - the detail page with name, mobile, email, interested-in, message, source and page URL; a note and a status change, both saved (`consultation_booked`, labelled "Proposal Sent");
+    - the Guidelines gate and its four distinct tabs, and logout;
+    - no page or console errors.
+- Every test lead and the parity seeds were deleted. Both stores ended empty, and `public/api/data/` was never created.
+
+### Open items
+
+1. **Prompt 10:**
+   - `e02`'s "See the Interior Design page" leads to the interim page until prompt 10 ships it.
+   - `faqItemId` and `keepHyphenated` in `FaqSection` may be reused for its five FAQs.
+   - **Do not** declare `faq` on `pages.interiors` for a different subset without checking that the schema mirrors the visible questions. `injectPageSchemas` emits whatever ids the entry lists.
+2. **Prompts 11, 13 and 14:** `src/animations/` and `src/styles/layout.module.css` are used only by the old Contact and Industries pages now. `expertiseData.js` is imported only by the admin (prompt 15).
+3. **Prompt 16 (motion):**
+   - Any `ScrollTrigger.refresh()` cancels a smooth scroll already under way (Decision 2). ScrollManager's own hash scroll on other pages is exposed to the same thing if a page refreshes during it. The ledger works around it locally.
+   - `LottieIcon` shows the complete static icon, then frame 0 of the draw-on when it starts playing. In the process panel this happens during the cross-fade.
+   - If an open-licence `expertise-atmosphere` is ever obtained, it can replace the drawing in a 3:2 `Frame` with `reveal`.
+4. **Prompt 17:**
+   - Check the sticky index and the process panel with real mobile toolbars (`svh`).
+   - Check the chips and the ledger at 200 % zoom.
+   - At 320 px the hero `h1` is three lines at 40 px, with no overflow (measured); 320 px is outside this prompt's QA widths.
+5. **Prompt 18:**
+   - Validate `schema-faq` and `schema-services` with Google's Rich Results test once the domain is known (D-05). There is no static copy in `index.html`.
+   - `/expertise`'s LCP was not measured; it is probably the `h1`.
+   - The accordion headers' accessible names include the tagline ("01 Architectural Design & Consultancy Concept, planning…"). Decide whether the tagline should move out of the name.
+   - A real screen-reader pass.
+6. **Prompt 19:** Expertise has no in-page primary. The dock's "Start a project" is the primary throughout, and the chooser's chips are the page's ending action, as specified. The index entries push history entries (like anchors).
+7. **The dashboard race** (prompt 03, Open item 1) showed on the baseline side in 3 of 8 parity runs here.
+8. No VoiceOver or NVDA in this session; the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

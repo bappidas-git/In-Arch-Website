@@ -1,0 +1,205 @@
+/* ============================================
+   Expertise / 03 — The process
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.grid {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.title {
+  max-width: 14ch;
+}
+
+/* The animated icons keep the static set's 1.5 px line at 32 and 96 px
+   (they are drawn on a 48 px canvas, so they would otherwise scale it). */
+.process [data-lottie] path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The panel exists from 1024 px only; hidden, its icons never load. */
+.panelCol {
+  display: none;
+}
+
+.listCol {
+  margin-top: var(--ia-space-12);
+}
+
+/* ---------- The timeline (phones and tablets) ---------- */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: var(--ia-space-4);
+  padding-bottom: var(--ia-space-10);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* The 1 px line, through the centre of the 32 px icons: from below this
+   step's icon to the top of the next step, where its icon begins. It draws
+   downwards. The last step has none. */
+.segment {
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 15.5px;
+  width: 1px;
+  background: var(--ia-line-strong);
+}
+
+/* The icon sits on the line, on the band's own colour. */
+.stepIcon {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: var(--ia-bg);
+  color: var(--ia-fg);
+}
+
+.stepNum {
+  grid-column: 2;
+  padding-top: 7px;
+  color: var(--ia-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  grid-column: 2;
+  margin: var(--ia-space-2) 0 0;
+  color: var(--ia-fg);
+}
+
+.stepText {
+  grid-column: 2;
+  max-width: 52ch;
+  margin: var(--ia-space-2) 0 0;
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .listCol {
+    margin-top: var(--ia-space-16);
+  }
+
+  .step {
+    column-gap: var(--ia-space-6);
+    padding-bottom: var(--ia-space-12);
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   The panel column stretches to the list's height, so the panel stays
+   beside the steps and is released when the last one has passed — before
+   the questions begin. It rests centred on the middle line of the
+   viewport, where a step becomes the active one. */
+@media (min-width: 1024px) {
+  .panelCol,
+  .listCol {
+    margin-top: var(--ia-space-20);
+  }
+
+  .panelCol {
+    display: block;
+    align-self: stretch;
+  }
+
+  .panel {
+    position: sticky;
+    top: max(
+      var(--expertise-sticky-top, 120px),
+      calc(50svh - var(--ia-fs-display-2xl) * 0.51 - 4.875rem)
+    );
+    display: grid;
+  }
+
+  /* The seven steps share one cell; only the active one is opaque. */
+  .slide {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: start;
+    opacity: 0;
+    transition: opacity var(--ia-dur-3) var(--ia-ease-in-out);
+  }
+
+  .slide[data-current] {
+    opacity: 1;
+  }
+
+  .numeral {
+    color: var(--ia-accent-display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .count {
+    margin-top: var(--ia-space-2);
+    color: var(--ia-fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panelIcon {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin-top: var(--ia-space-8);
+    color: var(--ia-fg);
+  }
+
+  /* The list: about 45 vh per step, so each crosses the middle alone. */
+  .segment,
+  .stepIcon {
+    display: none;
+  }
+
+  .step,
+  .step:last-child {
+    display: block;
+    min-height: 45vh;
+    padding: var(--ia-space-8) 0;
+    border-top: 1px solid var(--ia-line);
+  }
+
+  .stepNum {
+    display: block;
+    padding-top: 0;
+  }
+
+  .stepTitle {
+    margin-top: var(--ia-space-3);
+  }
+
+  .stepText {
+    margin-top: var(--ia-space-3);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

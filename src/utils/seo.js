@@ -10,13 +10,17 @@
    blocks in that file:
 
      schema-organization · schema-website · schema-webpage
-     schema-breadcrumb   · schema-services
+     schema-breadcrumb   · schema-services · schema-faq
+
+   (`schema-faq` has no static copy: it exists only on routes whose page
+   shows the questions it lists — /expertise, prompt 09.)
 
    Generators are pure (config in → plain object out) so they can be unit
    tested without a DOM.
    ============================================ */
 
 import { seoConfig } from '../config/seo';
+import { faqsById } from '../data/faqs';
 
 // The public schema ids this module owns — used to clear them on /admin.
 export const PUBLIC_SCHEMA_IDS = [
@@ -25,6 +29,7 @@ export const PUBLIC_SCHEMA_IDS = [
   'schema-webpage',
   'schema-breadcrumb',
   'schema-services',
+  'schema-faq',
 ];
 
 // =========================================
@@ -335,13 +340,36 @@ export function generateServiceSchema(config) {
   };
 }
 
+/**
+ * Generate FAQPage schema from question / answer pairs. Only for a page
+ * that shows exactly these questions and answers: the schema mirrors
+ * visible content (Google's FAQ structured-data guidelines).
+ * @param {Array<{question: string, answer: string}>} [items] - The FAQs, in order
+ * @returns {Object} JSON-LD FAQPage schema
+ */
+export function generateFaqSchema(items = []) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+}
+
 // =========================================
 // Route-level orchestration
 // =========================================
 
 /**
  * Inject every schema a public route needs, and clear the ones it does not
- * (so a stale ItemList never lingers after navigating away from /expertise).
+ * (so a stale ItemList or FAQPage never lingers after navigating away from
+ * /expertise).
  * @param {Object} page - A seoConfig.pages entry
  */
 export function injectPageSchemas(page = {}) {
@@ -363,6 +391,14 @@ export function injectPageSchemas(page = {}) {
     injectSchema('schema-services', generateServiceSchema());
   } else {
     removeSchema('schema-services');
+  }
+
+  // `faq` is an array of FAQ ids (src/data/faqs.js) the page shows.
+  const faqItems = Array.isArray(page.faq) ? faqsById(page.faq) : [];
+  if (faqItems.length) {
+    injectSchema('schema-faq', generateFaqSchema(faqItems));
+  } else {
+    removeSchema('schema-faq');
   }
 }
 

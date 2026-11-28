@@ -8,16 +8,16 @@
    default title and description, title template, organization, site URL)
    read `studio` (src/data/siteConfig.js) and the client's document
    (`details of in-arch.pdf` §12). The entries of the pages that are still
-   the old Dulcey pages (expertise, industries, contact, notFound) are left
-   exactly as they were until each page's prompt replaces it (home: prompt
-   06, about: prompt 08), and `pages.admin` is admin-bound (prompt 15
-   only).
+   the old Dulcey pages (industries, contact, notFound) are left exactly as
+   they were until each page's prompt replaces it (home: prompt 06, about:
+   prompt 08, expertise: prompt 09), and `pages.admin` is admin-bound
+   (prompt 15 only).
 
    Everything here is generated from the single sources of truth so the
    metadata can never drift from the visible site:
      - company / contact facts   → src/data/siteConfig.js
      - the seven services        → src/data/services.js
-     - the ten old expertise areas (old /expertise entry) → src/data/expertiseData.js
+     - the eight FAQs (/expertise) → src/data/faqs.js
      - the seven sectors served  → src/data/industriesData.js
      - the nav labels (used for breadcrumb names) → src/data/navigation.js
 
@@ -32,13 +32,14 @@
 
    Deliberately NOT modelled (no fabricated facts — Google structured-data
    guidelines): LocalBusiness, PostalAddress, geo coordinates, opening
-   hours, aggregate ratings, and FAQPage (the site has no visible FAQ).
+   hours and aggregate ratings. FAQPage is emitted only where the page shows
+   the same questions and answers (`faq` on /expertise, prompt 09).
    ============================================ */
 
 import { siteConfig, studio, studioUrl } from '../data/siteConfig';
-import { expertiseTitles } from '../data/expertiseData';
 import { industries } from '../data/industriesData';
 import { services, serviceTitles } from '../data/services';
+import { faqs } from '../data/faqs';
 import { NAV_LINKS } from '../data/navigation';
 
 // The studio's domain is not known yet (owner decision D-05), so run-time
@@ -182,15 +183,20 @@ export const seoConfig = {
       keywords: studioKeywords('Architects in Patna', 'Architecture firms in Patna', 'Interior designers in Patna'),
       robots: 'index, follow',
     },
+    // IN-ARCH Expertise (prompt 09): the PDF §12 "Architecture" title through
+    // the site template, the prompt's description, keywords from the seven
+    // service titles, the seven-service schema and an FAQPage of the eight
+    // FAQs the page shows (`faq` lists their ids). Breadcrumb "Expertise".
     expertise: {
       path: '/expertise',
       breadcrumb: navLabel('/expertise'),
-      title: `Our Expertise — ${siteConfig.brandName}`,
+      title: titled('Architectural Design Services in Patna'),
       description:
-        'Ten connected areas of experience — HR, administration, analytics, pharma, corporate and legal, leadership, soft skills, academics, coaching and branding.',
-      keywords: keywords(...expertiseTitles),
+        'Architectural design, residential and commercial planning, interior design, 3D visualisation, renovation and project consultancy from In-Arch Architects & Interior Designer, Patna.',
+      keywords: studioKeywords(...serviceTitles),
       robots: 'index, follow',
       services: true,
+      faq: faqs.map((faq) => faq.id),
     },
     industries: {
       path: '/industries',

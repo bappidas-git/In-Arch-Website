@@ -1,0 +1,138 @@
+/* ============================================
+   Expertise / Hero
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.hero {
+  /* Clear of the 72 px masthead; content height on phones. */
+  padding-top: 120px;
+  padding-bottom: var(--ia-space-16);
+}
+
+.grid {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.title {
+  max-width: 12ch;
+}
+
+.lede {
+  margin-top: var(--ia-space-6);
+}
+
+/* The in-page links, under a hairline. Each TextLink keeps its 44 px hit
+   area; the row wraps if it must. */
+.jump {
+  margin-top: var(--ia-space-8);
+  border-top: 1px solid var(--ia-line);
+}
+
+.jumpList {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ia-space-8);
+  margin: 0;
+  padding: var(--ia-space-2) 0 0;
+  list-style: none;
+}
+
+.jumpLink {
+  color: var(--ia-fg);
+}
+
+/* ---------- The drawing ---------- */
+
+.visual {
+  margin-top: var(--ia-space-12);
+}
+
+.plan {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.line {
+  position: absolute;
+  display: block;
+  background: var(--ia-line-strong);
+}
+
+.h {
+  height: 1px;
+}
+
+.v {
+  width: 1px;
+}
+
+/* The one terracotta line — decoration, so the display accent. */
+.accent {
+  background: var(--ia-accent-display);
+}
+
+.accent.v {
+  width: 2px;
+  margin-left: -0.5px;
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  /* Clear of the 88 px masthead. */
+  .hero {
+    padding-top: 152px;
+    padding-bottom: var(--ia-space-20);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .lede {
+    margin-top: var(--ia-space-8);
+  }
+
+  .jump {
+    margin-top: var(--ia-space-10);
+  }
+
+  .visual {
+    margin-top: var(--ia-space-16);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   About 70 svh: the copy and the drawing rest on the hero's foot. */
+@media (min-width: 1024px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 70svh;
+    padding-top: 192px;
+    padding-bottom: var(--ia-space-24);
+  }
+
+  .copy,
+  .visual {
+    grid-row: 1;
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .visual {
+    margin-top: 0;
+  }
+
+  /* The drawing's foot sits on the links' hairline row. */
+  .plan {
+    margin-bottom: var(--ia-space-2);
+  }
+}

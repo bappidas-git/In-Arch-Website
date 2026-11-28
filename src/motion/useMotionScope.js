@@ -20,6 +20,8 @@
    | data-m="shutter"     | [data-m-cover] child yPercent 0 → −101, 1.0 s             |
    |                      | power3.inOut; the image scales 1.12 → 1, 1.4 s power3.out |
    | data-m="rule"        | scaleX 0 → 1 from the left, 0.9 s power3.inOut            |
+   | data-m-origin="top"  | a rule's starting end: left (default) · right (scaleX),   |
+   |                      | top · bottom (scaleY, for vertical rules)                 |
    | data-m="fade"        | opacity 0 → 1, 0.7 s                                      |
    | data-m="settle"      | scale 1.08 → 1, 1.6 s power3.out (the Home hero image;    |
    |                      | use with data-m-now)                                      |
@@ -92,6 +94,14 @@ const toNumber = (value, fallback = 0) => {
 };
 
 const delayOf = (el) => toNumber(el.getAttribute('data-m-delay'));
+
+/** `data-m-origin` of a rule: the end it draws from, and so its axis. */
+const RULE_ORIGINS = {
+  left: { axis: 'scaleX', origin: '0% 50%' },
+  right: { axis: 'scaleX', origin: '100% 50%' },
+  top: { axis: 'scaleY', origin: '50% 0%' },
+  bottom: { axis: 'scaleY', origin: '50% 100%' },
+};
 const riseOf = (el, desktop) =>
   el.hasAttribute('data-m-rise') ? toNumber(el.getAttribute('data-m-rise'), RISE.sm) : desktop ? RISE.lg : RISE.sm;
 const playsNow = (el) => el.hasAttribute('data-m-now');
@@ -296,11 +306,12 @@ export default function useMotionScope(options = {}) {
 
           /* ---- rule ---- */
           owned('[data-m="rule"]').forEach((el) => {
+            const { axis, origin } = RULE_ORIGINS[el.getAttribute('data-m-origin')] || RULE_ORIGINS.left;
             gateNow(el, gsap.fromTo(
               el,
-              { scaleX: 0, transformOrigin: '0% 50%' },
+              { [axis]: 0, transformOrigin: origin },
               {
-                scaleX: 1,
+                [axis]: 1,
                 duration: DUR_NAMED.rule,
                 ease: EASE.mask,
                 delay: delayOf(el),

@@ -1,0 +1,123 @@
+/* ============================================
+   Expertise / 02 — Why IN-ARCH
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.grid {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.title {
+  max-width: 14ch;
+}
+
+.lede {
+  margin-top: var(--ia-space-6);
+  color: var(--ia-fg-2);
+}
+
+.listCol {
+  margin-top: var(--ia-space-12);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--ia-space-4);
+  row-gap: var(--ia-space-2);
+  padding: var(--ia-space-6) 0;
+  border-top: 1px solid var(--ia-line);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+/* The number sits on the title's first line; the sentence under the title. */
+.num {
+  grid-row: 1;
+  grid-column: 1;
+  padding-top: 0.55em;
+  color: var(--ia-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemTitle {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  color: var(--ia-fg);
+}
+
+.text {
+  grid-column: 2;
+  max-width: 52ch;
+  margin: 0;
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .lede {
+    margin-top: var(--ia-space-8);
+  }
+
+  .listCol {
+    margin-top: var(--ia-space-16);
+  }
+
+  .item {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: var(--ia-space-6);
+    padding-block: var(--ia-space-8);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   Two columns: 01–04 down the first, 05–07 down the second, which starts
+   96 px lower. The rows are shared, so equal steps read across; the
+   offset leaves the list's height alone because row 04 is taller than
+   96 px. */
+@media (min-width: 1024px) {
+  .listCol {
+    margin-top: var(--ia-space-20);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--why-rows, 4), auto);
+    grid-auto-flow: column;
+    column-gap: calc(var(--ia-grid-gap, 32px) * 2);
+  }
+
+  .item,
+  .item:last-child {
+    padding: var(--ia-space-8) 0 var(--ia-space-10);
+  }
+
+  /* Relative offset, not a transform: GSAP owns the items' transforms
+     (their rise) and would reset a CSS translate. Layout is unaffected. */
+  .second {
+    position: relative;
+    top: var(--ia-space-24);
+  }
+
+  .num {
+    padding-top: 0.6em;
+  }
+}

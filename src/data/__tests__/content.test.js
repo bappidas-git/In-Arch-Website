@@ -72,6 +72,13 @@ describe('services', () => {
     expect(getService('e02').title).toBe('Interior Design');
     expect(getService('renovation').id).toBe('e07');
   });
+
+  it("gives every service a short title that is its own title's leading words (prompt 09)", () => {
+    services.forEach((s) => {
+      expect(s.shortTitle).toBeTruthy();
+      expect(s.title === s.shortTitle || s.title.startsWith(`${s.shortTitle} `)).toBe(true);
+    });
+  });
 });
 
 describe('process', () => {

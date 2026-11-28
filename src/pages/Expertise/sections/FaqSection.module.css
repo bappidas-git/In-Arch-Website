@@ -1,0 +1,54 @@
+/* ============================================
+   Expertise / 04 — Questions
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.grid {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.title {
+  max-width: 12ch;
+}
+
+.listCol {
+  margin-top: var(--ia-space-12);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.answer {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .listCol {
+    margin-top: var(--ia-space-16);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   The heading in columns 1–4 beside the list in 6–12, both from the top. */
+@media (min-width: 1024px) {
+  .head,
+  .listCol {
+    grid-row: 1;
+  }
+
+  .listCol {
+    margin-top: 0;
+  }
+}

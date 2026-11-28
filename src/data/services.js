@@ -8,6 +8,8 @@
 
    - `id` keeps the `/expertise#e0N` deep-link shape of the old site.
    - `title` is also the value stored in a lead's `service_interest`.
+   - `shortTitle` is the title's own leading words, for tight places (the
+     Expertise page's sticky index). Never a different name.
    - `icon` names a file in public/images/inarch/icons/ (<icon>.svg).
    - `image` is a key in src/data/imageManifest.json, or null: only the
      interior work has the client's own photographs. Architecture,
@@ -24,6 +26,7 @@ export const services = [
     num: '01',
     slug: 'architectural-design',
     title: 'Architectural Design & Consultancy',
+    shortTitle: 'Architectural Design',
     tagline: 'Concept, planning and technical design, considered together.',
     description:
       'We provide architectural design solutions that combine creative concepts, functional planning and technical considerations to create buildings that respond to their surroundings and users.',
@@ -49,6 +52,7 @@ export const services = [
     num: '02',
     slug: 'interior-design',
     title: 'Interior Design',
+    shortTitle: 'Interior Design',
     tagline: 'Space, material, light and furniture, composed as one.',
     description:
       'We design interior environments that reflect individual requirements, combining spatial planning, materials, lighting and furniture to create comfortable and visually cohesive spaces.',
@@ -75,6 +79,7 @@ export const services = [
     num: '03',
     slug: 'residential-architecture',
     title: 'Residential Architecture',
+    shortTitle: 'Residential Architecture',
     tagline: 'Homes planned around the way a family lives.',
     description:
       'We develop residential design solutions that respond to lifestyle, family requirements, site conditions and budget.',
@@ -98,6 +103,7 @@ export const services = [
     num: '04',
     slug: 'commercial-institutional-architecture',
     title: 'Commercial & Institutional Architecture',
+    shortTitle: 'Commercial & Institutional',
     tagline: 'Places of work and gathering, planned to run well.',
     description:
       'We undertake the design of commercial and institutional spaces with a focus on operational efficiency, architectural identity and user experience.',
@@ -120,6 +126,7 @@ export const services = [
     num: '05',
     slug: '3d-visualisation',
     title: '3D Visualisation & Architectural Presentation',
+    shortTitle: '3D Visualisation',
     tagline: 'See the design before it is built.',
     description:
       'We translate architectural concepts into realistic visual representations, helping clients understand the proposed design before construction.',
@@ -141,6 +148,7 @@ export const services = [
     num: '06',
     slug: 'project-management',
     title: 'Project Management & Site Consultancy',
+    shortTitle: 'Project Management',
     tagline: 'Keeping the design intent intact on site.',
     description:
       'We provide professional coordination and consultancy during project development to help maintain design intent, technical quality and construction coordination.',
@@ -163,6 +171,7 @@ export const services = [
     num: '07',
     slug: 'renovation',
     title: 'Renovation & Interior Upgradation',
+    shortTitle: 'Renovation',
     tagline: 'Existing spaces, thoughtfully reworked.',
     description:
       'We help transform existing spaces through thoughtful renovation, improved planning and contemporary design interventions.',
