@@ -1,0 +1,229 @@
+/* ============================================
+   Expertise / 01 — The service ledger
+   Phones first (360–767), then 768, then 1024 and up.
+   The Accordion's own parts are reached through its data attributes
+   ([data-accordion-header]); the kit itself is unchanged.
+   ============================================ */
+
+.grid {
+  row-gap: 0;
+}
+
+.headRow {
+  margin-bottom: var(--ia-space-8);
+}
+
+/* ---------- Header ---------- */
+
+.ledger [data-accordion-header] {
+  min-height: 72px;
+}
+
+.head {
+  display: block;
+}
+
+.headTitle {
+  display: block;
+}
+
+.tagline {
+  display: block;
+  margin-top: var(--ia-space-1);
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Panel ---------- */
+
+.panel {
+  display: grid;
+  row-gap: var(--ia-space-8);
+}
+
+.iconSlot {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--ia-space-6);
+  color: var(--ia-fg);
+}
+
+.description {
+  max-width: 60ch;
+  color: var(--ia-fg);
+}
+
+.pageLink {
+  margin-top: var(--ia-space-3);
+}
+
+.scopeLabel {
+  margin: var(--ia-space-8) 0 var(--ia-space-3);
+  color: var(--ia-fg-2);
+}
+
+.scope {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scopeItem {
+  padding: var(--ia-space-2) 0;
+  border-top: 1px solid var(--ia-line);
+  color: var(--ia-fg-2);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.discuss {
+  margin-top: var(--ia-space-8);
+}
+
+.media {
+  width: 100%;
+  max-width: 20rem;
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  .headRow {
+    margin-bottom: var(--ia-space-10);
+  }
+
+  /* Two columns, read down then across (the list's own order). */
+  .scope {
+    columns: 2;
+    column-gap: var(--ia-space-8);
+  }
+
+  .scopeItem {
+    overflow-wrap: normal;
+  }
+}
+
+/* ---------- Desktop (1024 and up) ---------- */
+@media (min-width: 1024px) {
+  .headRow {
+    margin-bottom: var(--ia-space-12);
+  }
+
+  /* Title at display-md (weight 300 from 1177 px, as type.css does), the
+     tagline beside it on the title's first baseline. */
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: var(--ia-space-8);
+    align-items: baseline;
+  }
+
+  .headTitle {
+    font-size: var(--ia-fs-display-md);
+    line-height: 1.15;
+  }
+
+  .tagline {
+    margin-top: 0;
+  }
+
+  .withMedia {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 30%);
+    column-gap: var(--ia-space-12);
+    align-items: start;
+  }
+
+  .media {
+    max-width: none;
+  }
+
+  /* ---- The sticky index ---- */
+  .indexCol {
+    align-self: stretch;
+  }
+
+  .index {
+    position: sticky;
+    top: var(--expertise-sticky-top, 120px);
+  }
+
+  .indexList {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ia-line);
+    list-style: none;
+  }
+
+  .indexLink {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    min-height: 44px;
+    padding: var(--ia-space-2) 0 var(--ia-space-2) var(--ia-space-5);
+    color: var(--ia-fg-2);
+    text-decoration: none;
+    transition: color var(--ia-dur-2) var(--ia-ease-out);
+  }
+
+  .indexNum {
+    color: var(--ia-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .indexTitle {
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  /* The open item: the terracotta dot, and the title at full strength. */
+  .indexLink[data-current] {
+    color: var(--ia-fg);
+  }
+
+  .indexLink[data-current]::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--ia-space-2) + 0.5em);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ia-accent-display);
+  }
+
+  .indexLink:focus-visible {
+    color: var(--ia-fg);
+  }
+}
+
+/* Beside the photograph, the text column is too narrow for two scope
+   columns until 1280 px. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .withMedia .scope {
+    columns: 1;
+  }
+
+  /* The header row is narrow here: the title takes two thirds of it. */
+  .head {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: var(--ia-space-6);
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .indexLink:hover {
+    color: var(--ia-fg);
+  }
+}
+
+@media (min-width: 1177px) {
+  .headTitle {
+    font-weight: 300;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indexLink {
+    transition: none;
+  }
+}

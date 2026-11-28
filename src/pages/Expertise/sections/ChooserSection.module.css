@@ -1,0 +1,69 @@
+/* ============================================
+   Expertise / The chooser
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+/* The page ends here: keep the last chips clear of the floating dock. */
+.chooser {
+  padding-bottom: max(
+    var(--ia-section-y),
+    calc(var(--ia-dock-clearance) + var(--ia-space-6) + env(safe-area-inset-bottom, 0px))
+  );
+}
+
+.grid {
+  row-gap: 0;
+}
+
+.title {
+  max-width: 16ch;
+}
+
+.text {
+  margin-top: var(--ia-space-4);
+  color: var(--ia-fg-2);
+}
+
+.chipsCol {
+  margin-top: var(--ia-space-10);
+}
+
+/* Two to a row at most on phones: equal columns, the chip fills its cell. */
+.chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ia-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  min-width: 0;
+}
+
+.chip {
+  width: 100%;
+  min-height: 52px;
+}
+
+/* ---------- Tablet (768 and up): the chips wrap at their own width ---------- */
+@media (min-width: 768px) {
+  .text {
+    margin-top: var(--ia-space-6);
+  }
+
+  .chipsCol {
+    margin-top: var(--ia-space-12);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    width: auto;
+  }
+}

@@ -23,11 +23,19 @@ export const HASH_RETRY_DELAYS = [100, 300, 600, 1000, 2000];
 
 /**
  * `location.hash` → the bare (decoded) element id.
+ * A malformed escape (`#%E0%A4%A`) names nothing: decodeURIComponent would
+ * throw, and a throw in ScrollManager's effect blanked the whole app.
  * @param {string} [hash] e.g. `#e07`.
- * @returns {string} the id, or '' when there is no hash.
+ * @returns {string} the id, or '' when there is no hash or it cannot be decoded.
  */
-export const hashToId = (hash) =>
-  hash ? decodeURIComponent(hash.replace(/^#/, '')) : '';
+export const hashToId = (hash) => {
+  if (!hash) return '';
+  try {
+    return decodeURIComponent(hash.replace(/^#/, ''));
+  } catch (err) {
+    return '';
+  }
+};
 
 /**
  * Scroll an element into view, clearing the fixed header.

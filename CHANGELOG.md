@@ -226,6 +226,33 @@ The About page is now IN-ARCH's **Studio** page, at the same URL. It is word-fir
 
 - `src/pages/About/` (the old page and its six sections). The `about-cta` source is replaced by `studio-closing`.
 
+### Prompt 09 — Expertise (`/expertise`) (2026-11-28)
+
+The ten-item consulting accordion is replaced by IN-ARCH's **Expertise** page, at the same URL: the seven services, why a client would choose the studio, the seven-step process and the eight questions, all word for word from the client's document. Every service is still deep-linkable as `/expertise#e01` … `#e07`. The link opens the service and brings it into view, wherever the visitor comes from. **Every admin screen is unchanged** (`scripts/qa/parity.js --suite admin`: 34/34 identical to `cc2fc52`).
+
+#### Added
+
+- **Six new sections** in `src/pages/Expertise/sections/`, in one `ia` root:
+  - **Hero** (sand): "Seven services. *One considered process.*", the lede and links to Services, Process and Questions. It also has an in-house plan drawing: 1 px lines that draw from their ends, and one terracotta line.
+  - **01 The service ledger** (light, `#services`): a single-open accordion with items `e01`–`e07`. Each panel has the description, the scope list and "Discuss this service" (`expertise-e0N`, with the service selected). Interior Design also shows its photograph and links to the Interior Design page. From 1024 px a sticky index marks the open service.
+  - **02 Why IN-ARCH** (dark): the §6 heading and paragraph and the seven differentiators. From 1024 px they sit in two columns, with the second column lower.
+  - **03 The process** (sand, `#process`): a timeline with animated icons on phones. From 1024 px a sticky panel shows the active step's numeral, "03 / 07" and its icon at 96 px; it cross-fades as each step crosses the middle of the screen. Nothing is pinned.
+  - **04 Questions** (light, `#faq`): the eight FAQs in a multi-open accordion.
+  - **The chooser** (dark), how Expertise ends: the seven service titles and "Something else" as chips. Each chip opens the form with that choice selected (`expertise-closing`).
+- **FAQPage structured data:** `generateFaqSchema()` and `schema-faq` in `src/utils/seo.js`. It is injected only where the page config lists `faq` ids (`/expertise`) and removed everywhere else.
+- **Motion:** `data-m-origin` (`left` · `right` · `top` · `bottom`) lets a `data-m="rule"` draw from either end, vertical rules included.
+- **Data:** `shortTitle` on each service, the title's own leading words, for the sticky index.
+- **Tests:** the page and its sections, the SEO entry and schema, `hashToId` (335 in all).
+
+#### Changed
+
+- `src/config/seo.js`: `pages.expertise` is "Architectural Design Services in Patna | IN-ARCH", with the given description, keywords from the seven service titles and the eight FAQ ids. The file no longer imports `expertiseData` (the admin still does), so the main bundle is 1.5 KB gzip smaller.
+- `src/utils/hashScroll.js`: `hashToId` returns `''` for a hash it cannot decode. Before this, a URL such as `/#%` or `/expertise#%E0%A4%A` blanked the whole app.
+
+#### Removed
+
+- The old Expertise sections: `HeroSection`, `ExpertiseAccordion` and `CtaSection`. The `expertise-cta` source is replaced by `expertise-closing`. The retired `#e08`–`#e10` links are ignored safely: the page opens at its top with the first service open.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the
