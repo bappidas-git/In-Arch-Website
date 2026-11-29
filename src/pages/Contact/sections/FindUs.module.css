@@ -1,0 +1,110 @@
+/* ============================================
+   Contact / Find us
+   Phones first (360–767), then 768, then 1024 and up.
+   The bottom padding never drops below the dock's clearance plus 24 px,
+   so the last control is never under the floating dock when the band's
+   foot reaches the bottom of the screen.
+   ============================================ */
+
+.findUs {
+  padding-bottom: max(
+    var(--ia-section-y),
+    calc(var(--ia-dock-clearance) + var(--ia-space-6) + env(safe-area-inset-bottom, 0px))
+  );
+}
+
+.grid {
+  row-gap: var(--ia-space-12);
+}
+
+.label {
+  margin: 0;
+  color: var(--ia-fg-2);
+}
+
+.address {
+  display: block;
+  margin-top: var(--ia-space-4);
+  font-style: normal;
+  color: var(--ia-fg);
+}
+
+/* Each phrase stays whole while it fits the column (and still wraps
+   inside itself if it ever does not). */
+.part {
+  display: inline-block;
+}
+
+.hours {
+  margin: var(--ia-space-3) 0 0;
+  color: var(--ia-fg-2);
+}
+
+.action {
+  margin-top: var(--ia-space-8);
+}
+
+/* ---------- The map panel ---------- */
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--ia-forest-2);
+  border: 1px solid var(--ia-forest-3);
+}
+
+.facade {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ia-space-5);
+  padding: var(--ia-space-6);
+  text-align: center;
+}
+
+.mapLabel {
+  margin: 0;
+  color: var(--ia-fg-2);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.open {
+  margin-top: var(--ia-space-3);
+}
+
+@media (min-width: 768px) {
+  .map {
+    aspect-ratio: 16 / 9;
+  }
+
+  .address {
+    margin-top: var(--ia-space-6);
+  }
+
+  .action {
+    margin-top: var(--ia-space-10);
+  }
+}
+
+/* ---------- Desktop: details 1–5, the map 7–12 ---------- */
+@media (min-width: 1024px) {
+  .info,
+  .mapCol {
+    grid-row: 1;
+  }
+
+  .info {
+    align-self: start;
+  }
+}

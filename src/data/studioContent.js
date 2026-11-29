@@ -202,6 +202,31 @@ export const contactInvitation = {
   text: 'Whether you are planning a new home, developing a commercial property or transforming an existing interior, In-Arch Architects & Interior Designer is ready to discuss your project.',
 };
 
+/**
+ * §9 — the Contact page headline: `contactInvitation.title` shortened to
+ * one sentence-case line, its last word the accent (prompt 13).
+ */
+export const contactHeadline = {
+  lead: "Let's create something",
+  accent: 'meaningful.',
+};
+
+/**
+ * §7 steps 01–02 and §8 FAQ 7 — what happens after an enquiry, one sentence
+ * each, in the PDF's words and with no timeframe (prompt 13, "What happens
+ * next" on the Contact page):
+ *   1. FAQ 7 "…to schedule an initial consultation" (the studio's side of it);
+ *   2. step 01 "Understanding the client's requirements, project objectives,
+ *      budget, site conditions and expectations";
+ *   3. step 02 "Evaluating the site, … surrounding context and development
+ *      possibilities".
+ */
+export const contactNextSteps = [
+  'We call you to arrange an initial consultation.',
+  'We understand your requirements, objectives, budget, site conditions and expectations.',
+  'We study the site and its context, and outline how the project can proceed.',
+];
+
 /** §10 E — the closing call to action. */
 export const closingCta = {
   title: 'Have a Project in Mind?',
@@ -239,6 +264,8 @@ const studioContent = {
   homeBelief,
   homeCredentials,
   contactInvitation,
+  contactHeadline,
+  contactNextSteps,
   closingCta,
   homeClosing,
   ctaLabels,

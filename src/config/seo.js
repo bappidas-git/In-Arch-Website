@@ -7,13 +7,13 @@
    IN-ARCH redesign (prompt 04 onwards): the SITE-LEVEL values (site name,
    default title and description, title template, organization, site URL)
    read `studio` (src/data/siteConfig.js) and the client's document
-   (`details of in-arch.pdf` §12). The entries of the pages that are still
-   the old Dulcey pages (contact, notFound) are left exactly as they were
-   until each page's prompt replaces it (home: prompt 06, about: prompt 08,
-   expertise: prompt 09, interiors: prompt 10, portfolio: prompt 11, the
-   seven case studies: prompt 12), and `pages.admin` is admin-bound
-   (prompt 15 only). `/industries` has no entry: it forwards to /portfolio
-   before anything renders (prompt 11).
+   (`details of in-arch.pdf` §12). The entry of the one page that is still
+   an old Dulcey page (notFound) is left exactly as it was until prompt 14
+   replaces it (each other page's prompt replaced its own: home: prompt 06,
+   about: prompt 08, expertise: prompt 09, interiors: prompt 10, portfolio:
+   prompt 11, the seven case studies: prompt 12, contact: prompt 13), and
+   `pages.admin` is admin-bound (prompt 15 only). `/industries` has no
+   entry: it forwards to /portfolio before anything renders (prompt 11).
 
    Everything here is generated from the single sources of truth so the
    metadata can never drift from the visible site:
@@ -59,9 +59,6 @@ const absolute = (path) => `${SITE_URL}${path}`;
 /** The nav label for a route — breadcrumb names match the visible nav. */
 const navLabel = (path) =>
   (NAV_LINKS.find((link) => link.to === path) || {}).label;
-
-/** Comma-joined keyword string, brand-prefixed. */
-const keywords = (...terms) => [siteConfig.brandName, ...terms].join(', ');
 
 // ---------- IN-ARCH site-level values (prompt 04) ----------
 
@@ -255,17 +252,18 @@ export const seoConfig = {
       services: true,
       faq: faqs.map((faq) => faq.id),
     },
+    // IN-ARCH Contact (prompt 13): the prompt's title through the site
+    // template (as About's), a description built from `studio` (the name,
+    // the street and city, the phone number) so it cannot drift from the
+    // page, §12 keywords the page supports, breadcrumb "Contact". No
+    // LocalBusiness or PostalAddress schema: the building and PIN code are
+    // not supplied (D-04).
     contact: {
       path: '/contact',
       breadcrumb: navLabel('/contact'),
-      title: `Contact — ${siteConfig.brandName}`,
-      description: `Let's build what comes next. Call ${siteConfig.phoneDisplay}, email us, or send an enquiry — we usually reply within a day. One conversation is where it starts.`,
-      keywords: keywords(
-        'contact',
-        'business enquiry',
-        'business consulting enquiry',
-        siteConfig.phoneDisplay,
-      ),
+      title: titled('Contact In-Arch Architects, Patna'),
+      description: `Contact ${studio.fullName}, ${studio.address.line1}, ${studio.address.city}. Call or WhatsApp ${studio.phoneDisplay}, or send a project enquiry to arrange an initial consultation.`,
+      keywords: studioKeywords('Architects in Patna', 'Architecture firms in Patna', 'Interior designers in Patna'),
       robots: 'index, follow',
     },
 

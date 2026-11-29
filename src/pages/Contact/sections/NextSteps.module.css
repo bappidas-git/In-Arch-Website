@@ -1,0 +1,84 @@
+/* ============================================
+   Contact / What happens next
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.eyebrow {
+  margin-bottom: var(--ia-space-5);
+}
+
+.steps {
+  display: grid;
+  margin: var(--ia-space-10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--ia-space-3);
+  padding-block: var(--ia-space-6);
+  border-top: 1px solid var(--ia-line);
+}
+
+.step:last-child {
+  border-bottom: 1px solid var(--ia-line);
+}
+
+.num {
+  color: var(--ia-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ia-fg);
+  text-wrap: pretty;
+}
+
+/* ---------- From 768: three columns divided by hairlines ---------- */
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--ia-space-12);
+    border-top: 1px solid var(--ia-line);
+  }
+
+  .step,
+  .step:last-child {
+    gap: var(--ia-space-6);
+    padding: var(--ia-space-8) var(--ia-space-6) 0;
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--ia-line);
+  }
+
+  .step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .step:last-child {
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .steps {
+    margin-top: var(--ia-space-16);
+  }
+
+  .step,
+  .step:last-child {
+    padding-inline: var(--ia-space-10);
+  }
+
+  .step:first-child {
+    padding-left: 0;
+  }
+
+  .step:last-child {
+    padding-right: 0;
+  }
+}

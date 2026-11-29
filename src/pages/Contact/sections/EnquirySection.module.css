@@ -1,0 +1,109 @@
+/* ============================================
+   Contact / Enquiry
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.enquiry {
+  padding-top: 0;
+  padding-bottom: var(--ia-section-y);
+}
+
+.layout {
+  row-gap: var(--ia-space-8);
+}
+
+/* ---------- The form panel ---------- */
+.main {
+  min-width: 0;
+}
+
+.panel {
+  max-width: 760px;
+  padding: var(--ia-space-6);
+  border: 1px solid var(--ia-line);
+}
+
+.panelHead {
+  margin-bottom: var(--ia-space-6);
+}
+
+.panelSub {
+  margin: var(--ia-space-2) 0 0;
+  max-width: var(--ia-measure);
+  color: var(--ia-fg-2);
+  text-wrap: pretty;
+}
+
+/* ---------- The side column: details, then the photograph ---------- */
+.side {
+  display: grid;
+  gap: var(--ia-space-8);
+  align-content: start;
+}
+
+/* The desktop copy of quick contact; the phone row shows below 1024. */
+.quickDesk {
+  display: none;
+}
+
+/* (0,2,0): beats the Frame's own width: 100%. */
+.side .nook {
+  width: 240px;
+  max-width: 100%;
+}
+
+/* ---------- Tablets: the details and the photograph side by side ---------- */
+@media (min-width: 768px) {
+  .layout {
+    row-gap: var(--ia-space-10);
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    column-gap: var(--ia-space-6);
+    max-width: 760px;
+  }
+
+  .details {
+    min-width: 0;
+  }
+}
+
+/* ---------- Desktop: form 1–7, sticky side column 9–12 ---------- */
+@media (min-width: 1024px) {
+  .panel {
+    padding: var(--ia-space-12);
+  }
+
+  .quickPhone {
+    display: none;
+  }
+
+  .main,
+  .sideCol {
+    grid-row: 1;
+  }
+
+  .sideCol {
+    align-self: start;
+    position: sticky;
+    /* 120 px when it fits above the dock; otherwise it scrolls until its
+       foot is clear of the dock and stays there (--side-h is measured). */
+    top: min(
+      var(--contact-sticky-top, 120px),
+      calc(100svh - var(--side-h, 0px) - var(--ia-dock-clearance))
+    );
+  }
+
+  /* 24 px gaps keep the column (about 860 px) short enough to rest at
+     120 px on a 1920 × 1080 screen. */
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ia-space-6);
+    max-width: none;
+  }
+
+  .quickDesk {
+    display: grid;
+  }
+}

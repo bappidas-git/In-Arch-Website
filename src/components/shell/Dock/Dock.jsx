@@ -139,15 +139,24 @@ const isTextField = (el) => {
   return ['text', 'email', 'tel', 'number', 'search', 'url', 'password', 'date', 'datetime-local', 'month', 'time', 'week'].includes(type);
 };
 
+/**
+ * A text field on the page itself. Fields inside a floating layer (the
+ * lead sheet: [data-shell-float]) do not count — the dock is already out
+ * for that layer — so closing the sheet with Escape from one of its fields
+ * (a touch device with a keyboard) never leaves the dock inert at the
+ * moment the sheet hands focus back to the dock's button (prompt 13).
+ */
+export const isPageTextField = (el) => isTextField(el) && !el.closest('[data-shell-float]');
+
 /** True while a text field has focus on a touch device (the on-screen keyboard is up). */
 const useKeyboardUp = () => {
   const [up, setUp] = useState(false);
   useEffect(() => {
     const touch = () => typeof window.matchMedia === 'function' && window.matchMedia(TOUCH).matches;
-    const onFocusIn = (event) => setUp(touch() && isTextField(event.target));
+    const onFocusIn = (event) => setUp(touch() && isPageTextField(event.target));
     const onFocusOut = () => {
       // Focus moving from one field to the next must not bounce the dock.
-      window.setTimeout(() => setUp(touch() && isTextField(document.activeElement)), 0);
+      window.setTimeout(() => setUp(touch() && isPageTextField(document.activeElement)), 0);
     };
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);

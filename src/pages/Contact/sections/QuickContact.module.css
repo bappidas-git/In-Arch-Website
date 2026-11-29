@@ -1,0 +1,69 @@
+/* ============================================
+   Contact / Quick contact
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.quick {
+  display: grid;
+  gap: var(--ia-space-3);
+}
+
+/* (0,2,0): beats the Button's own `text-wrap: balance` whatever the
+   stylesheet order — a quick-contact label is always one line. */
+.quick .action {
+  white-space: nowrap;
+}
+
+/* ---------- Row: two equal buttons, full width together ---------- */
+.row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A third button (email) takes the whole second row. */
+.row .mail {
+  grid-column: 1 / -1;
+}
+
+/* The number is part of the name, shown from 768 px. Below that it is
+   visually hidden (clipped, not removed), so the accessible name is still
+   "Call +91 72928 31128". */
+.number {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 768px) {
+  .number {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+  }
+
+  /* Tablets: side by side at their own width. */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ia-space-4);
+  }
+
+  .row .action {
+    width: auto;
+  }
+}
+
+/* ---------- Stack: the desktop side column ---------- */
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}

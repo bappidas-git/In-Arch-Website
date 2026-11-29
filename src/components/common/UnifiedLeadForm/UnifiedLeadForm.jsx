@@ -5,7 +5,8 @@
    inside LeadModal (every CTA on the site opens it). There is never a
    second form.
 
-   <UnifiedLeadForm source="contact-page" formId="contact-page" />
+   <UnifiedLeadForm variant="full" source="contact-page" formId="contact-page"
+                    context={{ label: 'Contact page' }} primaryCta />
    <UnifiedLeadForm variant="compact" source="dock-cta" formId="modal-dock-cta"
                     prefill={{ service_interest }} context={{ label, ref }} onClose={close} />
 
@@ -18,6 +19,8 @@
    | context         | { label, ref } — `label` is stored as `context_label` |
    | onSubmitSuccess | called with the lead once it is stored                |
    | onClose         | shows "Close" in the success state (the modal)        |
+   | primaryCta      | marks "Send enquiry" data-primary-cta, so the dock    |
+   |                 | steps down while it is in view (the Contact page)     |
    | className       | extra classes on the root                             |
 
    Field → lead record (frozen keys never renamed):
@@ -174,6 +177,7 @@ const UnifiedLeadForm = ({
   context,
   onSubmitSuccess,
   onClose,
+  primaryCta = false,
   className,
 }) => {
   const compact = variant === 'compact';
@@ -663,6 +667,7 @@ const UnifiedLeadForm = ({
             fullWidth="mobile"
             loading={sending}
             loadingLabel="Sending…"
+            data-primary-cta={primaryCta ? '' : undefined}
           >
             Send enquiry
           </Button>
