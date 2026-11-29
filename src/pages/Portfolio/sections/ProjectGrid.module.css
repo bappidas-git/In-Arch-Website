@@ -1,0 +1,141 @@
+/* ============================================
+   Portfolio / Grid
+   Phones first (360–767), then 768, then 1024 and up.
+   Each cell's place comes from its position among the visible tiles, set
+   as attributes by ProjectGrid.jsx (`:nth-child` would count hidden ones):
+     data-phone  tall · wide   (phones: 4:5 / 3:2, alternating)
+     data-col    left · right  (tablet: the two columns)
+     data-slot   a · b · c · d (desktop: the four-tile pattern)
+   Offsets are margins (desktop) or `top` (tablet), never transforms:
+   the re-flow animates transforms.
+   ============================================ */
+
+.wrap {
+  position: relative;
+  margin-top: var(--ia-space-8);
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ia-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: block;
+  min-width: 0;
+}
+
+/* Author `display` would otherwise beat the user agent's [hidden]. The
+   list itself is hidden in the empty state, so no empty list is announced. */
+.grid[hidden],
+.cell[hidden] {
+  display: none;
+}
+
+/* Phones: the 3:2 tiles sit 20 px further in on the right. */
+.cell[data-phone='wide'] {
+  margin-right: var(--ia-space-5);
+}
+
+/* Copies of tiles that change shape, fading out where they were. */
+.ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Tablet: two columns, the right one 96 px lower ---------- */
+@media (min-width: 768px) {
+  .wrap {
+    margin-top: var(--ia-space-12);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ia-space-6);
+    row-gap: var(--ia-space-16);
+  }
+
+  .cell[data-phone='wide'] {
+    margin-right: 0;
+  }
+
+  .cell[data-col='right'] {
+    position: relative;
+    top: var(--ia-space-24);
+  }
+
+  /* The last tile in the lower column: keep its offset inside the grid. */
+  .grid[data-ends='right'] {
+    padding-bottom: var(--ia-space-24);
+  }
+}
+
+/* ---------- Desktop: the A · B · C · D pattern on 12 columns ---------- */
+@media (min-width: 1024px) {
+  .wrap {
+    margin-top: var(--ia-space-16);
+  }
+
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ia-space-8);
+    row-gap: var(--ia-space-32);
+    align-items: start;
+  }
+
+  .grid[data-ends='right'] {
+    padding-bottom: 0;
+  }
+
+  .cell[data-col='right'] {
+    position: static;
+    top: auto;
+  }
+
+  .cell[data-slot='a'] {
+    grid-column: 1 / span 7;
+  }
+
+  .cell[data-slot='b'] {
+    grid-column: 9 / span 4;
+    margin-top: var(--ia-space-24);
+  }
+
+  .cell[data-slot='c'] {
+    grid-column: 1 / span 4;
+  }
+
+  .cell[data-slot='d'] {
+    grid-column: 6 / span 7;
+    margin-top: var(--ia-space-16);
+  }
+
+  /* The invitation is four columns wide in every slot, at the slot's
+     outer edge. */
+  .invite[data-slot='a'],
+  .invite[data-slot='c'] {
+    grid-column: 1 / span 4;
+  }
+
+  .invite[data-slot='b'],
+  .invite[data-slot='d'] {
+    grid-column: 9 / span 4;
+  }
+
+  /* Keyboard focus never lands under the sticky filter bar. */
+  .cell :is(a, button) {
+    scroll-margin-top: calc(var(--portfolio-bar-h, 4.5rem) + var(--ia-space-6));
+  }
+}
+
+@media (min-width: 1440px) {
+  .grid {
+    column-gap: var(--ia-space-10);
+  }
+}

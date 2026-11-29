@@ -310,6 +310,63 @@
     </script>
 
     <!-- =========================================
+         LCP image preload — /portfolio without a filter (prompt 11)
+         --------------------------------------------
+         The first tile's photograph is the page's LCP element, and without a
+         preload it is only discovered after the main bundle and the page's
+         chunk have run. Unfiltered, the first tile is always the first
+         project (`pr-walnut-cover-*`): its 4:5 crop below 1024 px and its
+         3:2 crop from 1024, each with its AVIF set and the tile's `sizes`.
+         A `?category=` link starts with another project, so it gets no
+         preload rather than a wrong one. `/industries` forwards here.
+
+         Keep `imagesizes` identical to tileSizes(0) in
+         src/pages/Portfolio/sections/ProjectGrid.jsx and the sets in step
+         with the manifest; PortfolioPage.test.jsx checks both. The italic
+         face is preloaded for the headline's accent.
+         ========================================= -->
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, "");
+        if (path !== "/portfolio" && path !== "/industries") return;
+        if (/(?:^|[?&])category=[^&]/.test(window.location.search)) return;
+        var head = document.head;
+        var sizes =
+          "(min-width: 1680px) 888px, (min-width: 1024px) 53vw, (min-width: 768px) 45vw, calc(100vw - 2.5rem)";
+        var covers = [
+          {
+            media: "(max-width: 1023px)",
+            srcset:
+              "/images/inarch/pr-walnut-cover-tall-480.avif 480w, /images/inarch/pr-walnut-cover-tall-768.avif 768w, /images/inarch/pr-walnut-cover-tall-1080.avif 1080w",
+          },
+          {
+            media: "(min-width: 1024px)",
+            srcset:
+              "/images/inarch/pr-walnut-cover-wide-480.avif 480w, /images/inarch/pr-walnut-cover-wide-768.avif 768w, /images/inarch/pr-walnut-cover-wide-1080.avif 1080w, /images/inarch/pr-walnut-cover-wide-1440.avif 1440w",
+          },
+        ];
+        for (var i = 0; i < covers.length; i += 1) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.type = "image/avif";
+          link.media = covers[i].media;
+          link.setAttribute("imagesrcset", covers[i].srcset);
+          link.setAttribute("imagesizes", sizes);
+          link.setAttribute("fetchpriority", "high");
+          head.appendChild(link);
+        }
+        var italic = document.createElement("link");
+        italic.rel = "preload";
+        italic.as = "font";
+        italic.type = "font/woff2";
+        italic.crossOrigin = "anonymous";
+        italic.href = "%PUBLIC_URL%/fonts/fraunces-v1-latin-italic.woff2";
+        head.appendChild(italic);
+      })();
+    </script>
+
+    <!-- =========================================
          Page Title
          ========================================= -->
     <title>In-Arch Architects &amp; Interior Designer | Architects in Patna, Bihar</title>

@@ -1,0 +1,28 @@
+/* ============================================
+   Portfolio / Empty state
+   ============================================ */
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--ia-space-6);
+  margin-top: var(--ia-space-12);
+  max-width: 34rem;
+}
+
+.art {
+  max-width: 160px;
+  height: auto;
+}
+
+.text {
+  margin: 0;
+  color: var(--ia-fg);
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .empty {
+    margin-top: var(--ia-space-16);
+  }
+}

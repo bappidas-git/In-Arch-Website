@@ -37,7 +37,7 @@ describe('NAV_LINKS', () => {
     expect(ROUTE_PATHS.some((p) => matchPath({ path: p, end: true }, to))).toBe(true);
   });
 
-  test('/industries has left the navigation but still has a route', () => {
+  test('/industries has left the navigation but still has a route (it forwards to /portfolio)', () => {
     expect(NAV_LINKS.some((l) => l.to === '/industries')).toBe(false);
     expect(ROUTE_PATHS).toContain('/industries');
   });

@@ -6,10 +6,11 @@
    `/admin/*` routes and a `*` catch-all.
 
    Public routes: / · /about (the Studio page) · /expertise · /interior-design
-   (the Interior Design page) · /portfolio · /portfolio/:slug · /industries
-   (still reachable by URL; out of the navigation, forwarded by prompt 11) ·
-   /contact · *. The old page bodies render inside the new shell until their
-   prompts replace them; /portfolio(/:slug) render the interim PendingPage.
+   (the Interior Design page) · /portfolio (the Portfolio listing) ·
+   /portfolio/:slug · /industries (forwards to /portfolio, owner decision
+   D-17) · /contact · *. The old page bodies render inside the new shell
+   until their prompts replace them; /portfolio/:slug renders the interim
+   PendingPage until prompt 12.
 
    The public routes sit inside TransitionProvider (the page curtain) and
    the kit's LinkProvider, which renders every kit link as the
@@ -19,7 +20,7 @@
    ============================================ */
 
 import React, { Suspense, lazy, useEffect, useLayoutEffect, memo } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, matchPath } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType, matchPath } from 'react-router-dom';
 import { CircularProgress, Skeleton, Box } from '@mui/material';
 
 // App Styles
@@ -68,10 +69,10 @@ const lazyWithPreload = (factory) => {
 const StudioPage = lazyWithPreload(() => import('./pages/Studio/StudioPage'));
 const ExpertisePage = lazyWithPreload(() => import('./pages/Expertise/ExpertisePage'));
 const InteriorsPage = lazyWithPreload(() => import('./pages/Interiors/InteriorsPage'));
-const IndustriesPage = lazyWithPreload(() => import('./pages/Industries/IndustriesPage'));
+const PortfolioPage = lazyWithPreload(() => import('./pages/Portfolio/PortfolioPage'));
 const ContactPage = lazyWithPreload(() => import('./pages/Contact/ContactPage'));
 const NotFoundPage = lazyWithPreload(() => import('./pages/NotFound/NotFoundPage'));
-// The interim page for the routes built by prompts 11–12.
+// The interim page for the case studies (prompt 12).
 const PendingPage = lazyWithPreload(() => import('./pages/Pending/PendingPage'));
 
 // IN-ARCH Design Lab — development only. In a production build the condition
@@ -94,9 +95,10 @@ const ROUTE_PRELOADS = [
   { path: '/about', preload: StudioPage.preload },
   { path: '/expertise', preload: ExpertisePage.preload },
   { path: '/interior-design', preload: InteriorsPage.preload },
-  { path: '/portfolio', preload: PendingPage.preload },
+  { path: '/portfolio', preload: PortfolioPage.preload },
   { path: '/portfolio/:slug', preload: PendingPage.preload },
-  { path: '/industries', preload: IndustriesPage.preload },
+  // /industries only forwards to /portfolio: warm the page it lands on.
+  { path: '/industries', preload: PortfolioPage.preload },
   { path: '/contact', preload: ContactPage.preload },
 ];
 
@@ -254,6 +256,18 @@ const eagerRoute = (element) => (
   </>
 );
 
+/**
+ * `/industries` — the old sector page — forwards to the portfolio
+ * (owner decision D-17), for a direct load, an old bookmark and an in-app
+ * link alike. `replace`, so the back button does not bounce through it;
+ * the query and fragment travel with it, so a campaign link's utm_* values
+ * still reach a lead sent from the page it lands on.
+ */
+const ForwardToPortfolio = () => {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/portfolio', search, hash }} replace />;
+};
+
 // The public shell: page transitions, and every kit link rendered as TLink.
 const publicShell = (
   <TransitionProvider preload={preloadRoute}>
@@ -383,6 +397,7 @@ const pinToTopUntilSettled = () => {
 
 const ScrollManager = () => {
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   // Keyed on `location.key` — the identity of the history entry — rather
   // than the pathname. Every navigation mints a new key, including one to
@@ -406,8 +421,15 @@ const ScrollManager = () => {
   //
   // This also covers the first paint of the session (`location.key` is set on
   // mount too), which is why App no longer duplicates the reset.
+  //
+  // One exception: a navigation that only changes the page's own state in
+  // the URL — the portfolio filter, which navigates with `{ replace: true,
+  // state: { preserveScroll: true } }` — keeps the scroll position. Only
+  // for that navigation itself: a back / forward (POP) onto such an entry
+  // is a page change like any other and still starts at the top.
   useIsomorphicLayoutEffect(() => {
     if (location.hash) return undefined;
+    if (location.state && location.state.preserveScroll && navigationType !== 'POP') return undefined;
     jumpToTop();
     return pinToTopUntilSettled();
   }, [location.key, location.hash]);
@@ -498,15 +520,12 @@ const App = () => {
                   path="/interior-design"
                   element={lazyRoute(<InteriorsPage />)}
                 />
-                <Route path="/portfolio" element={lazyRoute(<PendingPage />)} />
+                <Route path="/portfolio" element={lazyRoute(<PortfolioPage />)} />
                 <Route
                   path="/portfolio/:slug"
                   element={lazyRoute(<PendingPage />)}
                 />
-                <Route
-                  path="/industries"
-                  element={lazyRoute(<IndustriesPage />)}
-                />
+                <Route path="/industries" element={<ForwardToPortfolio />} />
                 <Route path="/contact" element={lazyRoute(<ContactPage />)} />
                 {LabPage && <Route path="/__lab" element={lazyRoute(<LabPage />)} />}
                 <Route path="*" element={lazyRoute(<NotFoundPage />)} />

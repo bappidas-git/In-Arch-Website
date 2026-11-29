@@ -1,0 +1,72 @@
+/* ============================================
+   Portfolio / Filter bar
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+/* Watched to know when the bar is stuck; takes no space. */
+.sentinel {
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+}
+
+/* Phones and tablets: one row that scrolls sideways, edge to edge, with the
+   gutter as padding (and as scroll padding, so a chip scrolled into view
+   rests on the gutter). The block padding keeps the focus ring (2 px at a
+   3 px offset) inside the scroll box. */
+.row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ia-space-2);
+  margin-inline: calc(-1 * var(--ia-gutter));
+  padding: var(--ia-space-2) var(--ia-gutter);
+  scroll-padding-inline: var(--ia-gutter);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---------- Desktop: under a hairline, sticky while the grid scrolls ---------- */
+@media (min-width: 1024px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    background: var(--ia-bg);
+  }
+
+  .row {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding: var(--ia-space-3) 0;
+    overflow: visible;
+    border-top: 1px solid var(--ia-line);
+    /* Present from the start so nothing moves when it shows. */
+    border-bottom: 1px solid transparent;
+    transition: border-bottom-color var(--ia-dur-2) var(--ia-ease-out);
+  }
+
+  .bar[data-stuck] .row {
+    border-bottom-color: var(--ia-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

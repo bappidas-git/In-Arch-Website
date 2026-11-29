@@ -82,7 +82,7 @@
 
 /* Deliberate departure from the mockup, which sets this second line in the
    Instrument Serif italic accent (`.serif`) — the same departure the home,
-   About, Expertise, and Who We Serve heroes already make. The line keeps only
+   About, Expertise, and sector-page heroes already made. The line keeps only
    the red `.grad-text` fill and otherwise renders exactly like "Let's build"
    above it: family, weight, size, and tracking all inherit from `.head`, whose
    single clamp is the only thing sizing either one at any viewport. The <em>

@@ -1,0 +1,21 @@
+/* ============================================
+   Portfolio — page-level values shared by its sections
+   --------------------------------------------
+   --portfolio-bar-h  the sticky filter bar's height from 1024 px (12 px of
+                      padding either side of a 44 px chip, plus two
+                      hairlines), so focused tiles can be kept clear of it.
+   The projects band ends the page: its bottom padding is the section
+   rhythm, or more where the floating dock needs it, so the last tile (the
+   invitation) is never under the dock.
+   ============================================ */
+
+.page {
+  --portfolio-bar-h: 4.5rem;
+}
+
+.work {
+  padding-bottom: max(
+    var(--ia-section-y),
+    calc(var(--ia-dock-clearance) + var(--ia-space-6) + env(safe-area-inset-bottom, 0px))
+  );
+}

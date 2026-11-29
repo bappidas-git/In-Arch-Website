@@ -8,17 +8,17 @@
    default title and description, title template, organization, site URL)
    read `studio` (src/data/siteConfig.js) and the client's document
    (`details of in-arch.pdf` §12). The entries of the pages that are still
-   the old Dulcey pages (industries, contact, notFound) are left exactly as
-   they were until each page's prompt replaces it (home: prompt 06, about:
-   prompt 08, expertise: prompt 09, interiors: prompt 10), and `pages.admin` is admin-bound
-   (prompt 15 only).
+   the old Dulcey pages (contact, notFound) are left exactly as they were
+   until each page's prompt replaces it (home: prompt 06, about: prompt 08,
+   expertise: prompt 09, interiors: prompt 10, portfolio: prompt 11), and
+   `pages.admin` is admin-bound (prompt 15 only). `/industries` has no entry:
+   it forwards to /portfolio before anything renders (prompt 11).
 
    Everything here is generated from the single sources of truth so the
    metadata can never drift from the visible site:
      - company / contact facts   → src/data/siteConfig.js
      - the seven services        → src/data/services.js
      - the FAQs (/expertise, /interior-design) → src/data/faqs.js
-     - the seven sectors served  → src/data/industriesData.js
      - the nav labels (used for breadcrumb names) → src/data/navigation.js
 
    Two layers consume this file:
@@ -38,7 +38,6 @@
    ============================================ */
 
 import { siteConfig, studio, studioUrl } from '../data/siteConfig';
-import { industries } from '../data/industriesData';
 import { services, serviceTitles } from '../data/services';
 import { faqs } from '../data/faqs';
 import { NAV_LINKS } from '../data/navigation';
@@ -57,8 +56,6 @@ const navLabel = (path) =>
 
 /** Comma-joined keyword string, brand-prefixed. */
 const keywords = (...terms) => [siteConfig.brandName, ...terms].join(', ');
-
-const industryNames = industries.map((industry) => industry.name);
 
 // ---------- IN-ARCH site-level values (prompt 04) ----------
 
@@ -199,15 +196,6 @@ export const seoConfig = {
       services: true,
       faq: faqs.map((faq) => faq.id),
     },
-    industries: {
-      path: '/industries',
-      breadcrumb: navLabel('/industries'),
-      title: `Who We Serve — ${siteConfig.brandName}`,
-      description:
-        'Our expertise, your industry — pharma and healthcare, hospitals, corporates, marketing and sales teams, business schools, startups, entrepreneurs, investors.',
-      keywords: keywords(...industryNames),
-      robots: 'index, follow',
-    },
     contact: {
       path: '/contact',
       breadcrumb: navLabel('/contact'),
@@ -245,13 +233,21 @@ export const seoConfig = {
       robots: 'index, follow',
       faq: ['q3', 'q4', 'q6', 'q7', 'q8'],
     },
+    // IN-ARCH Portfolio (prompt 11): the PDF §12 portfolio title through the
+    // site template, the prompt's description, §12 keywords the page
+    // supports, breadcrumb "Portfolio". The `?category=` filter is not part
+    // of the canonical: every filter state canonicalises to /portfolio.
     portfolio: {
       path: '/portfolio',
       breadcrumb: navLabel('/portfolio'),
       title: titled('Architecture & Interior Design Portfolio'),
       description:
-        'Selected interiors by In-Arch Architects & Interior Designer, Patna: living halls, kitchens and made-to-measure prayer units, photographed as completed.',
-      keywords: studioKeywords('Architecture firms in Patna', 'Interior designers in Patna'),
+        'Selected interior projects by In-Arch Architects & Interior Designer, Patna: living spaces, modular kitchens and made-to-measure details.',
+      keywords: studioKeywords(
+        'Architecture firms in Patna',
+        'Interior designers in Patna',
+        'Modular kitchen design in Patna',
+      ),
       robots: 'index, follow',
     },
     // One case study at /portfolio/:slug. Prompt 12 gives each project its

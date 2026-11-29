@@ -1,0 +1,71 @@
+/* ============================================
+   Portfolio / Invitation tile
+   ============================================ */
+
+/* Declared on the light surround, so the ring keeps the light focus colour
+   (terracotta-700 on ivory) inside the dark tile. */
+.ring {
+  --portfolio-ring: var(--ia-focus);
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 4 / 5;
+  padding: var(--ia-space-6);
+  background: var(--ia-bg);
+  color: var(--ia-fg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.label {
+  color: var(--ia-fg-2);
+}
+
+.foot {
+  display: grid;
+  gap: var(--ia-space-4);
+  justify-items: start;
+}
+
+.title {
+  text-wrap: balance;
+}
+
+.cta {
+  font-family: var(--ia-font-sans);
+  font-size: var(--ia-fs-body, 1rem);
+  font-weight: 600;
+}
+
+/* The whole tile is the button's hit area. */
+.cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+/* The ring goes round the tile, not the words. */
+.cta:focus-visible {
+  outline: none;
+}
+
+.cta:focus-visible::after {
+  outline: 2px solid var(--portfolio-ring);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .tile {
+    padding: var(--ia-space-8);
+  }
+}
+
+@media (min-width: 1280px) {
+  .tile {
+    padding: var(--ia-space-10);
+  }
+}

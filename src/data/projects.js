@@ -2,7 +2,10 @@
    projects — the portfolio, built only from the client's photographs
    --------------------------------------------
    Categories: `details of in-arch.pdf` §5, names and one-line descriptions
-   verbatim.
+   verbatim. Each id is its title in kebab case; it is also the portfolio
+   filter's URL value (`/portfolio?category=modular-kitchens`), so an id
+   never changes once published. A category appears as a filter chip only
+   while at least one project belongs to it.
 
    Projects: seven entries made from the 13 supplied photographs (all
    completed residential interiors). Owner decision D-07:
@@ -43,7 +46,7 @@ export const categories = [
   { id: 'modular-kitchens', title: 'Modular Kitchens', description: 'Kitchen planning and interior execution.' },
   { id: 'institutional-projects', title: 'Institutional Projects', description: 'Community halls and specialised spaces.' },
   {
-    id: 'landscape-outdoor',
+    id: 'landscape-outdoor-spaces',
     title: 'Landscape & Outdoor Spaces',
     description: 'Outdoor environments and landscaped spaces.',
   },
