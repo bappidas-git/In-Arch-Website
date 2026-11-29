@@ -1,0 +1,89 @@
+/* ============================================
+   Interior Design / Closing
+   Phones first (360–767), then 768, then 1024 and up.
+   The bottom padding never drops below the dock's clearance plus 24 px,
+   so the last link is never under the floating dock when the band's foot
+   reaches the bottom of the screen.
+   ============================================ */
+
+.closing {
+  padding-bottom: max(
+    var(--ia-section-y),
+    calc(var(--ia-dock-clearance) + var(--ia-space-6) + env(safe-area-inset-bottom, 0px))
+  );
+}
+
+.grid {
+  row-gap: 0;
+}
+
+.archCol {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The arch, drawn: a 1 px terracotta-300 outline with a fully rounded top
+   (the oversized radii resolve to half its width — a true semicircle). */
+.arch {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--ia-accent);
+  border-radius: 9999px 9999px 0 0;
+}
+
+.copy {
+  margin-top: var(--ia-space-10);
+}
+
+.title {
+  max-width: 12ch;
+}
+
+.text {
+  margin: var(--ia-space-6) 0 0;
+  max-width: 40ch;
+}
+
+.action {
+  margin-top: var(--ia-space-10);
+}
+
+.links {
+  margin-top: var(--ia-space-4);
+}
+
+/* ---------- Tablet (768–1023) ----------
+   The copy in columns 1–5, the arch beside it in 6–8, both on one row and
+   standing on the same line. */
+@media (min-width: 768px) {
+  .archCol,
+  .copy {
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .copy {
+    margin-top: 0;
+  }
+
+  .text {
+    margin-top: var(--ia-space-8);
+  }
+
+  .action {
+    margin-top: var(--ia-space-12);
+  }
+}
+
+/* ---------- Desktop (1024 and up): copy in 1–7, the arch in 9–12 ---------- */
+@media (min-width: 1024px) {
+  .arch {
+    width: 320px;
+  }
+
+  .title {
+    max-width: none;
+  }
+}

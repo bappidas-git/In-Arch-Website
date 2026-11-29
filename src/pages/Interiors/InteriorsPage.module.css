@@ -1,0 +1,16 @@
+/* ============================================
+   Interior Design — page-level values shared by its sections
+   --------------------------------------------
+   --interiors-sticky-top   where the room stories' sticky arch rests,
+                            120 px from the top of the viewport (the
+                            masthead scrolls away with the page, so this is
+                            only breathing room).
+   --interiors-sticky-room  the viewport height the sticky arch may use
+                            without reaching under the floating dock.
+   Sticky applies from 1024 px only; below that everything is plain flow.
+   ============================================ */
+
+.page {
+  --interiors-sticky-top: 120px;
+  --interiors-sticky-room: calc(100svh - var(--interiors-sticky-top) - var(--ia-dock-clearance));
+}

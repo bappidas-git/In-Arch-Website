@@ -1,0 +1,250 @@
+/* ============================================
+   Interior Design / 03 — How it runs
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.header {
+  margin-bottom: var(--ia-space-10);
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.title {
+  max-width: 18ch;
+}
+
+/* ---------- The row (phones and tablets) ----------
+   Full-bleed: it escapes the container so cards travel to the screen edge
+   while the first rests on the gutter. Native scrolling, mandatory snap,
+   x only; the block padding keeps the focus ring inside the scroll box.
+   The row takes focus itself (it is the keyboard's way in). */
+.row {
+  --step-card: 78vw;
+  --step-gap: var(--ia-space-4);
+
+  /* The steps' offsetParent, so their offsets ignore the scroll. */
+  position: relative;
+  margin: 0 calc(-1 * var(--ia-gutter));
+  padding: var(--ia-space-2) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--ia-gutter);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* The row is focusable: its ring sits inside, on the gutter edges. */
+.row:focus-visible {
+  outline-offset: -3px;
+}
+
+.steps {
+  display: flex;
+  gap: var(--step-gap);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--ia-gutter);
+  list-style: none;
+}
+
+/* The trailing spacer: room for the last card to rest on the gutter too,
+   so every step of the row is exactly one card. */
+.steps::after {
+  content: '';
+  flex: 0 0 calc(100vw - 2 * var(--ia-gutter) - var(--step-card) - var(--step-gap));
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--step-card);
+  min-width: 0;
+  padding: var(--ia-space-6);
+  border: 1px solid var(--ia-line);
+  scroll-snap-align: start;
+}
+
+/* terracotta-700 label on paper: 6.18:1. */
+.num {
+  color: var(--ia-accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  margin: var(--ia-space-3) 0 var(--ia-space-6);
+  background: var(--ia-line-strong);
+}
+
+.icon {
+  color: var(--ia-fg);
+}
+
+.stepTitle {
+  margin: var(--ia-space-4) 0 0;
+  color: var(--ia-fg);
+}
+
+.stepText {
+  margin: var(--ia-space-2) 0 0;
+  max-width: 40ch;
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Counter and buttons ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ia-space-4);
+  margin-top: var(--ia-space-6);
+}
+
+.counter {
+  margin: 0;
+  color: var(--ia-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--ia-space-3);
+}
+
+/* ---------- The two notes ---------- */
+.notes {
+  display: grid;
+  gap: var(--ia-space-4);
+  margin: var(--ia-space-12) 0 0;
+  padding: var(--ia-space-6) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--ia-line);
+}
+
+.note {
+  margin: 0;
+  max-width: 52ch;
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (min-width: 768px) {
+  .header {
+    margin-bottom: var(--ia-space-12);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .row {
+    --step-gap: var(--ia-space-6);
+  }
+
+  .step {
+    padding: var(--ia-space-8);
+  }
+
+  .controls {
+    margin-top: var(--ia-space-8);
+  }
+
+  .notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ia-grid-gap, var(--ia-space-6));
+    margin-top: var(--ia-space-16);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   Seven columns in one row. Each column's hairline runs on into the
+   column's trailing space, so the seven read as one continuous line. */
+@media (min-width: 1024px) {
+  .header {
+    margin-bottom: var(--ia-space-16);
+  }
+
+  .row {
+    --step-pad: var(--ia-space-4);
+
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    width: auto;
+    padding: 0;
+  }
+
+  .steps::after {
+    content: none;
+  }
+
+  .step {
+    padding: 0 var(--step-pad) 0 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .step:last-child {
+    padding-right: 0;
+  }
+
+  .rule {
+    margin-right: calc(-1 * var(--step-pad));
+    margin-bottom: var(--ia-space-5);
+  }
+
+  .step:last-child .rule {
+    margin-right: 0;
+  }
+
+  /* Titles step down to fit seven across (one word never splits). */
+  .stepTitle {
+    font-size: var(--ia-fs-body-lg);
+    line-height: 1.2;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .notes {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ia-space-8);
+    margin-top: var(--ia-space-16);
+  }
+
+  .notes > li:first-child {
+    grid-column: 1 / span 5;
+  }
+
+  .notes > li:last-child {
+    grid-column: 7 / span 6;
+  }
+}
+
+@media (min-width: 1280px) {
+  .row {
+    --step-pad: var(--ia-space-6);
+  }
+}
+
+@media (min-width: 1440px) {
+  .notes {
+    column-gap: var(--ia-space-10);
+  }
+}

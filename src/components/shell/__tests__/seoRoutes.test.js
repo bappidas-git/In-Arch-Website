@@ -9,11 +9,21 @@ const { pages } = seoConfig;
 
 describe('resolvePage', () => {
   test('pending routes resolve to the noindex pending entry', () => {
-    ['/interior-design', '/portfolio', '/portfolio/', '/portfolio/ivory-kitchen'].forEach((path) => {
+    ['/portfolio', '/portfolio/', '/portfolio/ivory-kitchen'].forEach((path) => {
       expect(resolvePage(path)).toBe(pages.pending);
     });
     expect(pages.pending.noindex).toBe(true);
     expect(pages.pending.robots).toMatch(/noindex/);
+  });
+
+  test('/interior-design resolves to its own indexable entry (prompt 10)', () => {
+    ['/interior-design', '/interior-design/'].forEach((path) => {
+      expect(resolvePage(path)).toBe(pages.interiors);
+    });
+    expect(pages.interiors.noindex).toBeFalsy();
+    expect(pages.interiors.robots).toBe('index, follow');
+    expect(pages.interiors.breadcrumb).toBe('Interior Design');
+    expect(pages.interiors.faq).toEqual(['q3', 'q4', 'q6', 'q7', 'q8']);
   });
 
   test('old pages, admin and unknown URLs are unchanged', () => {

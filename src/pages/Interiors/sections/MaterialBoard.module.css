@@ -1,0 +1,107 @@
+/* ============================================
+   Interior Design / 02 — Materials and detail
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.head {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.textCol {
+  margin-top: var(--ia-space-6);
+}
+
+.text {
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* ---------- The swatches ----------
+   Phones: two columns, the right-hand one 32 px lower. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--ia-space-4);
+  row-gap: var(--ia-space-10);
+  align-items: start;
+  margin: var(--ia-space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch:nth-child(even) {
+  margin-top: var(--ia-space-8);
+}
+
+.figure {
+  margin: 0;
+}
+
+/* terracotta-300 on forest: 7.74:1. */
+.caption {
+  display: block;
+  margin-top: var(--ia-space-3);
+  color: var(--ia-accent);
+}
+
+/* ---------- Tablet (768–1023): three across ---------- */
+@media (min-width: 768px) {
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .textCol {
+    margin-top: var(--ia-space-8);
+  }
+
+  .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--ia-grid-gap, var(--ia-space-6));
+    row-gap: var(--ia-space-12);
+    margin-top: var(--ia-space-16);
+  }
+
+  .swatch:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .swatch:nth-child(3n + 2) {
+    margin-top: var(--ia-space-12);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   Six across the grid, two columns each, alternating 0 / 48 px. */
+@media (min-width: 1024px) {
+  .head {
+    align-items: end;
+  }
+
+  .textCol {
+    margin-top: 0;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: var(--ia-space-8);
+    margin-top: var(--ia-space-20);
+  }
+
+  .swatch:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  .swatch:nth-child(even) {
+    margin-top: var(--ia-space-12);
+  }
+}
+
+@media (min-width: 1440px) {
+  .swatches {
+    column-gap: var(--ia-space-10);
+  }
+}

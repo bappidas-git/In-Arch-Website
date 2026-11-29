@@ -1,0 +1,163 @@
+/* ============================================
+   Interior Design / 01 — What we design
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.header {
+  margin-bottom: var(--ia-space-12);
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+/* ---------- The four groups ---------- */
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: grid;
+  align-content: start;
+  gap: var(--ia-space-3);
+  padding-block: var(--ia-space-8);
+  border-top: 1px solid var(--ia-line);
+}
+
+.group:first-child {
+  padding-top: var(--ia-space-6);
+}
+
+/* terracotta-500 on sand, display size only (≥ 26 px): 3.36:1. */
+.num {
+  color: var(--ia-accent-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--ia-fg);
+}
+
+.items {
+  display: grid;
+  gap: var(--ia-space-1);
+  margin: var(--ia-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ia-fg-2);
+}
+
+/* ---------- Renovation ---------- */
+.renovation {
+  position: relative;
+  margin-top: var(--ia-space-8);
+  padding-top: var(--ia-space-8);
+}
+
+.rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--ia-line-strong);
+}
+
+.renovationGrid {
+  row-gap: 0;
+}
+
+.renovationHead {
+  display: grid;
+  align-content: start;
+  gap: var(--ia-space-3);
+}
+
+.renovationText {
+  margin: var(--ia-space-2) 0 0;
+  max-width: 44ch;
+}
+
+.renovationItems {
+  margin-top: var(--ia-space-6);
+}
+
+/* ---------- Tablet (768–1023): two by two ---------- */
+@media (min-width: 768px) {
+  .header {
+    margin-bottom: var(--ia-space-16);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ia-grid-gap, var(--ia-space-6));
+    row-gap: var(--ia-space-12);
+  }
+
+  .group,
+  .group:first-child {
+    padding: var(--ia-space-6) 0 0;
+  }
+
+  .renovation {
+    margin-top: var(--ia-space-16);
+    padding-top: var(--ia-space-10);
+  }
+
+  .renovationItems {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   Two by two on the 12-column grid: the left blocks in columns 1–5, the
+   right in 7–12, each right block 64 px lower than its neighbour. The
+   renovation list runs in two columns beside its sentence. */
+@media (min-width: 1024px) {
+  .groups {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ia-space-8);
+    row-gap: var(--ia-space-16);
+  }
+
+  .group:nth-child(odd) {
+    grid-column: 1 / span 5;
+  }
+
+  .group:nth-child(even) {
+    grid-column: 7 / span 6;
+    margin-top: var(--ia-space-16);
+  }
+
+  .renovation {
+    margin-top: var(--ia-space-24);
+    padding-top: var(--ia-space-12);
+  }
+
+  /* Two columns that read down, then across. */
+  .renovationItems {
+    display: block;
+    columns: 2;
+    column-gap: var(--ia-space-8);
+  }
+
+  .renovationItems > li {
+    break-inside: avoid;
+    margin-bottom: var(--ia-space-1);
+  }
+}
+
+@media (min-width: 1440px) {
+  .groups {
+    column-gap: var(--ia-space-10);
+  }
+}

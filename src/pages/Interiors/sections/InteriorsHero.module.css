@@ -1,0 +1,158 @@
+/* ============================================
+   Interior Design / Hero
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.hero {
+  /* The copy starts 112 px from the top, clear of the 72 px masthead. */
+  padding-top: 112px;
+  padding-bottom: var(--ia-section-y-sm);
+}
+
+.grid {
+  row-gap: 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+.lede {
+  margin-top: var(--ia-space-6);
+}
+
+/* The button, then the link beneath it. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ia-space-2);
+  margin-top: var(--ia-space-8);
+}
+
+.visual {
+  margin-top: var(--ia-space-10);
+}
+
+.stage {
+  position: relative;
+}
+
+/* The small inset arch exists from 1024 px only (its image is lazy, so a
+   hidden inset is never requested). */
+.inset {
+  display: none;
+}
+
+/* ---------- Tablet (768–1023) ----------
+   Copy in columns 1–5, the arch in 5–8 on the same row, laid over the
+   shared column. The lede and the actions keep to columns 1–4 (4 of the
+   copy's 5 columns: 80 % less a fifth of a gap); the headline's two words
+   never reach column 5. The arch sits at the foot of the row, below the
+   headline. */
+@media (min-width: 768px) {
+  .hero {
+    padding-top: 144px; /* clear of the 88 px masthead */
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .copy,
+  .visual {
+    grid-row: 1;
+  }
+
+  .copy {
+    position: relative;
+    z-index: 0;
+  }
+
+  .lede,
+  .actions {
+    max-width: calc(80% - 0.2 * var(--ia-grid-gap, 24px));
+  }
+
+  .lede {
+    margin-top: var(--ia-space-8);
+  }
+
+  .visual {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   An 88svh band, the copy vertically centred in columns 1–6 and the arch
+   in 8–12. The arch is as tall as the band allows: never above 78svh, and
+   never so tall that the band (120 px top, 48 px bottom) must grow; on
+   most screens the five columns' width (× 1.25) is the limit. */
+@media (min-width: 1024px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 88svh;
+    padding-top: 120px;
+    padding-bottom: var(--ia-space-12);
+  }
+
+  .inner {
+    width: 100%;
+  }
+
+  .grid {
+    align-items: center;
+  }
+
+  .lede,
+  .actions {
+    max-width: none;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--ia-space-8);
+    row-gap: var(--ia-space-2);
+    margin-top: var(--ia-space-10);
+  }
+
+  .visual {
+    align-self: center;
+  }
+
+  .stage {
+    /* One grid column, measured inside the five-column visual. */
+    --hero-col: calc((100% - 4 * var(--ia-grid-gap, 32px)) / 5);
+  }
+
+  .arch {
+    width: min(100%, calc(min(78svh, 88svh - 168px) * 0.8));
+  }
+
+  /* The inset: two columns wide at most and never above 200 px; its right
+     edge one column inside the big arch, so it overlaps that arch's
+     lower-left corner by one column and stands over column 7 — clear of
+     the copy, which ends at column 6. A paper ring parts it from the
+     photograph beneath. */
+  .inset {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    right: calc(100% - var(--hero-col));
+    bottom: calc(-1 * var(--ia-space-6));
+    width: min(200px, calc(2 * var(--hero-col) + var(--ia-grid-gap, 32px)));
+  }
+
+  .inset > [data-m-media] {
+    padding: 6px;
+    border-radius: 9999px 9999px 0 0;
+    background: var(--ia-bg);
+  }
+}

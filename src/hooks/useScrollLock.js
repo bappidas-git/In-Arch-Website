@@ -21,11 +21,30 @@
    - locks are counted, so two overlays open at once (a lightbox over a
      sheet) lock once and release once, when the last one closes;
    - the offset is restored with behavior "instant", so the document's
-     `scroll-behavior: smooth` cannot animate the jump back.
+     `scroll-behavior: smooth` cannot animate the jump back;
+   - the restored offset is also handed to ScrollTrigger's own scroll
+     function (prompt 10). A native scrollTo is invisible to ScrollTrigger,
+     which still caches the 0 it read while the body was fixed; its next
+     refresh busts that cache with `++cacheID`, which lands back on the
+     cached value whenever exactly one scroll event has fired since — so it
+     "recorded" 0, scrolled to 0 to measure and never put the visitor back.
+     It happened on /expertise in production on every modal close. Setting
+     the position through ScrollTrigger updates the cache; the page is
+     already there, so nothing moves.
    ============================================ */
 
 import { useEffect } from 'react';
-import { scheduleRefresh } from '../animations/gsapSetup';
+import { ScrollTrigger, scheduleRefresh } from '../animations/gsapSetup';
+
+/** Tell ScrollTrigger where the page now is (see the header). */
+const syncScrollTrigger = (y) => {
+  try {
+    const scroll = ScrollTrigger && typeof ScrollTrigger.getScrollFunc === 'function' && ScrollTrigger.getScrollFunc(window);
+    if (typeof scroll === 'function') scroll(y);
+  } catch (e) {
+    // ScrollTrigger not available (tests, very old browsers): nothing to sync.
+  }
+};
 
 // Shared by every caller: one lock on the body however many overlays ask.
 let holders = 0;
@@ -69,6 +88,7 @@ const release = () => {
     } catch (e) {
       window.scrollTo(0, scrollY);
     }
+    syncScrollTrigger(window.scrollY);
   }
   scheduleRefresh();
 };
