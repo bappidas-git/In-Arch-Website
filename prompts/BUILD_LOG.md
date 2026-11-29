@@ -1658,3 +1658,237 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 5. **Prompt 19:** this page has two in-page primaries, the hero's "Plan your interior" and the closing's "Book an interior consultation". The dock steps down for both.
 6. **ScrollTrigger and native scrolls:** any other code that moves the page with a native `scrollTo` and then refreshes ScrollTrigger can hit the same cache edge (Deviation 5). The lock now syncs; prompt 16 may want `hashScroll.js` to do the same.
 7. No VoiceOver or NVDA in this session; the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-29 — Prompt 11: Portfolio listing and filtering (`/portfolio`)
+
+**Branch:** `claude/zealous-mccarthy-nlbu1t`, from `1073d89` (prompt 10 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`, built in the worktree `../inarch-baseline` and served on port 8081 for parity (removed afterwards). For the bundle comparison, the prompt-10 state was built in place (stash) and then restored.
+
+**Starting state, confirmed:**
+- Prompts 01–10 are done:
+  - `src/data/projects.js` (six categories, seven projects) and the `pr-*-cover-tall` / `-wide` keys;
+  - the `nothing-here` illustration;
+  - the kit (`ProjectTile`, `Chip`, `Illustration`);
+  - the shell, where "Portfolio" is the fifth navigation item and `/portfolio` rendered `PendingPage`;
+  - the lead modal.
+- Home, Studio, Expertise and Interior Design already link to `/portfolio` and `/portfolio/<slug>`.
+- Owner decisions read from `00_INDEX.md` §12. **D-17 confirms the forward of `/industries` to `/portfolio`**, so `src/pages/Industries/` was deleted as the prompt says. Applied here: D-07 (tiles show only number, category and title), D-21 (no dummy names), D-03 (no email).
+- **Data brought into line first:** the Landscape category's id was `landscape-outdoor`. Prompt 02's own rule is "category ids are kebab-case titles", and this prompt's QA names `?category=landscape-outdoor-spaces` as the empty category. The id is now `landscape-outdoor-spaces`. Nothing referenced the old id, and no admin-bound value is involved.
+- No new content gap was found: §13 already lists the missing architecture work, so `00_INDEX.md` is unchanged.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Page | `src/pages/Portfolio/PortfolioPage.jsx`, `PortfolioPage.module.css`, `index.js` |
+| Sections | `src/pages/Portfolio/sections/PortfolioHeader`, `FilterBar`, `ProjectGrid`, `InviteTile`, `EmptyState` (each `.jsx` + `.module.css`) |
+| Filter | `src/pages/Portfolio/usePortfolioFilter.js` |
+| Tests | `src/pages/Portfolio/__tests__/usePortfolioFilter.test.jsx` (12), `PortfolioPage.test.jsx` (12) |
+| Evidence | `prompts/evidence/prompt-11/portfolio-390.jpg`, `portfolio-768.jpg`, `portfolio-1440.jpg` (full pages, reduced motion) |
+
+**Changed**
+
+- `src/App.jsx`:
+  - `/portfolio` lazy-loads `./pages/Portfolio/PortfolioPage`; `ROUTE_PRELOADS` uses its `preload()` for `/portfolio` and `/industries`.
+  - `/industries` is `<ForwardToPortfolio />`: a `<Navigate replace>` to `/portfolio` that keeps the query and fragment (Deviation 2).
+  - `ScrollManager` gets the one guard (Deviation 3), using `Navigate` and `useNavigationType` from `react-router-dom`.
+  - The header comments are updated.
+- `src/components/shell/transition/TransitionProvider.jsx`: one guard in its location effect (Deviation 4).
+- `src/config/seo.js`: `pages.portfolio` (Deviation 1 for the title); `pages.industries` and the `industriesData` import removed; header comments.
+- `src/components/common/SEO/SEOHead.jsx`: `/industries` leaves `ROUTE_MAP`, and `/portfolio` leaves `PENDING_PATHS`. `/portfolio/<slug>` stays pending for prompt 12.
+- `src/components/ui/ProjectTile/ProjectTile.jsx` (`ratioMd`, `loading`) and `src/components/ui/Picture/Picture.jsx` (`loading`): Deviation 6.
+- `src/data/projects.js`: the category id (above) and a header note that ids are URL values.
+- `src/data/navigation.js`: the `/industries` comment. `src/data/__tests__/navigation.test.js`: a test title. `src/components/shell/__tests__/seoRoutes.test.js`: `/portfolio` is no longer pending; tests for its entry and for `/industries` having none.
+- `src/pages/Contact/ContactPage.module.css`: one comment reworded, so the cleanliness search finds no "Who We Serve" outside the admin. The CSS output is unchanged; comments are stripped.
+- `package.json`: `jest.moduleNameMapper` also maps `gsap/Flip` (Deviation 7).
+- `CHANGELOG.md`.
+
+**Deleted:** `src/pages/Industries/` (`IndustriesPage.jsx` + `.module.css`, `index.js`, and the `HeroSection`, `SectorsSection` and `CtaSection` pairs) and `src/data/industriesData.js`. Before deleting, a search found no importer other than `App.jsx` and `seo.js`.
+- `src/animations/` and `src/styles/layout.module.css` are now used only by the old Contact page (prompts 13 and 14).
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing.
+- `siteConfig.js`, `expertiseData.js` and `webhookSubmit.js` have no diff, and `pages.admin` is unchanged, so every admin-bound value is unchanged.
+
+### Decisions
+
+1. **All tiles are always rendered; the filter hides them.**
+   - `ProjectGrid` renders every project once, in data order, as a list item carrying `hidden`. The same elements can then be measured before and after a change (GSAP Flip needs that), and keyboard focus is never lost to an unmount.
+   - Each visible cell gets its place from its position among the **visible** tiles, as attributes: `data-phone` (tall · wide), `data-col` (left · right) and `data-slot` (a · b · c · d). `:nth-child` would count hidden tiles.
+   - The desktop pattern is explicit `grid-column` placement with sparse auto-placement:
+     - A `1 / span 7`;
+     - B `9 / span 4`, `margin-top: 96px`;
+     - C `1 / span 4`;
+     - D `6 / span 7`, `margin-top: 64px`;
+     - row gap 128 px.
+   - The tablet's lower right column uses `position: relative; top: 96px`, and the grid gets 96 px of bottom padding when the last tile is on the right.
+   - Offsets are margins or `top`, never transforms, because the re-flow animates transforms.
+2. **The two shapes balance on desktop.** A 7-column 3:2 frame and a 4-column 4:5 frame are almost the same height (505 and 519 px at 1440), which lets the pattern read as one staggered spread.
+   - **The invitation is always 4:5 and four columns wide**, at the slot's outer edge: columns 1–4 in A or C, 9–12 in B or D. In a 7-column slot at 4:5 it would be a 757 × 946 px forest block.
+   - On phones it is never inset, because only "the 3:2 tiles" are.
+3. **Each tile's crop follows its shape** at every breakpoint:
+   - the phone image is the phone shape's cover;
+   - the `art` sources are the desktop shape's cover from 1024 px and the tall cover from 768 px;
+   - the frame gets `ratio`, `ratioMd` and `ratioLg`;
+   - `sizes` is computed per tile: 7 columns ≈ 53vw (888 px at the cap), 4 columns ≈ 29vw (490 px), tablet 45vw, phones the column minus the inset.
+   - No image is drawn wider than its largest file: the graphite kitchen's 960 px wide cover is drawn at most 878 px wide, at 1920.
+4. **The filter is caught in two commits.**
+   - The URL changes first (`filterKey`). A layout effect measures the old layout with `Flip.getState`, which also brings a running re-flow to its end after recording where the tiles are in flight.
+   - The effect then sets the displayed state, and the next layout effect animates. Both commits happen before the browser paints.
+   - So a chip, "Show all work" and any URL change re-flow the same way, and ten rapid switches always start from where the tiles are.
+5. **The re-flow** (`ProjectGrid.jsx`, Flip registered in that module, so it ships only in the Portfolio route's chunks):
+   - `Flip.from(state, { scale: true, simple: true, absoluteOnLeave: true, duration: 0.6, ease: 'power3.inOut' })`. Tiles that stay slide, leaving tiles fade out in place (absolute), and entering tiles fade in.
+   - **A tile that stays but changes shape cross-fades instead of sliding.** Flip can only morph size through `scale`, which stretches photographs and text, or through `width` / `height`, which are layout properties. Such a tile is left out of the Flip targets. A clone of its old self is put into an inert, `aria-hidden` layer at its recorded place and fades out, while the tile itself fades in at its new place. On desktop and tablet no tile changes shape between today's filters; on phones some do, because shapes alternate.
+   - The grid's `min-height` is held at its old height until the re-flow ends (Decision 6), then released. After that `scheduleRefresh()` lets pending reveals measure their new places.
+   - Everything is created through `useGSAP`'s `contextSafe`, and one timeline holds the Flip, the cross-fades and the clean-up (`onComplete` and `onInterrupt`).
+   - `simple: true` skips Flip's matrix walk: the tiles are never rotated or skewed. It cut the worst setup frame at 4× CPU from 150 to about 100 ms.
+   - **Cells are memoised** (`GridCell`), so a change re-renders only the cells whose slot or visibility changes.
+6. **Scroll on a change.**
+   - At the top of the page nothing scrolls: the filter navigation keeps the offset (Deviation 3).
+   - On desktop, when the bar is stuck (the visitor is inside the grid) and the results' top is above it, the page **glides up** to put the results just under the bar. It uses a rAF loop with the re-flow's own easing and duration, never scrolls down, and stops at once for any wheel, touch, key or pointer input. Under reduced motion it is one instant scroll. Without this, a visitor at the bottom of "All" who picks "Modular Kitchens" was left looking at empty space and then the footer, as the page clamped.
+   - A rAF loop rather than a tween, so nothing is left to revert, and nothing scrolls, if the page unmounts mid-glide.
+7. **Reveals are wired only on tiles that are shown** (`reveal={visible}`, `rise={visible}`, and the invitation's `motion`). This was found when the invitation's button had `data-m="fade"` and a direct load of `?category=modular-kitchens` crashed into the ErrorBoundary at every width. The cause is in ScrollTrigger 3.15:
+   - creating an immediate trigger (`fade`, `rule`, `lines`) force-refreshes earlier triggers that have not initialised yet;
+   - a hidden tile's `once` shutter trigger has `end` 0, so it kills itself inside that loop;
+   - the loop then reads `.end` of a trigger that is gone, and throws.
+   - With hidden tiles unwired, no zero-size trigger exists at setup, or at the scope's rebuild when the viewport crosses 1024 px (checked: 30/30 across five filter states, resized across both breakpoints).
+   - A tile that appears later simply fades in with the re-flow.
+8. **The invitation tile.**
+   - An `h3` ("Your space, *next.*") and the kit `TextLink` as a real `<button>` ("Start a project"), whose `::after` is stretched over the tile, so the whole tile is the button while the heading stays a heading.
+   - Nothing between the button and the tile may carry a transform: a transformed ancestor becomes the containing block of the `::after` and shrinks the hit area. The reveal therefore rises the tile as one block. Measured: six points from corner to corner all hit the button, at 390, 768 and 1440, with and without motion.
+   - The focus ring is drawn on the `::after`, around the whole tile at 3 px, in the light surround's focus colour (terracotta-700 on ivory, 5.77:1). The dark tone's terracotta-300 would be 1.9:1 against the ivory surround.
+   - It carries `data-primary-cta`, so the dock steps down while it is in view (seen at 390 and 1440).
+9. **The filter bar.**
+   - The chips never unmount, so focus stays on the pressed chip. Pressing the pressed chip does nothing.
+   - The status region is a visually hidden `role="status"` paragraph: "Showing all 7 projects", "Showing 3 projects in Modular Kitchens", or "Nothing to show in this category yet.".
+   - On phones the row is a full-bleed sideways scroller with the gutter as padding and scroll padding, so at rest it sits inside the gutter. It has 8 px of block padding so focus rings are not clipped. The pressed chip is brought into view by setting `scrollLeft` (instant on arrival, smooth afterwards); `scrollIntoView` would also have moved the page.
+   - From 1024 px it is `position: sticky; top: 0` on `--ia-bg`, a direct child of the projects band, under a hairline. Its bottom hairline is always present, transparent until a sentinel says it is stuck, so nothing shifts.
+   - It is 72 px tall (`--portfolio-bar-h`). Focused tiles get `scroll-margin-top` of that plus 24 px from 1024 px, so keyboard focus never lands under it.
+10. **"Show all work"** unmounts with the empty state, so the page moves focus to the "All" chip after the change.
+11. **The header's count is the total** ("07 projects"), derived and zero-padded. The status region and the chips carry the filtered counts.
+12. **Headings and names.**
+    - The projects band has a visually hidden `h2`, "Projects", which names the region; the header is named by its `h1`.
+    - Tiles keep the kit's decorative photographs (`alt=""`), because the title names the link. The empty-state illustration's alt text is "Two blank clipboards".
+    - The empty list is `hidden` in the empty state, so no empty list is announced.
+13. **Ready and first screen.**
+    - `usePageReady()` is called with no argument: the first screen is type and controls.
+    - The first visible tile is `priority`, the second `loading="eager"`, and the rest are lazy; hidden tiles never load.
+    - Tiles already in view at mount get `data-m-now` (with small delays) in a layout effect that runs before the band's `useMotionScope`, so they open as the curtain lifts rather than under it.
+14. **Bundle.**
+    - Main JS is 601,519 B, against 602,906 B after prompt 10: `seo.js` no longer pulls in `industriesData`.
+    - The Portfolio chunk is 13,367 B JS (5,355 B gzip) plus 6,846 B CSS (2,004 B gzip). webpack splits GSAP Flip into its own chunk, 24,552 B (9,328 B gzip), which only this route loads.
+    - There are 26 JS files (25 before: the Industries chunk became the Portfolio chunk, plus Flip). No chunk contains `__lab`.
+
+### Deviations from the prompt
+
+1. **The SEO title goes through the site template:** "Architecture & Interior Design Portfolio | IN-ARCH". The prompt writes "… — IN-ARCH". Every IN-ARCH page uses `%s | IN-ARCH`, as prompts 08–10 did. The description is the prompt's, word for word.
+2. **`/industries` keeps its query and fragment** when it forwards: `<ForwardToPortfolio />` renders `<Navigate to={{ pathname: '/portfolio', search, hash }} replace />`, rather than the prompt's literal `<Navigate to="/portfolio" replace />`.
+   - `webhookSubmit.js` reads `utm_*` from the current URL when a lead is sent. A campaign link to `/industries?utm_source=…` would otherwise lose its UTM values on a lead sent from the page it lands on, which the old sector page's own CTA kept.
+   - `/industries?utm_source=test` therefore ends on `/portfolio?utm_source=test`. The pathname and canonical are `/portfolio`.
+3. **The `ScrollManager` guard also checks the navigation type:** `if (location.state && location.state.preserveScroll && navigationType !== 'POP') return undefined;`.
+   - A history entry keeps its `state`. Without the POP check, going back from a case study to `/portfolio?category=…` kept the case study's (clamped) offset instead of starting at the top, which the prompt forbids ("every other navigation … must still reset to the top").
+   - It is still the only change to `ScrollManager`.
+4. **`TransitionProvider` is changed** (it is not in the file list). Its location effect treats every new `location.key` with an unchanged path, other than a POP, as a new page: it moves focus to `<main>` and announces the title. That would have taken focus off the pressed chip on every filter change ("focus stays on the pressed chip").
+   - It now returns early when the path is unchanged and `location.state.preserveScroll` is set.
+   - Clicking the current page's link is unaffected (no state), and the curtain was never involved: the filter navigates through the router, not the provider.
+5. **Data:** the category id `landscape-outdoor` became `landscape-outdoor-spaces` (see Starting state).
+6. **Kit extensions (additive):**
+   - `ProjectTile` forwards `ratioMd` to `Frame`, for the 4:5 tablet ratio between the phone and desktop shapes, and `loading` to `Picture`.
+   - `Picture` takes `loading="eager"` (eager without `fetchpriority`), for "the first two tiles' images load eagerly (`priority` on the first only)".
+   - No existing call passes either.
+7. **`package.json` `jest.moduleNameMapper`** maps `gsap/Flip` to `gsap/dist/Flip.js`, as prompt 03 did for ScrollTrigger and SplitText (their entry files are ESM). The page test runs as a reduced-motion visitor: jsdom reports no 3D-transform support, which sends GSAP down `_renderNon3DTransforms`, and that throws when Flip calls `renderTransform(1)` without a cache. In Chromium the 3D path is used, and the re-flow is checked there.
+8. **Shape-changing tiles cross-fade instead of sliding,** the grid's height is held during the re-flow, and the page glides when the bar is stuck (Decisions 5 and 6). The prompt's "tiles that stay slide" cannot hold for a tile that changes between 4:5 and 3:2 without stretching it.
+9. **Layouts the prompt leaves open:**
+   - the header starts 136 px from the top at tablet width;
+   - the filter bar is sticky from 1024 px only, as the prompt's "Desktop" says (at 768 the three chips fit in one row);
+   - tablet row gap 64 px.
+10. **The cleanliness search is not empty.** `grep -ri "who we serve\|industriesData" src` still matches three admin-frozen files: `src/admin/pages/guidelineContent/SEOSetupGuide.jsx`, `DeveloperGuide.jsx` and `DeploymentGuide.jsx`. They are the Guidelines tab's documentation of the previous site (D-20: untouched). Outside `src/admin/` it returns nothing.
+11. **The QA passes were driven with Playwright** (as in prompts 01–10). The scripts stayed in the session scratchpad. Full-page screenshots are committed under `prompts/evidence/prompt-11/`.
+
+### Evidence
+
+- **`npm test -- --watchAll=false`:** 28 suites, **378 tests, all passing** (352 before: 12 filter hook, 12 page and pattern, 2 SEO route).
+- **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 14). `npm ci` from the lockfile succeeded.
+- **Development server** (StrictMode), at 390, 1440 and 1440 with reduced motion: load `/portfolio`, `?category=nonsense` and `/industries`, switch four times, then "Show all work". No React warning, console error or page error.
+- **Filter, every path (Playwright, 198/198)**, at 390 (touch), at 1440, and at 390 with reduced motion:
+  - **Direct loads** of All, `interior-design`, `modular-kitchens`, `landscape-outdoor-spaces` and `nonsense` give the right tiles in order, the right status sentence, exactly one chip pressed (none in the two empty states), the empty state exactly when expected, the title "Architecture & Interior Design Portfolio | IN-ARCH" and the canonical `…/portfolio`.
+  - **Clicking** each chip from 120 px down: the right tiles, sentence, pressed chip and URL; `history.length` unchanged; the scroll offset unchanged (±0 px); focus on the chip; the curtain never visible (sampled every frame for 900 ms).
+  - **Keyboard:** Tab plus Space, then Tab plus Enter, both filter, and focus stays on the chip.
+  - **Back and forward:** from a filtered list into a case study and back, the filter is restored and the page starts at the top (`scrollY` 0). Back again leaves the portfolio (no filter steps in history), and forward returns to the filtered list.
+  - **"Show all work"** clears the parameter, shows all eight cells and puts focus on "All".
+  - **Desktop:** the dock's "Portfolio" link while filtered and scrolled resets to the top and clears the filter.
+  - **The redirect:** `/industries`, `/industries/` and `/industries?utm_source=test` all end on `/portfolio` (the last with its query) with the portfolio title, and the back button returns to the page before (`/about`), not to `/industries`. An in-app push to `/industries` lands on `/portfolio`.
+- **Re-flow (Playwright, 66/66)**, at 390, 768 and 1440, with and without reduced motion:
+  - one switch shows motion (and none under reduced motion), and the final tile boxes equal those of a fresh load of the same filter, to the pixel;
+  - **ten switches 70 ms apart:** afterwards there is no inline style left on any tile, no hidden tile displayed, no tile below opacity 1, no grid `min-height`, no clone, and every box equals a fresh load. Focus is on the last chip pressed;
+  - the grid's height never went below its starting height during the burst (1,934 / 1,216 / 1,496 px). Under reduced motion it changes directly to the new height.
+- **Frames at 4× CPU** (CDP throttling, six switches per width, images decoded beforehand):
+  - 390 px (DPR 3): 306 frames, median and p95 17.0 ms.
+  - 1440 px: 305 frames, median and p95 17.0 ms.
+  - **Each switch has one long frame, 33–117 ms**, at the click, before anything moves: React's two commits and Flip measuring the old and new layouts. A CPU profile attributes it mainly to GSAP's measuring (`CSSPlugin`, `getBoundingClientRect`, Flip) and about a fifth to React. The 600 ms of motion itself holds 60 fps. See Open item 3.
+- **Layout (Playwright, 420/420)**, at 360 × 800, 390 × 844, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and 844 × 390, for All, Interior Design and Modular Kitchens:
+  - no horizontal scroll, and no element of `main` past the viewport (the chip scroller aside);
+  - every link and button at least 44 × 44; no text below 12 px;
+  - the invitation is always the last cell; no tile narrower than 280 px (narrowest: 291 px at 1024, and 300 px for a phone 3:2 tile at 360);
+  - ratios: desktop 3:2 / 4:5 / 4:5 / 3:2 repeating; tablet 4:5 with the right column exactly 96 px lower; phones alternating 4:5 and 3:2, with each 3:2 tile exactly 20 px narrower;
+  - no image drawn wider than its file's natural width.
+  - Looked at by eye in full-page captures at 390, 768 and 1440. The crops show none of prompt 02's excluded blemishes.
+  - One accepted residual remains: the ivory kitchen's 3:2 cover (`pr-ivory-cover-wide`) still holds the small carton prompt 02 accepted (its Decision 6; prompt 02, Open item 1). Prompt 02 asked later pages to prefer the 4:5 cover. Here the 3:2 cover appears only in a phone's 3:2 slot in "All" (sixth tile, about 330 px wide), where the alternating pattern requires a 3:2 crop. Every other slot the tile takes, at every width and filter, uses the 4:5 cover.
+- **Sticky bar and focus (Playwright, 99/99)**, at 1440, at 1024 and at 1920 with reduced motion:
+  - at rest it is not stuck and has no line beneath; scrolled, it is stuck at `top` 0 with the line beneath, on ivory, 72 px tall;
+  - from the bottom of "All", "Modular Kitchens" glides from 2,854 to 491 (1440) over about 32 frames, putting the results 32 px under the bar; under reduced motion it is one jump;
+  - Tab runs All → Interior Design → Modular Kitchens → 01 … 07 → "Start a project". No focused tile is under the bar or the dock, and every stop has a 2 px ring (the invitation's on the `::after`).
+- **Resize across breakpoints (30/30):** for all five filter states, with and without motion: resize 1440 → 900 → 390 → 1280 → 768 → 1440, switch three times and scroll through. No error and no ErrorBoundary, and every revealed element ends at opacity 1 with its cover off.
+- **`public-check`** (production build on PHP, 10 routes × 7 widths + reduced motion): **81/90 clean**, with **`/portfolio` 9/9** and **`/industries` 9/9**. The 9 failures are the pre-existing legacy `/contact` card-label contrast (prompt 01, Open item 7), the same as prompts 01–10. A separate run over `?category=modular-kitchens`, `?category=nonsense` and `?category=landscape-outdoor-spaces`: **27/27 clean**.
+- **Accessibility tree (50/50)**, at 390 and 1440, for All and the empty state:
+  - one `h1`, then the hidden `h2` and the tiles' `h3`s, with no skipped level; `header`, `main`, three `nav`s and `footer`;
+  - regions named "Selected work." and "Projects", a group named "Filter projects by category", toggle buttons "All 7" [pressed] …, and a `status`;
+  - every link named "01 Interior Design Living Hall with a Backlit Feature Wall" and so on;
+  - the empty state's image is "Two blank clipboards", and it has no empty list;
+  - under reduced motion every `data-m` element is at opacity 1 with no transform at load.
+- **Contrast**, computed on the rendered page: eyebrow, h1, lede and chips 14.81:1; count, chip counts and tile categories (ink-2) 8.15:1; tile numbers (terracotta-700, 12 px) 5.77:1; the h1 accent (terracotta-500, 96 px) 3.75:1, display only; on the forest tile, the label (mist) 8.93:1, the title 14.87:1, its accent (terracotta-300) 7.74:1 and the button text 14.87:1. No text sits on a photograph.
+- **Lead context (20/20):** at 390 and 1440, a press away from the words on the invitation tile opens the sheet with "Portfolio" as its context. The sent lead carries `source: "portfolio-invite"`, `context_label: "Portfolio"`, all 21 frozen keys, `utm_source` from the URL and `page_url` `…/portfolio?category=modular-kitchens`. Success shows, and Escape returns focus to the tile's button.
+- **`node scripts/qa/lead-flow.js`:** 37/37 at 390 and 37/37 at 1440, on the final build.
+- **Admin parity:**
+  - Calibration (baseline against itself): 34/34.
+  - **Baseline against this branch:** 34/34, 34/34, and one run of 33/34, whose miss was the dashboard's status breakdown rendered without data: the pre-existing dashboard race (prompt 03, Open item 1).
+  - One earlier run stopped when the leads page "never showed the seeded leads", the same race.
+- **Regression pass** (production build on PHP, Playwright; **130/130**):
+  - **Routes:** the nine routes at 390 and 1440 have one `h1`, `main` / `nav` / `footer`, no overflow and no ErrorBoundary, with the right robots. `/portfolio` is `index`; the case study and the 404 are `noindex`; `/industries` lands on `/portfolio`. `/expertise#e03` lands 32 px from the top.
+  - **The sheet** from the invitation tile, Home's "Start a conversation" and the dock's "Start a project", at both widths: focus inside and trapped after 12 Tabs; Escape closes it; focus returns to the opener; the scroll offset restored exactly.
+  - **Enquiries:**
+    - a real enquiry from the invitation tile (filtered to Interior Design) succeeds, stored as `portfolio-invite`;
+    - the same mobile through `/contact` gives `duplicate: true` and the "already received" notice.
+  - **Admin**, with 12 leads:
+    - `/admin` redirects to login; login works; the dashboard shows the new lead in Recent Enquiries, the count, and the unchanged admin-bound heading;
+    - the leads page: search (one row); Source (`portfolio-invite`: 6 rows), Interested In, Status and Date Range, then Clear All; sorting by Name both ways; pagination ("1–10 of 12", then "11–12 of 12");
+    - inline status (saved `contacted`); select all with "Delete Selected" and its cancelled confirm (all kept); CSV export (contains the lead) and import ("Imported 0 leads (12 duplicates skipped)"); row delete (Cancel keeps it, Delete removes it);
+    - the detail page shows name, mobile, email, interested-in, message, source and page URL (`/portfolio?category=interior-design`); a note and a status change are both saved (`consultation_booked`);
+    - the Guidelines gate and its four distinct tabs, and logout;
+    - no page errors.
+  - Finding a test artifact: Playwright's `locator.click()` scrolled the page by 372 px before clicking the invitation's button. A real mouse click at the same point restores the offset exactly (3201 → 3201, instrumented), so the pass uses mouse clicks.
+- Every test lead and the parity seeds were deleted: `build/api/data/leads.json` is `[]`, and `public/api/data/` was never created.
+
+### Open items
+
+1. **Prompt 12 (case study):**
+   - `/portfolio/:slug` still renders `PendingPage`, and `SEOHead` still resolves `/portfolio/` paths through `PENDING_PREFIXES`.
+   - A visitor who goes back from a case study lands on the filtered list at the top (verified). The tiles' index is the project's position in the data, the same number the case study eyebrow will show.
+2. **Prompt 17:**
+   - **At 844 × 390 a tile is about 573 px tall** (tablet layout, 4:5), so a focused tile cannot fit above the dock: its image or title is cut by the viewport or the dock. It is never entirely hidden, so WCAG 2.4.11 is met. This is the shared tile-in-landscape issue already logged for Home and Interior Design (prompt 10, Open item 2).
+   - Check the chip scroller and the sticky bar on real phones and tablets (momentum, `svh`, toolbars).
+3. **Prompt 16 (motion):**
+   - The click frame of a filter change costs 33–117 ms at 4× CPU (about 10–30 ms unthrottled): Flip has to read the old and new layouts in the same frame.
+   - Tiles that appear through a filter fade in but do not run their shutter (Decision 7).
+   - **Site-wide rule worth adopting:** never wire `useMotionScope` reveals on `display: none` elements, or any immediate trigger after them in the same scope (ScrollTrigger 3.15, Decision 7).
+4. **Prompt 18:**
+   - `public/sitemap.xml` still lists `https://www.dulceyleadservices.com/industries` (and the old domain); it should list `/portfolio` and the case studies instead.
+   - Validate that every `?category=` state canonicalises to `/portfolio` once the domain is known (it does at run time).
+   - `/portfolio`'s LCP was not measured; it is probably the first tile's photograph or the `h1`.
+   - `public/.htaccess` line 82 names `/industries` in a comment only.
+5. **Prompt 14:** the legacy `public/images/hero-industries-v2*` and `public/images/icons/` files; `scripts/generate-images.js` still describes the "Who We Serve" photograph.
+6. **Prompt 20:** the admin Guidelines documentation still describes the "Who We Serve" page and `industriesData.js` (frozen, D-20; Deviation 10).
+7. **An in-app link to `/industries`** (none exists any more) would go through the curtain to `/industries`, which then forwards. The provider sees the forward as a navigation it did not make and drops the curtain at once instead of lifting it. Link to `/portfolio` directly.
+8. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

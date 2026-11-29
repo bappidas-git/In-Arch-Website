@@ -32,15 +32,16 @@ const ROUTE_MAP = {
   '/expertise': pages.expertise,
   '/interior-design': pages.interiors,
   '/portfolio': pages.portfolio,
-  '/industries': pages.industries,
   '/contact': pages.contact,
 };
 
 // Routes that still render the interim PendingPage (prompt 04). They resolve
 // to `pages.pending` (noindex, no schemas) until their own prompt ships the
-// page and removes them from here: /portfolio (11), /portfolio/:slug (12).
-// /interior-design left the list with its page (prompt 10).
-const PENDING_PATHS = ['/portfolio'];
+// page and removes them from here: /portfolio/:slug (12).
+// /interior-design (prompt 10) and /portfolio (prompt 11) left the list with
+// their pages. /industries has no entry: it forwards to /portfolio (prompt
+// 11) before anything renders.
+const PENDING_PATHS = [];
 const PENDING_PREFIXES = ['/portfolio/'];
 
 /**

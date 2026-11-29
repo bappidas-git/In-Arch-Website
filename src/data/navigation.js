@@ -7,8 +7,8 @@
    - the footer's "Explore" group.
 
    `to` must match a <Route> in src/App.jsx (a unit test checks it).
-   `/industries` has left the navigation: it is still reachable by URL until
-   prompt 11 forwards it to /portfolio (owner decision D-17).
+   `/industries` has left the navigation: its route forwards to /portfolio
+   (prompt 11, owner decision D-17).
    ============================================ */
 
 export const NAV_LINKS = [

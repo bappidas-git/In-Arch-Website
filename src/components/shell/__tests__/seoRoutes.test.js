@@ -9,7 +9,7 @@ const { pages } = seoConfig;
 
 describe('resolvePage', () => {
   test('pending routes resolve to the noindex pending entry', () => {
-    ['/portfolio', '/portfolio/', '/portfolio/ivory-kitchen'].forEach((path) => {
+    ['/portfolio/ivory-kitchen', '/portfolio/ivory-kitchen/'].forEach((path) => {
       expect(resolvePage(path)).toBe(pages.pending);
     });
     expect(pages.pending.noindex).toBe(true);
@@ -26,10 +26,27 @@ describe('resolvePage', () => {
     expect(pages.interiors.faq).toEqual(['q3', 'q4', 'q6', 'q7', 'q8']);
   });
 
+  test('/portfolio resolves to its own indexable entry (prompt 11)', () => {
+    ['/portfolio', '/portfolio/'].forEach((path) => {
+      expect(resolvePage(path)).toBe(pages.portfolio);
+    });
+    expect(pages.portfolio.noindex).toBeFalsy();
+    expect(pages.portfolio.robots).toBe('index, follow');
+    expect(pages.portfolio.breadcrumb).toBe('Portfolio');
+    expect(pages.portfolio.title).toBe('Architecture & Interior Design Portfolio | IN-ARCH');
+    expect(pages.portfolio.description).toBe(
+      'Selected interior projects by In-Arch Architects & Interior Designer, Patna: living spaces, modular kitchens and made-to-measure details.'
+    );
+  });
+
+  test('/industries has no entry of its own: it forwards to /portfolio (prompt 11)', () => {
+    expect(pages.industries).toBeUndefined();
+    expect(resolvePage('/industries')).toBe(pages.notFound);
+  });
+
   test('old pages, admin and unknown URLs are unchanged', () => {
     expect(resolvePage('/')).toBe(pages.home);
     expect(resolvePage('/about')).toBe(pages.about);
-    expect(resolvePage('/industries')).toBe(pages.industries);
     expect(resolvePage('/admin/dashboard')).toBe(pages.admin);
     expect(resolvePage('/nonsense')).toBe(pages.notFound);
   });

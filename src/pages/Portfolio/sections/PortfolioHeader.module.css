@@ -1,0 +1,60 @@
+/* ============================================
+   Portfolio / Header
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.header {
+  /* Clear of the 72 px masthead on phones (104 px from 1024); the compact
+     rhythm below. */
+  padding-top: 112px;
+  padding-bottom: var(--ia-section-y-sm);
+}
+
+.inner {
+  display: grid;
+  gap: var(--ia-space-5);
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-5);
+}
+
+.lede {
+  margin-top: var(--ia-space-4);
+}
+
+.count {
+  margin: 0;
+  color: var(--ia-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding-top: 136px;
+  }
+}
+
+/* Desktop: the count right-aligned, on the lede's last line. */
+@media (min-width: 1024px) {
+  .header {
+    padding-top: 160px;
+  }
+
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--ia-space-8);
+  }
+
+  .lede {
+    margin-top: var(--ia-space-6);
+    margin-bottom: 0;
+  }
+
+  .count {
+    justify-self: end;
+    /* Sits on the lede's baseline, not under its descenders. */
+    padding-bottom: 0.35em;
+  }
+}

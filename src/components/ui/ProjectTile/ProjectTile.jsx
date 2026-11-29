@@ -28,7 +28,10 @@
      ratio="4/5" ratioLg="3/2" image={cover.tall}
      art={[{ media: '(min-width: 1024px)', image: cover.wide }]}
    `rise` marks the caption (meta row and title row) data-m="rise", so it
-   rises under the shutter inside a useMotionScope section.
+   rises under the shutter inside a useMotionScope section. `ratioMd` is
+   the Frame's ratio from 768 px (between `ratio` and `ratioLg`), and
+   `loading="eager"` is passed to Picture for a first-screen tile that is
+   not the priority one.
    ============================================ */
 
 import React, { forwardRef } from 'react';
@@ -46,6 +49,7 @@ const ProjectTile = forwardRef(function ProjectTile(
     href,
     image,
     ratio = '4/5',
+    ratioMd,
     ratioLg,
     art,
     index,
@@ -54,6 +58,7 @@ const ProjectTile = forwardRef(function ProjectTile(
     sizes,
     alt = '',
     priority = false,
+    loading,
     reveal = false,
     rise = false,
     headingLevel = 'h3',
@@ -71,8 +76,8 @@ const ProjectTile = forwardRef(function ProjectTile(
 
   return (
     <Tag ref={ref} className={cx(styles.tile, className)} data-ia-swap="" {...target} {...rest}>
-      <Frame ratio={ratio} ratioLg={ratioLg} reveal={reveal} className={styles.frame}>
-        <Picture image={image} art={art} sizes={sizes} alt={alt} priority={priority} />
+      <Frame ratio={ratio} ratioMd={ratioMd} ratioLg={ratioLg} reveal={reveal} className={styles.frame}>
+        <Picture image={image} art={art} sizes={sizes} alt={alt} priority={priority} loading={loading} />
       </Frame>
       {(hasIndex || category) && (
         <span className={cx('ia-t-label', styles.meta)} {...riseAttr}>

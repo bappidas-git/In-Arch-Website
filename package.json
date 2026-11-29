@@ -55,7 +55,7 @@
     "moduleNameMapper": {
       "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
       "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
-      "^gsap/(ScrollTrigger|SplitText)$": "<rootDir>/node_modules/gsap/dist/$1.js"
+      "^gsap/(ScrollTrigger|SplitText|Flip)$": "<rootDir>/node_modules/gsap/dist/$1.js"
     }
   },
   "browserslist": {

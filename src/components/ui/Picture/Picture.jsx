@@ -24,6 +24,8 @@
    | art      | [{ media, image, sizes? }] — art-directed crops, emitted as  |
    |          | extra <source media> sets (with their own width / height)    |
    |          | ahead of the default ones; the first match wins              |
+   | loading  | 'eager' loads a non-priority image at once (no fetchpriority)|
+   |          | — e.g. the second tile of a first screen; default: lazy      |
 
    The manifest's blurred placeholder is the <picture>'s background. The
    image fades in over 400 ms once decoded; an image that is already
@@ -55,7 +57,7 @@ export const fallbackSrc = (entry) => {
 };
 
 const Picture = forwardRef(function Picture(
-  { image: key, sizes, priority = false, alt, art, className, imgClassName, style, onLoad, onError, ...rest },
+  { image: key, sizes, priority = false, loading, alt, art, className, imgClassName, style, onLoad, onError, ...rest },
   ref
 ) {
   const entry = imageEntry(key);
@@ -126,7 +128,7 @@ const Picture = forwardRef(function Picture(
         width={entry.width}
         height={entry.height}
         alt={alt !== undefined ? alt : entry.alt}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={priority || loading === 'eager' ? 'eager' : 'lazy'}
         decoding={priority ? undefined : 'async'}
         fetchpriority={priority ? 'high' : undefined}
         onLoad={handleLoad}

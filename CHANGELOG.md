@@ -283,6 +283,34 @@ The interim page at `/interior-design` is replaced by the **Interior Design** pa
 
 - **Closing the lead form or the index menu on `/expertise` no longer sends the visitor to the top of the page** (broken since prompt 09). `useScrollLock` now hands the restored offset to ScrollTrigger too. Before this, a ScrollTrigger refresh could keep the stale 0 it had cached while the page was locked.
 
+### Prompt 11 — Portfolio (`/portfolio`) (2026-11-29)
+
+The interim page at `/portfolio` is replaced by the **Portfolio** listing: the studio's seven photographed interiors in one editorial grid, filtered by category. It opens with words and a control (the grid is the picture) and ends inside the grid, with an invitation tile. `/industries`, the old "Who We Serve" page, now forwards here (owner decision D-17), and its page and data are gone. **Every admin screen is unchanged** (`scripts/qa/parity.js --suite admin`: 34/34 identical to `cc2fc52`).
+
+#### Added
+
+- **The page** in `src/pages/Portfolio/`, one `ia` root and two light bands:
+  - **Header:** "Portfolio", "Selected *work.*", the lede and "07 projects" (counted from the data, right-aligned from 1024 px).
+  - **Filter bar:** "All 7", "Interior Design 4", "Modular Kitchens 3". Only categories that hold a project get a chip; the four empty ones appear by themselves when they gain one. The chips are toggle buttons in a named group, and a status region announces the result. On phones the row scrolls sideways; from 1024 px it is sticky under a hairline.
+  - **Grid:** phones alternate 4:5 and 3:2 tiles (the 3:2 ones inset 20 px); tablets have two columns, the right one 96 px lower; desktop repeats an A · B · C · D pattern on twelve columns. Each tile shows only its number, category and title, and links to `/portfolio/<slug>`.
+  - **Filtering re-flow** (GSAP Flip, loaded only by this page): tiles that stay slide, tiles that leave fade out, tiles that enter fade in, and a tile that changes shape cross-fades. 600 ms, transform and opacity only, with the grid's height held. Under reduced motion the grid simply re-renders.
+  - **Invitation tile:** a forest 4:5 tile, "Your space, *next.*", and "Start a project" (`portfolio-invite`, context "Portfolio"). It is always the last cell, and the whole tile is the button.
+  - **Empty state** for an empty or unknown category: an illustration, "Nothing to show in this category yet." and "Show all work".
+- **`usePortfolioFilter`:** the filter lives in `?category=<id>`. A change replaces the history entry, keeps the scroll position and other parameters (UTM values), and never drops the page curtain. A direct link applies the filter.
+- **Kit:** `ProjectTile` takes `ratioMd` and `loading`; `Picture` takes `loading="eager"` (the second tile of the first screen).
+- **Tests:** the filter hook, the page, the grid pattern and the route resolution (378 in all).
+
+#### Changed
+
+- `src/App.jsx`: `/portfolio` lazy-loads the page. `/industries` forwards to `/portfolio` with `replace`, keeping its query (so UTM values reach a lead). `ScrollManager` keeps the scroll position for the filter's own navigation only; back / forward still starts at the top.
+- `TransitionProvider`: a same-page filter change is not treated as a new page, so focus stays on the chip.
+- `src/config/seo.js` and `SEOHead.jsx`: `/portfolio` is indexable: "Architecture & Interior Design Portfolio | IN-ARCH" with the given description. Every filter state has the canonical `/portfolio`. The `/industries` entry is removed.
+- `src/data/projects.js`: the Landscape category's id is now `landscape-outdoor-spaces`, its title in kebab case like the others. It is also its URL value.
+
+#### Removed
+
+- `src/pages/Industries/` and `src/data/industriesData.js` (the old sector page and its data).
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

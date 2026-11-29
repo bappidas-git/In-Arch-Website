@@ -318,6 +318,10 @@ const TransitionProvider = ({ preload, children }) => {
     if (api._isOwn(location.pathname)) return;
     // A fragment jump inside the page (#target) is not a new page.
     if (navigationType === 'POP' && previous === normalise(location.pathname)) return;
+    // Nor is a change to the page's own state in the URL (the portfolio
+    // filter: same path, `state.preserveScroll`) — focus stays on the
+    // control that made it, and the page announces its own result.
+    if (previous === normalise(location.pathname) && location.state && location.state.preserveScroll) return;
     // Anything else overtakes a transition in progress (back / forward).
     if (api._phase() !== 'idle') api._abort();
     if (navigationType === 'POP' && !prefersReducedMotion()) api._fadeIn();
