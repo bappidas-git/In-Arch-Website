@@ -33,6 +33,14 @@
    Image keys refer to src/data/imageManifest.json; `cover.tall` (4:5) and
    `cover.wide` (3:2) are the listing and case-study covers, `images` the
    gallery (cover photograph first).
+
+   `swatches` (optional, prompt 12): the square texture swatches
+   (`sw-*`) cut from this project's OWN photographs, shown as the case
+   study's "Details" with the material board's captions
+   (src/data/interiors.js `materials`). A swatch belongs to the project its
+   source photograph belongs to — `sw-fluted` is cut from ph14, the arched-
+   niche living room, not from the walnut hall (scripts/image-specs.js).
+   Projects without one have no Details section.
    ============================================ */
 
 export const categories = [
@@ -72,6 +80,7 @@ export const projects = [
       'A long living hall arranged around one feature wall: a backlit veined stone-look panel set into fluted timber-tone boarding above a floating console. Open shelving with concealed light strips stands beside it, under tray ceilings outlined in light.',
     images: ['g-ph08', 'g-ph07'],
     cover: { tall: 'pr-walnut-cover-tall', wide: 'pr-walnut-cover-wide' },
+    swatches: ['sw-stone'],
     ...unconfirmed,
   },
   {
@@ -85,6 +94,7 @@ export const projects = [
       'Two arched niches lined in green fluted panels, each with its own wall lamp, frame a buttoned sofa beneath a cove-lit ceiling. An arched open-shelf partition separates the room from the space beyond, where a buttoned bench forms a seating nook.',
     images: ['g-ph14', 'g-ph01', 'g-ph11'],
     cover: { tall: 'pr-arches-cover-tall', wide: 'pr-arches-cover-wide' },
+    swatches: ['sw-fluted', 'sw-tufting'],
     ...unconfirmed,
   },
   {
@@ -98,6 +108,7 @@ export const projects = [
       'Framed mouldings run across the walls beneath a tray ceiling outlined in light. At one end, a backlit wave-textured wall sits between fluted panels above a floating console.',
     images: ['g-ph06', 'g-ph05'],
     cover: { tall: 'pr-panelled-cover-tall', wide: 'pr-panelled-cover-wide' },
+    swatches: ['sw-moulding'],
     ...unconfirmed,
   },
   {
@@ -137,6 +148,7 @@ export const projects = [
       'Ivory high-gloss units meet a dark stone-look worktop and a grey veined splashback lit from above. Wicker baskets fill an open base unit, and two glazed doors break the row of wall units.',
     images: ['g-ph04'],
     cover: { tall: 'pr-ivory-cover-tall', wide: 'pr-ivory-cover-wide' },
+    swatches: ['sw-gloss'],
     ...unconfirmed,
   },
   {
@@ -150,6 +162,7 @@ export const projects = [
       'Two prayer units with lattice-cut doors that open onto backlit panels. One sets the panel between lit timber-tone shelves above a stone-look ledge and closed storage; the other stands against a mint wall.',
     images: ['g-ph09', 'g-ph12a', 'g-ph12b'],
     cover: { tall: 'pr-pooja-cover-tall', wide: 'pr-pooja-cover-wide' },
+    swatches: ['sw-lattice'],
     ...unconfirmed,
   },
 ];

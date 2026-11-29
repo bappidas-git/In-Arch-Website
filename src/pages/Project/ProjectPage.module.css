@@ -1,0 +1,12 @@
+/* ============================================
+   Case study — page-level values shared by its sections
+   --------------------------------------------
+   --project-sticky-top   where the facts rail rests from 1024 px, 120 px
+                          from the top of the viewport (the masthead
+                          scrolls away with the page, so this is only
+                          breathing room).
+   ============================================ */
+
+.page {
+  --project-sticky-top: 120px;
+}

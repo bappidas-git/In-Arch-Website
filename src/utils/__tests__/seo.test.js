@@ -87,3 +87,71 @@ describe('injectPageSchemas', () => {
     PUBLIC_SCHEMA_IDS.forEach((id) => expect(document.getElementById(id)).toBeNull());
   });
 });
+
+/* ============================================
+   SEO (prompt 12): the seven case studies and schema-project
+   ============================================ */
+
+describe('case studies', () => {
+  const { projects } = require('../../data/projects');
+  const { trimDescription, projectImageUrl, DESCRIPTION_MAX } = require('../../config/seo');
+  const { generateProjectSchema, breadcrumbItemsFor } = require('../seo');
+
+  test('each project has its own entry: title, trimmed description, path, image, breadcrumb', () => {
+    projects.forEach((project) => {
+      const page = resolvePage(`/portfolio/${project.slug}`);
+      expect(page).toBe(pages.projects[project.slug]);
+      expect(page.title).toBe(`${project.title} — Interior project by IN-ARCH, Patna`);
+      expect(page.path).toBe(`/portfolio/${project.slug}`);
+      expect(page.robots).toBe('index, follow');
+      expect(page.noindex).toBeFalsy();
+      expect(page.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      // Every word of the description comes from the summary, in order.
+      expect(project.summary.startsWith(page.description.replace(/…$/, ''))).toBe(true);
+      expect(page.image).toMatch(new RegExp(`^https?://[^/]+/images/inarch/${project.cover.wide}-\\d+\\.jpg$`));
+      expect(page.image).toMatch(project.cover.wide === 'pr-graphite-cover-wide' ? /-960\.jpg$/ : /-1080\.jpg$/);
+      const crumbs = breadcrumbItemsFor(page);
+      expect(crumbs.map((c) => c.name)).toEqual(['Home', 'Portfolio', project.title]);
+      expect(crumbs[1].url).toMatch(/\/portfolio$/);
+      expect(crumbs[2].url).toMatch(new RegExp(`/portfolio/${project.slug}$`));
+    });
+  });
+
+  test('trimDescription keeps whole sentences that fill most of the room, else cuts at a word', () => {
+    expect(trimDescription('Short.')).toBe('Short.');
+    const long = `${'word '.repeat(40).trim()}.`;
+    const cut = trimDescription(long);
+    expect(cut.length).toBeLessThanOrEqual(155);
+    expect(cut.endsWith('word…')).toBe(true);
+    const twoSentences = `${'a'.repeat(120)}. ${'b'.repeat(60)}.`;
+    expect(trimDescription(twoSentences)).toBe(`${'a'.repeat(120)}.`);
+    expect(trimDescription('One two, three four.', 12)).toBe('One two…');
+  });
+
+  test('generateProjectSchema: a CreativeWork with name, description, image and the studio as creator', () => {
+    const project = projects[0];
+    const out = generateProjectSchema(project);
+    expect(out['@type']).toBe('CreativeWork');
+    expect(out.name).toBe(project.title);
+    expect(out.description).toBe(project.summary);
+    expect(out.image).toBe(projectImageUrl(project));
+    expect(out.creator).toEqual({ '@type': 'Organization', name: seoConfig.organization.name, url: seoConfig.organization.url });
+    ['dateCreated', 'locationCreated', 'contentLocation', 'author'].forEach((k) => expect(out[k]).toBeUndefined());
+  });
+
+  test('schema-project is injected on a case study and removed elsewhere', () => {
+    const page = pages.projects['prayer-units'];
+    injectPageSchemas(page);
+    injectPageSchemas(page);
+    expect(document.querySelectorAll('#schema-project')).toHaveLength(1);
+    expect(schema('schema-project').name).toBe('Made-to-Measure Prayer Units');
+    expect(schema('schema-breadcrumb').itemListElement).toHaveLength(3);
+    injectPageSchemas(pages.portfolio);
+    expect(document.getElementById('schema-project')).toBeNull();
+    expect(schema('schema-breadcrumb').itemListElement).toHaveLength(2);
+    injectPageSchemas(page);
+    expect(PUBLIC_SCHEMA_IDS).toContain('schema-project');
+    removePublicSchemas();
+    expect(document.getElementById('schema-project')).toBeNull();
+  });
+});

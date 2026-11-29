@@ -10,16 +10,18 @@
    blocks in that file:
 
      schema-organization · schema-website · schema-webpage
-     schema-breadcrumb   · schema-services · schema-faq
+     schema-breadcrumb   · schema-services · schema-faq · schema-project
 
    (`schema-faq` has no static copy: it exists only on routes whose page
-   shows the questions it lists — /expertise, prompt 09.)
+   shows the questions it lists — /expertise, prompt 09. `schema-project`
+   has none either: it exists only on a case study, /portfolio/<slug>,
+   prompt 12.)
 
    Generators are pure (config in → plain object out) so they can be unit
    tested without a DOM.
    ============================================ */
 
-import { seoConfig } from '../config/seo';
+import { seoConfig, projectImageUrl } from '../config/seo';
 import { faqsById } from '../data/faqs';
 
 // The public schema ids this module owns — used to clear them on /admin.
@@ -30,6 +32,7 @@ export const PUBLIC_SCHEMA_IDS = [
   'schema-breadcrumb',
   'schema-services',
   'schema-faq',
+  'schema-project',
 ];
 
 // =========================================
@@ -292,15 +295,22 @@ export function generateBreadcrumbSchema(items = []) {
 }
 
 /**
- * Build the crumb trail for a page: Home on `/`, Home → page elsewhere.
+ * Build the crumb trail for a page: Home on `/`, Home → page elsewhere, and
+ * Home → each of `page.parents` → page when the page sits below another
+ * (a case study: Home → Portfolio → {title}).
  * @param {Object} page - A seoConfig.pages entry
+ * @param {Array<{name: string, path: string}>} [page.parents] - Crumbs between Home and the page
  * @returns {Array<{name: string, url: string}>} Breadcrumb items
  */
 export function breadcrumbItemsFor(page = {}) {
   const home = { name: 'Home', url: `${seoConfig.siteUrl}/` };
   if (!page.path || page.path === '/') return [home];
+  const parents = (Array.isArray(page.parents) ? page.parents : [])
+    .filter((crumb) => crumb && crumb.name && crumb.path && crumb.path !== '/')
+    .map((crumb) => ({ name: crumb.name, url: `${seoConfig.siteUrl}${crumb.path}` }));
   return [
     home,
+    ...parents,
     {
       name: page.breadcrumb || page.title,
       url: `${seoConfig.siteUrl}${page.path}`,
@@ -362,6 +372,30 @@ export function generateFaqSchema(items = []) {
   };
 }
 
+/**
+ * Generate the CreativeWork for one case study, from what its page shows:
+ * the project's title, its summary, its cover photograph (absolute) and
+ * the studio as creator. Nothing else (no date, place, client or area)
+ * is claimed.
+ * @param {Object} project - An entry of src/data/projects.js
+ * @returns {Object} JSON-LD CreativeWork schema
+ */
+export function generateProjectSchema(project) {
+  const org = seoConfig.organization;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    description: project.summary,
+    image: projectImageUrl(project),
+    creator: {
+      '@type': 'Organization',
+      name: org.name,
+      url: org.url,
+    },
+  };
+}
+
 // =========================================
 // Route-level orchestration
 // =========================================
@@ -399,6 +433,13 @@ export function injectPageSchemas(page = {}) {
     injectSchema('schema-faq', generateFaqSchema(faqItems));
   } else {
     removeSchema('schema-faq');
+  }
+
+  // `project` is the case study's project (src/data/projects.js).
+  if (page.project) {
+    injectSchema('schema-project', generateProjectSchema(page.project));
+  } else {
+    removeSchema('schema-project');
   }
 }
 
