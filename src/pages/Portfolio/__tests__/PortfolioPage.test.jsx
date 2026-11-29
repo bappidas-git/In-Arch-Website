@@ -2,6 +2,8 @@
    Portfolio (prompt 11): the page at /portfolio, its filter and grid
    ============================================ */
 
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -10,7 +12,8 @@ import PortfolioPage from '../PortfolioPage';
 import { FILTER_GROUP_LABEL } from '../sections/FilterBar';
 import { INVITE_CONTEXT, INVITE_SOURCE } from '../sections/InviteTile';
 import { projectCount } from '../sections/PortfolioHeader';
-import { deskShape, deskSlot, phoneShape, shapeAt, tileLayout } from '../sections/ProjectGrid';
+import { deskShape, deskSlot, phoneShape, shapeAt, tileLayout, tileSizes } from '../sections/ProjectGrid';
+import { image as manifestImage, srcSet } from '../../../data/images';
 
 const mockOpen = jest.fn();
 jest.mock('../../../context/ModalContext', () => ({
@@ -207,5 +210,25 @@ describe('the grid pattern', () => {
     const b = tileLayout(project, 1);
     expect(b).toMatchObject({ image: project.cover.wide, ratio: '3/2', ratioLg: '4/5' });
     expect(b.art.map((x) => x.image)).toEqual([project.cover.tall, project.cover.tall]);
+  });
+});
+
+describe('the first tile preload in public/index.html', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../../../public/index.html'), 'utf8');
+  const block = html.slice(html.indexOf('LCP image preload — /portfolio'));
+  const script = block.slice(0, block.indexOf('</script>'));
+
+  test('uses the first tile\'s sizes, so it fetches what the tile will pick', () => {
+    expect(script).toContain(`"${tileSizes(0)}"`);
+  });
+
+  test('carries the first project\'s two cover crops, as in the manifest', () => {
+    const first = projects[0];
+    expect(script).toContain(`"${srcSet(manifestImage(first.cover.tall), 'avif')}"`);
+    expect(script).toContain(`"${srcSet(manifestImage(first.cover.wide), 'avif')}"`);
+    // phones and tablets 4:5, desktop 3:2 — the first tile's shapes
+    expect(phoneShape(0)).toBe('tall');
+    expect(shapeAt(0, 'tablet')).toBe('tall');
+    expect(deskShape(0)).toBe('wide');
   });
 });

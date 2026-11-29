@@ -298,7 +298,7 @@ The interim page at `/portfolio` is replaced by the **Portfolio** listing: the s
   - **Empty state** for an empty or unknown category: an illustration, "Nothing to show in this category yet." and "Show all work".
 - **`usePortfolioFilter`:** the filter lives in `?category=<id>`. A change replaces the history entry, keeps the scroll position and other parameters (UTM values), and never drops the page curtain. A direct link applies the filter.
 - **Kit:** `ProjectTile` takes `ratioMd` and `loading`; `Picture` takes `loading="eager"` (the second tile of the first screen).
-- **Tests:** the filter hook, the page, the grid pattern and the route resolution (378 in all).
+- **Tests:** the filter hook, the page, the grid pattern, the preload and the route resolution (380 in all).
 
 #### Changed
 
@@ -306,6 +306,7 @@ The interim page at `/portfolio` is replaced by the **Portfolio** listing: the s
 - `TransitionProvider`: a same-page filter change is not treated as a new page, so focus stays on the chip.
 - `src/config/seo.js` and `SEOHead.jsx`: `/portfolio` is indexable: "Architecture & Interior Design Portfolio | IN-ARCH" with the given description. Every filter state has the canonical `/portfolio`. The `/industries` entry is removed.
 - `src/data/projects.js`: the Landscape category's id is now `landscape-outdoor-spaces`, its title in kebab case like the others. It is also its URL value.
+- `public/index.html`: a route-guarded preload of the first tile's photograph and the italic face, for `/portfolio` (and `/industries`) without a filter. The photograph is the LCP element: median 2.05 s at 390 px on Fast 4G with 4× CPU, down from 2.48 s.
 
 #### Removed
 

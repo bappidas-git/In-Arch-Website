@@ -1704,6 +1704,7 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 - `src/data/navigation.js`: the `/industries` comment. `src/data/__tests__/navigation.test.js`: a test title. `src/components/shell/__tests__/seoRoutes.test.js`: `/portfolio` is no longer pending; tests for its entry and for `/industries` having none.
 - `src/pages/Contact/ContactPage.module.css`: one comment reworded, so the cleanliness search finds no "Who We Serve" outside the admin. The CSS output is unchanged; comments are stripped.
 - `package.json`: `jest.moduleNameMapper` also maps `gsap/Flip` (Deviation 7).
+- `public/index.html`: a route-guarded preload of the first tile's photograph and the italic face, for `/portfolio` and `/industries` without a `category` (Deviation 12; added in a second commit).
 - `CHANGELOG.md`.
 
 **Deleted:** `src/pages/Industries/` (`IndustriesPage.jsx` + `.module.css`, `index.js`, and the `HeroSection`, `SectorsSection` and `CtaSection` pairs) and `src/data/industriesData.js`. Before deleting, a search found no importer other than `App.jsx` and `seo.js`.
@@ -1806,10 +1807,15 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
    - tablet row gap 64 px.
 10. **The cleanliness search is not empty.** `grep -ri "who we serve\|industriesData" src` still matches three admin-frozen files: `src/admin/pages/guidelineContent/SEOSetupGuide.jsx`, `DeveloperGuide.jsx` and `DeploymentGuide.jsx`. They are the Guidelines tab's documentation of the previous site (D-20: untouched). Outside `src/admin/` it returns nothing.
 11. **The QA passes were driven with Playwright** (as in prompts 01–10). The scripts stayed in the session scratchpad. Full-page screenshots are committed under `prompts/evidence/prompt-11/`.
+12. **`public/index.html` gains a route-guarded preload** (not in the file list), following prompts 06 and 10. It covers the first tile's two crops (`pr-walnut-cover-tall` below 1024 px, `-wide` from 1024) with the tile's own `sizes`, and the italic face for the headline's accent.
+    - It runs only for `/portfolio` and `/industries` without a `category` parameter: a filtered link starts with another project, so it gets no preload rather than a wrong one.
+    - A unit test ties `imagesizes` to `tileSizes(0)` and both sets to the manifest.
+    - The first tile's photograph is the page's LCP element. Without the preload it was only discovered after the page's chunk had run.
+    - **LCP at 390 px** (DPR 3, 9 Mbps / 150 ms, 4× CPU, cache off, 5 runs): median **2,476 → 2,048 ms**; range 2,344–3,060 → 1,888–2,232 ms. CLS 0.0003 → 0.
 
 ### Evidence
 
-- **`npm test -- --watchAll=false`:** 28 suites, **378 tests, all passing** (352 before: 12 filter hook, 12 page and pattern, 2 SEO route).
+- **`npm test -- --watchAll=false`:** 28 suites, **378 tests, all passing** (352 before: 12 filter hook, 12 page and pattern, 2 SEO route); **380** after the preload commit (2 preload tests).
 - **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 14). `npm ci` from the lockfile succeeded.
 - **Development server** (StrictMode), at 390, 1440 and 1440 with reduced motion: load `/portfolio`, `?category=nonsense` and `/industries`, switch four times, then "Show all work". No React warning, console error or page error.
 - **Filter, every path (Playwright, 198/198)**, at 390 (touch), at 1440, and at 390 with reduced motion:
@@ -1870,6 +1876,12 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
     - no page errors.
   - Finding a test artifact: Playwright's `locator.click()` scrolled the page by 372 px before clicking the invitation's button. A real mouse click at the same point restores the offset exactly (3201 → 3201, instrumented), so the pass uses mouse clicks.
 - Every test lead and the parity seeds were deleted: `build/api/data/leads.json` is `[]`, and `public/api/data/` was never created.
+- **After the preload commit** (production build on PHP):
+  - LCP as in Deviation 12;
+  - one walnut cover per load, the right crop per width (4:5 at 390 and 768, 3:2 at 1440); none on a filtered URL, `/`, `/about` or `/interior-design`;
+  - `/admin/login`, `/admin/dashboard` and `/admin/lms` request no IN-ARCH image or font and carry none of the route preloads;
+  - `public-check` on `/portfolio`, `/industries`, `/` and `/interior-design`: 36/36 clean;
+  - the filter suite again 198/198; unit tests 380/380.
 
 ### Open items
 
@@ -1880,13 +1892,13 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
    - **At 844 × 390 a tile is about 573 px tall** (tablet layout, 4:5), so a focused tile cannot fit above the dock: its image or title is cut by the viewport or the dock. It is never entirely hidden, so WCAG 2.4.11 is met. This is the shared tile-in-landscape issue already logged for Home and Interior Design (prompt 10, Open item 2).
    - Check the chip scroller and the sticky bar on real phones and tablets (momentum, `svh`, toolbars).
 3. **Prompt 16 (motion):**
-   - The click frame of a filter change costs 33–117 ms at 4× CPU (about 10–30 ms unthrottled): Flip has to read the old and new layouts in the same frame.
+   - The click frame of a filter change costs 33–117 ms at 4× CPU (about 10–30 ms unthrottled): Flip has to read the old and new layouts in the same frame. It was looked at again after the PR went up. GSAP's measuring dominates the profile, and React accounts for about a fifth. Memoising the header would save only a few milliseconds, so nothing more was changed.
    - Tiles that appear through a filter fade in but do not run their shutter (Decision 7).
    - **Site-wide rule worth adopting:** never wire `useMotionScope` reveals on `display: none` elements, or any immediate trigger after them in the same scope (ScrollTrigger 3.15, Decision 7).
 4. **Prompt 18:**
    - `public/sitemap.xml` still lists `https://www.dulceyleadservices.com/industries` (and the old domain); it should list `/portfolio` and the case studies instead.
    - Validate that every `?category=` state canonicalises to `/portfolio` once the domain is known (it does at run time).
-   - `/portfolio`'s LCP was not measured; it is probably the first tile's photograph or the `h1`.
+   - `/portfolio`'s LCP is the first tile's photograph, median 2,048 ms with the preload (Deviation 12). A filtered link (`?category=`) has no preload; its LCP was not measured.
    - `public/.htaccess` line 82 names `/industries` in a comment only.
 5. **Prompt 14:** the legacy `public/images/hero-industries-v2*` and `public/images/icons/` files; `scripts/generate-images.js` still describes the "Who We Serve" photograph.
 6. **Prompt 20:** the admin Guidelines documentation still describes the "Who We Serve" page and `industriesData.js` (frozen, D-20; Deviation 10).
