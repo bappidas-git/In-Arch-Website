@@ -163,6 +163,38 @@ describe('studio content', () => {
     expect(`${lead} ${accent}`.toLowerCase()).toBe(studioContent.closingCta.title.toLowerCase());
   });
 
+  it('sets the Contact headline from the contact invitation', () => {
+    const { lead, accent } = studioContent.contactHeadline;
+    // "Let's Create Something Meaningful Together." → one sentence-case line, "Together" dropped.
+    expect(`${lead} ${accent}`.toLowerCase()).toBe(
+      studioContent.contactInvitation.title.replace(/ Together\.$/, '.').toLowerCase()
+    );
+    expect(accent).toBe('meaningful.');
+  });
+
+  it('builds the Contact next steps from the process and FAQ wording, with no timeframe', () => {
+    const steps = studioContent.contactNextSteps;
+    expect(steps).toHaveLength(3);
+    // 1 — FAQ 7: contact the office "to schedule an initial consultation".
+    const q7 = faqs.find((f) => f.id === 'q7').answer;
+    expect(q7).toContain('initial consultation');
+    expect(steps[0]).toContain('initial consultation');
+    // 2 — step 01, its five subjects in the PDF's order.
+    const consult = processSteps[0].description.toLowerCase();
+    ['requirements', 'objectives', 'budget', 'site conditions', 'expectations'].forEach((word) => {
+      expect(consult).toContain(word);
+      expect(steps[1]).toContain(word);
+    });
+    // 3 — step 02: the site and its surrounding context.
+    expect(processSteps[1].description).toMatch(/Evaluating the site.*surrounding context/);
+    expect(steps[2]).toMatch(/the site and its context/);
+    steps.forEach((step) => {
+      expect(step).toMatch(/^We [a-z]/);
+      expect(step.endsWith('.')).toBe(true);
+      expect(step).not.toMatch(/\d|hour|day|week|within|promptly|soon|quick|immediate|guarantee/i);
+    });
+  });
+
   it('shows on Home only the registrations and the degree the PDF lists', () => {
     const creds = studioContent.principal.credentials.join(' ');
     expect(studioContent.homeCredentials).toHaveLength(3);

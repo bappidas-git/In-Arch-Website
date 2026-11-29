@@ -341,6 +341,31 @@ Every portfolio project now has its own page. One template renders all seven: th
 
 - `src/pages/Pending/` (the interim "being prepared" page) and the `pages.pending` SEO entry. No route renders it any more.
 
+### Prompt 13 — Contact (`/contact`) (2026-11-29)
+
+The last old Dulcey page body is gone. Contact now has one job: turning a visitor into an enquiry the studio receives. The full lead form sits at the centre on a paper panel. Calling and WhatsApp are one tap away, the studio's details are complete and truthful, and three short steps say what happens next. The page ends with a real Google map that loads only when the visitor asks for it.
+
+#### Added
+
+- **The page** in `src/pages/Contact/` (`ContactPage` and five sections), one `ia` root, light → light → sand → dark:
+  - **Header:** "Contact", "Let's create something *meaningful.*" and the PDF's invitation sentence. It is short: on a 390 × 844 phone the call and WhatsApp buttons and the start of the form are on the first screen.
+  - **Enquiry (`#enquiry`):** quick contact (Call · WhatsApp, plus Email once an address exists), the one `UnifiedLeadForm` with `source="contact-page"` and the context "Contact page", and the studio's details as a `FactList` (studio, principal architect, address, hours, phone and WhatsApp). Empty values stay silent. The page's one photograph, `contact-nook`, is 240 px wide. On phones the order is quick contact → form → details → photograph. From 1024 px the form takes columns 1–7 (never wider than 760 px), and a sticky side column takes 9–12. The column rests 120 px from the top, or keeps its foot above the dock when the screen is shorter.
+  - **What happens next:** three numbered steps in the PDF's process and FAQ words, with no timeframe.
+  - **Find us (`#find-us`):** the address as it stands, "From 10:00 AM", "Get directions" (new tab) and the **map facade**. At rest it is a dark panel with only "Map" and "Show map", and it makes no third-party request. Pressing it loads Google's embedded map in the same box, so nothing shifts, and moves focus to the map. The name search was checked: both the embed and the directions link resolve to the IN-ARCH listing on Boring Road, Patna.
+- **Data:** `contactHeadline` and `contactNextSteps` in `src/data/studioContent.js`, with content tests that tie them to the PDF.
+- **Tests:** the page and its five sections, the map facade, the links, the form's wiring on this page, the SEO entry, and the dock's text-field rule (434 in all).
+
+#### Changed
+
+- `UnifiedLeadForm`: a `primaryCta` prop marks "Send enquiry" `data-primary-cta`. The Contact page passes it, so the dock steps down while the button is in view; the sheet does not.
+- `Dock`: a text field inside the lead sheet no longer counts as "the on-screen keyboard is up". Before, closing the sheet with Escape from one of its fields on a touch device left focus on the page body instead of the dock button.
+- `src/config/seo.js`: `pages.contact` is "Contact In-Arch Architects, Patna | IN-ARCH", with a description built from `studio`. The old helper, `keywords()`, is gone.
+- `public-check` is now 90/90 clean: the legacy Contact page's label-contrast failure, reported since prompt 01, is gone with the page.
+
+#### Removed
+
+- The old Contact body: the "We usually reply within a day" badge, the Dulcey headline, copy and pull-quote, the email card, and the legacy icon images it used. The images themselves are deleted in prompt 14.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

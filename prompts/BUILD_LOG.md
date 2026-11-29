@@ -2038,3 +2038,256 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 5. **Prompt 19:** the case studies have no in-page primary: the dock's "Start a project" is primary throughout and "Discuss a project like this" is secondary, as specified.
 6. **The dock stays mounted under the lightbox** (covered by the 96 % backdrop, which lets about 10 levels of it show, and unreachable while focus is trapped). If it should hide as it does for the sheet and the overlay, the dock needs a signal; that is the shell's (prompt 04's) code.
 7. No VoiceOver or NVDA in this session: the accessibility tree, axe and the live counter were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-29 — Prompt 13: Contact (`/contact`)
+
+**Branch:** `claude/determined-goodall-23jvmi`, from `c92c20d` (prompt 12 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`, built in the worktree `../inarch-baseline` and served on port 8081 for parity (removed afterwards).
+
+**Starting state, confirmed:**
+- Prompts 01–12 are done, as their log entries record:
+  - `studio` with `studioTelHref`, `studioWhatsAppHref`, `studioMailHref` (null while `studio.email` is empty), `studioMapsHref`, `studioAddressLines` and `studioHoursLabel`, and the image key `contact-nook`;
+  - the kit and the shell. On `/contact` the dock already read "Write to us" and scrolled to `#enquiry`, or to the old page's form until this prompt;
+  - `UnifiedLeadForm` (`variant="full"`), its states and `scripts/qa/lead-flow.js`;
+  - every other public page.
+- `/contact` still rendered the old Dulcey body around the new form: the badge "We usually reply within a day", the "Let's build what comes next" headline, the email card, the pull-quote and the legacy icon PNGs. `pages.contact` still carried the Dulcey title, description and keywords.
+- Owner decisions read from `00_INDEX.md` §12. None conflicts with the data in `src/data/`, so nothing needed reconciling first. Applied here:
+  - D-03: no email button, row or `mailto:`;
+  - D-04: the address as it stands, with no building or PIN code;
+  - D-14: "From 10:00 AM" only;
+  - D-16: the name-based map search, verified here (Decision 7);
+  - D-08: phone required, through the shared form;
+  - D-19: duplicates, through the shared form;
+  - D-12: no rating or review link.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Sections | `src/pages/Contact/sections/ContactHeader`, `EnquirySection`, `QuickContact`, `NextSteps`, `FindUs` (each `.jsx` + `.module.css`; `FindUs.jsx` also exports `MapFacade`) |
+| Tests | `src/pages/Contact/__tests__/ContactPage.test.jsx` (15); `src/components/shell/__tests__/Dock.test.js` (3) |
+| Evidence | `prompts/evidence/prompt-13/contact-390.jpg`, `contact-768.jpg`, `contact-1440.jpg` (full pages, reduced motion, dock hidden for the capture), `find-us-map-1440.jpg` (the map after "Show map") |
+
+**Rewritten** (same paths and default export): `src/pages/Contact/ContactPage.jsx`, `ContactPage.module.css`.
+
+**Changed**
+
+- `src/data/studioContent.js`: `contactHeadline` and `contactNextSteps`, both also on the default export. `src/data/__tests__/content.test.js` gains two tests that tie them to the PDF wording.
+- `src/components/common/UnifiedLeadForm/UnifiedLeadForm.jsx`: the `primaryCta` prop (Decision 4).
+- `src/components/shell/Dock/Dock.jsx`: `isPageTextField` (Decision 12, Deviation 3).
+- `src/config/seo.js`: `pages.contact`; the `keywords()` helper is removed (contact was its last user); the header comment.
+- `prompts/00_INDEX.md` §13: what the map check found on Google's listing (Decision 7).
+- `CHANGELOG.md`.
+
+**Deleted:** the old Contact body: its markup and its 242-line stylesheet, rewritten in place. The legacy icon PNGs it used (`public/images/icons/phone-d5192e.png`, `new-post-d5192e.png`) are out of scope and stay for prompt 14. Nothing in `src/` or `public/` references them now.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing. `siteConfig.js`, `expertiseData.js` and `webhookSubmit.js` have no diff, and `pages.admin` is unchanged, so every admin-bound value is unchanged.
+
+### Decisions
+
+1. **Rhythm and structure, as specified:**
+   - **Bands:** light header → light enquiry (form on paper) → sand next steps → dark find us. Each band is a `Section` named by its heading: the `h1`; the panel's `h2` "Tell us about your project"; "What happens *next.*"; "Find us", an `h2` set as a label.
+   - **The studio's details:** a visually hidden `h3`, "The studio".
+   - **Images:** the only photograph is `contact-nook` (4:5, 240 px, lazy, `sizes="240px"`). The first screen has no image, so there is no `priority` image and no preload.
+2. **Quick contact is in the markup twice.** The phone row sits above the form; the desktop stack sits in the side column. CSS shows exactly one (`display: none` on the other), so it is never announced twice, and the reading and focus order match what is seen at every width.
+   - A single copy moved with `display: contents` / `order` would have made the phone focus order (quick contact → form) differ from the DOM order.
+   - Each copy is a `role="group"` named "Talk to the studio".
+3. **"Call" on phones.** Two equal buttons at 360 px are 154 px each, too narrow for "CALL +91 72928 31128" (about 250 px with the glyph and padding), and labels may not wrap.
+   - Below 768 px the button shows "Call" and the number is visually hidden (clipped, not removed). The accessible name is always "Call +91 72928 31128", and the visible label is its prefix (WCAG 2.5.3).
+   - From 768 the number shows.
+   - Measured: 44 px tall and one line at 360, 390 and 844 × 390 (154 / 168 / 223 px wide).
+4. **`primaryCta` on the one form.** "Send enquiry" carries `data-primary-cta` only where the host asks for it. The sheet does not pass it (the dock is out while the sheet is open), so the modal is unchanged. This is the only change to the form, per "change the one component".
+5. **The side column's sticky offset is measured.**
+   - The column is 858 px tall (quick contact, five facts, the 300 px photograph). At 120 px it would only fit a viewport of 120 + 858 + 96 px or more, so on a 1440 × 900 laptop its photograph would sit under the dock for the whole stick.
+   - A `ResizeObserver` writes the Col's height into `--side-h`, and the rule is `top: min(var(--contact-sticky-top, 120px), calc(100svh − var(--side-h) − var(--ia-dock-clearance)))`. It rests at 120 px when it fits (1920 × 1080: yes). Otherwise it scrolls with the page until its foot clears the dock, then stays.
+   - It releases at the form's foot, inside the band.
+   - To get under 864 px (1920 × 1080), the desktop gaps in the column are 24 px, and the phone and email facts are plain text (Decision 6).
+6. **The facts:** Studio · Principal architect · Address · Hours · Phone and WhatsApp · Email.
+   - Values come from `studio`; the address is one line (`studioAddressLines.join(', ')`). Empty values (email, PIN code, opening days) are dropped by `FactList`.
+   - "Phone and WhatsApp" is the label only while the two numbers are the same (`phoneLabel()`); otherwise it is "Phone".
+   - The number is plain text. Its links are the quick-contact buttons right above it on desktop, and the form's own "Prefer to talk?" row right before it on phones.
+7. **The map.**
+   - **Facade:** 4:3, 16:9 from 768, `forest-2` with a 1 px `forest-3` border, holding only "Map" and "Show map". It makes no request to any Google host.
+   - **After "Show map":**
+     - the `<iframe>` replaces the facade in the same box;
+     - its `src` is `studio.map.embedUrl`, or else `https://www.google.com/maps?q=<encoded query>&z=16&output=embed`;
+     - its title is built from `studio` ("Map showing IN-ARCH on Boring Road, Patna"), with `loading="lazy"`, `referrerpolicy="no-referrer-when-downgrade"` and `allowfullscreen`;
+     - focus moves to it.
+   - **"Open in Google Maps"** sits below the panel both before and after the press, so the swap moves nothing (measured: CLS 0, and the panel, the link and the footer do not move).
+   - **Directions links:** "Get directions" and "Open in Google Maps" both use `rel="noopener"`, as specified; the kit's default would be `noopener noreferrer`.
+   - **Verified, not assumed.** The embed and the directions search both resolve to Google's place "In-Arch Architect & Interior Designer" on Boring Rd, Patna, which lists the studio's own number, +91 72928 31128.
+     - The embed was rendered in Chromium; the directions URL redirects to `maps/place/In-Arch+Architect+%26+Interior+Designer/@25.615045,85.1158012`.
+     - The listing gives "R.P Complex, Ground Floor, Boring Rd, opposite Chunilal Megamart, Anandpuri, Patna, Bihar 800001". That is Google's data, not the client's, so the site does not show it. It is recorded in `00_INDEX.md` §13 for the owner to confirm (D-04).
+     - D-16 therefore needs no flag; the owner's own share link is still welcome.
+8. **What happens next.** The three sentences are the prompt's, held in `contactNextSteps` and tied to the PDF by tests:
+   - step 1 to FAQ 7's "initial consultation";
+   - step 2 to process step 01's five subjects;
+   - step 3 to step 02's "the site … surrounding context".
+   - A test also refuses any digit or time word.
+   - Layout: an `<ol>`, with the decorative numbers `aria-hidden`; one column on phones, three columns divided by hairlines from 768.
+9. **SEO.**
+   - **Title:** `titled('Contact In-Arch Architects, Patna')` → "Contact In-Arch Architects, Patna | IN-ARCH", through the site template as About's is.
+   - **Description:** built from `studio.fullName`, `address.line1`, `address.city` and `phoneDisplay`, exactly the prompt's wording (163 characters).
+   - **Keywords:** three §12 keywords the page supports. Breadcrumb "Contact", from the navigation label.
+   - **No schema:** no `LocalBusiness` or `PostalAddress` until the address is complete (D-04). `ROUTE_MAP` already had `/contact`.
+10. **Motion.** One `useMotionScope` per section.
+    - The header plays with the page (`data-m-now`): the eyebrow rises, the `h1` lines rise and the lede rises at 0.35 s. The phone quick-contact row, the form panel and the desktop quick-contact stack follow at 0.45 / 0.5 / 0.55 s, because all three are on the first screen.
+    - Everything else rises on scroll.
+    - Nothing animates a layout property; under reduced motion nothing is split or transformed (measured).
+11. **The find-us address breaks after the street.** It is set as two inline-block phrases, "Boring Road," and "Patna, Bihar, India", so a narrow column never splits "Boring Road". At 1024 the address column is now columns 1–5 (map 7–12); in 1–4 it read "Boring / Road, Patna, / Bihar, India".
+12. **A regression the pass found, fixed in the dock** (Deviation 3).
+    - **Symptom:** on a touch device, closing the lead sheet with Escape while one of its text fields had focus left focus on `<body>` instead of the opener (the dock's "Start a project"). It reproduces on any page.
+    - **Cause:** the field had set the dock's "keyboard up" state, so the dock was still inert when the sheet handed focus back.
+    - **Fix:** fields inside a floating layer (`[data-shell-float]`, the sheet) no longer count. The dock is out for the sheet anyway, and a field on the page still slides it away (re-measured on `/contact` at 360, 390 and 844 × 390).
+    - **Verified after the fix** in six cases: touch at 390 with 0, 2 or 14 Tab presses; mouse at 390 and 1440 with 14; and the footer opener on `/contact` with 14. Focus returns to the opener in all six.
+13. **Landscape phones** (`max-height: 500px` and landscape): the header starts at 104 px instead of 136, with 24 px below it, because the 88 px masthead allows it.
+14. **Bundle.**
+    - **Main JS** is 603,698 B (196,702 B by `gzip -c`), against 603,262 / 196,639 B for `c92c20d` measured the same way: +436 B, +63 B gzip (the two data exports, the form prop, the dock predicate and the SEO entry).
+    - **The Contact chunk** is 7,964 B JS (3,038 B gzip), up from 3,448 / 1,467, plus 5,762 B CSS (1,720 B gzip).
+    - 26 JS files, as before; none contains `__lab`.
+
+### Deviations from the prompt
+
+1. **"Call +91 72928 31128" shows as "Call" below 768 px.** The number stays in the accessible name (Decision 3). Two equal buttons cannot carry it on one line.
+2. **"Before pressing 'Show map' the network panel shows no request to any Google host" holds for the map, not for the page.**
+   - The facade and everything this prompt added make no Google request (measured at 390 and 1440, after scrolling the whole page).
+   - Every public page, `/contact` included, still makes **three requests to `fonts.googleapis.com`** for the legacy Archivo, Instrument Serif and Inter faces. They come from three places:
+     - the admin-frozen `src/styles/global.css` (`@import`);
+     - `public/index.html` (preload links);
+     - `src/index.js` (`preloadResources`).
+   - They predate this series. Prompt 14's surface split moves them to the admin. Removing them here would mean editing a frozen file or doing that split early. See Open item 1.
+3. **`src/components/shell/Dock/Dock.jsx` changed** (not in this prompt's file list), to fix the focus-return regression the pass found (Decision 12). The guardrail says to fix what the pass finds; the change is one predicate, with a test.
+4. **One prop on `UnifiedLeadForm`** (`primaryCta`), as the prompt allows ("if it needs a change, change the one component").
+5. **The phone and email facts are plain text,** not links (Decisions 5 and 6). The prompt says "Phone and WhatsApp: the number".
+6. **The sticky offset is `min(120 px, …)`,** not a fixed 120 px (Decision 5). 120 px holds wherever the column fits above the dock.
+7. **844 × 390: the quick-contact row is just below the first screen.** The header's `h1` is display-xl, which is vw-driven (65 px at 844). Calling (the masthead's call button), WhatsApp and "Write to us" (both in the dock) are all on that first screen, so a visitor can act without scrolling. At 360 × 640 and 390 × 844 the row itself is on the first screen.
+8. **Layouts the prompt leaves open:**
+   - **Tablets (768–1023):** quick contact side by side at its own width; the panel full width up to 760 px; the details and the photograph side by side.
+   - **Find us on desktop:** columns 1–5 and 7–12.
+9. **Extra pieces:**
+   - `contactHeadline` and `contactNextSteps` in the data layer, as earlier prompts did for their lines;
+   - `MapFacade`, `addressParts`, `mapEmbedSrc`, `mapTitle`, `studioFacts`, `addressLine`, `phoneLabel` and `whatsappHref` exported for the tests;
+   - `ContactPage.module.css` holds `--contact-sticky-top`;
+   - the `Dock.test.js` test;
+   - the §13 note.
+10. **The QA passes were driven with Playwright** (as in prompts 01–12); the scripts stayed in the session scratchpad. They cover the form's states, layout and sticky behaviour, the dock, the map, links and hash links, keyboard, sizes, contrast and accessibility, and the full regression.
+
+### Evidence
+
+- **`npm test -- --watchAll=false`:** 32 suites, **434 tests, all passing**: 414 before, plus 15 Contact, 2 content and 3 dock. No console output.
+- **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 14).
+- **Cleanliness:** `grep -ri "dulcey\|within a day\|one business day" src/pages/Contact` returns nothing (the test writes those words as character classes).
+- **`node scripts/qa/public-check.js`** (production build on PHP, 10 routes × 7 widths + reduced motion): **90/90 clean**, the first fully clean run of the series. `/contact` is 9/9: the legacy card-label contrast failure (prompt 01, Open item 7) is gone with the old page. Re-run on the final build: 90/90.
+- **`node scripts/qa/lead-flow.js`:** 37/37 at 390 and 37/37 at 1440 (run before and after the dock fix).
+- **The form on this page** (production build on PHP, Playwright; 21/21 at 390 touch and 21/21 at 1440):
+  - empty submit: three errors, focus on "Your name";
+  - the four core fields: "Thank you, Meera.", focus on it, still at `/contact`;
+  - the payload: `source: "contact-page"`, `context_label: "Contact page"`, the service, all 21 frozen keys and `page_url` ending `/contact`;
+  - the same number again: the duplicate notice, its WhatsApp link pre-filled with the brief, and every value intact;
+  - the request aborted (`internetdisconnected`): the error notice with values intact, and "Try again" stores the lead;
+  - a reload mid-typing restores the draft;
+  - in `/admin/lms` the lead is listed with `contact-page`, and its detail page shows the service, the composed message, the source and the page URL.
+- **Phone first** (touch):
+  - At 360 × 640 the Call and WhatsApp buttons are above the dock (461–505 against the dock at 572), and the form's heading is just under it.
+  - At 390 × 844, quick contact (466–510) and the form's heading (567–594) are both above the dock (776).
+  - At 844 × 390, see Deviation 7.
+  - Both buttons are 44 px tall and one line; they are equal widths at 360 and 390.
+  - **Keyboard emulated** (a field focused on touch, then the viewport shortened to 55 %): the dock slides out, and the focused phone field and its error stay inside the viewport at all three sizes (for example 316–368 and 376–396 within 464 px at 390).
+- **Desktop** (1024, 1280, 1440, 1920):
+  - The panel is 534 / 673 / 757 / 760 px wide, never more than 760, and the fields stay in two columns.
+  - **The side column**, sampled every 10 px: its sticky top is −186 / −155 / −55 / 120 px. It sticks for 90 px of scroll, or 140–180 px with the form's errors showing, releases at the form's foot before the next band, and is never under the dock while stuck.
+- **The dock on `/contact`** (390 touch, 1440):
+  - it reads "Write to us", scrolls `#enquiry` to 32 px from the top (the document's scroll padding) and focuses "Your name", with no sheet;
+  - it is secondary (`data-yield`) while "Send enquiry" is in view, and primary again at the top;
+  - the footer's "Start a project" still opens the sheet there, Escape closes it, and focus returns.
+- **Map** (390, 1440):
+  - before the press: no Google request apart from the legacy fonts (Deviation 2); ratio 1.333 / 1.778; the facade text is exactly "Map · Show map";
+  - after the press: the iframe has its title, focus is on it, CLS is 0, and nothing moved;
+  - the embed is requested only then, and Tab from "Get directions" lands on it;
+  - the screenshot shows the IN-ARCH place card and the marker on Boring Rd ([evidence](evidence/prompt-13/find-us-map-1440.jpg)).
+- **Links:**
+  - the four `tel:` links are all `tel:+917292831128`;
+  - the three `wa.me` links are all `https://wa.me/917292831128?text=Hello%20IN-ARCH%2C%20I%20would%20like%20to%20discuss%20a%20project.`;
+  - the two directions links are the encoded search, `target="_blank"`, `rel="noopener"`, with "(opens in a new tab)" for screen readers;
+  - no `mailto:` exists.
+- **Hash links** (390, 1440): a direct load of `/contact#enquiry` or `/contact#find-us` lands 32 px from the top. So does an in-app navigation from `/about`, made by a router history push.
+- **Sizes**, at 360 × 800, 390 × 844, 768 × 1024, 1024 × 768, 1280 × 800, 1440 × 900, 1920 × 1080 and 844 × 390:
+  - no horizontal scroll, and no element of `main` past the viewport;
+  - every link, button, field and the iframe at least 44 × 44;
+  - no visible text under 12 px.
+- **Keyboard** (390, 1440, 844 × 390):
+  - The order is skip link → masthead → dock → quick contact (phones) → the form's eight fields → "Send enquiry" → the form's WhatsApp / Call → (desktop) the side column's Call / WhatsApp → "Get directions" → "Show map" → "Open in Google Maps" → footer.
+  - Every stop shows a 2 px solid ring: terracotta-700 `#8F4A2B` on the light bands (3 px offset on buttons, 2 px on fields and links) and terracotta-300 `#DDA27F` on the dark band.
+  - No focused control is under the visible dock, and every stop is scrolled into view.
+- **Contrast** (measured):
+
+  | Text | Contrast | Note |
+  |---|---|---|
+  | `h1`, lede, eyebrow, quick-contact labels and borders | 14.81 | |
+  | Panel line (ink-2 on paper) | 8.73 | |
+  | Fact terms | 8.15 | |
+  | Step numbers (terracotta-700 on sand) | 5.17 | |
+  | Step text | 13.27 | |
+  | "Find us" and hours (mist on forest) | 8.93 | |
+  | "Map" (mist on forest-2) | 7.97 | |
+  | "Show map" label and border | 13.27 | |
+  | Address | 14.87 | |
+  | The two accents (terracotta-500) | 3.75 and 3.36 | 42 and 27 px, large text |
+
+  axe found no serious or critical violation (public-check).
+- **Accessibility tree:**
+  - headings: `h1` "Let's create something meaningful.", then `h2` "Tell us about your project", `h3` "The studio", `h2` "What happens next.", `h2` "Find us", then the footer's;
+  - one `main`, one `footer`, a `header` and three `nav`s; the four bands are named regions;
+  - the photograph's alt is "Seating nook with a dark buttoned L-shaped bench and a patterned blind";
+  - every control is named.
+- **Reduced motion:** all 18 motion elements are at opacity 1 with no transform or split lines. With motion, all 17 visible reveals end at opacity 1 and in place.
+- **Development server (StrictMode)** at 390, 1440 and 1440 reduced: an empty submit, a (mocked) duplicate, "Show map", "Write to us" and leaving the page produce no React warning, console error or page error.
+- **Admin parity:** calibration (baseline against itself) 32/34 on the first run, with both differences on the baseline's own dashboard (the race in prompt 03, Open item 1), then 34/34. **Baseline against this branch: 34/34 identical**, run both before and after the dock fix, with 0 pixels and 0 digest differences.
+- **Regression pass** (production build on PHP, Playwright; **57/57**, run after the dock fix):
+  - **Routes:** `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, `/portfolio/panelled-living-hall`, `/industries` (→ `/portfolio`), `/contact` and a nonsense URL at 390 and 1440. Each has the right title and robots, one `h1`, `main` / `nav` / `footer`, no overflow, no ErrorBoundary and no console error. `/expertise#e03` lands 32 px from the top. `/sitemap.xml`, `/robots.txt`, `/manifest.json` and `/api/leads.php?action=health` answer 200.
+  - **The sheet from three CTAs** (Home's hero at 1440, the dock on `/about` at 390 touch, a case study at 1440): it opens with its context, focus is inside and trapped after 14 Tab presses, Escape closes it, and focus and the scroll offset come back exactly.
+  - **Enquiries:**
+    - a real one through the sheet from `/interior-design?utm_source=qa13`: `dock-cta`, `utm_source`, the 21 keys, `status: new`, `state` empty;
+    - one through `/contact`: `contact-page`, "Contact page", success in place;
+    - the sheet's number again through `/contact`: the duplicate notice.
+  - **Admin**, with 12 leads (10 seeded through the API):
+    - `/admin` redirects to the login, and login works;
+    - the dashboard shows the new lead, the counts and its unchanged title, and exports a CSV;
+    - leads page filters: search (exactly one row), Source, Interested In ("Residential Architecture"), Status, Date Range and Clear All;
+    - leads page sorting and paging: by Name both ways, then 1–10 and 11–12 of 12;
+    - inline status (saved as `contacted`); select all, then "Delete Selected" cancelled (all kept);
+    - CSV export (it contains the lead) and import ("Imported 0 leads (12 duplicates skipped)");
+    - row delete: Cancel keeps the lead, Delete removes it;
+    - the detail page shows name, mobile, email, interested-in, message, source and page URL; a note and a status change (`consultation_booked`) are saved;
+    - the Guidelines gate opens its four tabs, and logout works.
+    - No page or console error.
+- **Admin-frozen check:** prints nothing.
+- Every test lead, the seeded leads and the parity seeds were deleted: both stores ended empty (`build/api/data/leads.json` is `[]`), and `public/api/data/` was never created.
+
+### Open items
+
+1. **Prompt 14:**
+   - **Legacy Google Fonts on the public site.** Every public page still requests Archivo, Instrument Serif and Inter from `fonts.googleapis.com` (three requests on `/contact`), from the frozen `global.css` `@import`, the preload links in `public/index.html` and `src/index.js`'s `preloadResources`. Once the surface split moves them to the admin, the Contact page meets "no Google request before Show map" outright (Deviation 2).
+   - **Delete what nothing public uses now:** the legacy icon PNGs (`public/images/icons/phone-d5192e.png`, `new-post-d5192e.png`); `src/animations/useHeroIntro.js` and `src/styles/layout.module.css` (no public importer left; `gsapSetup.js` stays in use); and the legacy `telHref` / `mailHref` exports in `siteConfig.js` if the admin does not need them.
+2. **Owner:**
+   - D-04: confirm the listing's address (R.P Complex, Ground Floor, PIN 800001) to complete `studio.address`;
+   - D-16: an exact share or embed link (`studio.map.embedUrl`) is still welcome;
+   - D-03: the email address. Its button, fact and `mailto:` appear by themselves once `studio.email` is set.
+3. **Prompt 19 (trust):**
+   - Google's place card inside the embed shows the listing's rating and review count. That is Google's own live content, shown only after the visitor presses "Show map"; the page itself states no rating.
+   - The form's "Prefer to talk?" row repeats WhatsApp and Call below the quick-contact buttons on this page. It was kept, because on phones it is the nearest way to talk once someone has scrolled through the form.
+   - The page's in-page primary is "Send enquiry" alone.
+4. **Prompt 17:**
+   - At 844 × 390 the vw-driven display-xl `h1` (65 px) fills the first screen (Deviation 7).
+   - Check the side column's sticky behaviour with real browser toolbars (`svh`).
+   - Check the dock's keyboard rule with real on-screen keyboards (iOS Safari, Android Chrome) and a phone with a hardware keyboard.
+5. **Prompt 18:**
+   - `pages.contact.description` is 163 characters, worded as the prompt gives it.
+   - A `LocalBusiness` / `PostalAddress` schema only once the address is complete.
+   - `/contact`'s LCP was not measured; it is probably the `h1` or the lede, since the first screen has no image.
+6. **Prompt 16 (motion):** at 1440 × 900 the side column's facts and photograph are in view at mount but rise on scroll, so after a curtain navigation they play under the curtain (the known site-wide issue, prompt 08 Open item 2).
+7. **The dashboard race** (prompt 03, Open item 1) showed once, on the baseline side, during calibration.
+8. No VoiceOver or NVDA in this session: the accessibility tree, axe and the live regions were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
