@@ -8,26 +8,28 @@
    Public routes: / · /about (the Studio page) · /expertise · /interior-design
    (the Interior Design page) · /portfolio (the Portfolio listing) ·
    /portfolio/:slug (one case study per project, prompt 12) · /industries
-   (forwards to /portfolio, owner decision D-17) · /contact · *. The old
-   page bodies (Contact, the 404) render inside the new shell until their
-   prompts replace them.
+   (forwards to /portfolio, owner decision D-17) · /contact · * (the 404).
 
-   The public routes sit inside TransitionProvider (the page curtain) and
-   the kit's LinkProvider, which renders every kit link as the
-   transition-aware TLink. Every lazy route has a `preload()` handle, which
-   TLink calls on hover / focus / touch so the chunk is usually ready
-   before the curtain has covered.
+   The public routes sit inside the lead modal's provider, TransitionProvider
+   (the page curtain) and the kit's LinkProvider, which renders every kit
+   link as the transition-aware TLink. Every lazy route has a `preload()`
+   handle, which TLink calls on hover / focus / touch so the chunk is
+   usually ready before the curtain has covered. Each lazy public route is
+   wrapped in the shell's ErrorBoundary (outside) and a Suspense whose
+   fallback is RouteFallback (inside).
+
+   Two surfaces, one per document (prompt 14). Nothing here imports MUI,
+   Emotion or the legacy global CSS: the admin routes load them through the
+   lazy AdminSurface chunk, which also renders the admin's
+   `div.app#app-root` wrapper. On public routes PublicLayout's root is
+   `#app-root`. SurfaceManager reloads the document instead of rendering a
+   route of the other surface.
    ============================================ */
 
-import React, { Suspense, lazy, useEffect, useLayoutEffect, memo } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType, matchPath } from 'react-router-dom';
-import { CircularProgress, Skeleton, Box } from '@mui/material';
 
-// App Styles
-import './App.css';
-
-// Context Providers
-import { ThemeProvider as CustomThemeProvider } from './context/ThemeContext';
+// Context Providers (public surface; the admin's live in AdminSurface)
 import { ModalProvider, useModal } from './context/ModalContext';
 
 // Shell + eager (critical-path) route
@@ -36,6 +38,11 @@ import HomePage from './pages/Home/HomePage';
 import LeadModal from './components/common/LeadModal/LeadModal';
 import SEOHead from './components/common/SEO/SEOHead';
 import SurfaceManager from './surfaces/SurfaceManager';
+import { restoreStylesheet } from './surfaces/surface';
+import lazyWithPreload from './utils/lazyWithPreload';
+import AdminBootFallback from './surfaces/AdminBootFallback';
+import ErrorBoundary from './components/shell/ErrorBoundary';
+import RouteFallback from './components/shell/RouteFallback';
 import TransitionProvider from './components/shell/transition/TransitionProvider';
 import TLink from './components/shell/transition/TLink';
 import { RouteMounted } from './components/shell/transition/usePageReady';
@@ -43,27 +50,6 @@ import { LinkProvider } from './components/ui/LinkProvider/LinkProvider';
 
 // Shared #hash → scroll helper (also used by the /expertise accordion)
 import { hashToId, scrollToHash } from './utils/hashScroll';
-
-/**
- * `React.lazy` with a `preload()` handle. The import runs once: preloading
- * and rendering share the same promise, so a warmed chunk is never fetched
- * twice.
- */
-const lazyWithPreload = (factory) => {
-  let pending = null;
-  const load = () => {
-    if (!pending) {
-      pending = factory().catch((error) => {
-        pending = null; // a failed chunk may be retried (ErrorBoundary)
-        throw error;
-      });
-    }
-    return pending;
-  };
-  const Component = lazy(load);
-  Component.preload = load;
-  return Component;
-};
 
 // Pages (Lazy loaded)
 const StudioPage = lazyWithPreload(() => import('./pages/Studio/StudioPage'));
@@ -83,6 +69,38 @@ const LabPage =
 // Admin — lazy, so nothing under /admin ships in the public bundle
 // (Prompt 12). The auth provider is pulled in through this same boundary
 // by `AdminGate` below rather than imported at module scope.
+//
+// AdminSurface (prompt 14) carries the legacy global CSS, the MUI theme
+// and CssBaseline, ThemeContext and the admin's `div.app#app-root`. Its
+// module is kept once it has loaded, so AdminSpinner — its MUI spinner —
+// can be rendered from here: it only ever renders inside <AdminSurface>,
+// i.e. after that module has resolved.
+//
+// Its stylesheet carries global.css's `@import` of Google Fonts. If that
+// import fails (fonts blocked), the browser reports the whole stylesheet as
+// failed and webpack drops it, although its own rules loaded — the admin
+// would render nothing. `restoreStylesheet` puts it back and the import is
+// retried once (see src/surfaces/surface.js). Any other failure is thrown.
+let adminSurfaceModule = null;
+const importAdminSurface = () => import('./surfaces/AdminSurface');
+const AdminSurface = lazy(() =>
+  importAdminSurface()
+    .catch((error) => {
+      if (!error || error.code !== 'CSS_CHUNK_LOAD_FAILED' || !error.request) throw error;
+      return restoreStylesheet(error.request).then(importAdminSurface, () => {
+        throw error;
+      });
+    })
+    .then((module) => {
+      adminSurfaceModule = module;
+      return module;
+    })
+);
+const AdminSpinner = () => {
+  const { AdminSpinner: Spinner } = adminSurfaceModule;
+  return <Spinner />;
+};
+
 const AdminLayout = lazyWithPreload(() => import('./admin/components/AdminLayout'));
 const AdminLoginRoute = lazyWithPreload(() => import('./admin/components/AdminLoginRoute'));
 const AdminProtectedShell = lazyWithPreload(() =>
@@ -109,146 +127,17 @@ const preloadRoute = (pathname) => {
   return (hit ? hit.preload : NotFoundPage.preload)();
 };
 
-// ===========================================
-// Error Boundary Component
-// ===========================================
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error('Section Error:', error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '200px',
-            backgroundColor: '#F5F5F6',
-            borderRadius: '8px',
-            margin: '20px',
-            padding: '40px',
-            textAlign: 'center',
-          }}
-        >
-          <div>
-            <p style={{ color: '#666', marginBottom: '10px' }}>
-              Something went wrong loading this section.
-            </p>
-            <button
-              onClick={() => this.setState({ hasError: false })}
-              style={{
-                backgroundColor: '#0B0B0C',
-                color: '#FFFFFF',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
-            >
-              Try Again
-            </button>
-          </div>
-        </Box>
-      );
-    }
-
-    return this.props.children;
-  }
-}
-
-// ===========================================
-// Section Loader Component
-// Two variants are in use: `skeleton` for public route chunks and
-// `default` for the admin shell.
-// ===========================================
-const SectionLoader = memo(({ height = 300, variant = 'default' }) => {
-  const variants = {
-    default: (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: height,
-          width: '100%',
-          background: 'linear-gradient(180deg, #F5F5F6 0%, #FFFFFF 100%)',
-        }}
-      >
-        <CircularProgress
-          size={40}
-          thickness={3}
-          sx={{
-            color: '#0B0B0C',
-            animation: 'fadeIn 0.3s ease',
-          }}
-        />
-      </Box>
-    ),
-    skeleton: (
-      <Box sx={{ padding: '40px 20px', maxWidth: '1280px', margin: '0 auto' }}>
-        <Skeleton
-          variant="text"
-          width="30%"
-          height={40}
-          sx={{ margin: '0 auto 20px', bgcolor: 'rgba(11, 11, 12, 0.1)' }}
-        />
-        <Skeleton
-          variant="text"
-          width="60%"
-          height={60}
-          sx={{ margin: '0 auto 30px', bgcolor: 'rgba(11, 11, 12, 0.1)' }}
-        />
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton
-              key={i}
-              variant="rounded"
-              width={250}
-              height={180}
-              sx={{ bgcolor: 'rgba(11, 11, 12, 0.05)' }}
-            />
-          ))}
-        </Box>
-      </Box>
-    ),
-  };
-
-  return variants[variant] || variants.default;
-});
-
-SectionLoader.displayName = 'SectionLoader';
-
-// Page-level chunk fallback — sits inside the shell's <main>, so it only
-// needs to hold vertical space while the route chunk downloads. It holds a
-// whole viewport (prompt 12): a shorter placeholder let the footer show on
-// a tall screen during a cold load, and the page arriving then pushed it
-// away — a 0.54 layout shift at 1440 × 900 on every lazy route.
-const PageFallback = () => (
-  <Box sx={{ minHeight: '100vh' }}>
-    <SectionLoader height={520} variant="skeleton" />
-  </Box>
-);
-
-// Wraps a lazy route element in the shared ErrorBoundary + Suspense pattern.
-// `RouteMounted` sits inside the boundary, so it only commits once the
-// route's chunk has resolved — the page transition's "this route is on
-// screen" signal for pages that do not call usePageReady().
+// Wraps a lazy route element in the shared ErrorBoundary + Suspense pattern
+// (src/components/shell/: the IN-ARCH error and loading states, prompt 14).
+// RouteFallback holds a whole viewport while the chunk loads (prompt 12: a
+// shorter placeholder let the footer show on a tall screen, and the page
+// arriving then pushed it away). `RouteMounted` sits inside the boundary,
+// so it only commits once the route's chunk has resolved — the page
+// transition's "this route is on screen" signal for pages that do not call
+// usePageReady().
 const lazyRoute = (element) => (
-  <ErrorBoundary>
-    <Suspense fallback={<PageFallback />}>
+  <ErrorBoundary onRetry={element.type && element.type.retry}>
+    <Suspense fallback={<RouteFallback />}>
       {element}
       <RouteMounted />
     </Suspense>
@@ -274,15 +163,6 @@ const ForwardToPortfolio = () => {
   const { search, hash } = useLocation();
   return <Navigate to={{ pathname: '/portfolio', search, hash }} replace />;
 };
-
-// The public shell: page transitions, and every kit link rendered as TLink.
-const publicShell = (
-  <TransitionProvider preload={preloadRoute}>
-    <LinkProvider component={TLink}>
-      <PublicLayout />
-    </LinkProvider>
-  </TransitionProvider>
-);
 
 // ===========================================
 // Scroll Manager
@@ -468,6 +348,33 @@ const LeadModalWrapper = () => {
   );
 };
 
+// The public shell: the lead modal's provider and the modal itself, page
+// transitions, and every kit link rendered as TLink. Public-only since
+// prompt 14 — the admin never mounts any of it. The modal stays outside the
+// transition and link providers, where it sat before.
+const publicShell = (
+  <ModalProvider>
+    <TransitionProvider preload={preloadRoute}>
+      <LinkProvider component={TLink}>
+        <PublicLayout />
+      </LinkProvider>
+    </TransitionProvider>
+
+    {/* Enquiry modal — available on every public route */}
+    <LeadModalWrapper />
+  </ModalProvider>
+);
+
+// The admin surface: its own boot fallback until the AdminSurface chunk has
+// arrived, then MUI's spinner while the admin's route chunks load.
+const adminRoute = (element) => (
+  <Suspense fallback={<AdminBootFallback />}>
+    <AdminSurface>
+      <Suspense fallback={<AdminSpinner />}>{element}</Suspense>
+    </AdminSurface>
+  </Suspense>
+);
+
 // ===========================================
 // Main App Component
 // ===========================================
@@ -494,7 +401,7 @@ const App = () => {
 
   // Scroll restoration is manual — ScrollManager owns route scrolling, first
   // paint included. The mode itself is claimed in public/index.html and
-  // re-asserted by src/animations/gsapSetup.js; setting it from here would be
+  // re-asserted by src/motion/gsapSetup.js; setting it from here would be
   // both too late to beat the browser's restore and immediately reverted by
   // the next ScrollTrigger.refresh(). The first-paint reset that used to live
   // here is gone: ScrollManager's layout effect runs on mount as well, and
@@ -502,70 +409,57 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <CustomThemeProvider>
-        <ModalProvider>
-          <div className="app" id="app-root">
-            {/* SEO Head — manages meta tags and schemas per route */}
-            <SEOHead />
+      {/* SEO Head — manages meta tags and schemas per route */}
+      <SEOHead />
 
-            {/* Route-change scrolling (top, or to a #hash target) */}
-            <ScrollManager />
+      {/* Route-change scrolling (top, or to a #hash target) */}
+      <ScrollManager />
 
-            {/* Keeps <html data-surface="public | admin"> in step with the route */}
-            <SurfaceManager />
+      {/* Keeps <html data-surface="public | admin"> in step with the route,
+          and reloads the document rather than render the other surface */}
+      <SurfaceManager>
+        <Routes>
+          {/* Public site — one shared IN-ARCH shell */}
+          <Route element={publicShell}>
+            <Route path="/" element={eagerRoute(<HomePage />)} />
+            <Route path="/about" element={lazyRoute(<StudioPage />)} />
+            <Route
+              path="/expertise"
+              element={lazyRoute(<ExpertisePage />)}
+            />
+            <Route
+              path="/interior-design"
+              element={lazyRoute(<InteriorsPage />)}
+            />
+            <Route path="/portfolio" element={lazyRoute(<PortfolioPage />)} />
+            <Route
+              path="/portfolio/:slug"
+              element={lazyRoute(<ProjectPage />)}
+            />
+            <Route path="/industries" element={<ForwardToPortfolio />} />
+            <Route path="/contact" element={lazyRoute(<ContactPage />)} />
+            {LabPage && <Route path="/__lab" element={lazyRoute(<LabPage />)} />}
+            <Route path="*" element={lazyRoute(<NotFoundPage />)} />
+          </Route>
 
-            <Routes>
-              {/* Public site — one shared IN-ARCH shell */}
-              <Route element={publicShell}>
-                <Route path="/" element={eagerRoute(<HomePage />)} />
-                <Route path="/about" element={lazyRoute(<StudioPage />)} />
-                <Route
-                  path="/expertise"
-                  element={lazyRoute(<ExpertisePage />)}
-                />
-                <Route
-                  path="/interior-design"
-                  element={lazyRoute(<InteriorsPage />)}
-                />
-                <Route path="/portfolio" element={lazyRoute(<PortfolioPage />)} />
-                <Route
-                  path="/portfolio/:slug"
-                  element={lazyRoute(<ProjectPage />)}
-                />
-                <Route path="/industries" element={<ForwardToPortfolio />} />
-                <Route path="/contact" element={lazyRoute(<ContactPage />)} />
-                {LabPage && <Route path="/__lab" element={lazyRoute(<LabPage />)} />}
-                <Route path="*" element={lazyRoute(<NotFoundPage />)} />
-              </Route>
-
-              {/* Admin Routes — each behind its own Suspense boundary so the
-                  admin chunk (auth context, MUI tables, Iconify) is only
-                  fetched once someone actually navigates to /admin. */}
-              <Route
-                path="/admin/login"
-                element={
-                  <Suspense fallback={<SectionLoader height={400} variant="default" />}>
-                    <AdminLoginRoute />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/admin/*"
-                element={
-                  <Suspense fallback={<SectionLoader height={400} variant="default" />}>
-                    <AdminProtectedShell>
-                      <AdminLayout />
-                    </AdminProtectedShell>
-                  </Suspense>
-                }
-              />
-            </Routes>
-
-            {/* Enquiry modal — available globally */}
-            <LeadModalWrapper />
-          </div>
-        </ModalProvider>
-      </CustomThemeProvider>
+          {/* Admin Routes — inside the lazy AdminSurface, then each behind
+              its own Suspense boundary so the admin chunk (auth context,
+              MUI tables, Iconify) is only fetched once someone actually
+              navigates to /admin. */}
+          <Route
+            path="/admin/login"
+            element={adminRoute(<AdminLoginRoute />)}
+          />
+          <Route
+            path="/admin/*"
+            element={adminRoute(
+              <AdminProtectedShell>
+                <AdminLayout />
+              </AdminProtectedShell>
+            )}
+          />
+        </Routes>
+      </SurfaceManager>
     </BrowserRouter>
   );
 };

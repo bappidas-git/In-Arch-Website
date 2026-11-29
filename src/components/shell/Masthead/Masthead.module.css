@@ -17,19 +17,6 @@
   pointer-events: none;
 }
 
-/* Over an old page body (no [data-tone]): a translucent ivory ground. */
-.masthead[data-legacy] {
-  background: var(--ia-bg);
-}
-
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .masthead[data-legacy] {
-    background: color-mix(in srgb, var(--ia-bg) 86%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-  }
-}
-
 .masthead > * {
   pointer-events: auto;
 }

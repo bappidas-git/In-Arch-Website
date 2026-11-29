@@ -1,14 +1,14 @@
 /* ============================================
    Reduced motion
    --------------------------------------------
-   `prefersReducedMotion()` is the one-shot check shared with the legacy
-   animations (src/animations/gsapSetup.js). `useReducedMotion()` is the
+   `prefersReducedMotion()` is the one-shot check, defined next to the GSAP
+   registration (src/motion/gsapSetup.js). `useReducedMotion()` is the
    reactive version for components that must re-render when the OS setting
    changes (e.g. to stop a marquee).
    ============================================ */
 
 import { useSyncExternalStore } from 'react';
-import { prefersReducedMotion } from '../animations/gsapSetup';
+import { prefersReducedMotion } from './gsapSetup';
 import { MQ } from './tokens';
 
 const getQuery = () =>

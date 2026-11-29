@@ -18,7 +18,7 @@
 
 import React from 'react';
 import { faqs } from '../../../data/faqs';
-import { scheduleRefresh } from '../../../animations/gsapSetup';
+import { scheduleRefresh } from '../../../motion/gsapSetup';
 import Section from '../../../components/ui/Section/Section';
 import Container from '../../../components/ui/Container/Container';
 import Grid, { Col } from '../../../components/ui/Grid/Grid';

@@ -26,9 +26,17 @@
 }
 
 /* <main> takes focus after every navigation (tabindex -1). The content is
-   the indication; a ring around the whole page would only be noise. */
-.main:focus {
+   the indication; a ring around the whole page would only be noise.
+   Since prompt 14 <main> sits inside the `.ia` scope, so the base layer's
+   `.ia :focus-visible` ring (and its 2 px radius, which would round the
+   corners <main> clips to) also matches it, with the same weight and later
+   in the cascade. The doubled class outweighs it for <main> alone: the
+   ring's custom properties cannot be used here, because every control in
+   the page would inherit them. */
+.main.main:focus,
+.main.main:focus-visible {
   outline: none;
+  border-radius: 0;
 }
 
 /* ---------- Skip link: first in the tab order, shown on focus ---------- */
@@ -58,7 +66,12 @@
   transform: none;
 }
 
-.skip:focus-visible {
+/* The skip link is a forest chip, so its ring is terracotta-300. Since the
+   `.ia` scope moved to this layout (prompt 14) the link is also a
+   descendant of `.ia`, and the base layer's ring (terracotta-700 on the
+   light tone, same weight, later in the cascade) would replace it; the
+   doubled class keeps this one. */
+.skip.skip:focus-visible {
   outline: 2px solid var(--ia-terracotta-300);
   outline-offset: 3px;
 }

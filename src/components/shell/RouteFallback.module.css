@@ -1,0 +1,64 @@
+/* ============================================
+   RouteFallback — a page opening, in outline
+   Phones first (360–767), then 768, then 1024 and up. The top clears the
+   masthead the way the page headers do (112 / 136 / 160 px).
+   ============================================ */
+
+.fallback {
+  flex: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 112px;
+  padding-bottom: var(--ia-dock-clearance);
+  background: var(--ia-bg);
+}
+
+.grid {
+  row-gap: var(--ia-space-10);
+}
+
+/* Every bar sits at 60 % over the light ground: present, never loud. */
+.words,
+.block {
+  opacity: 0.6;
+}
+
+.label {
+  width: 96px;
+  height: 12px;
+  margin-bottom: var(--ia-space-6);
+}
+
+/* A display-xl line box: the type step × its 1.02 line height, with the
+   bar inset by the line's leading so it reads as a line of type. */
+.heading {
+  width: 88%;
+  height: calc(var(--ia-fs-display-xl) * 0.78);
+  margin-bottom: calc(var(--ia-fs-display-xl) * 0.24);
+}
+
+.headingShort {
+  width: 56%;
+}
+
+.block {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .fallback {
+    padding-top: 136px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fallback {
+    padding-top: 160px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .fallback {
+    padding-top: 104px;
+  }
+}

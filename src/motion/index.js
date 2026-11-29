@@ -3,7 +3,7 @@
    --------------------------------------------
    import { useMotionScope, DUR, EASE } from '../motion';
 
-   GSAP and its plugins are registered once, in src/animations/gsapSetup.js
+   GSAP and its plugins are registered once, in src/motion/gsapSetup.js
    (ScrollTrigger, useGSAP) and src/motion/useMotionScope.js (SplitText).
    Never create a tween or ScrollTrigger outside a useGSAP scope.
    ============================================ */

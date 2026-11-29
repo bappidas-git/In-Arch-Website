@@ -62,7 +62,7 @@ import {
   ScrollTrigger,
   useGSAP,
   scheduleRefresh,
-} from '../animations/gsapSetup';
+} from './gsapSetup';
 import {
   DUR,
   DUR_NAMED,

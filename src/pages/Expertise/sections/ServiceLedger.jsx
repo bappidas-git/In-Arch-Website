@@ -39,7 +39,7 @@ import { useLocation } from 'react-router-dom';
 import { services } from '../../../data/services';
 import { NAV_LINKS } from '../../../data/navigation';
 import { useModal } from '../../../context/ModalContext';
-import { ScrollTrigger, scheduleRefresh } from '../../../animations/gsapSetup';
+import { ScrollTrigger, scheduleRefresh } from '../../../motion/gsapSetup';
 import { hashToId, scrollToHash } from '../../../utils/hashScroll';
 import Section from '../../../components/ui/Section/Section';
 import Container from '../../../components/ui/Container/Container';
