@@ -33,7 +33,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { resolvePath, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { gsap, useGSAP } from '../../../animations/gsapSetup';
+import { gsap, useGSAP } from '../../../motion/gsapSetup';
 // Direct module imports, not the src/motion barrel: the barrel re-exports
 // useMotionScope, which registers SplitText as a side effect, and the shell
 // is in the main bundle.

@@ -366,6 +366,37 @@ The last old Dulcey page body is gone. Contact now has one job: turning a visito
 
 - The old Contact body: the "We usually reply within a day" badge, the Dulcey headline, copy and pull-quote, the email card, and the legacy icon images it used. The images themselves are deleted in prompt 14.
 
+### Prompt 14 — Remaining states, legacy retirement and the surface split (2026-11-29)
+
+The public rebuild is finished, and what was left of the old site is gone from the public surface. The 404, the error state and the route-loading state are in the IN-ARCH design. The legacy global stylesheets, the old Google Fonts and MUI / Emotion now load only when someone opens `/admin` — the admin renders pixel-identically (`scripts/qa/parity.js`, 34/34 against `cc2fc52`) — and the public main bundle drops from 196.7 KB to 166.0 KB gzip (−15.6 %), with no MUI or Emotion module left in it.
+
+#### Added
+
+- **The 404** (`src/pages/NotFound/`): one light screen with the `not-found` drawing, "404", "Page not *found.*", one sentence, "Back to home" (the page's primary) and three quiet links — Portfolio, Contact and "Start a project", which opens the enquiry sheet with `source: "notfound"`. An unknown `/portfolio/<slug>` shows the same page. Title "Page Not Found | IN-ARCH", `noindex`, no canonical.
+- **The error state** (`src/components/shell/ErrorBoundary.jsx`): the same boundary and retry as before, without MUI — the `something-broke` drawing, "Something went wrong loading this page.", "Try again" and "Back to home", announced as an alert. "Try again" now also recovers when a route's chunk failed to load: `lazyWithPreload` (moved to `src/utils/`) starts a fresh import, where React.lazy alone kept rethrowing the old failure.
+- **The loading state** (`src/components/shell/RouteFallback.jsx`): a static ivory skeleton of a page opening (label, two heading bars, one 4:5 block) that holds a whole viewport, with a hidden "Loading page". No spinner and no white flash.
+- **The admin surface** (`src/surfaces/AdminSurface.jsx`): one lazy chunk, loaded only by the `/admin` routes, that imports the six legacy stylesheets in their old order and renders the MUI theme, CssBaseline, ThemeContext and the admin's `div.app#app-root`. `AdminBootFallback.jsx` is an inline-styled replica of the admin's first-instant spinner, measured on the baseline build (pixel-identical).
+- **One surface per document:** `SurfaceManager` now reloads the page instead of letting the router render a route of the other surface.
+- **A safeguard for blocked Google Fonts:** the legacy CSS `@import`s Google Fonts, and as a lazy chunk a failed import made the browser report the whole stylesheet as failed, so the admin rendered nothing. `restoreStylesheet` (`src/surfaces/surface.js`) puts the stylesheet back in the same place and the chunk loads, as it did inside `main.css`.
+- **Tests:** the 404, the error and loading states, the retry after a failed chunk, the surface gate and boot fallback, the stylesheet safeguard, a static walk of the import graph proving no public route reaches MUI, Emotion, sweetalert2 or the legacy CSS, and the new `index.html` rules (467 in all).
+
+#### Changed
+
+- `src/index.js` imports only the app and the IN-ARCH design system: no legacy stylesheet, no MUI provider, no font preloading.
+- `src/App.jsx`: no MUI and no `App.css`. The lead modal's provider and the modal live under the public layout route; both admin routes sit inside the lazy `AdminSurface`.
+- `PublicLayout` carries the `ia` scope (`data-tone="light"`, `id="app-root"`), and the public `<body>` is ivory, espresso and Manrope from the first paint (`document.css` and the critical CSS). `<main>` (focused after each navigation) and the skip link keep their own focus treatment now that they sit inside the scope.
+- `Skeleton`: with a `ratio` its height is `auto`, so the ratio applies (it drew a 1em bar).
+- `public/index.html`: the Archivo / Instrument Serif / Inter links are created by the first inline script on `/admin` only, so public pages make no request to Google Fonts. The no-JavaScript message is set in forest and ivory with the studio's phone number, and no splash covers it any more.
+- `gsapSetup.js` moved to `src/motion/` with the same behaviour; the old Dulcey presets are gone.
+- `src/config/seo.js`: the 404's entry is IN-ARCH's.
+
+#### Removed
+
+- The old animation hooks (`src/animations/`), `src/styles/layout.module.css`, `src/utils/swalHelper.js` and the `sweetalert2` package.
+- `scripts/generate-images.js` and `npm run generate:images`, and the previous client's photographs and icon PNGs in `public/images/` (the two logo files the admin still draws stay until prompt 15).
+- The legacy `siteConfig` keys and helpers nothing read any more. The admin-bound `brandName`, `legalName`, `logo` and `LOGO_SIZE` keep their values.
+- The masthead's translucent ground for old page bodies.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

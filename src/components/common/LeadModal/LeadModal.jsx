@@ -40,7 +40,7 @@ import IconButton from '../../ui/IconButton/IconButton';
 import { useIsoLayoutEffect } from '../../ui/_shared/refs';
 import useFocusTrap from '../../../hooks/useFocusTrap';
 import useScrollLock from '../../../hooks/useScrollLock';
-import { gsap, useGSAP } from '../../../animations/gsapSetup';
+import { gsap, useGSAP } from '../../../motion/gsapSetup';
 import { DUR, DUR_NAMED, EASE } from '../../../motion/tokens';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
 import { isServiceOption } from '../../../data/enquiry';

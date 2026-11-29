@@ -22,7 +22,7 @@
    ============================================ */
 
 import React, { Fragment, forwardRef, useRef } from 'react';
-import { gsap, useGSAP, scheduleRefresh } from '../../../animations/gsapSetup';
+import { gsap, useGSAP, scheduleRefresh } from '../../../motion/gsapSetup';
 import { MQ, EASE, PARALLAX } from '../../../motion/tokens';
 import cx from '../_shared/cx';
 import { useMergedRef } from '../_shared/refs';

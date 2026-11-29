@@ -1,15 +1,124 @@
-/* Minimal branded 404 — shell spacing only. */
+/* ============================================
+   NotFoundPage — one light screen
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
 
-.wrap {
-  max-width: 1280px;
-  margin: 0 auto;
-  width: 100%;
-  padding-left: clamp(20px, 4vw, 44px);
-  padding-right: clamp(20px, 4vw, 44px);
-  padding-top: clamp(140px, 18vh, 190px);
-  padding-bottom: clamp(80px, 11vw, 140px);
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
-.cta {
-  margin-top: 38px;
+/* The band holds one screen (Section minHeight="screen": 100svh). Its top
+   clears the masthead (72 px on phones, 88 from 768, 104 from 1024) and its
+   foot clears the dock, so the content never sits under either. */
+.band {
+  display: flex;
+  align-items: center;
+  padding-top: 112px;
+  padding-bottom: calc(var(--ia-dock-clearance) + var(--ia-space-6));
+}
+
+.container {
+  width: 100%;
+}
+
+.grid {
+  align-items: center;
+  row-gap: var(--ia-space-8);
+}
+
+/* ---------- The drawing ---------- */
+.artCol {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.art {
+  width: 140px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- The words ---------- */
+.eyebrow {
+  margin-bottom: var(--ia-space-5);
+}
+
+.title {
+  margin: 0;
+}
+
+.text {
+  margin-top: var(--ia-space-5);
+  margin-bottom: 0;
+  color: var(--ia-fg-2);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ia-space-6);
+  margin-top: var(--ia-space-8);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ia-space-6);
+  row-gap: 0;
+}
+
+@media (min-width: 768px) {
+  .band {
+    padding-top: 136px;
+  }
+
+  .art {
+    width: 200px;
+  }
+
+  .text {
+    margin-top: var(--ia-space-6);
+  }
+
+  .actions {
+    margin-top: var(--ia-space-10);
+  }
+}
+
+/* Desktop: words in columns 2–7, the drawing in 9–11, on one row. */
+@media (min-width: 1024px) {
+  .band {
+    padding-top: 160px;
+  }
+
+  .artCol,
+  .copyCol {
+    grid-row: 1;
+  }
+
+  .artCol {
+    justify-content: center;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--ia-space-8);
+  }
+}
+
+/* A landscape phone (844 × 390): the masthead is 88 px tall there. The
+   screen is short, so the drawing steps back and the words lead. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .band {
+    padding-top: 104px;
+  }
+
+  .art {
+    width: 120px;
+  }
 }

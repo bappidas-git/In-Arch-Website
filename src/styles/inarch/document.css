@@ -15,8 +15,12 @@
      smooth scrolling is asked for explicitly where it is wanted.
    - The dock is fixed to the bottom edge, so focused controls and the last
      line of a page are kept clear of it (WCAG 2.2 "Focus Not Obscured").
-   - The legacy background, colour and font-family on body are left alone
-     until no old page depends on them (prompt 14).
+   - The public document has its own ground (prompt 14): ivory, espresso
+     and Manrope on body. Since the surface split the legacy stylesheets
+     and MUI's CssBaseline no longer load on the public surface at all, so
+     nothing here is fighting them any more; the rules above stay because
+     they are still the public document's own settings. The critical CSS in
+     public/index.html paints the same body values before this loads.
    ============================================ */
 
 html[data-surface="public"] {
@@ -27,7 +31,11 @@ html[data-surface="public"] {
 }
 
 html[data-surface="public"] body {
+  margin: 0;
   overflow: visible;
+  background: var(--ia-ivory);
+  color: var(--ia-espresso);
+  font-family: var(--ia-font-sans);
 }
 
 html[data-surface="public"] .app {

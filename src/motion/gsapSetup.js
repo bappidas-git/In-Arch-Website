@@ -1,15 +1,20 @@
 /* ============================================
-   GSAP Animation Foundation — Dulcey Lead Services
-   Shared GSAP + ScrollTrigger setup used by every
-   public page section (prompts 02–09).
+   GSAP setup — registered once for the whole site
+   --------------------------------------------
+   Moved here from src/animations/ in prompt 14, when the old Dulcey reveal
+   hooks and their presets were retired. Behaviour is unchanged:
 
-   - Registers ScrollTrigger + useGSAP once (SSR-safe).
-   - Exports shared easing / duration / start tokens, all
-     carrying `mockup/scripts.js` values.
-   - scheduleRefresh(): coalesced ScrollTrigger.refresh().
-   - prefersReducedMotion(): when true, all reveal
-     helpers no-op and set elements to their final
-     state instantly.
+   - Registers ScrollTrigger + useGSAP once (SSR-safe). SplitText is
+     registered by useMotionScope, the only thing that splits text.
+   - Claims `history.scrollRestoration = 'manual'` in ScrollTrigger's own
+     memory (see below).
+   - scheduleRefresh(): one coalesced ScrollTrigger.refresh() per frame,
+     plus one on window `load`.
+   - prefersReducedMotion(): the reduced-motion test src/motion uses.
+   - In development only, `window.gsap` / `window.ScrollTrigger` for
+     checking that no trigger outlives its page.
+
+   Motion tokens (durations, eases, rise, start) live in ./tokens.js.
    ============================================ */
 
 import { gsap } from 'gsap';
@@ -35,69 +40,6 @@ if (typeof window !== 'undefined') {
   ScrollTrigger.clearScrollMemory('manual');
 }
 
-// Shared easing tokens — `mockup/scripts.js` uses exactly these two.
-export const EASE = 'power3.out';
-export const EASE_IN_OUT = 'power3.inOut';
-
-// Duration tokens (seconds). `hero` / `slow` / `stagger` / `line` carry the
-// mockup's four tween durations; `base` is the fallback default for hooks
-// called without a preset.
-export const DURATION = {
-  base: 0.6,
-  stagger: 0.8, // data-stagger children
-  slow: 0.9, // data-reveal
-  hero: 1, // data-hero
-  line: 1.1, // data-line
-};
-
-// ScrollTrigger start positions. `REVEAL_START` predates the port and is the
-// fallback default; `START` carries the mockup's three exact offsets.
-export const REVEAL_START = 'top 80%';
-export const START = {
-  reveal: 'top 88%', // data-reveal
-  stagger: 'top 86%', // data-stagger
-  line: 'top 92%', // data-line
-  parallax: 'top bottom', // data-parallax (end: 'bottom top')
-};
-
-/* ============================================
-   Mockup-parity presets
-   --------------------------------------------
-   The Dulcey pages animate with the exact values `mockup/scripts.js` used
-   for its `data-*` attributes, so those numbers live here once instead of
-   being re-typed in every section. Spread a preset into the matching hook
-   and override only what differs (usually `delay`, the mockup's optional
-   `data-reveal="0.05"` value).
-   ============================================ */
-
-/** `data-reveal` — fade-up, once, at 'top 88%'. */
-export const REVEAL_PRESET = {
-  y: 32,
-  duration: DURATION.slow,
-  start: START.reveal,
-};
-
-/** `data-stagger` — children fade-up 0.09s apart, once, at 'top 86%'. */
-export const STAGGER_PRESET = {
-  y: 26,
-  duration: DURATION.stagger,
-  stagger: 0.09,
-  start: START.stagger,
-};
-
-/**
- * `data-parallax="<amt>"` — the element travels yPercent +amt/2 → −amt/2,
- * scrubbed against its PARENT as that parent crosses the viewport.
- * @param {number} [amt=14] The mockup's raw attribute value (sign ignored).
- * @returns {Object} options for `useParallax`.
- */
-export const parallaxPreset = (amt = 14) => ({
-  amount: Math.abs(Number(amt) || 14) / 2,
-  invert: true,
-  trigger: 'parent',
-  scrub: 0.4,
-});
-
 /**
  * True when the user (or their OS) has requested reduced motion.
  * SSR-safe: returns false when `window` / matchMedia is unavailable.
@@ -120,8 +62,6 @@ export const prefersReducedMotion = () => {
    frame into ONE refresh on the next animation frame, by which time React
    has committed the whole tree and the measurements are the ones we want.
 
-   The mockup got this for free: it built its triggers from a finished
-   document and refreshed once, on `load`.
    ============================================ */
 
 let refreshQueued = false;
@@ -146,9 +86,9 @@ export const scheduleRefresh = () => {
   window.setTimeout(run, 120);
 };
 
-// `mockup/scripts.js` refreshes on window `load`, once images have settled
-// and stopped moving the triggers below them. Registered here (not per hook)
-// so it happens exactly once per document.
+// Refresh once more on window `load`, when images have settled and stopped
+// moving the triggers below them. Registered here (not per hook) so it
+// happens exactly once per document.
 if (typeof window !== 'undefined') {
   if (document.readyState === 'complete') {
     scheduleRefresh();
@@ -156,9 +96,9 @@ if (typeof window !== 'undefined') {
     window.addEventListener('load', scheduleRefresh, { once: true });
   }
 
-  // Dev-only handle for the parity audit: `ScrollTrigger.getAll().length`
-  // before/after a client-side navigation must return to the new page's own
-  // set (no zombie triggers). Never shipped — CRA strips this in production.
+  // Dev-only handle: `ScrollTrigger.getAll().length` before / after a
+  // client-side navigation must return to the new page's own set (no zombie
+  // triggers). Never shipped — CRA strips this in production.
   if (process.env.NODE_ENV === 'development') {
     window.gsap = gsap;
     window.ScrollTrigger = ScrollTrigger;

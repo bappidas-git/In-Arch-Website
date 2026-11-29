@@ -8,10 +8,11 @@
      → IndexOverlay (portal) → <main id="main-content" tabindex="-1">
      → Footer → Curtain → RouteAnnouncer
 
-   The `ia` scope is NOT on this wrapper or on <main> yet: each shell
-   component carries it on its own root, and each rebuilt page on its own
-   root, so the old page bodies keep inheriting the legacy typography until
-   their prompts replace them. Prompt 14 hoists the class here.
+   The `ia` scope sits on this wrapper (prompt 14), light by default, so
+   everything public is inside it. The shell components and the pages keep
+   their own `ia` class too, which is harmless. The wrapper is also
+   `#app-root` on public routes; the admin's `div.app#app-root` comes from
+   src/surfaces/AdminSurface.jsx.
 
    This layout owns the index overlay's open state: the Menu button toggles
    it, any route change closes it, and crossing 1024 px closes it so the
@@ -81,7 +82,7 @@ const PublicLayout = () => {
   }, []);
 
   return (
-    <div className={styles.shell}>
+    <div className={`ia ${styles.shell}`} id="app-root" data-tone="light">
       <a href="#main-content" className={`ia ${styles.skip}`} onClick={skipToMain}>
         Skip to main content
       </a>

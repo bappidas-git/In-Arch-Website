@@ -169,7 +169,7 @@ describe('useScrollLock', () => {
   test('the restored offset is handed to ScrollTrigger, so its next refresh keeps it (prompt 10)', () => {
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const scrollFunc = jest.fn();
-    const { ScrollTrigger } = jest.requireActual('../../animations/gsapSetup');
+    const { ScrollTrigger } = jest.requireActual('../../motion/gsapSetup');
     const getScrollFunc = jest.spyOn(ScrollTrigger, 'getScrollFunc').mockReturnValue(scrollFunc);
     const { rerender } = render(<Lock on />);
     rerender(<Lock on={false} />);

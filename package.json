@@ -15,7 +15,6 @@
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.12.0",
     "react-scripts": "5.0.1",
-    "sweetalert2": "^11.10.5",
     "web-vitals": "^3.5.2"
   },
   "devDependencies": {
@@ -37,7 +36,6 @@
     "analyze": "source-map-explorer 'build/static/js/*.js'",
     "generate:icons": "node scripts/generate-icons.js",
     "generate:og": "node scripts/generate-og.js",
-    "generate:images": "node scripts/generate-images.js",
     "build:brand": "node scripts/build-brand-assets.js",
     "build:images": "node scripts/build-images.js",
     "build:icons": "node scripts/build-icons.js",

@@ -24,7 +24,7 @@ import { useLocation } from 'react-router-dom';
 import { useModal } from '../../../context/ModalContext';
 import { NAV_LINKS, navCurrent } from '../../../data/navigation';
 import { studio, studioAddressLines, studioTelHref, studioWhatsAppHref } from '../../../data/siteConfig';
-import { gsap, useGSAP } from '../../../animations/gsapSetup';
+import { gsap, useGSAP } from '../../../motion/gsapSetup';
 import { DUR, DUR_NAMED, EASE, RISE, STAGGER } from '../../../motion/tokens';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
 import Portal from '../../ui/Portal/Portal';

@@ -19,13 +19,59 @@
             and writes its cached copy back on every refresh() — so whatever
             is set here is what GSAP keeps re-asserting. Setting it later
             (from a React effect) gets silently reverted to "auto".
-         src/animations/gsapSetup.js calls ScrollTrigger.clearScrollMemory
+         src/motion/gsapSetup.js calls ScrollTrigger.clearScrollMemory
          ('manual') so GSAP's cached copy agrees with this one and keeps
          re-asserting it rather than fighting it.
+
+         The same script fixes the document's surface (public | admin) from
+         the URL, and — on the admin only (prompt 14) — starts the admin's
+         Google Fonts (Archivo, Instrument Serif and the two-glyph Inter
+         subset) exactly as the static tags used to: two preconnects, then
+         each stylesheet preloaded and switched to rel="stylesheet" on load.
+         Appended here, they sit before every other stylesheet in <head>, as
+         the static tags did. The public site opens no connection to
+         fonts.googleapis.com or fonts.gstatic.com.
+
+         'Inter' with `text=.%26` subsets Inter to two glyphs (~2.2 KB);
+         Google emits `unicode-range: U+26, U+2e` on every @font-face, so it
+         replaces Archivo's square full stop and closed ampersand in the
+         admin and nothing else (see --font-primary in variables.css). The
+         `%26` must stay percent-encoded — a bare `&` would end the `text`
+         parameter.
          ========================================= -->
     <script>
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       document.documentElement.setAttribute("data-surface", /^\/admin(\/|$)/.test(location.pathname) ? "admin" : "public");
+      (function () {
+        if (document.documentElement.getAttribute("data-surface") !== "admin") return;
+        var head = document.head;
+        var origins = [
+          ["https://fonts.googleapis.com", false],
+          ["https://fonts.gstatic.com", true],
+        ];
+        for (var i = 0; i < origins.length; i += 1) {
+          var hint = document.createElement("link");
+          hint.rel = "preconnect";
+          hint.href = origins[i][0];
+          if (origins[i][1]) hint.crossOrigin = "anonymous";
+          head.appendChild(hint);
+        }
+        var sheets = [
+          "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap",
+          "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&text=.%26&display=swap",
+        ];
+        for (var j = 0; j < sheets.length; j += 1) {
+          var sheet = document.createElement("link");
+          sheet.rel = "preload";
+          sheet.as = "style";
+          sheet.href = sheets[j];
+          sheet.onload = function () {
+            this.onload = null;
+            this.rel = "stylesheet";
+          };
+          head.appendChild(sheet);
+        }
+      })();
     </script>
 
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="any" />
@@ -136,57 +182,9 @@
       href="%PUBLIC_URL%/apple-touch-icon.png"
     />
 
-    <!-- =========================================
-         Preconnect & DNS Prefetch
-         ========================================= -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-    <!-- api.iconify.design is intentionally NOT preconnected: Iconify is only
-         imported by the lazy-loaded /admin bundle, so a public visitor would
-         pay for a handshake they never use. -->
-
-    <!-- =========================================
-         Preload Critical Resources
-         ========================================= -->
-    <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
-      as="style"
-      onload="
-        this.onload = null;
-        this.rel = 'stylesheet';
-      "
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-
-    <!-- Round full stop + open ampersand. `text=.%26` subsets Inter to two
-         glyphs (~2.2 KB) and Google emits `unicode-range: U+26, U+2e` on every
-         @font-face, so this replaces Archivo's square period and its closed
-         rotated-8 ampersand site-wide and nothing else. It is what puts 'Inter'
-         at the head of the sans stacks in variables.css. The `%26` must stay
-         percent-encoded — a bare `&` would terminate the `text` param. -->
-    <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&text=.%26&display=swap"
-      as="style"
-      onload="
-        this.onload = null;
-        this.rel = 'stylesheet';
-      "
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&text=.%26&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- Google Fonts: admin only, from the first inline script (prompt 14).
+         api.iconify.design is intentionally NOT preconnected: Iconify is only
+         imported by the lazy-loaded /admin bundle. -->
 
     <!-- Splash mark preload. The initial loader draws this on every route's
          first paint, and it sits in <body> markup the parser only reaches
@@ -776,6 +774,16 @@
         display: none;
       }
 
+      /* The public document's own ground (prompt 14): ivory from the first
+         paint, so no route — and no route-loading state — ever flashes
+         white. The unscoped body rule above stays the admin's first paint.
+         src/styles/inarch/document.css carries the same values. */
+      html[data-surface="public"] body {
+        background: #f4efe7;
+        color: #231b15;
+        font-family: "Manrope", "Manrope Fallback", system-ui, sans-serif;
+      }
+
       .ia-initial-loader {
         position: fixed;
         inset: 0;
@@ -856,6 +864,60 @@
       }
     </style>
 
+    <!-- No JavaScript (prompt 14): neither splash is ever hidden without the
+         scripts, so they step aside for the message in <body>, which is set
+         in forest and ivory with the studio's phone number. -->
+    <noscript>
+      <style>
+        .initial-loader,
+        .ia-initial-loader {
+          display: none !important;
+        }
+        .ia-noscript {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 16px;
+          min-height: 100vh;
+          padding: 48px 20px;
+          background: #161e19;
+          color: #f4efe7;
+          font-family: "Manrope", system-ui, sans-serif;
+          font-size: 17px;
+          line-height: 1.65;
+        }
+        .ia-noscript > * {
+          max-width: 34rem;
+          margin: 0 auto;
+          width: 100%;
+        }
+        .ia-noscript h1 {
+          margin-bottom: 8px;
+          font-family: "Fraunces", Georgia, serif;
+          font-size: 34px;
+          font-weight: 400;
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+        }
+        .ia-noscript p {
+          color: #b9bdb6;
+        }
+        .ia-noscript a {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          color: #dda27f;
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .ia-noscript a:focus-visible {
+          outline: 2px solid #dda27f;
+          outline-offset: 3px;
+        }
+      </style>
+    </noscript>
+
     <!-- =========================================
          Surface script — runs last in <head>
          --------------------------------------------
@@ -913,22 +975,19 @@
     </script>
   </head>
   <body>
-    <!-- Noscript fallback -->
+    <!-- Noscript fallback (styled in the <head> noscript above). The number
+         is studio.phone / studio.phoneDisplay in src/data/siteConfig.js;
+         src/surfaces/__tests__/indexHtml.test.js keeps the two in step. -->
     <noscript>
-      <div
-        style="
-          padding: 20px;
-          text-align: center;
-          background: #0b0b0c;
-          color: #ffffff;
-          font-family: Inter, Archivo, system-ui, sans-serif;
-        "
-      >
-        <h1 style="color: #f0293e; margin-bottom: 10px">JavaScript Required</h1>
+      <div class="ia-noscript">
+        <h1>JavaScript Required</h1>
         <p>You need to enable JavaScript to run this app.</p>
-        <p style="margin-top: 10px">
+        <p>
           Please enable JavaScript in your browser settings and refresh the
           page.
+        </p>
+        <p>
+          <a href="tel:+917292831128">+91 72928 31128</a>
         </p>
       </div>
     </noscript>

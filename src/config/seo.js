@@ -7,12 +7,11 @@
    IN-ARCH redesign (prompt 04 onwards): the SITE-LEVEL values (site name,
    default title and description, title template, organization, site URL)
    read `studio` (src/data/siteConfig.js) and the client's document
-   (`details of in-arch.pdf` §12). The entry of the one page that is still
-   an old Dulcey page (notFound) is left exactly as it was until prompt 14
-   replaces it (each other page's prompt replaced its own: home: prompt 06,
-   about: prompt 08, expertise: prompt 09, interiors: prompt 10, portfolio:
-   prompt 11, the seven case studies: prompt 12, contact: prompt 13), and
-   `pages.admin` is admin-bound (prompt 15 only). `/industries` has no
+   (`details of in-arch.pdf` §12). Each page's prompt replaced its own
+   entry (home: prompt 06, about: prompt 08, expertise: prompt 09,
+   interiors: prompt 10, portfolio: prompt 11, the seven case studies:
+   prompt 12, contact: prompt 13, notFound: prompt 14), and `pages.admin`
+   is admin-bound (prompt 15 only). `/industries` has no
    entry: it forwards to /portfolio before anything renders (prompt 11).
 
    Everything here is generated from the single sources of truth so the
@@ -323,11 +322,11 @@ export const seoConfig = {
       robots: 'noindex, nofollow',
       noindex: true,
     },
+    // The 404 (prompt 14), also used for an unknown /portfolio/<slug>.
     notFound: {
       path: '/404',
-      title: `Page Not Found — ${siteConfig.brandName}`,
-      description:
-        'The page you are looking for does not exist. Return to Dulcey Lead Services to explore our expertise, the sectors we serve, or start a conversation.',
+      title: titled('Page Not Found'),
+      description: `The page you were looking for does not exist or has moved. Return to ${studio.fullName} for the portfolio, the studio's expertise or to start a project.`,
       robots: 'noindex, nofollow',
       noindex: true,
     },

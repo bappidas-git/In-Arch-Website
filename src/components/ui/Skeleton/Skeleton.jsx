@@ -23,7 +23,9 @@ const Skeleton = forwardRef(function Skeleton(
       className={cx(styles.block, className)}
       style={{
         width,
-        height: ratio ? undefined : height,
+        // With a ratio the height must be `auto`, or the module's 1em
+        // default wins over aspect-ratio (fixed in prompt 14).
+        height: ratio ? 'auto' : height,
         aspectRatio: ratio ? String(ratio).replace('/', ' / ') : undefined,
         ...style,
       }}

@@ -1,0 +1,60 @@
+/* ============================================
+   ErrorBoundary — the error state
+   Sits in <main> in place of the page. It holds a whole viewport, like the
+   loading state, so the footer never jumps up into view behind it.
+   ============================================ */
+
+.state {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 112px;
+  padding-bottom: calc(var(--ia-dock-clearance) + var(--ia-space-6));
+  background: var(--ia-bg);
+  color: var(--ia-fg);
+}
+
+.inner {
+  width: 100%;
+}
+
+.art {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: auto;
+}
+
+.title {
+  max-width: 22ch;
+  margin: var(--ia-space-8) 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ia-space-8);
+  row-gap: var(--ia-space-4);
+  margin-top: var(--ia-space-8);
+}
+
+@media (min-width: 768px) {
+  .state {
+    padding-top: 136px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .state {
+    padding-top: 160px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .state {
+    padding-top: 104px;
+  }
+}

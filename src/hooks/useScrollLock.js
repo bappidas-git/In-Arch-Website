@@ -34,7 +34,7 @@
    ============================================ */
 
 import { useEffect } from 'react';
-import { ScrollTrigger, scheduleRefresh } from '../animations/gsapSetup';
+import { ScrollTrigger, scheduleRefresh } from '../motion/gsapSetup';
 
 /** Tell ScrollTrigger where the page now is (see the header). */
 const syncScrollTrigger = (y) => {

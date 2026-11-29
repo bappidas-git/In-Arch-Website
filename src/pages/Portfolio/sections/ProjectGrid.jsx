@@ -57,7 +57,7 @@
 
 import React, { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Flip } from 'gsap/Flip';
-import { gsap, useGSAP, scheduleRefresh } from '../../../animations/gsapSetup';
+import { gsap, useGSAP, scheduleRefresh } from '../../../motion/gsapSetup';
 import { getCategory, projects as allProjects } from '../../../data/projects';
 import ProjectTile from '../../../components/ui/ProjectTile/ProjectTile';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';

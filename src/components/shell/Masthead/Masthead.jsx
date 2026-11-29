@@ -14,10 +14,10 @@
      [data-tone] element at the very top of <main>). It paints no background
      of its own, so over a photographic hero it shows the ivory logo on the
      hero's own overlay.
-   - Old page bodies carry no [data-tone] and read as light. Their heroes
-     were drawn for the old glass header (some under photographs), so until
-     prompt 14 the masthead lays a translucent ivory ground over them
-     ([data-legacy]) to keep the logo and the meta line legible.
+   - A page with no [data-tone] at the top of <main> reads as light. Every
+     public page, the 404 and the loading and error states carry one, so
+     the translucent ground the old page bodies needed ([data-legacy], until
+     prompt 14) is gone.
    ============================================ */
 
 import React, { useEffect, useState } from 'react';
@@ -34,10 +34,10 @@ import styles from './Masthead.module.css';
 
 /**
  * The tone of the first section of the page: the deepest [data-tone] at the
- * top of <main>. `legacy` is true when there is none (an old page body).
+ * top of <main>; light when there is none.
  */
 export const leadTone = () => {
-  const none = { tone: 'light', legacy: true };
+  const none = { tone: 'light' };
   if (typeof document === 'undefined') return none;
   const main = document.getElementById('main-content');
   if (!main) return none;
@@ -48,13 +48,13 @@ export const leadTone = () => {
     if (box.height > 0 && Math.abs(box.top - top) <= 1) found = el.getAttribute('data-tone');
   });
   if (found === null) return none;
-  return { tone: TONES.includes(found) ? found : 'light', legacy: false };
+  return { tone: TONES.includes(found) ? found : 'light' };
 };
 
-const sameLead = (a, b) => a.tone === b.tone && a.legacy === b.legacy;
+const sameLead = (a, b) => a.tone === b.tone;
 
 const useLeadTone = () => {
-  const [tone, setTone] = useState({ tone: 'light', legacy: true });
+  const [tone, setTone] = useState({ tone: 'light' });
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -85,12 +85,12 @@ const useLeadTone = () => {
 const PLACE = [studio.address.city, studio.address.region].filter(Boolean).join(', ');
 
 const Masthead = () => {
-  const { tone, legacy } = useLeadTone();
+  const { tone } = useLeadTone();
   const desktop = useMatchMedia(MQ.desktop);
   const tablet = useMatchMedia('(min-width: 768px)');
 
   return (
-    <header className={`ia ${styles.masthead}`} data-tone={tone} data-legacy={legacy ? '' : undefined}>
+    <header className={`ia ${styles.masthead}`} data-tone={tone}>
       <TLink to="/" className={styles.home} aria-label={`${studio.name} — home`}>
         {desktop ? (
           <Logo variant="lockup" height={48} alt="" />

@@ -173,7 +173,10 @@ describe('ProjectPage', () => {
   test('an unknown slug renders the not-found content, not a redirect', () => {
     const { container } = renderAt('does-not-exist');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Page not found');
-    expect(container.querySelector('.ia')).toBeNull();
+    // The IN-ARCH 404 (prompt 14), not a case study.
+    expect(screen.getByRole('link', { name: /Back to home/ })).toHaveAttribute('href', '/');
+    expect(container.querySelector('[data-tone="light"]')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: /Next project/ })).toBeNull();
   });
 
   test('nothing unknown is shown: no verified badge, no invented facts', () => {
