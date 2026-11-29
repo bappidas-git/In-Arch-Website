@@ -35,30 +35,26 @@ const ROUTE_MAP = {
   '/contact': pages.contact,
 };
 
-// Routes that still render the interim PendingPage (prompt 04). They resolve
-// to `pages.pending` (noindex, no schemas) until their own prompt ships the
-// page and removes them from here: /portfolio/:slug (12).
-// /interior-design (prompt 10) and /portfolio (prompt 11) left the list with
-// their pages. /industries has no entry: it forwards to /portfolio (prompt
-// 11) before anything renders.
-const PENDING_PATHS = [];
-const PENDING_PREFIXES = ['/portfolio/'];
-
 /**
  * Resolve a pathname to its page config. Trailing slashes are normalised
  * so `/about/` and `/about` never emit competing canonicals.
+ *
+ * A case study, `/portfolio/<slug>` (one segment), resolves to its
+ * project's own entry (`pages.projects[slug]`, prompt 12); an unknown slug
+ * resolves to `pages.notFound` — noindex, no canonical, no schemas — like
+ * any other unknown URL. The interim "being prepared" entry is gone.
+ *
  * @param {string} pathname - location.pathname
  * @returns {Object} A seoConfig.pages entry
  */
 export function resolvePage(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   if (path.startsWith('/admin')) return pages.admin;
-  if (PENDING_PATHS.includes(path) || PENDING_PREFIXES.some((prefix) => path.startsWith(prefix))) {
-    return pages.pending;
-  }
   if (ROUTE_MAP[path]) return ROUTE_MAP[path];
-  // A case study: /portfolio/<slug> (one segment).
-  if (/^\/portfolio\/[^/]+$/.test(path)) return { ...pages.project, path };
+  const caseStudy = /^\/portfolio\/([^/]+)$/.exec(path);
+  if (caseStudy && Object.prototype.hasOwnProperty.call(pages.projects, caseStudy[1])) {
+    return pages.projects[caseStudy[1]];
+  }
   return pages.notFound;
 }
 
@@ -73,6 +69,8 @@ const SEOHead = () => {
       description: page.description || seoConfig.defaultDescription,
       keywords: page.keywords,
       robots: page.robots,
+      // A case study's own cover; every other page the site's default.
+      image: page.image,
       // Canonical: absolute, and always the indexable path — never the
       // trailing-slash or hash variant the user may have arrived on.
       url: page.noindex ? undefined : `${seoConfig.siteUrl}${page.path === '/' ? '/' : page.path}`,

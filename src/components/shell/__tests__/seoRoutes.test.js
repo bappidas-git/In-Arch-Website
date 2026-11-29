@@ -1,5 +1,6 @@
 /* ============================================
    SEOHead route resolution for the routes added by prompt 04
+   (the interim "pending" entry was removed by prompt 12)
    ============================================ */
 
 import { resolvePage } from '../../common/SEO/SEOHead';
@@ -8,12 +9,18 @@ import { seoConfig } from '../../../config/seo';
 const { pages } = seoConfig;
 
 describe('resolvePage', () => {
-  test('pending routes resolve to the noindex pending entry', () => {
+  test('no interim entry remains (prompt 12)', () => {
+    expect(pages.pending).toBeUndefined();
+    expect(pages.project).toBeUndefined();
+  });
+
+  test('a case study resolves to its own entry; an unknown slug to the 404 (prompt 12)', () => {
     ['/portfolio/ivory-kitchen', '/portfolio/ivory-kitchen/'].forEach((path) => {
-      expect(resolvePage(path)).toBe(pages.pending);
+      expect(resolvePage(path)).toBe(pages.projects['ivory-kitchen']);
     });
-    expect(pages.pending.noindex).toBe(true);
-    expect(pages.pending.robots).toMatch(/noindex/);
+    ['/portfolio/does-not-exist', '/portfolio/Ivory-Kitchen', '/portfolio/ivory-kitchen/extra', '/portfolio/constructor'].forEach(
+      (path) => expect(resolvePage(path)).toBe(pages.notFound)
+    );
   });
 
   test('/interior-design resolves to its own indexable entry (prompt 10)', () => {
@@ -61,6 +68,6 @@ describe('resolvePage', () => {
   test('the new entries exist', () => {
     expect(pages.interiors.path).toBe('/interior-design');
     expect(pages.portfolio.path).toBe('/portfolio');
-    expect(pages.project).toBeDefined();
+    expect(Object.keys(pages.projects)).toHaveLength(7);
   });
 });

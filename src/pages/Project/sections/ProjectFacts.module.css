@@ -1,0 +1,49 @@
+/* ============================================
+   Case study / Facts and summary
+   Phones first: summary, then the stacked rail. From 1024 the rail is
+   columns 1–4 (sticky) and the summary columns 6–11, on one row.
+   ============================================ */
+
+.grid {
+  row-gap: var(--ia-space-10);
+}
+
+.summary {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--ia-fg);
+  text-wrap: pretty;
+}
+
+.rail {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    row-gap: var(--ia-space-12);
+  }
+}
+
+@media (min-width: 1024px) {
+  .summaryCol,
+  .railCol {
+    grid-row: 1;
+  }
+
+  /* The rail's column stretches to the row, so the sticky rail is released
+     where the summary's row ends. */
+  .railCol {
+    align-self: stretch;
+  }
+
+  .rail {
+    position: sticky;
+    top: var(--project-sticky-top, 120px);
+  }
+
+  /* The summary's first line sits level with the rail's first label. */
+  .summary {
+    margin-top: var(--ia-space-4);
+  }
+}

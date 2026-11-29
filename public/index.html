@@ -367,6 +367,65 @@
     </script>
 
     <!-- =========================================
+         LCP image preload — /portfolio/<slug>, a case study (prompt 12)
+         --------------------------------------------
+         The cover photograph is the case study's LCP element, and without a
+         preload it is only discovered after the main bundle and the page's
+         chunk have run. Each project's cover is art-directed like the page:
+         its 4:5 crop below 768 px, its 3:2 crop from 768, both full-bleed
+         (`imagesizes` 100vw, COVER_SIZES in
+         src/pages/Project/sections/ProjectCover.jsx). An unknown slug gets
+         nothing.
+
+         The italic face is preloaded too: the title's last word is its
+         accent, and without the face the late swap re-wrapped the title by a
+         line (a 0.09 layout shift at 390 px).
+
+         `covers` maps each slug to its cover keys' prefix and the AVIF widths
+         of the tall and wide crops; ProjectPage.test.jsx checks it against
+         src/data/projects.js and the manifest.
+         ========================================= -->
+    <script>
+      (function () {
+        var match = /^\/portfolio\/([^/]+)\/?$/.exec(window.location.pathname);
+        if (!match) return;
+        var covers = {"walnut-and-marble-living-hall":["pr-walnut-cover",[480,768,1080],[480,768,1080,1440]],"arched-niche-living-room":["pr-arches-cover",[480,768,1080],[480,768,1080,1440]],"panelled-living-hall":["pr-panelled-cover",[480,768,1080],[480,768,1080,1440]],"graphite-gloss-kitchen":["pr-graphite-cover",[480,768,960],[480,768,960]],"black-and-veined-stone-kitchen":["pr-black-cover",[480,768,1080],[480,768,1080,1440]],"ivory-kitchen":["pr-ivory-cover",[480,768,1080],[480,768,1080,1440]],"prayer-units":["pr-pooja-cover",[480,768,1080],[480,768,1080]]};
+        var cover = Object.prototype.hasOwnProperty.call(covers, match[1]) ? covers[match[1]] : null;
+        if (!cover) return;
+        var head = document.head;
+        var set = function (key, widths) {
+          var parts = [];
+          for (var i = 0; i < widths.length; i += 1) {
+            parts.push("/images/inarch/" + key + "-" + widths[i] + ".avif " + widths[i] + "w");
+          }
+          return parts.join(", ");
+        };
+        var crops = [
+          { media: "(max-width: 767px)", srcset: set(cover[0] + "-tall", cover[1]) },
+          { media: "(min-width: 768px)", srcset: set(cover[0] + "-wide", cover[2]) },
+        ];
+        for (var j = 0; j < crops.length; j += 1) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.type = "image/avif";
+          link.media = crops[j].media;
+          link.setAttribute("imagesrcset", crops[j].srcset);
+          link.setAttribute("imagesizes", "100vw");
+          link.setAttribute("fetchpriority", "high");
+          head.appendChild(link);
+        }
+        var italic = document.createElement("link");
+        italic.rel = "preload";
+        italic.as = "font";
+        italic.type = "font/woff2";
+        italic.crossOrigin = "anonymous";
+        italic.href = "%PUBLIC_URL%/fonts/fraunces-v1-latin-italic.woff2";
+        head.appendChild(italic);
+      })();
+    </script>
+
+    <!-- =========================================
          Page Title
          ========================================= -->
     <title>In-Arch Architects &amp; Interior Designer | Architects in Patna, Bihar</title>

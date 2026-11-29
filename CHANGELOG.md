@@ -312,6 +312,35 @@ The interim page at `/portfolio` is replaced by the **Portfolio** listing: the s
 
 - `src/pages/Industries/` and `src/data/industriesData.js` (the old sector page and its data).
 
+### Prompt 12 — Case studies (`/portfolio/:slug`) (2026-11-29)
+
+Every portfolio project now has its own page. One template renders all seven: the project's photograph full-bleed with its title, a facts rail beside the summary, the photographs as a gallery with a lightbox, the texture details where the project has them, one quiet enquiry line, and the next project as the page's ending. It shows only what the data holds: today exactly four facts per project, and the empty location, area, year and client stay silent until they are filled in.
+
+#### Added
+
+- **The page** in `src/pages/Project/` (`ProjectPage`, `useProject` and seven sections), one `ia` root, dark → light → sand → light → light → dark:
+  - **Cover:** the 4:5 cover below 768 px and the 3:2 cover from 768, full-bleed (76 / 72 / 88 svh). "← Portfolio", the eyebrow "01 — Interior Design" and the title as the `h1`, its last word the italic accent. The image settles from 1.08 and drifts; the title lines rise.
+  - **Facts and summary:** the summary at 56ch and a `FactList` of Category · Project type · Scope · Design focus · Location · Area · Year · Client that renders only the pairs with a value. On phones the summary comes first; from 1024 px the rail is sticky in columns 1–4.
+  - **Gallery:** every photograph at its native ratio, captioned with its alt text, laid out for one, two or three photographs. No photograph is drawn wider than its file (the soft `g-ph10` at most 480 px), and every photograph fits above the dock.
+  - **Lightbox:** a dialog through `Portal` with the photograph at up to the viewport's size, its caption, "2 / 3", previous / next, close, arrow keys, Escape, native swipe with scroll-snap, the focus trap, focus back to the photograph that opened it, and the shared scroll lock. The large sources load only when it opens.
+  - **Details:** the project's square swatches with the material board's captions, for the five projects that have them.
+  - **Enquiry:** "Planning something similar?" and "Discuss a project like this", which opens the sheet as `project-<slug>`, Interior Design, "Portfolio — {title}". It is not a primary CTA, so the dock stays primary.
+  - **Next project:** the next cover as one full-bleed link, "Next project: {title}". The last project leads to the first.
+  - An unknown slug renders the not-found content in place (no redirect).
+- **SEO:** each case study has its own entry: "{title} — Interior project by IN-ARCH, Patna", the summary trimmed to 155 characters, the canonical `/portfolio/<slug>`, its cover as the Open Graph image, the breadcrumb Home → Portfolio → {title}, and a `CreativeWork` as `schema-project`. An unknown slug is `noindex` with no canonical and no schemas.
+- **Data:** `swatches` on five projects in `src/data/projects.js`.
+- **Tests:** `useProject`, the page and lightbox, the case-study SEO and the cover preload (414 in all).
+
+#### Changed
+
+- `src/App.jsx`: `/portfolio/:slug` lazy-loads the case study. The route-chunk fallback now holds a whole viewport, which removes a 0.54 layout shift that every lazy route showed on a cold load at 1440 px.
+- `SEOHead.jsx`, `src/config/seo.js` and `src/utils/seo.js`: the per-project entries, the Open Graph image, three-level breadcrumbs and `schema-project`.
+- `public/index.html`: a route-guarded preload of each case study's cover and the italic face. LCP at 390 px (Fast 4G, 4× CPU): median 1.88 s, CLS 0.
+
+#### Removed
+
+- `src/pages/Pending/` (the interim "being prepared" page) and the `pages.pending` SEO entry. No route renders it any more.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

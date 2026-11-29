@@ -10,9 +10,10 @@
    (`details of in-arch.pdf` §12). The entries of the pages that are still
    the old Dulcey pages (contact, notFound) are left exactly as they were
    until each page's prompt replaces it (home: prompt 06, about: prompt 08,
-   expertise: prompt 09, interiors: prompt 10, portfolio: prompt 11), and
-   `pages.admin` is admin-bound (prompt 15 only). `/industries` has no entry:
-   it forwards to /portfolio before anything renders (prompt 11).
+   expertise: prompt 09, interiors: prompt 10, portfolio: prompt 11, the
+   seven case studies: prompt 12), and `pages.admin` is admin-bound
+   (prompt 15 only). `/industries` has no entry: it forwards to /portfolio
+   before anything renders (prompt 11).
 
    Everything here is generated from the single sources of truth so the
    metadata can never drift from the visible site:
@@ -20,6 +21,7 @@
      - the seven services        → src/data/services.js
      - the FAQs (/expertise, /interior-design) → src/data/faqs.js
      - the nav labels (used for breadcrumb names) → src/data/navigation.js
+     - the case studies (title, summary, cover) → src/data/projects.js
 
    Two layers consume this file:
      1. runtime  — src/utils/seo.js generators + SEOHead inject JSON-LD by
@@ -34,13 +36,17 @@
    guidelines): LocalBusiness, PostalAddress, geo coordinates, opening
    hours and aggregate ratings. FAQPage is emitted only where the page shows
    the same questions and answers (`faq` on /expertise, prompt 09, and on
-   /interior-design, prompt 10).
+   /interior-design, prompt 10). A case study carries a CreativeWork
+   (`schema-project`, prompt 12) built from what its page shows: the
+   title, the summary, the cover photograph and the studio as creator.
    ============================================ */
 
 import { siteConfig, studio, studioUrl } from '../data/siteConfig';
 import { services, serviceTitles } from '../data/services';
 import { faqs } from '../data/faqs';
 import { NAV_LINKS } from '../data/navigation';
+import { projects } from '../data/projects';
+import { image as imageEntry } from '../data/images';
 
 // The studio's domain is not known yet (owner decision D-05), so run-time
 // tags use the origin the site is served from: `studioUrl()` returns
@@ -74,6 +80,59 @@ const studioKeywords = (...terms) => [studio.fullName, ...terms].join(', ');
 
 /** The studio's social profiles that exist (D-12: none supplied yet). */
 const studioSameAs = Object.values(studio.social).filter(Boolean);
+
+// ---------- Case studies (prompt 12) ----------
+
+/** Meta descriptions are kept to this many characters. */
+export const DESCRIPTION_MAX = 155;
+
+/**
+ * A summary trimmed to `max` characters at a word boundary. Whole
+ * sentences are kept when they fill most of the room (at least 60 %);
+ * otherwise the text is cut after the last whole word that fits, with an
+ * ellipsis (which counts towards `max`).
+ */
+export const trimDescription = (text = '', max = DESCRIPTION_MAX) => {
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  let sentences = '';
+  clean.split(/(?<=[.!?])\s+/).some((sentence) => {
+    const joined = sentences ? `${sentences} ${sentence}` : sentence;
+    if (joined.length > max) return true;
+    sentences = joined;
+    return false;
+  });
+  if (sentences.length >= max * 0.6) return sentences;
+  const cut = clean.slice(0, max); // room for the ellipsis below
+  const words = cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '');
+  return `${words}…`;
+};
+
+/**
+ * The project's cover for link previews: the 3:2 cover's 1080-px JPEG (or,
+ * when its photograph is not sharp to 1080, its largest JPEG), absolute.
+ */
+export const projectImageUrl = (project) => {
+  const entry = imageEntry(project.cover.wide);
+  if (!entry) return `${SITE_URL}/og-image.png`;
+  const jpgs = entry.sources.jpg;
+  const pick = jpgs.find((s) => s.w === 1080) || jpgs.filter((s) => s.w <= 1080).pop() || jpgs[0];
+  return `${SITE_URL}${pick.src}`;
+};
+
+/** The SEO entry for one case study at /portfolio/<slug>. */
+export const projectPageConfig = (project) => ({
+  path: `/portfolio/${project.slug}`,
+  breadcrumb: project.title,
+  // Home → Portfolio → {title}
+  parents: [{ name: navLabel('/portfolio'), path: '/portfolio' }],
+  title: `${project.title} — Interior project by ${studio.name}, ${studio.address.city}`,
+  description: trimDescription(project.summary),
+  image: projectImageUrl(project),
+  robots: 'index, follow',
+  // The page itself is the CreativeWork's subject (schema-project).
+  project,
+});
 
 export const seoConfig = {
   // =========================================
@@ -212,8 +271,8 @@ export const seoConfig = {
 
     // ---- IN-ARCH pages added by prompt 04 ----
     // Titles from `details of in-arch.pdf` §12 ("Suggested individual page
-    // SEO titles"). Until each page's prompt lands its route renders the
-    // interim page and SEOHead resolves it to `pending` (noindex) instead.
+    // SEO titles"). The interim page and its noindex `pending` entry are
+    // gone (prompt 12): every IN-ARCH route now has its own page.
     //
     // IN-ARCH Interior Design (prompt 10): the PDF §12 interiors title through
     // the site template, the prompt's description, three §12 keywords the
@@ -250,25 +309,14 @@ export const seoConfig = {
       ),
       robots: 'index, follow',
     },
-    // One case study at /portfolio/:slug. Prompt 12 gives each project its
-    // own title and description from src/data/projects.js.
-    project: {
-      path: '/portfolio',
-      breadcrumb: navLabel('/portfolio'),
-      title: titled('Architecture & Interior Design Portfolio'),
-      description: STUDIO_DESCRIPTION,
-      robots: 'index, follow',
-    },
+    // IN-ARCH case studies (prompt 12): one entry per project at
+    // /portfolio/<slug>, keyed by slug — "{title} — Interior project by
+    // IN-ARCH, Patna", the summary trimmed to 155 characters, the cover as
+    // the Open Graph image, the breadcrumb Home → Portfolio → {title} and a
+    // CreativeWork. An unknown slug resolves to `notFound` (SEOHead).
+    projects: Object.fromEntries(projects.map((project) => [project.slug, projectPageConfig(project)])),
 
     // ---- Non-indexable routes ----
-    // A route whose page is still being built (prompt 04's interim page).
-    pending: {
-      path: '/',
-      title: titled('This page is being prepared'),
-      description: STUDIO_DESCRIPTION,
-      robots: 'noindex, nofollow',
-      noindex: true,
-    },
     admin: {
       path: '/admin',
       // The admin panel's browser-tab title.

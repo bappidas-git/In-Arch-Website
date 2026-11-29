@@ -1904,3 +1904,137 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 6. **Prompt 20:** the admin Guidelines documentation still describes the "Who We Serve" page and `industriesData.js` (frozen, D-20; Deviation 10).
 7. **An in-app link to `/industries`** (none exists any more) would go through the curtain to `/industries`, which then forwards. The provider sees the forward as a navigation it did not make and drops the curtain at once instead of lifting it. Link to `/portfolio` directly.
 8. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-29 — Prompt 12: Case studies (`/portfolio/:slug`)
+
+**Branch:** `claude/modest-goodall-9b1d6w`, from `59a227b` (prompt 11 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`, built in the worktree `../inarch-baseline` and served on port 8081 for parity (removed afterwards). For the bundle comparison, the prompt-11 state was built in place (stash) and then restored.
+
+**Starting state, confirmed:**
+- Prompts 01–05 and 11 are done:
+  - `src/data/projects.js` (seven projects with `slug`, `title`, `category`, `type`, `scope`, `focus`, `summary`, `images`, `cover.tall` / `cover.wide`, empty `location` / `area` / `year` / `client`, `verified: false`) and its `nextProject()` helper;
+  - the `pr-*-cover-*`, `g-*` and `sw-*` image keys;
+  - the kit (`Frame`, `Figure`, `FactList`, `Portal`, `useFocusTrap`, `useScrollLock`, `IconButton`), the shell, the lead modal with `context.label`;
+  - the Portfolio listing, whose tiles link to `/portfolio/<slug>`.
+- `/portfolio/:slug` rendered `PendingPage`, and `SEOHead` resolved it through `PENDING_PREFIXES` to `pages.pending` (noindex).
+- Owner decisions read from `00_INDEX.md` §12. None conflicts with this prompt or with the data. Applied here: D-07 (no location, area, year or client is shown; `verified: false` stays internal), D-21 (no dummy names), D-03 (no email link), D-05 (absolute URLs use the serving origin until the domain is set).
+- The prompt names the project-type field `projectType`; the data module has always called it `type` (prompt 02). The page reads `type`; nothing was renamed.
+- No new content gap was found: §13 already lists the projects' missing names, places, areas, years, clients and better originals, so `00_INDEX.md` is unchanged.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Page | `src/pages/Project/ProjectPage.jsx`, `ProjectPage.module.css`, `index.js`, `useProject.js` |
+| Sections | `src/pages/Project/sections/ProjectCover`, `ProjectFacts`, `ProjectGallery`, `Lightbox`, `ProjectDetails`, `ProjectEnquiry`, `NextProject` (each `.jsx` + `.module.css`) |
+| Tests | `src/pages/Project/__tests__/useProject.test.jsx` (6), `ProjectPage.test.jsx` (23) |
+
+**Changed**
+
+- `src/App.jsx`: `/portfolio/:slug` lazy-loads `./pages/Project/ProjectPage` through `lazyWithPreload` / `lazyRoute`; `ROUTE_PRELOADS` uses its `preload()`; the `PendingPage` import is gone; header comments. `PageFallback` now holds a whole viewport (Deviation 10).
+- `src/components/common/SEO/SEOHead.jsx`: `resolvePage` returns `pages.projects[slug]` for a known slug and `pages.notFound` for an unknown one; `PENDING_PATHS` / `PENDING_PREFIXES` are gone; `updatePageSEO` receives the page's `image`.
+- `src/config/seo.js`: `pages.projects` (one entry per slug, built by `projectPageConfig`), `trimDescription`, `projectImageUrl`, `DESCRIPTION_MAX`; `pages.project` and `pages.pending` removed; comments.
+- `src/utils/seo.js`: `generateProjectSchema(project)`; `'schema-project'` in `PUBLIC_SCHEMA_IDS`; `injectPageSchemas` injects it when the page has a `project` and removes it otherwise; `breadcrumbItemsFor` takes `page.parents` for a three-level trail.
+- `src/data/projects.js`: `swatches` on five projects (Decision 3) and a header note. Nothing else.
+- `public/index.html`: a route-guarded preload of the case study's cover and the italic face (Deviation 9).
+- `src/components/shell/__tests__/seoRoutes.test.js`, `src/utils/__tests__/seo.test.js`: the pending tests replaced by case-study tests.
+- `CHANGELOG.md`.
+
+**Deleted:** `src/pages/Pending/` (`PendingPage.jsx`, `PendingPage.module.css`, `index.js`) and `pages.pending`. Before deleting, a search of `src/`, `scripts/` and `public/` found no importer other than `App.jsx`, and no reference to `pages.pending` other than `SEOHead.jsx` and its test. No production chunk contains "being prepared".
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing. `siteConfig.js`, `expertiseData.js` and `webhookSubmit.js` have no diff against `59a227b`, and `pages.admin` is unchanged, so every admin-bound value is unchanged.
+
+### Decisions
+
+1. **One template, the rhythm as specified:** dark cover → light facts → sand gallery → light details (only with swatches) → light compact enquiry → dark next project. The page root is `ia`; every band is a `Section` with a tone and an accessible name (visually hidden `h2`s "Project overview" and "Photographs"; "Details" is a visible `h2` set as a label; the next band is a `section` named "Next project"). One `h1`, the title.
+2. **The gallery shows every photograph in `images`, cover photograph first** — 1 (black, ivory), 2 (walnut, panelled, graphite) or 3 (arched, prayer). The prompt's parenthetical ("the cover is repeated here only when the project has a single photograph") contradicts its own QA list (graphite "for two", arched and prayer "for three") and the "2 / 3" counter; the QA list, which only works with every photograph, was followed. The cover itself is a different crop (`pr-*-cover-*`) of the first photograph.
+3. **Swatches belong to the project their photograph was cut from.** The prompt suggests `sw-fluted` for the walnut hall, but `scripts/image-specs.js` cuts `sw-fluted` from ph14, the arched-niche living room (prompt 02 Decision 5), and the material board already credits it there. So: walnut `sw-stone`; arched `sw-fluted`, `sw-tufting`; panelled `sw-moulding`; ivory `sw-gloss`; prayer `sw-lattice`; graphite and black none. A test ties every project swatch to `materials[].project`.
+4. **Titles carry one italic accent, their last word** (`titleParts`): "Graphite Gloss *Kitchen*", on the cover `h1` and the next band's title. The contract gives every headline one accent; the words are unchanged. "Planning something similar?" has none: `display-sm` is 22 px below 600 px, and terracotta-500 needs 24 px on light tones (the kit warns).
+5. **Facts:** `projectFacts()` lists the eight pairs in the prompt's order; the kit `FactList` drops empty values, so exactly four render today (Category, Project type, Scope, Design focus). Temporarily setting `location` and `year` on graphite showed Category · Project type · Scope · Design focus · Location · Year, with no overflow at 390 or 1440; reverted (`grep` finds neither value).
+6. **Gallery sizing.**
+   - Slots: two photographs → columns 1–8 and 6–12 (the second 96 px below, right-aligned); three → full width, then 1–6 and 8–12 (the right one 96 px lower). Tablet: 1–6 / 3–8 and full / 1–4 / 5–8, with 64 px. Phones: full width, 32 px apart.
+   - **No photograph is drawn wider than its largest file**, and a file under 1080 px — which exists only because its source is soft (prompt 02 caps every file at the source's sharp width) — is drawn at most half its width: `g-ph10` (960 px) never exceeds 480 CSS px, 1:1 on a 2× screen.
+   - **Every photograph fits the viewport above the dock** (`100svh − dock clearance − 32 px` × its ratio), so a focused photograph is never partly under the dock, and the square single photograph (`g-ph02`) is centred at the height that allows (772 px at 1440 × 900) instead of 1326 px tall. Landscape photographs are full width wherever that fits (every common desktop size except 1280 × 720).
+   - Each photograph is a `<button>` ("Enlarge photograph n of N", described by its caption); the picture is `alt=""` because the `figcaption` is its alt text.
+7. **Lightbox.**
+   - `Portal` (tone dark) + `role="dialog"` named "{title}: photographs"; forest at 96 %; z-index the overlay layer, above the dock.
+   - A horizontal scroll-snap track (mandatory, `scroll-snap-stop: always`) of full-width slides, so a swipe moves one photograph; the counter is derived from the scroll position. The track is itself a focus stop ("Photographs — use the arrow keys to move"), as axe requires of a scroll region; ←/→ move from anywhere in the dialog; Escape closes.
+   - Each photograph's box is sized in CSS from its ratio and the space the bars and caption leave (`--lb-img-h`), never from the file's pixels, so it fits in portrait, landscape and after a rotation, whichever source the browser picked.
+   - Close is at the top right; previous · counter · next at the foot (a column on the right on a short landscape screen). A single photograph shows "1 / 1" and no arrows.
+   - Focus opens on "Close photographs" and returns, explicitly, to the photograph button that opened it (Safari does not focus a button on click, so the trap's own "return to the previous active element" could not be relied on), after the shared scroll lock has put the page back. A navigation while open closes it; an unmount (back / forward) releases the lock through the hook.
+   - Motion: backdrop and bars fade in 240 ms, the track zooms 0.96 → 1 in 400 ms (expo), closing fades out in 240 ms. Under reduced motion only a fade runs, and the base layer's reduced-motion rule makes it effectively instant.
+   - The slides render only while it is open, so their sources (100vw, or the height-limited width) are requested only then; the current photograph and its neighbours are eager.
+8. **Enquiry:** `openLeadModal('project-<slug>', { service_interest: getService('e02').title, context: { label: 'Portfolio — ' + title } })`; "Portfolio" is the navigation label. Not `data-primary-cta`: no element on the page carries it, so the dock is primary throughout.
+9. **Next project.** The band is the kit's link component (curtain, chunk warm-up), named "Next project: {title}". Its photograph uses the cover's own art direction and `sizes` (Deviation 4), so it is exactly the file the next page's cover will request; it is lazy, and pointer-enter / focus / touch switch it to eager — that is the "preload the next cover's first-screen source". No `<link rel=preload>` is added at hover time, which would log "preloaded but not used" warnings for a visitor who does not click. The focus ring is drawn inside the band (`outline-offset: −8px`), since an outer ring on a full-bleed band is cut by the screen's edges.
+10. **SEO.**
+    - Title: "{title} — Interior project by IN-ARCH, Patna" (`studio.name`, `studio.address.city`), as given — not through the `%s | IN-ARCH` template, which would repeat the name.
+    - Description: `trimDescription(summary)` ≤ 155 characters. Whole sentences are kept when they fill at least 60 % of the room (walnut 149, arched 126, ivory 98 characters); otherwise the text is cut after the last whole word with an ellipsis (panelled 154, graphite 151, black 153, prayer 151).
+    - `og:image`: the 3:2 cover's 1080-px JPEG, absolute; graphite has no 1080 file (its cover stops at 960), so its largest JPEG is used.
+    - Breadcrumb Home → Portfolio → {title} via `page.parents`. `schema-project`: `CreativeWork` with `name`, `description` (the full summary), `image` and `creator` (the organisation) — nothing else is claimed.
+    - Canonical `/portfolio/<slug>` (a trailing slash resolves to the same entry). An unknown slug (`/portfolio/does-not-exist`, `/portfolio/Ivory-Kitchen`, `/portfolio/constructor`) is `pages.notFound`: noindex, no canonical, no schemas.
+11. **Unknown slug** renders `NotFoundPage` (the `*` route's component) inside this route; `usePageReady(true)` so the curtain lifts at once.
+12. **Ready:** `usePageReady(coverReady)` — the page is ready once the cover has loaded, with a layout-effect check for a cached or preloaded file, as Home and Interior Design do.
+13. **Bundle.** Main JS 603,262 B (196,202 B gzip), against 601,519 B (196,039 B gzip) for `59a227b`: +163 B gzip, the per-project SEO entries (`projects.js` and the manifest were already in main). The case-study chunk is 17,474 B JS (**6,586 B gzip**, budget 25 KB) + 13,999 B CSS (3,336 B gzip). 26 JS files, as before (the Pending chunk became the Project chunk). No chunk contains `__lab` or "being prepared".
+
+### Deviations from the prompt
+
+1. **`type`, not `projectType`** (Starting state): the data's existing field name.
+2. **The gallery shows every photograph**, the cover photograph included (Decision 2).
+3. **`sw-fluted` is on the arched-niche living room, not the walnut hall** (Decision 3).
+4. **The next band uses the 4:5 cover below 768 px** (the prompt says `-cover-wide`). On a 390 × 844 phone the band is 390 × 506 (0.77 : 1); the 4:5 crop fits it, while the 3:2 crop would lose half its width. It is also exactly the next page's first-screen file, which makes the "preload on pointer-enter" a cache hit.
+5. **The cover's overlay is denser than the specified gradient where text sits.** The specified gradient (.5 → 0 at 30 %, 0 to 55 %, .88 at the foot) is the base layer, unchanged below the masthead band. Measured at the worst pixel, it gave the masthead's "Patna, Bihar" 1.86:1 and the 12 px terracotta eyebrow number 3.59:1 over the white ceilings and lit panels. So, as on Home's hero:
+   - the top band is .66 → .5 at 72 px on phones (for the call button's ring and glyph), and .86 → .84 → .70 at 88 / 104 px from 768 (where the masthead carries text), clearing by 30 %;
+   - a scrim is anchored to the copy block: transparent 120 / 160 / 200 px above "Portfolio", then .82, .86 at 60 %, .90 at the foot.
+6. **The cover is 72svh on tablets** (min 560 px). The prompt gives phones (76svh) and desktop (88svh); at 768 × 1024, 88svh would show a 3:2 photograph through a 0.85 : 1 window.
+7. **The next band's label is ivory, not mist, and its overlay is a .4 wash plus a copy-anchored scrim** (.72 → .82 → .88). With mist on the first overlay the label measured 3.01:1.
+8. **Swatches on phones are `min(44vw, (column − 16 px) / 2)`.** Two 44vw squares plus the 16 px gap need 88vw + 16 px, more than the 350 px column at 390 (they wrapped one per row); at 390 each is 167 px (42.8vw).
+9. **`public/index.html` gains a route-guarded preload** (not in the file list), following prompts 06, 10 and 11: for `/portfolio/<known slug>` only, the slug's two AVIF cover sets (`media` 767 / 768, `imagesizes` 100vw) and the italic face. `covers` is a one-line JSON table; a test ties it to `projects.js` and the manifest. It was load-bearing for both budgets at 390 px (Fast 4G, 4× CPU, DPR 3):
+   - without it: LCP median 2,384 ms (2,244–2,492), and **CLS 0.089**: the italic face (the title's accent word) arrived after the first paint and re-wrapped the title from two lines to three;
+   - with it: LCP median **1,884 ms** (1,856–1,992), the cover in every run, and **CLS 0**.
+   - Checked: `/`, `/about`, `/portfolio`, the unknown slug and `/admin/login` / `/admin/dashboard` get none of it.
+10. **`PageFallback` in `App.jsx` holds a whole viewport** (`minHeight: 100vh` around the same skeleton). Measuring desktop CLS found a pre-existing **0.5444 layout shift on every lazy route** (`/about`, `/expertise`, `/interior-design`, `/portfolio`, the case studies) on a cold load at 1440 × 900: the skeleton was shorter than the screen, so the footer showed and was then pushed away when the page arrived. After the change: 0 on the case studies, Portfolio and Interior Design, 0.0004 on Studio, 0.0022 on Expertise. The admin's fallbacks are separate and unchanged (parity identical). Prompt 14 owns the loading states and may restyle the fallback.
+11. **The Details band has no bottom padding**: the enquiry band always follows on the same light ground with its own hairline and compact padding; with both paddings a one-swatch project had about 240 px of empty space.
+12. **Extra exports, for the tests:** `categoryTitle`; `COVER_TITLE_ID`, `PORTFOLIO_LABEL`, `COVER_SIZES`, `coverArt`, `titleParts`; `FACTS_TITLE_ID`, `FACTS_HEADING`, `projectFacts`; `GALLERY_TITLE_ID`, `GALLERY_HEADING`, `SOFT_BELOW`, `imageCap`, `galleryItems`, `slotSizes`; `LIGHTBOX_TITLE_ID`, `EXIT_MS`, `EXIT_MS_REDUCED`, `lightboxSizes`, `counterText`; `DETAILS_TITLE_ID`, `DETAILS_HEADING`, `SWATCH_SIZES`, `projectSwatches`; `ENQUIRY_TITLE_ID`, `PROJECT_SERVICE`, `projectSource`, `enquiryArgs`; `NEXT_LABEL`, `nextLabel`; `projectEntry`.
+13. **The QA passes were driven with Playwright** (as in prompts 01–11); the scripts stayed in the session scratchpad.
+
+### Evidence
+
+- **`npm test -- --watchAll=false`:** 30 suites, **414 tests, all passing** (380 before: 6 `useProject`, 23 page / lightbox / preload, 4 SEO, and one more SEO-route test — the pending test replaced by two).
+- **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 13).
+- **SEO, routing and navigation (Playwright, part of 152/152):**
+  - each of the seven slugs loaded directly: title "{title} — Interior project by IN-ARCH, Patna", description ≤ 155, `og:image` absolute and fetchable (200), canonical `/portfolio/<slug>`, `index, follow`, one `h1`, `schema-project` valid JSON (`CreativeWork`, name = the `h1`, image = `og:image`, creator), breadcrumb of three items;
+  - prayer → next (walnut) → "Portfolio" → `/` (via the footer): tags and schemas updated each time; `schema-project` gone on `/portfolio` and `/`; `og:image` back to `/og-image.png`;
+  - `/portfolio/does-not-exist`: the not-found content at that URL, `noindex`, no canonical, no JSON-LD; `/portfolio/prayer-units/` resolves; a refresh keeps the case study.
+- **Next-project chain** at 390 (touch) and 1440: seven steps visit every project once and return to the first; each step shows the curtain and lands at `scrollY` 0.
+- **Lightbox** (mouse at 1440, keyboard at 1440, touch on an iPhone 13 profile): opens at "2 / 3" from the second photograph; focus on Close; the body is fixed; ← / → and the buttons move, and it stops at the ends; Tab stays inside; the wheel and a vertical drag leave the page behind where it was; real touch drags move 2 → 3 → 2 (CDP's synthesised scroll gesture does not drive this emulation, so touch events were dispatched); rotating 390 × 844 → 844 × 390 → back keeps "2 / 3" with the photograph inside the viewport; Escape and Close close it, the offset comes back exactly and focus returns to the photograph that opened it; Back while open closes it and releases the lock. On a phone, opening fetched `g-ph14-1440` / `g-ph01-1440` (arched) and `g-ph09-1440` (prayer), none of them requested before. axe (wcag2a/aa, 21aa, 22aa, best practice) on the open dialog: **0 violations** at 390 and 1440, one and three photographs (it first flagged the scroll track, Decision 7).
+- **Lead context:** from `ivory-kitchen` and `arched-niche-living-room` the sheet shows "Portfolio — {title}" with Interior Design selected; the sent payload has `source: project-<slug>`, `service_interest: Interior Design`, `context_label: Portfolio — {title}` and all 21 frozen keys; Escape returns focus to the button.
+- **Layout matrix (687/687):** all seven projects at 360 × 800, 390 × 844, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and 844 × 390, DPR 2: no horizontal scroll and no element of `main` past the viewport; every link and button ≥ 44 × 44; no text under 12 px; one `h1`, no skipped heading level; `g-ph10` ≤ 480 CSS px; no gallery photograph wider than its file. Keyboard at 390, 1440 and 844 × 390: "Portfolio" → the photographs → "Discuss a project like this" → "Next project: …", each with a 2 px solid ring. **No focused control is under the visible dock**, partly or wholly, except the next-project band at 844 × 390, whose lower 112 px is padding reserved for the dock; its label, title and arrow stay above it.
+- **Contrast over the photographs (worst pixel, text hidden, 1,484 runs):** the cover and masthead at scroll 0 / 20 % / 40 % and the next band at two positions, for all seven projects at the eight sizes above — **0 failures**. Lowest: the 12 px terracotta-300 eyebrow number 4.64:1 (needs 4.5); "Patna, Bihar" 5.41:1; the phone call glyph 4.82:1 (needs 3); the accents ≥ 4.77:1 (need 3); ivory title lines ≥ 9.16:1; "Next project" 8.67:1. Light-band text uses the contract's pairs: espresso on ivory 14.81:1, ink-2 labels and captions 8.15:1 on ivory and 7.30:1 on sand; the gallery's sand captions are ink-2.
+- **Performance** (390 px, DPR 3, 9 Mbps / 150 ms, 4× CPU, cache off, 5 runs): LCP element the cover (`pr-walnut-cover-tall-1080.avif`) in every run, median **1,884 ms**; **CLS 0** over a full scroll. The case-study chunk is 6.6 KB gzip.
+- **Reduced motion** (390, 1440): all 20 motion elements at opacity 1 with no transform, the shutter covers off their photographs, no split lines, no curtain on "Next project", and the lightbox only fades.
+- **Development server (StrictMode)** at 390, 1440 and 1440 reduced: open, move and close the lightbox, open the sheet, follow "Next project", load an unknown slug — no React warning, console error or page error.
+- **`public-check`** (production build on PHP): the seven case studies and `/portfolio/does-not-exist` were **72/72 clean** before the last CSS changes (the lightbox sizing and the gallery's height cap); the default suite was 81/90, the 9 failures being the pre-existing legacy `/contact` card-label contrast (prompt 01, Open item 7). The re-run on the final build is recorded in the next entry line once it completes.
+- **`node scripts/qa/lead-flow.js`:** 37/37 at 390 and 37/37 at 1440.
+- **Admin parity:** calibration (baseline against itself) 34/34; **baseline against this branch 34/34 identical**, 0 pixels and 0 digest differences.
+- **Regression pass** (production build on PHP, Playwright; **118/118**):
+  - **Routes:** `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, `/portfolio/panelled-living-hall`, `/industries` (→ `/portfolio`), `/contact` and a nonsense URL at 390 and 1440: one `h1`, `main` / `nav` / `footer`, the right robots, no overflow, no interim page, no ErrorBoundary; `/expertise#e03` lands 32 px from the top; `/sitemap.xml`, `/robots.txt`, `/manifest.json` and `/api/leads.php?action=health` answer 200.
+  - **The sheet from three CTAs** (the case study's "Discuss a project like this" at 390, the dock's "Start a project" on `/about` and Home's hero at 1440): focus in and trapped after 14 Tabs, Escape closes it, the offset is restored exactly, focus returns to the opener.
+  - **Enquiries:** a real enquiry from `/portfolio/ivory-kitchen?utm_source=qa12` at 390 succeeds (`project-ivory-kitchen`, the context label, `utm_source`, the page URL, `status: new`, `state` empty, all 21 frozen keys); the same mobile through `/contact` returns `duplicate: true` and the notice shows.
+  - **Admin**, with 12 leads (11 seeded through the API): `/admin` redirects to login; login works; the dashboard shows the new lead and keeps its title; the leads page: search (one row), Source (`project-ivory-kitchen`), Interested In, Status and Date Range, Clear All, sorting by Name both ways, pagination (1–10, then 11–12); inline status (saved `contacted`); select all with "Delete Selected" and its cancelled confirm (all kept); CSV export (contains the lead) and import ("Imported 0 leads (… duplicates skipped)"); row delete (Cancel keeps it, Delete removes it); the detail page shows name, mobile, email, interested-in, message, source and page URL; a note and a status change are saved (`consultation_booked`); the Guidelines gate and its four distinct tabs; logout. No page errors.
+- Every test lead, the parity seeds and the seeded leads were deleted: the store ended empty, and `public/api/data/` was never created.
+
+### Open items
+
+1. **Prompt 14:** the unknown slug shows the legacy `NotFoundPage`, which prompt 14 rebuilds (the case study imports the same component, so it follows). `PageFallback` now holds a viewport (Deviation 10); keep that property if the loading state is redesigned.
+2. **Prompt 16 (imagery):**
+   - The full-bleed covers are upscaled on large screens: every 3:2 cover stops at 1440 px, `pr-pooja-cover-wide` at 1080 and **`pr-graphite-cover-wide` at 960** (drawn 1440 px wide at 1440). ph03 is sharp to 1440 full-frame, so a 3:2 graphite cover of about 1,200 px could be cut.
+   - The ivory kitchen's 3:2 cover (`pr-ivory-cover-wide`) still holds the small carton prompt 02 accepted (its Decision 6). The case study uses it from 768 px (as the prompt specifies), and so does the black kitchen's "Next project" band.
+   - The single square photograph's `sizes` asks for the content width (1,440-px file for a 772-px box at 1440); a height-aware `sizes` would save a step.
+3. **Prompt 17:** check the lightbox's swipe and momentum, `svh` and the safe-area padding on real iOS Safari and Android Chrome; on a landscape phone its caption sits about 10 px above the bottom edge. The next band at 844 × 390 extends under the dock by design (its content stays clear).
+4. **Prompt 18:** add the seven case-study URLs to `public/sitemap.xml`; validate `schema-project` and the three-level breadcrumb with Google's Rich Results test once the domain is known (D-05); the `covers` table in `index.html` must follow any cover re-cut (the test fails if it drifts).
+5. **Prompt 19:** the case studies have no in-page primary: the dock's "Start a project" is primary throughout and "Discuss a project like this" is secondary, as specified.
+6. **The dock stays mounted under the lightbox** (covered by the 96 % backdrop, which lets about 10 levels of it show, and unreachable while focus is trapped). If it should hide as it does for the sheet and the overlay, the dock needs a signal; that is the shell's (prompt 04's) code.
+7. No VoiceOver or NVDA in this session: the accessibility tree, axe and the live counter were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

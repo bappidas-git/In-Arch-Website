@@ -7,10 +7,10 @@
 
    Public routes: / · /about (the Studio page) · /expertise · /interior-design
    (the Interior Design page) · /portfolio (the Portfolio listing) ·
-   /portfolio/:slug · /industries (forwards to /portfolio, owner decision
-   D-17) · /contact · *. The old page bodies render inside the new shell
-   until their prompts replace them; /portfolio/:slug renders the interim
-   PendingPage until prompt 12.
+   /portfolio/:slug (one case study per project, prompt 12) · /industries
+   (forwards to /portfolio, owner decision D-17) · /contact · *. The old
+   page bodies (Contact, the 404) render inside the new shell until their
+   prompts replace them.
 
    The public routes sit inside TransitionProvider (the page curtain) and
    the kit's LinkProvider, which renders every kit link as the
@@ -72,8 +72,8 @@ const InteriorsPage = lazyWithPreload(() => import('./pages/Interiors/InteriorsP
 const PortfolioPage = lazyWithPreload(() => import('./pages/Portfolio/PortfolioPage'));
 const ContactPage = lazyWithPreload(() => import('./pages/Contact/ContactPage'));
 const NotFoundPage = lazyWithPreload(() => import('./pages/NotFound/NotFoundPage'));
-// The interim page for the case studies (prompt 12).
-const PendingPage = lazyWithPreload(() => import('./pages/Pending/PendingPage'));
+// One case study per project; an unknown slug renders the 404 content itself.
+const ProjectPage = lazyWithPreload(() => import('./pages/Project/ProjectPage'));
 
 // IN-ARCH Design Lab — development only. In a production build the condition
 // is a constant `false`, so webpack drops the import and emits no Lab chunk.
@@ -96,7 +96,7 @@ const ROUTE_PRELOADS = [
   { path: '/expertise', preload: ExpertisePage.preload },
   { path: '/interior-design', preload: InteriorsPage.preload },
   { path: '/portfolio', preload: PortfolioPage.preload },
-  { path: '/portfolio/:slug', preload: PendingPage.preload },
+  { path: '/portfolio/:slug', preload: ProjectPage.preload },
   // /industries only forwards to /portfolio: warm the page it lands on.
   { path: '/industries', preload: PortfolioPage.preload },
   { path: '/contact', preload: ContactPage.preload },
@@ -232,8 +232,15 @@ const SectionLoader = memo(({ height = 300, variant = 'default' }) => {
 SectionLoader.displayName = 'SectionLoader';
 
 // Page-level chunk fallback — sits inside the shell's <main>, so it only
-// needs to hold vertical space while the route chunk downloads.
-const PageFallback = () => <SectionLoader height={520} variant="skeleton" />;
+// needs to hold vertical space while the route chunk downloads. It holds a
+// whole viewport (prompt 12): a shorter placeholder let the footer show on
+// a tall screen during a cold load, and the page arriving then pushed it
+// away — a 0.54 layout shift at 1440 × 900 on every lazy route.
+const PageFallback = () => (
+  <Box sx={{ minHeight: '100vh' }}>
+    <SectionLoader height={520} variant="skeleton" />
+  </Box>
+);
 
 // Wraps a lazy route element in the shared ErrorBoundary + Suspense pattern.
 // `RouteMounted` sits inside the boundary, so it only commits once the
@@ -523,7 +530,7 @@ const App = () => {
                 <Route path="/portfolio" element={lazyRoute(<PortfolioPage />)} />
                 <Route
                   path="/portfolio/:slug"
-                  element={lazyRoute(<PendingPage />)}
+                  element={lazyRoute(<ProjectPage />)}
                 />
                 <Route path="/industries" element={<ForwardToPortfolio />} />
                 <Route path="/contact" element={lazyRoute(<ContactPage />)} />

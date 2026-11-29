@@ -1,0 +1,29 @@
+/* ============================================
+   Case study / Enquire about something similar
+   One left-aligned line under a hairline: the question, then the button
+   (stacked on phones, side by side from 768).
+   ============================================ */
+
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ia-space-6);
+  padding-top: var(--ia-space-8);
+  border-top: 1px solid var(--ia-line);
+}
+
+.heading {
+  margin: 0;
+  color: var(--ia-fg);
+}
+
+@media (min-width: 768px) {
+  .line {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ia-space-6) var(--ia-space-10);
+    padding-top: var(--ia-space-10);
+  }
+}

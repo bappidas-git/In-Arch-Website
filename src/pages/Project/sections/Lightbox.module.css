@@ -1,0 +1,233 @@
+/* ============================================
+   Case study / Lightbox
+   A fixed dialog over everything but the page curtain: the forest
+   backdrop at 96 %, a horizontal scroll-snap track of full-width slides,
+   the close button at the top right and previous · counter · next at the
+   foot (on a short landscape screen they stand in a column on the right).
+   Each slide fits its photograph inside the space the bars and the caption
+   leave: --lb-top, --lb-bottom and --lb-caption.
+   ============================================ */
+
+.lightbox {
+  --lb-top: 64px;
+  --lb-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  --lb-caption: 4.5rem;
+  --lb-side: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: var(--ia-z-overlay);
+  color: var(--ia-fg);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(22, 30, 25, 0.96);
+}
+
+/* ---------- The track ---------- */
+.track {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* The track fills the screen: its focus ring is drawn inside it. */
+.track:focus-visible {
+  outline-offset: -6px;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ia-space-3);
+  padding: var(--lb-top) var(--lb-side) var(--lb-bottom);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* The photograph keeps its ratio (--photo-ratio, set per slide) and fits
+   the space the bars and the caption leave, at any orientation: as wide as
+   the slide, or as wide as that height allows, whichever is less. The box
+   is sized here, never from the file's own pixels, so it does not depend on
+   which source the browser picked. */
+.picture {
+  --lb-img-h: calc(100svh - var(--lb-top) - var(--lb-bottom) - var(--lb-caption));
+  display: block;
+  width: min(100%, calc(var(--lb-img-h) * var(--photo-ratio)));
+  aspect-ratio: var(--photo-ratio);
+}
+
+.slide .img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.caption {
+  width: 100%;
+  max-width: min(var(--ia-measure), 100%);
+  padding-inline: var(--ia-gutter);
+  color: var(--ia-fg-2);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ---------- The bars ---------- */
+.top {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+}
+
+.bottom {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ia-space-6);
+  padding: var(--ia-space-4) var(--ia-gutter) calc(var(--ia-space-4) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.bottom > * {
+  pointer-events: auto;
+}
+
+.counter {
+  min-width: 4.5em;
+  margin: 0;
+  color: var(--ia-fg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tablet and desktop ---------- */
+@media (min-width: 768px) {
+  .lightbox {
+    --lb-top: 80px;
+    --lb-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    --lb-side: var(--ia-gutter);
+  }
+
+  .top {
+    top: 16px;
+    right: 16px;
+  }
+
+  .bottom {
+    padding-bottom: calc(var(--ia-space-6) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- A short landscape screen (a phone on its side) ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lightbox {
+    --lb-top: 8px;
+    --lb-bottom: 8px;
+    --lb-caption: 2.75rem;
+    --lb-side: 72px;
+  }
+
+  .top {
+    top: 8px;
+    right: 12px;
+  }
+
+  .bottom {
+    left: auto;
+    right: 12px;
+    bottom: 8px;
+    flex-direction: column;
+    gap: var(--ia-space-2);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* ---------- Motion ---------- */
+.lightbox[data-state='open'] .backdrop,
+.lightbox[data-state='open'] .top,
+.lightbox[data-state='open'] .bottom {
+  animation: lb-fade var(--ia-dur-2) var(--ia-ease-out) both;
+}
+
+.lightbox[data-state='open'] .track {
+  animation: lb-zoom var(--ia-dur-3) var(--ia-ease-expo) both;
+}
+
+.lightbox[data-state='leaving'] {
+  pointer-events: none;
+  animation: lb-out var(--ia-dur-2) var(--ia-ease-out) forwards;
+}
+
+@keyframes lb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lb-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lb-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no zoom — a plain fade under 150 ms, in and out. */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[data-state='open'] .backdrop,
+  .lightbox[data-state='open'] .top,
+  .lightbox[data-state='open'] .bottom,
+  .lightbox[data-state='open'] .track {
+    animation: lb-fade 120ms linear both;
+  }
+
+  .lightbox[data-state='leaving'] {
+    animation: lb-out 120ms linear forwards;
+  }
+}
