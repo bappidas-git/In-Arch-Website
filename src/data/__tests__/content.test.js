@@ -24,7 +24,15 @@ import { processSteps, phases, statusIcons } from '../process';
 import { faqs, FAQ_TOPICS } from '../faqs';
 import studioContent from '../studioContent';
 import { categories, projects, nextProject } from '../projects';
-import { interiorFaqIds, roomStories, materials, scopeGroups, renovation } from '../interiors';
+import {
+  interiorFaqIds,
+  roomStories,
+  materials,
+  scopeGroups,
+  renovation,
+  processNotes,
+  interiorProjectSlugs,
+} from '../interiors';
 import { credits, footerCredits } from '../credits';
 import manifest from '../imageManifest.json';
 import { ALT, image, srcSet } from '../images';
@@ -197,6 +205,18 @@ describe('interiors', () => {
       expect(manifest[m.image]).toBeDefined();
       expect(slugs.has(m.project)).toBe(true);
     });
+  });
+
+  it('takes its process notes from the FAQ answers and its tiles from real projects', () => {
+    const answer = (id) => faqs.find((f) => f.id === id).answer;
+    expect(answer('q3')).toBe(`Yes. ${processNotes[0]}`);
+    expect(processNotes[1].startsWith('3D visualisation can be included in the design process to help clients understand the proposed')).toBe(true);
+    expect(answer('q4').startsWith('3D visualisation can be included in the design process to help clients understand the proposed')).toBe(true);
+    const slugs = new Set(projects.map((p) => p.slug));
+    interiorProjectSlugs.forEach((slug) => expect(slugs.has(slug)).toBe(true));
+    // The tiles and the stories together reach every project.
+    const reached = new Set([...interiorProjectSlugs, ...roomStories.flatMap((s) => s.projects)]);
+    expect(reached.size).toBe(projects.length);
   });
 });
 

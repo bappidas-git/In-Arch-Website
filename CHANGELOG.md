@@ -253,6 +253,36 @@ The ten-item consulting accordion is replaced by IN-ARCH's **Expertise** page, a
 
 - The old Expertise sections: `HeroSection`, `ExpertiseAccordion` and `CtaSection`. The `expertise-cta` source is replaced by `expertise-closing`. The retired `#e08`–`#e10` links are ignored safely: the page opens at its top with the first service open.
 
+### Prompt 10 — Interior Design (`/interior-design`) (2026-11-29)
+
+The interim page at `/interior-design` is replaced by the **Interior Design** page the client asked for: a top-level interiors destination with its own identity inside the brand. It leads with paper and sand, uses forest only twice, and on this page only sets its photographs in arched frames, the motif of the studio's own arched-niche living room. Every photograph is the client's, and none appears twice. **Every admin screen is unchanged** (`scripts/qa/parity.js --suite admin`: 34/34 identical to `cc2fc52`).
+
+#### Added
+
+- **Eight sections** in `src/pages/Interiors/sections/`, in one `ia` root:
+  - **Hero** (paper): "Interiors, *composed.*", service e02's description, "Plan your interior" (`interiors-hero`, Interior Design pre-selected) and a link to the projects. The arched living-room photograph sits beside the copy; on desktop a small arched inset (the graphite kitchen, at most 200 px) overlaps its lower-left corner and drifts.
+  - **01 What we design** (sand, `#scope`): the twelve interior scope items in four groups, then renovation and upgrades (service e07), all verbatim.
+  - **Room by room** (paper): living spaces, kitchens and made-to-measure work, each with its photographs and links to its projects. On desktop one arched frame stays in view (CSS sticky) and cross-fades to each story as it crosses the middle of the screen.
+  - **02 Materials and detail** (dark): six square texture swatches with plain captions, and the PDF's "Attention to Detail" sentence.
+  - **03 How it runs** (sand, `#process`): the seven steps as a swipe row with a counter, buttons and arrow keys on phones and tablets, and seven columns on one continuous hairline from 1024 px. Two notes from the FAQ answers follow.
+  - **04 Interior projects** (paper, `#projects`): the three projects not pictured above, so every project is one tap from the page.
+  - **05 Questions** (sand, `#faq`): five FAQs, with matching `FAQPage` JSON-LD.
+  - **Closing** (dark): a drawn arch outline beside "Planning an *interior?*" and "Book an interior consultation" (`interiors-closing`).
+- **Kit:** `Frame` accepts the ratio `3/4`, for the paired story photographs on phones.
+- **Data:** `processNotes` and `interiorProjectSlugs` in `src/data/interiors.js`.
+- **Tests:** the page and its sections, the data additions and the route resolution (351 in all).
+
+#### Changed
+
+- `src/App.jsx`: `/interior-design` lazy-loads the new page, with its own `preload()`.
+- `src/config/seo.js` and `SEOHead.jsx`: `/interior-design` is indexable at last: "Interior Designers in Patna, Bihar | IN-ARCH", the given description, breadcrumb "Interior Design" and the five FAQ ids.
+- `src/data/interiors.js`: the room stories and swatch captions now use the prompt's wording.
+- `public/index.html`: a route-guarded preload of this page's hero photograph and the italic face. The hero is the LCP element: median 2.14 s at 390 px on Fast 4G with 4× CPU, down from 2.83 s without the preload.
+
+#### Fixed
+
+- **Closing the lead form or the index menu on `/expertise` no longer sends the visitor to the top of the page** (broken since prompt 09). `useScrollLock` now hands the restored offset to ScrollTrigger too. Before this, a ScrollTrigger refresh could keep the stale 0 it had cached while the page was locked.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

@@ -5,11 +5,11 @@
    (Renovation & Interior Upgradation). Scope items verbatim, regrouped
    under four headings; nothing added.
 
-   `roomStories` pair short observational copy with the client's own
-   photographs (image keys in src/data/imageManifest.json) and the projects
-   they come from (src/data/projects.js). The copy describes only what the
-   pictures show. `materials` are the six texture swatches cut from the same
-   photographs for the material board.
+   `roomStories` pair short copy with the client's own photographs (image
+   keys in src/data/imageManifest.json) and the projects they come from
+   (src/data/projects.js). `materials` are the six texture swatches cut from
+   the same photographs for the material board. The story and swatch
+   wording is prompt 10's, verbatim (reconciled in prompt 10).
    ============================================ */
 
 import { getService } from './services';
@@ -60,41 +60,77 @@ export const renovation = {
 /** The FAQs this page shows (ids in src/data/faqs.js). */
 export const interiorFaqIds = ['q3', 'q4', 'q6', 'q7', 'q8'];
 
-/** Three picture-led stories, each tied to the projects its photographs come from. */
+/**
+ * Three picture-led stories, each tied to the projects its photographs come
+ * from. Titles and sentences are the wording prompt 10 gives (verbatim);
+ * they describe what the photographs show and what the PDF §4 B scope
+ * lists, and claim nothing else.
+ */
 export const roomStories = [
   {
     id: 'living',
     title: 'Living spaces',
-    text: 'Arched niches lined in fluted panels, each lit by its own lamp, and an open-shelf partition that divides the room without closing it off.',
+    text: 'Living rooms and bedrooms planned around how they are used: seating, storage, light and wall finishes considered together.',
     images: ['interiors-living'],
     projects: ['arched-niche-living-room'],
   },
   {
     id: 'kitchens',
     title: 'Kitchens',
-    text: 'High-gloss units, stone-look worktops and splashbacks, and light set beneath the wall units, planned around how the kitchen is used.',
+    text: 'Modular kitchens planned for efficient work: storage, contemporary finishes and lighting, fitted to the room.',
     images: ['interiors-kitchen', 'interiors-detail-c'],
     projects: ['black-and-veined-stone-kitchen', 'ivory-kitchen'],
   },
   {
     id: 'made-to-measure',
-    title: 'Made-to-measure details',
-    text: 'Prayer units built to fit their walls: lattice-cut doors, backlit panels, lit shelves and closed storage beneath.',
+    title: 'Made to measure',
+    text: 'Panelling, lattice-cut screens, furniture and storage, drawn in detail before they are built.',
     images: ['interiors-detail-a', 'interiors-detail-b'],
     projects: ['prayer-units'],
   },
 ];
 
-/** The material board: six swatches cut from the client's photographs. */
+/**
+ * The material board: six swatches cut from the client's photographs.
+ * Labels (prompt 10, verbatim) say what is seen — no species, brand or
+ * supplier.
+ */
 export const materials = [
   { id: 'fluted', label: 'Fluted panelling', image: 'sw-fluted', project: 'arched-niche-living-room' },
-  { id: 'stone', label: 'Veined stone-look surface', image: 'sw-stone', project: 'walnut-and-marble-living-hall' },
-  { id: 'lattice', label: 'Lattice screen', image: 'sw-lattice', project: 'prayer-units' },
-  { id: 'gloss', label: 'Gloss cabinetry', image: 'sw-gloss', project: 'ivory-kitchen' },
-  { id: 'moulding', label: 'Wall moulding', image: 'sw-moulding', project: 'panelled-living-hall' },
+  { id: 'stone', label: 'Veined stone-look surfaces', image: 'sw-stone', project: 'walnut-and-marble-living-hall' },
+  { id: 'lattice', label: 'Lattice-cut screens', image: 'sw-lattice', project: 'prayer-units' },
+  { id: 'gloss', label: 'High-gloss cabinetry', image: 'sw-gloss', project: 'ivory-kitchen' },
+  { id: 'moulding', label: 'Framed wall mouldings', image: 'sw-moulding', project: 'panelled-living-hall' },
   { id: 'tufting', label: 'Buttoned upholstery', image: 'sw-tufting', project: 'arched-niche-living-room' },
 ];
 
-const interiors = { intro, scopeGroups, renovation, interiorFaqIds, roomStories, materials };
+/**
+ * Two one-sentence notes under the page's process (prompt 10's wording):
+ * the first is FAQ q3's answer without its "Yes."; the second is FAQ q4's
+ * answer, shortened to "the proposed spaces" (the words of PDF §6, 05).
+ */
+export const processNotes = [
+  'Interior design can be undertaken as an independent service or integrated with architectural design.',
+  '3D visualisation can be included in the design process to help clients understand the proposed spaces.',
+];
+
+/**
+ * The projects the page shows as tiles: the three whose photographs do not
+ * appear higher on the page (the hero, the inset and the room stories
+ * picture the other four), so every project is one tap away and no
+ * photograph is shown twice.
+ */
+export const interiorProjectSlugs = ['walnut-and-marble-living-hall', 'panelled-living-hall', 'graphite-gloss-kitchen'];
+
+const interiors = {
+  intro,
+  scopeGroups,
+  renovation,
+  interiorFaqIds,
+  roomStories,
+  materials,
+  processNotes,
+  interiorProjectSlugs,
+};
 
 export default interiors;

@@ -1,0 +1,182 @@
+/* ============================================
+   Interior Design / Room by room
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.title {
+  margin-bottom: var(--ia-space-12);
+}
+
+.grid {
+  row-gap: 0;
+}
+
+/* The sticky frame exists from 1024 px only. */
+.panelCol {
+  display: none;
+}
+
+/* ---------- The stories (phones) ---------- */
+.list {
+  display: grid;
+  gap: var(--ia-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media {
+  display: block;
+}
+
+/* Two photographs side by side, 3:4 each. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ia-space-4);
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: var(--ia-space-3);
+  margin-top: var(--ia-space-6);
+}
+
+.storyTitle {
+  margin: 0;
+  color: var(--ia-fg);
+}
+
+.text {
+  margin: 0;
+  max-width: 44ch;
+}
+
+.links {
+  display: grid;
+  justify-items: start;
+  margin: var(--ia-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Where a crop sits inside a taller frame. */
+.focusLiving {
+  object-position: 77% 50%;
+}
+
+.focusRight {
+  object-position: 100% 50%;
+}
+
+/* ---------- Tablet (768–1023) ----------
+   A story alone is four of the eight columns wide, like each of a pair. */
+@media (min-width: 768px) {
+  .title {
+    margin-bottom: var(--ia-space-16);
+  }
+
+  .list {
+    gap: var(--ia-space-20);
+  }
+
+  .media:not(.pair) {
+    width: calc(50% - var(--ia-grid-gap, 24px) / 2);
+  }
+
+  .pair {
+    gap: var(--ia-grid-gap, var(--ia-space-6));
+  }
+
+  .body {
+    margin-top: var(--ia-space-8);
+  }
+}
+
+/* ---------- Desktop (1024 and up) ----------
+   The frame column stretches to the stories' height, so the frame stays in
+   view beside them (120 px from the top) and is released when the last one
+   has passed. It is as wide as six columns allow, or narrower when the
+   viewport is short, so the whole arch always fits above the dock. */
+@media (min-width: 1024px) {
+  .title {
+    margin-bottom: var(--ia-space-20);
+  }
+
+  .panelCol {
+    display: block;
+    align-self: stretch;
+  }
+
+  .panel {
+    position: sticky;
+    top: var(--interiors-sticky-top, 120px);
+  }
+
+  .panelFrame {
+    width: min(100%, calc(var(--interiors-sticky-room, 60svh) * 0.8));
+  }
+
+  /* The three layers share the frame; only the current one is opaque. */
+  .layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--ia-dur-3) var(--ia-ease-in-out);
+  }
+
+  .layer[data-current] {
+    opacity: 1;
+  }
+
+  .list {
+    display: block;
+  }
+
+  /* About 70vh each, so each story crosses the middle of the screen on its
+     own; the text first, then the second photograph. */
+  .story {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 70vh;
+    padding-block: var(--ia-space-12);
+    border-top: 1px solid var(--ia-line);
+  }
+
+  .story:first-child {
+    border-top: 0;
+    padding-top: 0;
+    justify-content: flex-start;
+  }
+
+  .body {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .media,
+  .media:not(.pair),
+  .pair {
+    order: 2;
+    display: block;
+    width: auto;
+  }
+
+  /* The first photograph is the frame's layer on desktop. */
+  .first {
+    display: none;
+  }
+
+  .figure:not(.first) {
+    width: 66%;
+    margin-top: var(--ia-space-10);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition: none;
+  }
+}

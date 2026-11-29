@@ -5,11 +5,11 @@
    masthead, Index Dock, index overlay, footer, page transitions), plus the
    `/admin/*` routes and a `*` catch-all.
 
-   Public routes: / · /about (the Studio page) · /expertise · /interior-design · /portfolio ·
-   /portfolio/:slug · /industries (still reachable by URL; out of the
-   navigation, forwarded by prompt 11) · /contact · *. The old page bodies
-   render inside the new shell until their prompts replace them;
-   /interior-design and /portfolio(/:slug) render the interim PendingPage.
+   Public routes: / · /about (the Studio page) · /expertise · /interior-design
+   (the Interior Design page) · /portfolio · /portfolio/:slug · /industries
+   (still reachable by URL; out of the navigation, forwarded by prompt 11) ·
+   /contact · *. The old page bodies render inside the new shell until their
+   prompts replace them; /portfolio(/:slug) render the interim PendingPage.
 
    The public routes sit inside TransitionProvider (the page curtain) and
    the kit's LinkProvider, which renders every kit link as the
@@ -67,10 +67,11 @@ const lazyWithPreload = (factory) => {
 // Pages (Lazy loaded)
 const StudioPage = lazyWithPreload(() => import('./pages/Studio/StudioPage'));
 const ExpertisePage = lazyWithPreload(() => import('./pages/Expertise/ExpertisePage'));
+const InteriorsPage = lazyWithPreload(() => import('./pages/Interiors/InteriorsPage'));
 const IndustriesPage = lazyWithPreload(() => import('./pages/Industries/IndustriesPage'));
 const ContactPage = lazyWithPreload(() => import('./pages/Contact/ContactPage'));
 const NotFoundPage = lazyWithPreload(() => import('./pages/NotFound/NotFoundPage'));
-// The interim page for the routes built by prompts 10–12.
+// The interim page for the routes built by prompts 11–12.
 const PendingPage = lazyWithPreload(() => import('./pages/Pending/PendingPage'));
 
 // IN-ARCH Design Lab — development only. In a production build the condition
@@ -92,7 +93,7 @@ const AdminProtectedShell = lazyWithPreload(() =>
 const ROUTE_PRELOADS = [
   { path: '/about', preload: StudioPage.preload },
   { path: '/expertise', preload: ExpertisePage.preload },
-  { path: '/interior-design', preload: PendingPage.preload },
+  { path: '/interior-design', preload: InteriorsPage.preload },
   { path: '/portfolio', preload: PendingPage.preload },
   { path: '/portfolio/:slug', preload: PendingPage.preload },
   { path: '/industries', preload: IndustriesPage.preload },
@@ -495,7 +496,7 @@ const App = () => {
                 />
                 <Route
                   path="/interior-design"
-                  element={lazyRoute(<PendingPage />)}
+                  element={lazyRoute(<InteriorsPage />)}
                 />
                 <Route path="/portfolio" element={lazyRoute(<PendingPage />)} />
                 <Route

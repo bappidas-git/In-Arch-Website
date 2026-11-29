@@ -1,0 +1,78 @@
+/* ============================================
+   Interior Design / 04 — Interior projects
+   Phones first (360–767), then 768, then 1024 and up.
+   ============================================ */
+
+.header {
+  margin-bottom: var(--ia-space-10);
+}
+
+.eyebrow {
+  margin-bottom: var(--ia-space-6);
+}
+
+/* Phones: one column. */
+.tiles {
+  display: grid;
+  gap: var(--ia-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more {
+  margin-top: var(--ia-space-10);
+}
+
+/* ---------- From 768: three across, offset 0 / 96 / 48 px ---------- */
+@media (min-width: 768px) {
+  .header {
+    margin-bottom: var(--ia-space-16);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-8);
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--ia-grid-gap, var(--ia-space-6));
+    align-items: start;
+  }
+
+  .item:nth-child(3n + 2) {
+    margin-top: var(--ia-space-24);
+  }
+
+  .item:nth-child(3n) {
+    margin-top: var(--ia-space-12);
+  }
+
+  .more {
+    margin-top: var(--ia-space-12);
+  }
+}
+
+/* ---------- Desktop: four of twelve columns each ---------- */
+@media (min-width: 1024px) {
+  .header {
+    max-width: 58%;
+    margin-bottom: var(--ia-space-20);
+  }
+
+  .tiles {
+    column-gap: var(--ia-space-8);
+  }
+
+  .more {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--ia-space-16);
+  }
+}
+
+@media (min-width: 1440px) {
+  .tiles {
+    column-gap: var(--ia-space-10);
+  }
+}

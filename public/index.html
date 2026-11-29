@@ -270,6 +270,46 @@
     </script>
 
     <!-- =========================================
+         LCP image preload — /interior-design only (prompt 10)
+         --------------------------------------------
+         The same reasoning as Home's above: the Interior Design hero
+         photograph (`interiors-hero-tall`, one 4:5 crop at every width) is
+         the page's LCP element, and without a preload it is only discovered
+         after the main bundle and the page's chunk have run. `imagesizes`
+         must stay identical to HERO_SIZES in
+         src/pages/Interiors/sections/InteriorsHero.jsx (so the preload and
+         the <img> pick the same candidate), and the set must match the
+         manifest. The italic face is preloaded for the headline's accent.
+         ========================================= -->
+    <script>
+      (function () {
+        if (window.location.pathname.replace(/\/+$/, "") !== "/interior-design") return;
+        var head = document.head;
+        var hero = document.createElement("link");
+        hero.rel = "preload";
+        hero.as = "image";
+        hero.type = "image/avif";
+        hero.setAttribute(
+          "imagesrcset",
+          "/images/inarch/interiors-hero-tall-480.avif 480w, /images/inarch/interiors-hero-tall-768.avif 768w, /images/inarch/interiors-hero-tall-1080.avif 1080w"
+        );
+        hero.setAttribute(
+          "imagesizes",
+          "(min-width: 1920px) 616px, (min-width: 1024px) 37vw, (min-width: 768px) 44vw, calc(100vw - 40px)"
+        );
+        hero.setAttribute("fetchpriority", "high");
+        head.appendChild(hero);
+        var italic = document.createElement("link");
+        italic.rel = "preload";
+        italic.as = "font";
+        italic.type = "font/woff2";
+        italic.crossOrigin = "anonymous";
+        italic.href = "%PUBLIC_URL%/fonts/fraunces-v1-latin-italic.woff2";
+        head.appendChild(italic);
+      })();
+    </script>
+
+    <!-- =========================================
          Page Title
          ========================================= -->
     <title>In-Arch Architects &amp; Interior Designer | Architects in Patna, Bihar</title>

@@ -10,7 +10,7 @@
 
    | prop     | effect                                                         |
    |----------|----------------------------------------------------------------|
-   | ratio    | 4/5 · 4/3 · 3/2 · 16/9 · 21/9 · 1/1 (default 4/5)              |
+   | ratio    | 4/5 · 3/4 · 4/3 · 3/2 · 16/9 · 21/9 · 1/1 (default 4/5)        |
    | ratioMd  | optional ratio from 768 px (e.g. a 4:3 band that is 21:9 from  |
    |          | tablets up); pair it with Picture `art` for the matching crop  |
    | ratioLg  | optional ratio from 1024 px (e.g. a 4:5 tile that is 3:2 on    |
@@ -35,7 +35,7 @@ import cx from '../_shared/cx';
 import { devWarn } from '../_shared/dev';
 import styles from './Frame.module.css';
 
-export const RATIOS = ['4/5', '4/3', '3/2', '16/9', '21/9', '1/1'];
+export const RATIOS = ['4/5', '3/4', '4/3', '3/2', '16/9', '21/9', '1/1'];
 const PARALLAX_MAX = 6;
 
 const Frame = forwardRef(function Frame(

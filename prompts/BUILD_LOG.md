@@ -1425,3 +1425,236 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 6. **Prompt 19:** Expertise has no in-page primary. The dock's "Start a project" is the primary throughout, and the chooser's chips are the page's ending action, as specified. The index entries push history entries (like anchors).
 7. **The dashboard race** (prompt 03, Open item 1) showed on the baseline side in 3 of 8 parity runs here.
 8. No VoiceOver or NVDA in this session; the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-29 — Prompt 10: Interior Design (`/interior-design`)
+
+**Branch:** `claude/ecstatic-hawking-ib86un`, from `db923f9` (prompt 09 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`, built in the worktree `../inarch-baseline` and served on port 8081 for parity. The prompt-09 state (`db923f9`) was built in the worktree `../inarch-p09` and served on port 8082, to tell new problems from old ones and to compare bundle sizes. Both worktrees were removed afterwards.
+
+**Starting state, confirmed:**
+- Prompts 01–05 and 09 are done:
+  - the data: `interiors.js`, `services.js` (`e02`, `e07`), `process.js`, `faqs.js`, `projects.js`, `studioContent.js`;
+  - the image keys: `interiors-hero-tall`, `interiors-inset`, `interiors-living`, `interiors-kitchen`, `interiors-detail-a/b/c`, the six `sw-*` swatches and the `pr-*-cover-tall` covers;
+  - the kit: `Frame` with `arch`, `ProjectTile`, `Accordion`, `LineIcon`, `IconButton`;
+  - the shell, where "Interior Design" is already the fourth navigation item;
+  - the lead modal with its context line;
+  - `generateFaqSchema` and the `faq` page key (prompt 09). The Expertise page's `e02` panel already links here.
+- `/interior-design` rendered `PendingPage`, and `SEOHead` resolved it to `pages.pending` (noindex).
+- Owner decisions read from `00_INDEX.md` §12. None conflicts with this prompt. Applied here: D-06 (the seven services as listed), D-07 (tiles show no location, year, area or client), D-03 (no email link), D-13 (no Icons8 asset ships, so no credit is owed).
+- **Data brought into line first** (the prompt's wording overrides the data module, which prompt 02 had written before this prompt existed):
+  - `interiors.js` room stories: titles and sentences replaced with the prompt's verbatim copy ("Made-to-measure details" → "Made to measure");
+  - swatch captions: "Veined stone-look surfaces", "Lattice-cut screens", "High-gloss cabinetry", "Framed wall mouldings".
+  - No admin-bound value is involved.
+- No new content gap was found, so `00_INDEX.md` is unchanged.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Page | `src/pages/Interiors/InteriorsPage.jsx`, `InteriorsPage.module.css`, `index.js` |
+| Sections | `src/pages/Interiors/sections/InteriorsHero`, `ScopeSection`, `RoomStories`, `MaterialBoard`, `InteriorProcess`, `InteriorProjects`, `InteriorFaq`, `InteriorClosing` (each `.jsx` + `.module.css`) |
+| Tests | `src/pages/Interiors/__tests__/InteriorsPage.test.jsx` (14 tests) |
+| Evidence | `prompts/evidence/prompt-10/first-screens-390.jpg`, `first-screens-1440.jpg` (the four first screens side by side, see Evidence) |
+
+**Changed**
+
+- `src/App.jsx`: `/interior-design` lazy-loads `./pages/Interiors/InteriorsPage` through `lazyWithPreload` / `lazyRoute`, and `ROUTE_PRELOADS` uses its `preload()`. The header comments are updated. `PendingPage` stays for `/portfolio` and `/portfolio/:slug`.
+- `src/config/seo.js`: `pages.interiors`:
+  - path `/interior-design`, breadcrumb `navLabel('/interior-design')` ("Interior Design");
+  - title `titled('Interior Designers in Patna, Bihar')`;
+  - the prompt's description, word for word;
+  - the existing §12 keywords;
+  - `index, follow`;
+  - `faq: ['q3', 'q4', 'q6', 'q7', 'q8']`.
+- `src/components/common/SEO/SEOHead.jsx`: `/interior-design` is removed from `PENDING_PATHS`, so `ROUTE_MAP['/interior-design']` (already `pages.interiors`) now resolves.
+- `src/data/interiors.js`: the reconciled stories and captions, plus `processNotes` and `interiorProjectSlugs`. `src/data/__tests__/content.test.js`: one test ties the notes to FAQ q3 and q4, and the tiles plus stories to all seven projects.
+- `src/components/ui/Frame/Frame.jsx`: `'3/4'` in `RATIOS` (Deviation 3).
+- `src/hooks/useScrollLock.js` and `src/hooks/__tests__/overlayHooks.test.jsx`: the restored offset is handed to ScrollTrigger (Deviation 5).
+- `public/index.html`: a route-guarded preload for this page's hero (Deviation 4).
+- `src/components/shell/__tests__/seoRoutes.test.js`: `/interior-design` is no longer expected to be pending; a test for its entry.
+- `CHANGELOG.md`.
+
+**Deleted:** nothing. The page replaced the interim `PendingPage` only for this route; `PendingPage` still serves `/portfolio` and `/portfolio/:slug` until prompts 11 and 12.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing. `siteConfig.js`, `expertiseData.js` and `webhookSubmit.js` have no diff, and `pages.admin` is unchanged, so every admin-bound value is unchanged.
+
+### Decisions
+
+1. **The tone rhythm is as specified:** paper → sand → paper → dark → sand → paper → sand → dark. Forest appears twice. Terracotta appears more often than elsewhere, but always small:
+   - the scope numerals (terracotta-500, display size, 3.36:1 on sand);
+   - the process numerals (terracotta-700 labels on the paper cards, 6.18:1);
+   - the swatch captions (terracotta-300 on forest, 7.74:1);
+   - the 1 px arch outline.
+2. **The arch, and only here.** The hero, its inset and every room-story photograph sit in `Frame arch`. The closing arch is a CSS outline with the same radii. Nothing in the kit's defaults changed. `border-radius: 9999px 9999px 0 0` resolves to exactly half the width on every frame (Evidence: hit-tested).
+3. **The hero at each width:**
+   - **Phones:** the copy starts 112 px from the top (clear of the 72 px masthead), then the button, the link below it, and the arch at the full content width.
+   - **Tablet:** the copy is placed in columns 1–5 and the arch in 5–8 on the same row; the arch is drawn over the shared column. The lede and actions are kept to four of the copy's five columns (`80% − 0.2 × gap`), so no text runs under the arch. The two words of the headline never reach column 5.
+   - **Desktop:** an `88svh` band with 120 px top and 48 px bottom padding, and the copy vertically centred in columns 1–6. The arch is `min(5 columns, min(78svh, 88svh − 168px) × 0.8)` wide, so the band never has to grow on common screens (Deviation 1).
+4. **The inset on desktop:**
+   - its right edge sits one column inside the big arch (`right: calc(100% − 1 column)`), so it overlaps that arch's lower-left corner by exactly one column and stands over column 7;
+   - it is `min(200px, 2 columns + gap)` wide, including a 6 px paper ring; the drawn photograph is 118 px at 1024, 158 at 1280, 176 at 1440 and 188 at 1920;
+   - it never meets the copy, which ends at column 6;
+   - it drifts as a whole: `data-m-parallax="7"` on the inset, whose own `[data-m-media]` layer moves, so no edge of the crop ever shows;
+   - it rises 40 px (`data-m-rise="40"`), 0.2 s after the big arch's shutter starts (0.3 s → 0.5 s).
+5. **The room stories:**
+   - The section is titled with a visible `h2`, "Room by *room.*" (display-md), with no eyebrow number: the numbered eyebrows 01–05 belong to the other sections.
+   - Each photograph is rendered where it is shown. The sticky frame's three layers exist from 1024 px only; the stories' first photographs exist below 1024 only (`display: none`, lazy). A hidden copy is never requested (checked at 390 and 1440).
+   - The current story is the last one whose top has passed the middle of the viewport. It is read by an IntersectionObserver on the top half of the viewport and recomputed from every story, the approach of Expertise's process (prompt 09), which survives instant jumps.
+   - The frame cross-fades on opacity (400 ms, in-out) and simply switches under reduced motion.
+   - Crops in taller frames use `object-position`:
+     - `interiors-living` at 77 %, centred on the green fluted arch;
+     - `interiors-detail-c` at 100 %: the hob and wall units, clear of the glazed cabinets that hold the branded carton prompt 02 flagged.
+   - A single-project story links "See this project", with a visually hidden ": {project title}" so the three links are distinguishable out of context. The kitchens story links both kitchens by title.
+6. **The material board:** the sentence is the PDF §2 "Attention to Detail" principle (`studioContent.philosophy`, `id: 'detail'`). The PDF has two "Attention to Detail" sentences; this one speaks of material selection and construction detailing, which is what the board shows.
+   - **Drift:** each whole swatch drifts, values 3, 6, 4, 7, 5, 3, so a 7 never shows an edge of a crop.
+   - **Offsets:**
+     - phones: the right-hand column 32 px lower;
+     - tablet: three across, the middle 48 px lower;
+     - desktop: six across, alternating 0 / 48 px.
+7. **The stepper:**
+   - **Below 1024 px:**
+     - the cards are 78vw, and the row behaves like Home's: full-bleed, mandatory snap, a trailing spacer so every step is exactly one card, `overscroll-behavior-x: contain`;
+     - the row itself is focusable (`role="group"`, named "Process steps — use the arrow keys to move one step"); ← / → move one step and Home / End go to the ends;
+     - the counter is a polite, atomic live region: it shows "3 / 7" and announces "Step 3 of 7";
+     - previous / next use `aria-disabled` at the ends.
+   - **From 1024 px:** the row is a plain list, not a focus stop, and has no counter or buttons. Each column's hairline runs on into the column's trailing padding, so the seven read as one continuous line, drawn column by column (0.08 s apart). Titles step down to body-lg Fraunces so all seven fit one row at 1024 with no word overflowing (measured).
+   - Each card is `data-tone="paper"`, a raised surface on sand; from 1024 the paper fill is removed.
+8. **The two process notes** are the prompt's wording, kept in `interiors.js`:
+   - the first is FAQ q3's answer without its "Yes.";
+   - the second is FAQ q4's opening clause, ending "the proposed spaces" (§6, item 05's words).
+   - A content test ties both to the FAQ data.
+9. **Projects:** the three tiles come from `interiorProjectSlugs`; together with the stories they reach all seven projects (tested). Their index is the portfolio number (01, 03, 04), as on Home. "Open the portfolio — all seven projects" is the prompt's text, and a test ties "seven" to `projects.length`.
+10. **Questions:**
+    - the five FAQs come from `interiorFaqIds`; `pages.interiors.faq` lists the same ids literally, and a test checks the two match;
+    - items are `faq-<id>`, so `#faq-q7` opens its question;
+    - `keepHyphenated` and `faqItemId` are local copies (importing Expertise's section would pull its module and CSS into this chunk).
+11. **Both enquiry CTAs** call `openLeadModal('interiors-hero' | 'interiors-closing', { service_interest: 'Interior Design', context: { label: 'Interior Design — hero' | '… — closing' } })`.
+    - The service title is service e02's own `title`, and the eyebrow is the navigation label; nothing is typed.
+    - Both carry `data-primary-cta`, so the dock steps down while either is in view (seen at 390 and 1440).
+12. **`usePageReady(heroReady)`, as on Home.** The page is ready once the hero photograph has loaded; a layout-effect check catches a cached or preloaded file. With the preload the curtain lifts onto a finished first screen.
+13. **Bundle:**
+    - Main JS is 602,906 B (196,477 B gzip), against 602,423 B (196,514 B gzip) for `db923f9`.
+    - The Interiors chunk is 25,099 B JS (8,395 B gzip) plus 18,660 B CSS (4,109 B gzip).
+    - There are 25 JS files (24 before; +1 is this page). No chunk contains `__lab`.
+
+### Deviations from the prompt
+
+1. **The desktop arch is sized to fit the `88svh` band**, not a fixed 78svh: `min(78svh, 88svh − 168px)` tall, and never wider than columns 8–12 (× 1.25). At 1440 × 900 it is 499 × 624 px. A literal 78svh arch (702 px) plus the 104 px masthead cannot fit in an 88svh band (792 px) without the arch reaching under the masthead's phone number. On most screens the five columns are the limit anyway.
+2. **The inset stands over column 7, not 6–7.** A 200 px frame in columns 6–7 could not reach the big arch in column 8: the gap is 2 columns plus 2 gaps, 228 px at 1440. Its right edge is therefore set one column inside the big arch, which also keeps it clear of the copy (columns 1–6) at every width.
+3. **Kit extension:** `Frame` accepts `'3/4'` (one entry in `RATIOS`). The prompt asks for paired story photographs "at 3:4 each", and the kit had no 3:4. This is additive; no existing call changes.
+4. **`public/index.html` gains a route-guarded preload** for `/interior-design`: the `interiors-hero-tall` AVIF set with the same `imagesizes` as `HERO_SIZES`, and the italic Fraunces face. It is not in the prompt's file list, but without it LCP failed the prompt's own budget:
+   - without it: median **2,832 ms** (2,656–2,924); the hero is requested only at about 1.56 s, after the page chunk runs, then fades in;
+   - with it: median **2,140 ms** (2,092–2,236), the hero being the LCP element, fetched once.
+   - The guard keeps every other route from requesting it (checked).
+5. **`src/hooks/useScrollLock.js` is changed** (it is not in the file list). This fixes a pre-existing bug the regression pass found: on `/expertise` the lead modal (and the index overlay) put the visitor back at the top of the page on close, not at their offset. It happened in production on every close, at 390 and 1440, and **it reproduces on the prompt-09 build** (`db923f9`), so it is not caused by this page.
+   - **Cause:** the lock restores the offset with a native `scrollTo`, which ScrollTrigger does not see. ScrollTrigger's cached scroll value is still the 0 it read while the body was fixed.
+   - The refresh the lock schedules then calls `_recordScrollPositions()`, which busts the cache with `++cacheID`. When exactly one scroll event has fired since, that lands back on the global cache counter, so the stale 0 is "recorded".
+   - The refresh scrolls to 0 to measure, and never restores, because `rec` is 0.
+   - Which pages hit it depends on timing. Only Expertise did, in production; it did not happen in the dev build.
+   - **Fix:** after the instant restore, the offset is also set through `ScrollTrigger.getScrollFunc(window)`, which updates the cache. The page is already there, so nothing moves.
+   - **After the fix:** 14/14 modal closes restore exactly on four pages and three Expertise CTAs, and the index overlay restores on `/expertise` and here. Admin parity is unchanged (34/34).
+   - The overlay-hook test now counts instant restores rather than all `scrollTo` calls, and a new test checks the hand-off.
+6. **The FAQ headline has one italic phrase**, "About interior *projects.*". The prompt gives the words without an accent, but the contract gives every headline one, as prompts 08 and 09 did. The words are unchanged.
+7. **The room stories have a visible `h2`, "Room by *room.*"** (Decision 5). The prompt names the section but gives it no heading, and the rules require an `h2` and an accessible name for every section.
+8. **The SEO title goes through the site template**: "Interior Designers in Patna, Bihar | IN-ARCH". The prompt writes "… — IN-ARCH"; every IN-ARCH page uses `%s | IN-ARCH` (prompts 04, 08 and 09 did the same), and the words are the PDF §12 title.
+9. **The second process note is the prompt's sentence**, which shortens FAQ q4's answer ("…the proposed spaces" for "…the proposed architectural form, materials, finishes and spatial experience"). The FAQ itself is shown verbatim lower on the page.
+10. **The unit test stubs `useMotionScope`.** In jsdom every box is 0 px, so ScrollTrigger's `end` is 0 (falsy), and its refresh re-enters itself while `once` triggers kill themselves. With this page's mix of immediate and scrolled motion that throws. It is a jsdom artifact; in Chromium every reveal was checked to complete.
+11. **Extra exports, for the tests:**
+    - `InteriorsHero`: `INTERIOR_SERVICE`, `PAGE_LABEL`, `leadArgs`;
+    - `RoomStories`: `storyLinks`;
+    - `MaterialBoard`: `DETAIL_SENTENCE`, `DRIFT`;
+    - `InteriorProcess`: `stepCounter`;
+    - `InteriorProjects`: `interiorTiles`;
+    - `InteriorFaq`: `interiorFaqs`, `faqItemId`, `keepHyphenated`;
+    - `ScopeSection`: `RENOVATION_HEADING`;
+    - the title ids.
+12. **The QA passes were driven with Playwright** (as in prompts 01–09). The scripts stayed in the session scratchpad. The first-screen comparison images are committed under `prompts/evidence/prompt-10/`, as the prompt asks them to be attached to this log.
+
+### Evidence
+
+- **`npm test -- --watchAll=false`:** 26 suites, **352 tests, all passing** (335 before: 14 page, 1 content, 1 SEO route, 1 scroll-lock).
+- **`npm run build`:** "Compiled successfully.", no warnings (sizes in Decision 13).
+- **First impression** ([390](evidence/prompt-10/first-screens-390.jpg), [1440](evidence/prompt-10/first-screens-1440.jpg); Home, Studio, Expertise, Interior Design, left to right):
+  - Without scrolling, the page name ("Interior Design" eyebrow and "Interiors, *composed.*"), the arch-framed living room and "Plan your interior" are all visible at both widths. At 390 the arch's top curve is 307 px into view at 844 px tall, and 196 px at 360 × 800.
+  - It is the only first screen on paper, the only one with an arch, and the only split hero with a photograph beside the copy.
+- **Layout** at 360 × 800, 390 × 844, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and 844 × 390:
+  - No horizontal scroll, and no element of `main` past the viewport (outside the swipe row).
+  - No link or button under 44 × 44; the smallest text is 12 px (labels).
+  - No swatches overlap; the seven steps are in one row from 1024 with no title overflowing.
+  - Hero band heights: 676 (1024 × 768), 656 (1280 × 720, grown by 22 px for the copy), 792 (1440 × 900) and 950 (1920 × 1080), so 88svh where the content fits.
+  - The inset never overlaps any text box of the hero.
+- **Arch geometry**, hit-tested on every arched frame at each width: a point 3 px inside the ideal semicircle hits the frame and a point 3 px outside does not, at 20°, 45°, 70°, 110°, 135° and 160°. This covered 7 frames at 360, 390 and 768 and 6 at 1024–1920, with no failures; an ellipse would fail at 45°.
+- **Sticky frame** (1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080):
+  - its top sits at exactly 120 px at three points of the stories;
+  - it is released with its column (bottoms equal, 0 px);
+  - it fits above the dock (552 / 504 / 684 / 864 px tall);
+  - it is static below 1024.
+- **Cross-fade:** with each story at the middle in turn (and back to the first), the layers read 1/–/–, –/1/–, –/–/1 and 1/–/– (opacity 0.4 s in-out). Under reduced motion the transition is effectively 0.
+- **Images:**
+  - **At 1440, 10 distinct photographs:** `interiors-hero-tall`, `interiors-inset`, `interiors-living`, `interiors-kitchen`, `interiors-detail-c`, `interiors-detail-a`, `interiors-detail-b`, `pr-walnut-cover-tall`, `pr-panelled-cover-tall`, `pr-graphite-cover-tall`; plus the six `sw-*` texture crops.
+  - **At 390, nine:** the inset exists only from 1024.
+  - None is visible twice. The hidden phone or desktop copies are never requested.
+  - Only the hero is eager (`fetchpriority="high"`); every `<img>` has `width`, `height`, `sizes` and alt text.
+  - `interiors-inset` is drawn at 176 px at 1440 and 188 at 1920, never above 200.
+  - The crops show none of prompt 02's listed blemishes; the ivory kitchen's carton is outside its 3:4 crop.
+- **LCP** (390 px, DPR 3, 9 Mbps / 150 ms, 4× CPU, cache off, 5 runs): the LCP element is the hero `<img>` (`interiors-hero-tall-1080.avif`) in every run, median **2,140 ms** (Deviation 4). The preloaded file is fetched once, at 0.18 → 0.53 s.
+- **Interaction suite (Playwright, 47/47, run again on the final build: 47/47):**
+  - **Stepper at 390:**
+    - "Next step" moves exactly one card (320 px), and ← / → / End / Home on the focused row move as specified;
+    - the counter announces "Step n of 7";
+    - Next is `aria-disabled` at step 7;
+    - a 60 px-short programmatic swipe snaps to step 2, and the counter follows;
+    - a vertical wheel over the row scrolls the page by 300 px.
+  - **Hash links:** `#process` lands 32 px from the top at 390; `#projects`, `#process` and `#faq` land at 32 px at 1440; "See interior projects" lands `#projects` at 32 px; `#faq-q7` opens its question.
+  - **SEO:**
+    - title "Interior Designers in Patna, Bihar | IN-ARCH", `index, follow`, canonical `/interior-design` and the prompt's description;
+    - `schema-faq` holds exactly the five questions shown, in order, and is removed after navigating to `/about`;
+    - the breadcrumb reads Home → Interior Design.
+  - **Navigation:** "Interior Design" is `aria-current="page"` in the dock and the overlay. Expertise `e02`'s "See the Interior Design page" arrives through the curtain, and the footer's link arrives at the top.
+  - **Lead context:** both CTAs at 390 and 1440 show "Interior Design — hero / closing" with Interior Design pre-selected. Four submitted leads carry `source: interiors-hero / interiors-closing` and `service_interest: Interior Design` (intercepted and stored), and focus returns to the opener. The leads were deleted.
+- **Keyboard** (390 touch, 1440, 844 × 390): 20 / 17 / 20 stops in `main`, in reading order. The stepper row and its buttons are stops below 1024 only. Every stop has a 2 px solid ring, and at 390 and 1440 no focused control is ever under the visible dock. See Open item 2 for 844 × 390.
+- **Contrast** (pairs on this page): espresso on paper 15.86:1; ink-2 on paper 8.73:1 and on sand 7.30:1; terracotta-700 on paper 6.18:1 and on sand 5.17:1; terracotta-500 accents 4.01:1 on paper and 3.36:1 on sand (display sizes only); terracotta-300 on forest 7.74:1; mist on forest 8.93:1; the strong rule and the card borders 3.06–3.66:1. No text sits on a photograph. Axe reports nothing.
+- **Reduced motion** (390, 1440): all 96 motion elements are at opacity 1 with no transform; every shutter cover rests off its image; there is no SplitText, no Lottie request and no curtain; the story frame switches with no fade.
+- **`public-check`** (production build on PHP, 10 routes × 7 widths + reduced motion):
+  - **81/90 clean**, and **`/interior-design` is 9/9** (also run on its own): no console errors, no failed requests, no overflow, zero serious or critical axe violations, every target ≥ 44 × 44.
+  - The 9 failures are the pre-existing legacy `/contact` card-label contrast (prompt 01, Open item 7), the same as prompts 01–09.
+  - Run twice: before the scroll-lock fix, and again on the final build, with the same result.
+- **`node scripts/qa/lead-flow.js`:** 37/37, before and after the scroll-lock fix.
+- **Admin parity:**
+  - Calibration (baseline against itself): 34/34.
+  - Baseline against this branch before the scroll-lock fix: **34/34 identical**, with 0 pixels and 0 digest differences.
+  - On the final build: 33/34, 33/34, then **34/34**. Both misses were `dashboard-*`, its status breakdown rendered without data on one side. The second miss was noted by the harness as "dashboard-390 at http://127.0.0.1:8081 never showed the seeded leads", the **baseline** side: the pre-existing dashboard race (prompt 03, Open item 1).
+- **Regression pass** (production build on PHP, Playwright; **44/44** on the final build):
+  - **Routes:** the nine routes at 390 and 1440 have one `h1`, `main` / `nav` / `footer`, no overflow and no console errors, with the right robots. `/interior-design` is now indexable; `/portfolio`, the case study and the 404 are `noindex`.
+  - **The sheet** from "Plan your interior", Home's "Start a conversation" and Expertise's "Discuss this service": focus moves in and stays in after 14 Tabs, Escape closes it, focus returns to the opener, and the scroll offset is restored exactly. The Expertise case failed before the scroll-lock fix (Deviation 5).
+  - **The index overlay** on `/expertise` and here: the offset is restored (2400 → 2400).
+  - **Enquiries:**
+    - a real enquiry from this page's closing succeeds and carries the 21 frozen keys (+ `context_label`);
+    - the same mobile through `/contact` gives `duplicate: true` and the notice;
+    - a fresh number through `/contact` is stored.
+  - **Admin**, with 13 leads:
+    - `/admin` redirects to login; login works; the dashboard shows the counts and the newest leads in Recent Enquiries;
+    - the leads page: search (one row); Status, Interested In ("Interior Design"), Source (`interiors-closing`) and Date Range; sorting by Name both ways; pagination ("11–13 of 13");
+    - inline status (saved `contacted`); bulk select with "Delete Selected" and its cancelled confirm (all kept); CSV export (contains the lead) and import ("Imported 0 leads (13 duplicates skipped)"); row delete (Cancel keeps it, Delete removes it);
+    - the detail page with name, mobile, email, interested-in, message, source (`interiors-closing`) and page URL (`/interior-design`); a note and a status change, both saved (`consultation_booked`);
+    - the Guidelines gate and its four tabs, and logout;
+    - no page errors.
+- Every test lead and the parity seeds were deleted: both stores ended empty, and `public/api/data/` was never created.
+
+### Open items
+
+1. **Prompts 11 and 12:** the tiles and story links point at `/portfolio/<slug>`, which still renders the interim page. "Open the portfolio — all seven projects" leads to the interim `/portfolio`.
+2. **Prompt 17 (landscape):** at 844 × 390 a focused `ProjectTile` is taller than the space above the dock, so its lower part (the title row) sits under the dock while its image and the top of its ring stay visible. WCAG 2.4.11 (AA) is met, since the control is not entirely hidden, but the prompt's "the dock never hides a focused control" is not. **Home's tiles do exactly the same** (measured), so it is a shared tile-in-landscape issue: shorter covers in short landscape viewports, or scrolling a focused tile's title into view, would fix both.
+3. **Prompt 16:**
+   - `LineIcon` still fetches its SVG on mount (prompt 03, Open item 7). This page's seven process icons are requested at load.
+   - The hero's shutter cover is paper over a paper band, so the arch "opens" from an empty shape; check that it reads as intended in the motion pass.
+4. **Prompt 18:**
+   - Validate `schema-faq` for this route with Google's Rich Results test once the domain is known (D-05).
+   - The preload in `index.html` repeats `HERO_SIZES` and the manifest's AVIF set; keep them in step if either changes.
+   - A real screen-reader pass of the stepper's group and its live counter.
+5. **Prompt 19:** this page has two in-page primaries, the hero's "Plan your interior" and the closing's "Book an interior consultation". The dock steps down for both.
+6. **ScrollTrigger and native scrolls:** any other code that moves the page with a native `scrollTo` and then refreshes ScrollTrigger can hit the same cache edge (Deviation 5). The lock now syncs; prompt 16 may want `hashScroll.js` to do the same.
+7. No VoiceOver or NVDA in this session; the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

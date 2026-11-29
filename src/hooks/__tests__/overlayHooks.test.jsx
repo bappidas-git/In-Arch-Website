@@ -156,7 +156,26 @@ describe('useScrollLock', () => {
       </>
     );
     expect(document.body.style.position).toBe('');
-    expect(scrollTo).toHaveBeenCalledTimes(1);
+    // Released once: one instant restore. (The only other call is the same
+    // offset handed to ScrollTrigger's scroll function, which moves nothing.)
+    const restores = scrollTo.mock.calls.filter(([arg]) => arg && typeof arg === 'object' && arg.behavior === 'instant');
+    expect(restores).toHaveLength(1);
+    scrollTo.mock.calls
+      .filter(([arg]) => typeof arg === 'number')
+      .forEach(([, y]) => expect(y).toBe(restores[0][0].top));
+    scrollTo.mockRestore();
+  });
+
+  test('the restored offset is handed to ScrollTrigger, so its next refresh keeps it (prompt 10)', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const scrollFunc = jest.fn();
+    const { ScrollTrigger } = jest.requireActual('../../animations/gsapSetup');
+    const getScrollFunc = jest.spyOn(ScrollTrigger, 'getScrollFunc').mockReturnValue(scrollFunc);
+    const { rerender } = render(<Lock on />);
+    rerender(<Lock on={false} />);
+    expect(getScrollFunc).toHaveBeenCalledWith(window);
+    expect(scrollFunc).toHaveBeenCalledWith(window.scrollY);
+    getScrollFunc.mockRestore();
     scrollTo.mockRestore();
   });
 

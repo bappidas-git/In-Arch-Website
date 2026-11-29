@@ -10,14 +10,14 @@
    (`details of in-arch.pdf` §12). The entries of the pages that are still
    the old Dulcey pages (industries, contact, notFound) are left exactly as
    they were until each page's prompt replaces it (home: prompt 06, about:
-   prompt 08, expertise: prompt 09), and `pages.admin` is admin-bound
+   prompt 08, expertise: prompt 09, interiors: prompt 10), and `pages.admin` is admin-bound
    (prompt 15 only).
 
    Everything here is generated from the single sources of truth so the
    metadata can never drift from the visible site:
      - company / contact facts   → src/data/siteConfig.js
      - the seven services        → src/data/services.js
-     - the eight FAQs (/expertise) → src/data/faqs.js
+     - the FAQs (/expertise, /interior-design) → src/data/faqs.js
      - the seven sectors served  → src/data/industriesData.js
      - the nav labels (used for breadcrumb names) → src/data/navigation.js
 
@@ -33,7 +33,8 @@
    Deliberately NOT modelled (no fabricated facts — Google structured-data
    guidelines): LocalBusiness, PostalAddress, geo coordinates, opening
    hours and aggregate ratings. FAQPage is emitted only where the page shows
-   the same questions and answers (`faq` on /expertise, prompt 09).
+   the same questions and answers (`faq` on /expertise, prompt 09, and on
+   /interior-design, prompt 10).
    ============================================ */
 
 import { siteConfig, studio, studioUrl } from '../data/siteConfig';
@@ -225,18 +226,24 @@ export const seoConfig = {
     // Titles from `details of in-arch.pdf` §12 ("Suggested individual page
     // SEO titles"). Until each page's prompt lands its route renders the
     // interim page and SEOHead resolves it to `pending` (noindex) instead.
+    //
+    // IN-ARCH Interior Design (prompt 10): the PDF §12 interiors title through
+    // the site template, the prompt's description, three §12 keywords the
+    // page supports, breadcrumb "Interior Design", and an FAQPage of the five
+    // FAQs the page shows (the same list as `interiorFaqIds`).
     interiors: {
       path: '/interior-design',
       breadcrumb: navLabel('/interior-design'),
       title: titled('Interior Designers in Patna, Bihar'),
       description:
-        'Interior design by In-Arch Architects & Interior Designer in Patna, Bihar: homes, modular kitchens, wall panelling, false ceilings, lighting and made-to-measure storage.',
+        'Residential and commercial interior design in Patna by In-Arch Architects & Interior Designer: living spaces, modular kitchens, lighting, panelling, furniture and detailed interior drawings.',
       keywords: studioKeywords(
         'Interior designers in Patna',
         'Interior design consultancy in Patna',
         'Modular kitchen design in Patna',
       ),
       robots: 'index, follow',
+      faq: ['q3', 'q4', 'q6', 'q7', 'q8'],
     },
     portfolio: {
       path: '/portfolio',
