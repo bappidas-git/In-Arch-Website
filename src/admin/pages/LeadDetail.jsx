@@ -1,24 +1,39 @@
 /* ============================================
-   Lead Detail Page
-   Dedicated full-page lead detail view
+   Lead Detail — one enquiry, in IN-ARCH
+   --------------------------------------------
+   Opens with "Back to leads", the date it arrived as the eyebrow, the
+   person's name in Fraunces and the lead's id; the status control sits on
+   the right (below on phones). Two columns from 1024 px:
+
+   - left: Contact details, Enquiry, Source and Submission details — each a
+     paper card of label / value pairs (labels in the eyebrow style);
+   - right: Notes (newest first), the Activity timeline (each entry marked
+     with its status's swatch) and Delete.
+
+   On phones Delete moves to a footer bar fixed to the bottom edge.
+
+   Behaviour is unchanged: the lead is read from the server-backed cache,
+   kept in sync (mount, 15 s poll, focus, cross-tab), its status and notes
+   are written through the lead service, delete asks first, and an unknown
+   id shows "Lead not found". Added for display only: the page the visitor
+   sent the enquiry from (`context_label`), when the form stored one, and
+   the message keeps the visitor's own line breaks.
    ============================================ */
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   Select,
   MenuItem,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogContentText,
   DialogActions,
-  Button,
+  Button as MuiButton,
   Snackbar,
   Alert,
 } from "@mui/material";
-import { Icon } from "@iconify/react";
 import {
   getLeadById,
   updateLeadStatus,
@@ -32,10 +47,15 @@ import {
   getStatusConfig,
   formatActivityAction,
 } from "../utils/leadStatus";
+import Button from "../../components/ui/Button/Button";
+import TextArea from "../../components/ui/TextArea/TextArea";
+import PageHeader from "../components/PageHeader";
+import StatusTag from "../components/StatusTag";
+import AdminIcon from "../components/AdminIcon";
 import styles from "./LeadDetail.module.css";
 
 const formatDate = (dateStr) => {
-  if (!dateStr) return "\u2014";
+  if (!dateStr) return "—";
   const d = new Date(dateStr);
   return d.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -45,6 +65,25 @@ const formatDate = (dateStr) => {
     minute: "2-digit",
   });
 };
+
+/** A card of label / value pairs. */
+const InfoCard = ({ title, icon, children, className }) => (
+  <section className={[styles.card, className].filter(Boolean).join(" ")}>
+    <h2 className={styles.cardTitle}>
+      <AdminIcon name={icon} size={18} className={styles.cardIcon} />
+      {title}
+    </h2>
+    {children}
+  </section>
+);
+
+/** One label / value pair; an empty value shows a quiet dash. */
+const Info = ({ label, children, full = false, empty }) => (
+  <div className={full ? styles.infoFieldFull : styles.infoField}>
+    <dt className={styles.infoLabel}>{label}</dt>
+    <dd className={empty ? styles.infoDash : styles.infoValue}>{empty ? "—" : children}</dd>
+  </div>
+);
 
 /* ============================================
    Notes Section — Isolated component
@@ -62,26 +101,21 @@ const NotesSection = ({ leadId, notes, onNoteAdded }) => {
   };
 
   return (
-    <div className={styles.card}>
-      <h3 className={styles.cardTitle}>
-        <Icon icon="mdi:note-text-outline" width={16} />
-        Notes
-      </h3>
-      <textarea
-        className={styles.noteTextarea}
-        value={noteText}
-        onChange={(e) => setNoteText(e.target.value)}
-        placeholder="Add notes..."
-        rows={3}
-      />
-      <button
-        className={styles.addNoteBtn}
-        onClick={handleAddNote}
-        disabled={!noteText.trim()}
-      >
-        <Icon icon="mdi:plus" width={16} />
-        Add Note
-      </button>
+    <InfoCard title="Notes" icon="note">
+      <div className={styles.noteComposer}>
+        <TextArea
+          className={styles.noteTextarea}
+          value={noteText}
+          onChange={(e) => setNoteText(e.target.value)}
+          placeholder="Add notes..."
+          aria-label="New note"
+          rows={3}
+          maxRows={10}
+        />
+        <Button size="md" icon="plus" onClick={handleAddNote} disabled={!noteText.trim()} className={styles.addNoteBtn}>
+          Add Note
+        </Button>
+      </div>
       <div className={styles.notesList}>
         {(!notes || notes.length === 0) ? (
           <p className={styles.emptyNotes}>No notes yet.</p>
@@ -94,7 +128,7 @@ const NotesSection = ({ leadId, notes, onNoteAdded }) => {
           ))
         )}
       </div>
-    </div>
+    </InfoCard>
   );
 };
 
@@ -213,21 +247,25 @@ const LeadDetail = () => {
     navigate("/admin/lms");
   };
 
+  const backLink = (
+    <Link to="/admin/lms" className={styles.backBtn}>
+      <AdminIcon name="arrow-left" size={16} />
+      Back to Leads
+    </Link>
+  );
+
   // Not found state
   if (notFound) {
     return (
       <div className={styles.notFound}>
-        <div className={styles.notFoundIcon}>
-          <Icon icon="mdi:account-search-outline" width={64} />
-        </div>
+        <span className={styles.notFoundIcon}>
+          <AdminIcon name="search" size={40} />
+        </span>
         <h2 className={styles.notFoundTitle}>Lead not found</h2>
         <p className={styles.notFoundText}>
           The enquiry you're looking for doesn't exist or has been deleted.
         </p>
-        <button className={styles.backBtn} onClick={() => navigate("/admin/lms")}>
-          <Icon icon="mdi:arrow-left" width={16} />
-          Back to Leads
-        </button>
+        {backLink}
       </div>
     );
   }
@@ -235,143 +273,88 @@ const LeadDetail = () => {
   // Loading state
   if (!lead) return null;
 
-  const sc = getStatusConfig(lead.status);
-
   return (
     <div className={styles.page}>
-      {/* Page Header */}
-      <div className={styles.pageHeader}>
-        <div className={styles.headerLeft}>
-          <button className={styles.backBtn} onClick={() => navigate("/admin/lms")}>
-            <Icon icon="mdi:arrow-left" width={16} />
-            Back to Leads
-          </button>
-          <div className={styles.headerInfo}>
-            <h1 className={styles.leadName}>{lead.name || "Unknown Lead"}</h1>
-            <p className={styles.leadId}>ID: {lead.lead_id}</p>
+      <PageHeader
+        before={backLink}
+        eyebrow={`Enquiry — received ${formatDate(lead.submitted_at)}`}
+        title={lead.name || "Unknown Lead"}
+        titleClassName={styles.leadName}
+        lede={
+          <span className={styles.leadId}>
+            ID: <span className={styles.leadIdValue}>{lead.lead_id}</span>
+          </span>
+        }
+        actions={
+          <div className={styles.statusControl}>
+            <span className={styles.statusLabel} id="lead-status-label">
+              Status
+            </span>
+            <Select
+              value={lead.status || "new"}
+              size="small"
+              onChange={(e) => handleStatusChange(e.target.value)}
+              renderValue={(value) => <StatusTag status={value} variant="plain" />}
+              className={styles.statusSelect}
+              SelectDisplayProps={{ "aria-labelledby": "lead-status-label" }}
+            >
+              {STATUS_OPTIONS.map((s) => (
+                <MenuItem key={s.value} value={s.value}>
+                  <StatusTag status={s.value} variant="plain" />
+                </MenuItem>
+              ))}
+            </Select>
           </div>
-        </div>
-        <Select
-          value={lead.status || "new"}
-          size="small"
-          onChange={(e) => handleStatusChange(e.target.value)}
-          sx={{
-            fontWeight: 600,
-            bgcolor: sc.bg,
-            color: sc.color,
-            minWidth: 140,
-            "& .MuiOutlinedInput-notchedOutline": { borderColor: sc.color + "44" },
-            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: sc.color + "88" },
-          }}
-        >
-          {STATUS_OPTIONS.map((s) => (
-            <MenuItem key={s.value} value={s.value}>
-              <Chip label={s.label} size="small" sx={{ bgcolor: s.bg, color: s.color, fontWeight: 600 }} />
-            </MenuItem>
-          ))}
-        </Select>
-      </div>
+        }
+      />
 
       {/* Two-Column Layout */}
       <div className={styles.columns}>
         {/* Left Column — Lead Information */}
         <div className={styles.leftColumn}>
-          {/* Contact Details */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              <Icon icon="mdi:account-circle-outline" width={16} />
-              Contact Details
-            </h3>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoField}>
-                <span className={styles.infoLabel}>Full Name</span>
-                <span className={lead.name ? styles.infoValue : styles.infoDash}>
-                  {lead.name || "\u2014"}
-                </span>
-              </div>
-              <div className={styles.infoField}>
-                <span className={styles.infoLabel}>Mobile</span>
-                {lead.mobile ? (
-                  <a href={`tel:${lead.mobile}`} className={styles.infoLink}>
-                    {lead.mobile}
-                  </a>
-                ) : (
-                  <span className={styles.infoDash}>{"\u2014"}</span>
-                )}
-              </div>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>Email</span>
-                {lead.email ? (
-                  <a href={`mailto:${lead.email}`} className={styles.infoLink}>
-                    {lead.email}
-                  </a>
-                ) : (
-                  <span className={styles.infoDash}>{"\u2014"}</span>
-                )}
-              </div>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>Organization</span>
-                <span
-                  className={lead.organization ? styles.infoValue : styles.infoDash}
-                >
-                  {lead.organization || "\u2014"}
-                </span>
-              </div>
-            </div>
-          </div>
+          <InfoCard title="Contact details" icon="user">
+            <dl className={styles.infoGrid}>
+              <Info label="Full Name" empty={!lead.name}>
+                {lead.name}
+              </Info>
+              <Info label="Mobile" empty={!lead.mobile}>
+                <a href={`tel:${lead.mobile}`} className={styles.infoLink}>
+                  {lead.mobile}
+                </a>
+              </Info>
+              <Info label="Email" full empty={!lead.email}>
+                <a href={`mailto:${lead.email}`} className={styles.infoLink}>
+                  {lead.email}
+                </a>
+              </Info>
+              <Info label="Organization" full empty={!lead.organization}>
+                {lead.organization}
+              </Info>
+            </dl>
+          </InfoCard>
 
-          {/* Enquiry */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              <Icon icon="mdi:clipboard-text-outline" width={16} />
-              Enquiry
-            </h3>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>Interested In</span>
-                <span className={lead.service_interest ? styles.infoValue : styles.infoDash}>
-                  {lead.service_interest || "\u2014"}
-                </span>
-              </div>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>Message</span>
-                <span className={lead.message ? styles.infoValue : styles.infoDash}>
-                  {lead.message || "\u2014"}
-                </span>
-              </div>
-            </div>
-          </div>
+          <InfoCard title="Enquiry" icon="enquiry">
+            <dl className={styles.infoGrid}>
+              <Info label="Interested In" full empty={!lead.service_interest}>
+                {lead.service_interest}
+              </Info>
+              <Info label="Message" full empty={!lead.message}>
+                <span className={styles.message}>{lead.message}</span>
+              </Info>
+            </dl>
+          </InfoCard>
 
-          {/* Source */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              <Icon icon="mdi:web" width={16} />
-              Source
-            </h3>
-            <div style={{ marginBottom: 10 }}>
-              <span className={styles.infoLabel}>Source</span>
-              <div style={{ marginTop: 4 }}>
-                {lead.source ? (
-                  <span className={styles.sourceChip}>{lead.source}</span>
-                ) : (
-                  <span className={styles.infoDash}>{"\u2014"}</span>
-                )}
-              </div>
-            </div>
-            <div className={styles.infoFieldFull} style={{ marginBottom: 10 }}>
-              <span className={styles.infoLabel}>Page URL</span>
-              <span
-                className={lead.page_url ? styles.infoValue : styles.infoDash}
-                title={lead.page_url}
-              >
-                {lead.page_url
-                  ? lead.page_url.length > 60
-                    ? lead.page_url.slice(0, 60) + "..."
-                    : lead.page_url
-                  : "\u2014"}
-              </span>
-            </div>
-            <div className={styles.utmGrid}>
+          <InfoCard title="Source" icon="globe">
+            <dl className={styles.infoGrid}>
+              <Info label="Source" empty={!lead.source}>
+                <span className={styles.sourceChip}>{lead.source}</span>
+              </Info>
+              {lead.context_label && <Info label="Sent From">{lead.context_label}</Info>}
+              <Info label="Page URL" full empty={!lead.page_url}>
+                <span className={styles.breakAll} title={lead.page_url}>
+                  {lead.page_url && lead.page_url.length > 60 ? lead.page_url.slice(0, 60) + "..." : lead.page_url}
+                </span>
+              </Info>
               {[
                 { label: "UTM Source", value: lead.utm_source },
                 { label: "UTM Medium", value: lead.utm_medium },
@@ -379,93 +362,75 @@ const LeadDetail = () => {
                 { label: "UTM Term", value: lead.utm_term },
                 { label: "UTM Content", value: lead.utm_content },
               ].map((item) => (
-                <div key={item.label} className={styles.utmItem}>
-                  <span className={styles.infoLabel}>{item.label}</span>
-                  <span className={item.value ? styles.infoValue : styles.infoDash}>
-                    {item.value || "\u2014"}
-                  </span>
-                </div>
+                <Info key={item.label} label={item.label} empty={!item.value}>
+                  {item.value}
+                </Info>
               ))}
-            </div>
-          </div>
+            </dl>
+          </InfoCard>
 
-          {/* Submission Details */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              <Icon icon="mdi:information-outline" width={16} />
-              Submission Details
-            </h3>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>Submitted At</span>
-                <span className={styles.infoValue}>{formatDate(lead.submitted_at)}</span>
-              </div>
-              <div className={styles.infoFieldFull}>
-                <span className={styles.infoLabel}>User Agent</span>
-                <span
-                  className={lead.user_agent ? styles.infoValue : styles.infoDash}
-                  title={lead.user_agent}
-                  style={{ fontSize: "0.8rem" }}
-                >
-                  {lead.user_agent
-                    ? lead.user_agent.length > 80
-                      ? lead.user_agent.slice(0, 80) + "..."
-                      : lead.user_agent
-                    : "\u2014"}
+          <InfoCard title="Submission details" icon="info">
+            <dl className={styles.infoGrid}>
+              <Info label="Submitted At" full>
+                {formatDate(lead.submitted_at)}
+              </Info>
+              <Info label="User Agent" full empty={!lead.user_agent}>
+                <span className={styles.userAgent} title={lead.user_agent}>
+                  {lead.user_agent && lead.user_agent.length > 80
+                    ? lead.user_agent.slice(0, 80) + "..."
+                    : lead.user_agent}
                 </span>
-              </div>
-            </div>
-          </div>
+              </Info>
+            </dl>
+          </InfoCard>
         </div>
 
         {/* Right Column — Actions & Activity */}
         <div className={styles.rightColumn}>
-          {/* Notes Section (isolated component) */}
           <NotesSection
             leadId={lead.lead_id}
             notes={lead.notes}
             onNoteAdded={handleNoteAdded}
           />
 
-          {/* Activity Timeline */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              <Icon icon="mdi:timeline-clock-outline" width={16} />
-              Activity Timeline
-            </h3>
+          <InfoCard title="Activity timeline" icon="timeline">
             {(!lead.activity || lead.activity.length === 0) ? (
               <p className={styles.emptyTimeline}>No activity recorded.</p>
             ) : (
-              <div className={styles.timeline}>
+              <ol className={styles.timeline}>
                 {[...(lead.activity || [])].reverse().map((act, i) => {
                   const actSc = getStatusConfig(act.status);
                   return (
-                    <div key={i} className={styles.timelineItem}>
-                      <div
+                    <li key={i} className={styles.timelineItem}>
+                      <span
                         className={styles.timelineDot}
                         style={{ backgroundColor: actSc.color }}
+                        aria-hidden="true"
                       />
                       <div className={styles.timelineContent}>
                         <p className={styles.timelineAction}>{formatActivityAction(act.action)}</p>
                         <p className={styles.timelineTime}>{formatDate(act.timestamp)}</p>
                       </div>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             )}
-          </div>
+          </InfoCard>
 
           {/* Action Buttons (desktop) */}
           <div className={`${styles.card} ${styles.desktopActions}`}>
             <div className={styles.actionButtons}>
-              <button
-                className={styles.deleteBtn}
+              <MuiButton
+                variant="outlined"
+                color="error"
+                fullWidth
+                startIcon={<AdminIcon name="trash" size={18} />}
                 onClick={() => setDeleteDialogOpen(true)}
+                className={styles.deleteBtn}
               >
-                <Icon icon="mdi:delete-outline" width={18} />
                 Delete Lead
-              </button>
+              </MuiButton>
             </div>
           </div>
         </div>
@@ -473,35 +438,35 @@ const LeadDetail = () => {
 
       {/* Mobile Sticky Footer */}
       <div className={styles.mobileFooter}>
-        <button
-          className={styles.deleteBtn}
+        <MuiButton
+          variant="outlined"
+          color="error"
+          fullWidth
+          startIcon={<AdminIcon name="trash" size={18} />}
           onClick={() => setDeleteDialogOpen(true)}
+          className={styles.deleteBtn}
         >
-          <Icon icon="mdi:delete-outline" width={18} />
-          Delete
-        </button>
+          Delete Lead
+        </MuiButton>
       </div>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Confirm Delete</DialogTitle>
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        aria-labelledby="lead-delete-title"
+      >
+        <DialogTitle id="lead-delete-title">Delete this lead?</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete this lead? This action cannot be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialogOpen(false)} sx={{ textTransform: "none" }}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDelete}
-            color="error"
-            variant="contained"
-            sx={{ textTransform: "none" }}
-          >
+          <MuiButton onClick={() => setDeleteDialogOpen(false)}>Cancel</MuiButton>
+          <MuiButton onClick={handleDelete} color="error" variant="contained">
             Delete
-          </Button>
+          </MuiButton>
         </DialogActions>
       </Dialog>
 

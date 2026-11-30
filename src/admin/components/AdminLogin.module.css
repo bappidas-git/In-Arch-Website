@@ -1,126 +1,261 @@
 /* ============================================
-   Admin Login Page Styles
+   Admin Login — brand panel + form panel
+   Phones first: the brand panel is a band above the form; from 1024 px the
+   two sit side by side, the photograph taking the larger half.
    ============================================ */
 
-.loginPage {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 auto;
   min-height: 100vh;
-  background: var(--admin-gradient);
-  padding: var(--space-4);
+  min-height: 100dvh;
+  background: var(--ia-ivory);
 }
 
-.loginCard {
-  background: var(--admin-card-bg);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+}
+
+/* ---------- Brand panel ---------- */
+.brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  background: var(--ia-forest);
+  color: var(--ia-ivory);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--ia-forest-2);
+}
+
+.photoImg {
   width: 100%;
-  max-width: 420px;
-  padding: var(--space-10);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
 }
 
-.loginHeader {
-  text-align: center;
-  margin-bottom: var(--space-8);
+/* The forest veil: every word on the panel sits on at least 72 % forest
+   over the photograph's lightest pixel (measured: ≥ 7:1 for the ivory
+   text, ≥ 4.5:1 for the mist lines). */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(22, 30, 25, 0.78) 0%, rgba(22, 30, 25, 0.72) 38%, rgba(22, 30, 25, 0.9) 78%, rgba(22, 30, 25, 0.96) 100%);
 }
 
-.loginLogo {
-  margin: 0 auto var(--space-4);
+.brandInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ia-space-10);
+  width: 100%;
+  padding: var(--ia-space-6) var(--adm-gutter) var(--ia-space-8);
 }
 
-/* 40px, not 48px: the 6.76:1 wordmark draws 270px wide there, which still
-   clears the card's content box once the mobile padding kicks in. */
-.loginLogo img {
-  height: 40px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto;
+.statement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ia-space-4);
+  max-width: 34rem;
 }
 
-.loginTitle {
-  font-family: var(--font-heading);
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  color: var(--admin-primary);
-  margin: 0 0 var(--space-1);
+.statementEyebrow {
+  /* Ivory, not mist: over the photograph's lamp the mist label measured
+     3.7:1; ivory clears 6:1 on the lightest pixel. */
+  color: var(--ia-ivory);
 }
 
-.loginSubtitle {
-  font-size: var(--fs-sm);
-  color: var(--admin-text-secondary);
-  margin: 0;
+.statementText {
+  color: var(--ia-ivory);
+  /* On phones the band stays short: one step down from display-lg. */
+  font-size: var(--ia-fs-display-md);
+}
+
+.statementLede {
+  display: none;
+  max-width: 30rem;
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-body);
+  line-height: 1.65;
+}
+
+.brandFoot {
+  display: none;
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .statementLede {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .brand {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .brandInner {
+    padding: clamp(2rem, 1rem + 2.6vw, 4rem);
+  }
+
+  .statementText {
+    font-size: var(--ia-fs-display-lg);
+  }
+
+  .brandFoot {
+    display: block;
+  }
+}
+
+/* ---------- Form panel ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ia-space-10);
+  padding: var(--ia-space-10) var(--adm-gutter) var(--ia-space-6);
+  background: var(--ia-ivory);
+}
+
+.formWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ia-space-8);
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    justify-content: center;
+    padding: var(--ia-space-16) clamp(2rem, 1rem + 3vw, 5rem) var(--ia-space-8);
+  }
+
+  .formWrap {
+    margin-block: auto;
+  }
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ia-space-3);
+}
+
+.title {
+  color: var(--ia-espresso);
+}
+
+.intro {
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-body);
+  line-height: 1.6;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--ia-space-5);
 }
 
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* The password field holds its show / hide toggle inside the box. */
+.passwordBox {
+  position: relative;
+  display: block;
 }
 
-.inputLabel {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  color: var(--admin-text-primary);
+.passwordInput {
+  padding-right: 56px;
 }
 
-.rememberRow {
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ia-radius);
+  color: var(--ia-ink-2);
+  transform: translateY(-50%);
+  transition: color var(--ia-dur-2) var(--ia-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reveal:hover {
+    color: var(--ia-espresso);
+  }
+}
+
+.remember {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--ia-space-1);
+  margin-top: calc(var(--ia-space-1) * -1);
+}
+
+.rememberBox {
+  margin-left: -9px;
 }
 
 .rememberLabel {
-  font-size: var(--fs-sm);
-  color: var(--admin-text-secondary);
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-small);
   cursor: pointer;
   user-select: none;
 }
 
-.errorMessage {
-  background: var(--admin-accent-tint);
-  color: var(--admin-error);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: var(--fs-sm);
-  text-align: center;
-  border: 1px solid rgba(213, 25, 46, 0.2);
+.error {
+  margin-top: calc(var(--ia-space-1) * -1);
 }
 
-.submitButton {
-  background: var(--admin-gradient-accent);
-  color: var(--white);
-  border: none;
-  padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-md);
-  font-size: var(--fs-base);
-  font-weight: var(--fw-semibold);
-  cursor: pointer;
-  transition: var(--transition-base);
-  width: 100%;
-  height: 48px;
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ia-space-2);
+  min-height: 44px;
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color var(--ia-dur-2) var(--ia-ease-out);
 }
 
-.submitButton:hover {
-  opacity: 0.9;
-  box-shadow: 0 6px 20px rgba(213, 25, 46, 0.35);
-}
-
-.submitButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@media (max-width: 480px) {
-  .loginCard {
-    padding: var(--space-6);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--ia-terracotta-700);
   }
+}
+
+.legal {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  color: var(--ia-ink-3);
+  font-size: var(--ia-fs-caption);
 }

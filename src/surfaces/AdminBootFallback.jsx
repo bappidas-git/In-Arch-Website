@@ -1,76 +1,72 @@
 /* ============================================
-   AdminBootFallback — the admin's first instant (prompt 14)
+   AdminBootFallback — the admin's loading screen
    --------------------------------------------
-   Shown by App for the moment before the AdminSurface chunk arrives, when
-   neither MUI nor the legacy CSS is loaded. It is a visual replica of the
-   spinner the admin showed there before the split (SectionLoader's
-   `default` variant, now AdminSpinner in ./AdminSurface), built from inline
-   styles and an inline SVG only, so it needs nothing that is not yet on
-   the page.
+   Shown by App while the AdminSurface chunk downloads (when neither the
+   admin's CSS nor MUI is loaded), and inside the surface while the admin's
+   route chunks download. It is the IN-ARCH splash of public/index.html
+   (#ia-initial-loader) drawn again: forest ground, the ivory "IA" monogram
+   56 px tall, a 120 px hairline filling in terracotta-300 below it.
 
-   Measured on the baseline build (cc2fc52), with /admin/login's chunks
-   held back so that spinner stayed on screen:
-   - box: display flex, centred both ways, min-height 400 px, full width,
-     background linear-gradient(180deg, #F5F5F6 0%, #FFFFFF 100%);
-   - spinner root: a 40 × 40 <span role="progressbar">, colour #0B0B0C,
-     running `fadeIn 0.3s ease` once — the sx `animation` replaces MUI's
-     own 1.4 s rotation, so the root does NOT spin. `fadeIn` resolved to
-     App.css's keyframes (opacity 0 → 1 and translateY(10px) → 0);
-   - <svg viewBox="22 22 44 44">, display block, 40 × 40;
-   - <circle cx="44" cy="44" r="20.5" fill="none" stroke-width="3">,
-     stroke currentColor, dash 80px 200px at rest, running MUI's dash
-     keyframes 1.4s ease-in-out infinite.
-   Both keyframes are defined inline below under names of their own.
-   Under reduced motion the critical CSS in public/index.html shortens
-   every animation to one 0.01 ms run here, exactly as it did for MUI's.
+   The splash fades out (400 ms) once React has mounted — over this screen,
+   which sits exactly where the splash does, so the hand-over shows nothing
+   moving: the admin boots on one continuous screen, the way the site does.
+
+   Inline styles, an <img> the surface script has already preloaded
+   (inarch-mark-on-dark-266.png) and keyframes of its own: it needs nothing
+   that is not yet on the page. Under reduced motion the critical CSS in
+   public/index.html turns the fill into one 0.01 ms run (it then rests at
+   its end state).
    ============================================ */
 
 import React from 'react';
 
+export const BOOT_LABEL = 'Loading the admin';
+
 const KEYFRAMES = `
-@keyframes admin-boot-fade {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes admin-boot-dash {
-  0% { stroke-dasharray: 1px, 200px; stroke-dashoffset: 0; }
-  50% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -15px; }
-  100% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -125px; }
+@keyframes admin-boot-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.92); }
 }`;
 
 export const BOOT_BOX_STYLE = {
   display: 'flex',
-  justifyContent: 'center',
+  flexDirection: 'column',
   alignItems: 'center',
-  minHeight: 400,
+  justifyContent: 'center',
+  gap: 28,
+  flex: '1 0 auto',
+  minHeight: '100vh',
   width: '100%',
-  background: 'linear-gradient(180deg, #F5F5F6 0%, #FFFFFF 100%)',
+  background: '#161E19',
 };
 
-const rootStyle = {
-  display: 'inline-block',
-  width: 40,
-  height: 40,
-  color: '#0B0B0C',
-  animation: 'admin-boot-fade 0.3s ease',
+const markStyle = { display: 'block', width: 'auto', height: 56, aspectRatio: '266 / 190' };
+
+const lineStyle = {
+  position: 'relative',
+  display: 'block',
+  width: 120,
+  height: 1,
+  overflow: 'hidden',
+  background: '#28342E',
 };
 
-const svgStyle = { display: 'block', width: 40, height: 40 };
-
-const circleStyle = {
-  stroke: 'currentColor',
-  strokeDasharray: '80px, 200px',
-  strokeDashoffset: 0,
-  animation: 'admin-boot-dash 1.4s ease-in-out infinite',
+const fillStyle = {
+  position: 'absolute',
+  inset: 0,
+  display: 'block',
+  background: '#DDA27F',
+  transform: 'scaleX(0)',
+  transformOrigin: '0 50%',
+  animation: 'admin-boot-fill 2s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards',
 };
 
 const AdminBootFallback = () => (
-  <div style={BOOT_BOX_STYLE}>
+  <div style={BOOT_BOX_STYLE} role="progressbar" aria-label={BOOT_LABEL} aria-busy="true">
     <style>{KEYFRAMES}</style>
-    <span role="progressbar" style={rootStyle}>
-      <svg viewBox="22 22 44 44" style={svgStyle} aria-hidden="true" focusable="false">
-        <circle cx="44" cy="44" r="20.5" fill="none" strokeWidth="3" style={circleStyle} />
-      </svg>
+    <img src="/images/brand/inarch-mark-on-dark-266.png" alt="" width="266" height="190" style={markStyle} />
+    <span style={lineStyle} aria-hidden="true">
+      <span style={fillStyle} />
     </span>
   </div>
 );

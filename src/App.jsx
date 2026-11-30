@@ -19,10 +19,10 @@
    fallback is RouteFallback (inside).
 
    Two surfaces, one per document (prompt 14). Nothing here imports MUI,
-   Emotion or the legacy global CSS: the admin routes load them through the
-   lazy AdminSurface chunk, which also renders the admin's
-   `div.app#app-root` wrapper. On public routes PublicLayout's root is
-   `#app-root`. SurfaceManager reloads the document instead of rendering a
+   Emotion or the admin's stylesheet: the admin routes load them through
+   the lazy AdminSurface chunk, which also renders the admin's
+   `div.ia.ia-admin#app-root` wrapper. On public routes PublicLayout's root
+   is `#app-root`. SurfaceManager reloads the document instead of rendering a
    route of the other surface.
    ============================================ */
 
@@ -70,36 +70,24 @@ const LabPage =
 // (Prompt 12). The auth provider is pulled in through this same boundary
 // by `AdminGate` below rather than imported at module scope.
 //
-// AdminSurface (prompt 14) carries the legacy global CSS, the MUI theme
-// and CssBaseline, ThemeContext and the admin's `div.app#app-root`. Its
-// module is kept once it has loaded, so AdminSpinner — its MUI spinner —
-// can be rendered from here: it only ever renders inside <AdminSurface>,
-// i.e. after that module has resolved.
+// AdminSurface carries the admin's global layer (src/admin/styles/
+// admin.css), the IN-ARCH MUI theme with CssBaseline and the admin's
+// `div.ia.ia-admin#app-root`.
 //
-// Its stylesheet carries global.css's `@import` of Google Fonts. If that
-// import fails (fonts blocked), the browser reports the whole stylesheet as
-// failed and webpack drops it, although its own rules loaded — the admin
-// would render nothing. `restoreStylesheet` puts it back and the import is
-// retried once (see src/surfaces/surface.js). Any other failure is thrown.
-let adminSurfaceModule = null;
+// A safety net kept from the surface split (prompt 14): if a browser
+// reports the chunk's stylesheet as failed although its rules loaded,
+// webpack drops it and the admin would render unstyled. `restoreStylesheet`
+// puts it back and the import is retried once (see src/surfaces/surface.js).
+// Any other failure is thrown.
 const importAdminSurface = () => import('./surfaces/AdminSurface');
 const AdminSurface = lazy(() =>
-  importAdminSurface()
-    .catch((error) => {
-      if (!error || error.code !== 'CSS_CHUNK_LOAD_FAILED' || !error.request) throw error;
-      return restoreStylesheet(error.request).then(importAdminSurface, () => {
-        throw error;
-      });
-    })
-    .then((module) => {
-      adminSurfaceModule = module;
-      return module;
-    })
+  importAdminSurface().catch((error) => {
+    if (!error || error.code !== 'CSS_CHUNK_LOAD_FAILED' || !error.request) throw error;
+    return restoreStylesheet(error.request).then(importAdminSurface, () => {
+      throw error;
+    });
+  })
 );
-const AdminSpinner = () => {
-  const { AdminSpinner: Spinner } = adminSurfaceModule;
-  return <Spinner />;
-};
 
 const AdminLayout = lazyWithPreload(() => import('./admin/components/AdminLayout'));
 const AdminLoginRoute = lazyWithPreload(() => import('./admin/components/AdminLoginRoute'));
@@ -173,7 +161,7 @@ const ForwardToPortfolio = () => {
 /**
  * Jump to the top with no animation.
  *
- * `html { scroll-behavior: smooth }` (src/styles/global.css) applies to
+ * `html { scroll-behavior: smooth }` (public/index.html's critical CSS) applies to
  * programmatic scrolls too, so a plain `scrollTo(0, 0)` animates the reset —
  * gliding the visitor down through the whole outgoing page instead of
  * placing them at the top of the new one. GSAP neutralises that with an
@@ -365,12 +353,14 @@ const publicShell = (
   </ModalProvider>
 );
 
-// The admin surface: its own boot fallback until the AdminSurface chunk has
-// arrived, then MUI's spinner while the admin's route chunks load.
+// The admin surface: the IN-ARCH boot screen (the splash drawn again) until
+// the AdminSurface chunk has arrived, and again while the admin's route
+// chunks load — one continuous screen from the splash to the first admin
+// page.
 const adminRoute = (element) => (
   <Suspense fallback={<AdminBootFallback />}>
     <AdminSurface>
-      <Suspense fallback={<AdminSpinner />}>{element}</Suspense>
+      <Suspense fallback={<AdminBootFallback />}>{element}</Suspense>
     </AdminSurface>
   </Suspense>
 );

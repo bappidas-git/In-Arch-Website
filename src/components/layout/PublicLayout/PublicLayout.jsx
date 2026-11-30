@@ -81,8 +81,8 @@ const PublicLayout = () => {
   // surface, portals included. It only ever pushes to an existing dataLayer.
   useEffect(() => listenForContactClicks(document), []);
 
-  // The shell owns the toolbar colour on public routes (ThemeContext skips
-  // its write here). Re-asserted on mount, e.g. after coming back from /admin.
+  // The shell owns the toolbar colour on public routes. Re-asserted on
+  // mount, e.g. after coming back from /admin.
   useEffect(() => {
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', PUBLIC_THEME_COLOR);

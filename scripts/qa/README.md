@@ -4,7 +4,7 @@ Ten tools, a runner and a router for checking the site the way it runs in produc
 
 | Script | Checks |
 |---|---|
-| `final-check.js` | Runs everything below in order (unit tests and the admin-frozen diff included) and prints one summary |
+| `final-check.js` | Runs everything below in order (unit tests and the frozen-files diff included) and prints one summary |
 | `api-check.js` | The lead API by direct requests |
 | `api-concurrency.js` | The lead store keeps every write when requests overlap (a parallel server) |
 | `photo-contrast.js` | Text over the Home hero and the case-study covers meets AA on its lightest pixel |
@@ -13,7 +13,7 @@ Ten tools, a runner and a router for checking the site the way it runs in produc
 | `lead-flow.js` | A real enquiry through the form, the API and the admin |
 | `admin-walk.js` | The admin, screen by screen |
 | `perf-check.js` | Core Web Vitals and byte budgets |
-| `parity.js` | Two builds render the same (the admin proof) |
+| `parity.js` | Two builds render the same (pixels and computed styles) |
 
 The scripts use the Playwright already installed in the session (`require('playwright')`). It is deliberately **not** a project dependency. If it cannot be resolved, the scripts say so and stop. Output goes to `qa-artifacts/`, which git ignores.
 
@@ -71,6 +71,8 @@ The 390 and 1440 runs are repeated with `prefers-reduced-motion: reduce`. Full-p
 
 ## `parity.js`: two builds render the same
 
+The admin suite was the proof that the admin stayed frozen while the public site was rebuilt. Since the admin was redesigned on IN-ARCH (30 November 2026), compare it against a build of that commit or later: a build from before it differs on every screen by design, and `admin-walk.js` proves the behaviour did not change.
+
 ```bash
 node scripts/qa/parity.js --a http://127.0.0.1:8081 --b http://127.0.0.1:8080 --suite admin
 ```
@@ -95,9 +97,10 @@ Both servers get exactly the same treatment:
 - **Known raster noise is absorbed.** Even with CPU rasterisation, Skia repaints some composited layers differently from one run to the next, even comparing the baseline with itself:
   - The legacy pages' translucent radial-gradient glows (`.glow`, on a parallax layer) dither by up to ±7 levels. The public suite masks `.glow` by default; its layout and computed styles still go through the digest.
   - Tile seams across a fractionally translated photograph vary by ±1–2 levels. A pixel counts as differing only when a channel moves by more than `--tolerance`, which defaults to 2. Smaller changes are still counted and reported.
+  - On very tall admin captures (the Guidelines tabs at 390 px, ~9,000 px high) the edge of a forest code block at a fractional position was once rounded to a neighbouring pixel row in one of two identical builds' captures — a one-row flip, high-contrast against paper — with an identical digest. The code blocks' line heights are whole pixels to make this rarer; if a single row of a code block's edge differs and the digest does not, re-run before trusting it.
 
   The computed-style digest stays exact, so a real colour change of any size is still caught.
-- **Third-party fonts and icons are blocked.** Requests to `fonts.googleapis.com`, `fonts.gstatic.com` and the Iconify API are blocked: `api.iconify.design` and the fallback hosts Iconify tries when it is refused, `api.simplesvg.com` and `api.unisvg.com` (without those two, admin icons sometimes loaded on one side only). **Web fonts and admin icons are therefore not covered by the pixel comparison**; the manual pass covers them.
+- **Third-party fonts and icons are blocked.** Requests to `fonts.googleapis.com`, `fonts.gstatic.com` and the Iconify API (`api.iconify.design`, and `api.simplesvg.com` / `api.unisvg.com`, which Iconify falls back to) are blocked. Only builds from before the admin's redesign on IN-ARCH make such requests (its Archivo fonts and Iconify icons); since then both surfaces use the self-hosted IN-ARCH faces and the admin draws its own inline icons, so both **are** covered by the comparison. On an older build, web fonts and admin icons are not; the manual pass covers them there.
 - **The lead store is reset.** It is reset to the same three seeded leads (`qa-parity-0001`…`0003`, fixed timestamps) through `/api/leads.php`, using the admin key from `.env`. This **deletes every lead in the store**, so the script only accepts `127.0.0.1` / `localhost` servers.
 
 What each suite captures:
@@ -110,7 +113,7 @@ Each capture is compared in two ways:
 1. The two full-page PNGs, pixel by pixel, using `sharp`. When they differ, `-a`, `-b` and `-diff` images are written to `qa-artifacts/parity/<suite>/`. Masked regions are left out of this comparison. A masked region is the union of the element's boxes in both captures, padded by 4 px so a transformed layer's anti-aliased edge is covered; it is shown pale blue in the diff image. Masked elements stay in the digest.
 2. A digest of every element under `#root` and in body-level portals (MUI menus and dialogs). The exceptions are the two boot splashes of `public/index.html`: `#ia-initial-loader` (the IN-ARCH splash, on every surface since prompt 15) and `#initial-loader` (the previous client's, present only in builds before prompt 15). Each is skipped while it is `display: none`, as it is at every capture once the page has loaded, so a pre-15 reference and a later candidate digest the same elements; either is digested like everything else if it ever renders. It records the tag, class list, bounding box and these computed styles: `font-family`, `font-size`, `font-weight`, `line-height`, `color`, `background-color`, `border`, `padding`, `margin`, `display`, `position`. The first twenty differences are printed.
 
-The script also fails if the candidate requests any `/fonts/*.woff2`, because the IN-ARCH faces must stay inert on these pages. The exit code is non-zero if any unmasked pixel or digest entry differs.
+The script also fails if the two builds request a different number of `/fonts/*.woff2` files for a capture (a face newly loaded, or lost). Until the admin was redesigned on IN-ARCH (30 November 2026) it failed on any font request from the candidate, because the faces had to stay inert on the frozen admin; both surfaces use them now. The exit code is non-zero if any unmasked pixel or digest entry differs.
 
 ### Build the reference
 
@@ -234,7 +237,7 @@ node scripts/qa/final-check.js
 | Option | Meaning |
 |---|---|
 | `--base` | the server under test (default `http://127.0.0.1:8080`) |
-| `--parity-ref` | a reference server (the admin freeze commit's build): adds `parity.js --suite admin` |
+| `--parity-ref` | a reference server (a build to compare against, e.g. the admin redesign's commit): adds `parity.js --suite admin` |
 | `--matrix` | run `public-check.js` on the device matrix instead of the seven widths |
 | `--skip` | comma-separated step names: `tests, frozen, api, public, walk, leads-390, leads-1440, admin, perf, parity` |
 

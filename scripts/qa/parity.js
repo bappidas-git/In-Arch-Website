@@ -39,8 +39,10 @@
    portals — tag, class list, bounding box and the computed font-family,
    font-size, font-weight, line-height, color, background-color, border,
    padding, margin, display, position — printing the first twenty
-   differences. It also fails if the candidate requests any /fonts/*.woff2
-   (the IN-ARCH faces must stay inert on these pages).
+   differences. It also fails if the two builds request a different number
+   of /fonts/*.woff2 files for a capture (a face newly loaded, or lost).
+   (Until the admin was redesigned on IN-ARCH it failed on ANY font request
+   from the candidate: the faces had to stay inert on the frozen admin.)
 
    Determinism, found by calibrating baseline against baseline: CPU
    rasterisation (CHROMIUM_ARGS); request tracking instead of 'networkidle'
@@ -434,7 +436,8 @@ const runAdmin = async (browser, base, width) => {
 
     await load(page, `${base}/admin/lms`);
     await waitForSeeds('leads-delete');
-    let del = page.locator('button[aria-label="Delete"]:visible');
+    // "Delete" (the previous admin) or "Delete <name>" (the redesign).
+    let del = page.locator('button[aria-label^="Delete"]:visible');
     if (!(await del.count())) del = page.locator('[class*="leadCardActions"] button:nth-of-type(2)');
     await del.first().click();
     await advance(page, 800);
@@ -460,7 +463,8 @@ const runAdmin = async (browser, base, width) => {
     if (width <= 390) {
       await load(page, `${base}/admin/dashboard`);
       await waitForSeeds('mobile-menu');
-      await page.click('button[aria-label="Toggle navigation menu"]');
+      // The redesigned admin's "Menu" button, or the previous admin's.
+      await page.click('button[aria-controls="admin-index"], button[aria-label="Toggle navigation menu"]');
       await advance(page, 800);
       await shot('mobile-menu');
     }
@@ -602,8 +606,9 @@ const compareDigests = (a, b) => {
       }
       const px = await comparePixels(sa.png, sb.png, path.join(OUT, sa.key), [...sa.masks, ...sb.masks]);
       const dd = compareDigests(sa.digest, sb.digest);
-      const fontLeak = sb.fonts.length ? `; b requested ${sb.fonts.length} /fonts/*.woff2` : '';
-      const ok = px.differing === 0 && dd.length === 0 && !sb.fonts.length;
+      const fontChange = sa.fonts.length !== sb.fonts.length;
+      const fontLeak = fontChange ? `; /fonts/*.woff2 requests: a ${sa.fonts.length}, b ${sb.fonts.length}` : '';
+      const ok = px.differing === 0 && dd.length === 0 && !fontChange;
       if (!ok) failures += 1;
       console.log(
         `${ok ? 'ok  ' : '✗   '} ${sa.key.padEnd(30)} pixels differing: ${px.differing} (${px.note}); digest: ${sa.digest.length} elements, ${dd.length} differences${fontLeak}`

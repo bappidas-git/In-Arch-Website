@@ -3479,3 +3479,57 @@ Every trust signal on the site, the sentence of `details of in-arch.pdf` it come
 1. **Go-live blockers and owner actions** — the 17 items in `prompts/FINAL_REPORT.md` §10, in order: the domain; the lead store's concurrent-write defect (needs approval to edit `leads.php`); credential rotation; the Apache checks; the email; the address and PIN code; confirming the services and the projects; the map link; social profiles; the portrait; vector logos; Icons8; analytics; opening days; real devices and other browsers; better photographs.
 2. **Performance budgets** still missed as prompt 18 recorded (final report §5); the levers are structural.
 3. `npm audit` advisories in CRA 5's tree are unchanged.
+
+## 2026-11-30 — The admin panel and its login, on IN-ARCH
+
+**Branch:** `claude/adoring-sagan-c1e223`, from `main` at `826962d` (the website audit merged). **Asked for:** "make the admin panel design and admin login on the basis of IN-ARCH". The admin had been frozen since the public rebuild (only its logo and brand name changed, prompt 15); this session lifts the freeze for its design and keeps its behaviour.
+
+**Starting state, confirmed:** the baseline build served with PHP; every admin screen captured at 1440 and 390 (`prompts/evidence/admin-redesign/`, "before"). Found on the way: the dashboard opening on 0 leads right after login (the known race, seen on the first capture), the leads filters breaking on phones (the search field's 240 px flex basis became a blank gap in the column layout), the filter selects without accessible names, the table checkboxes 18 px (MUI's small table zeroes their padding).
+
+### Files
+
+**Created**
+- `src/admin/styles/admin.css` — the admin's global layer: the document ground on the admin surface, the `.ia-admin` root and its `--adm-*` layout tokens.
+- `src/admin/components/`: `AdminIcon` (the admin's line glyphs, drawn like the kit's; MUI's icon slots adapted), `StatusTag`, `PageHeader`, `ToolButton` (the kit's round control for admin glyphs), `TrendChart`, `AdminLoader`.
+- `src/admin/__tests__/adminRedesign.test.jsx` — the status palette, `StatusTag`, the trend chart, the sync notification.
+- `prompts/evidence/admin-redesign/` — before / after: login, dashboard, leads, lead detail and the Guidelines gate at 1440; five phone screens at 390.
+
+**Changed**
+- Every admin screen: `AdminLogin`, `AdminTopbar`, `AdminLayout`, `ProtectedRoute`, `Dashboard`, `LeadManagement`, `LeadDetail`, `Guideline` (JSX and CSS Modules).
+- `src/theme/muiTheme.js` — rewritten as the IN-ARCH MUI theme. `src/surfaces/AdminSurface.jsx` — the admin's stylesheet and the `.ia` root; `AdminBootFallback.jsx` — the splash drawn again. `src/App.jsx` — both admin Suspense boundaries use it.
+- `src/admin/utils/leadStatus.js` — status colours (keys and labels unchanged). `src/admin/utils/leadService.js` — a sync that changes the cache notifies the tab.
+- `public/index.html` — no Google Fonts on the admin; the IN-ARCH faces preloaded on both surfaces; one forest toolbar colour; an IN-ARCH first paint.
+- `package.json` / lock — `@iconify/react` removed.
+- Tests that encoded the frozen admin: `indexHtml`, `publicBundle`, `SurfaceManager` (boot screen).
+- QA: `final-check.js` (frozen set: the API and credentials), `parity.js` (font requests compared between builds; either admin's menu and delete buttons), `admin-walk.js` (the "Log out" label), `scripts/qa/README.md`.
+- Docs: `README.md`, `CUSTOMIZATION_GUIDE.md` (§6, §8, §9 rewritten), `CHANGELOG.md` 3.2.0, an update note atop `FINAL_REPORT.md`, `src/data/siteConfig.js` comments.
+
+**Deleted** — `src/styles/variables.css`, `global.css`, `animations.css`, `responsive.css`, `dulcey.css`, `src/App.css`, `src/context/ThemeContext.jsx` (only the admin surface imported them).
+
+### Decisions
+
+1. **Keep MUI, dress it in IN-ARCH.** Its tables, selects, menus, dialogs and snackbars carry the admin's behaviour and the walk's hooks; the theme restyles every one, and the kit (Field, TextInput, Button, Notice, Logo, Eyebrow, Picture) is used wherever the public site has the piece.
+2. **A forest top bar, not a sidebar.** It echoes the dock's horizontal label links and leaves the leads table its width; below 1024 px a full-screen index echoes the public overlay.
+3. **Status colours by meaning.** The pipeline stages are an ordinal terracotta ramp (New darkest — the stage that needs action reads loudest), Converted green, Not Interested warm grey; validated with the dataviz checks on the paper surface (ordinal steps, contrast, colour-blind separation). Labels stay in ink.
+4. **Stat figures in Fraunces** (lining, proportional), as the public site sets its large numerals; chart text in Manrope.
+5. **The walk's hooks kept** — CSS Module class names, ids, accessible names, MUI's classes — so `admin-walk.js` proves the behaviour unchanged. One label changed with it: "Logout" → "Log out" (its matcher is now `/log ?out/i`).
+6. **The race fixed in the service, not the pages.** `syncLeadsFromServer` dispatches the same-tab change event when the cache changes; every page already listens.
+7. **Shown only when stored:** a lead's `context_label` ("Sent from") on the detail page; the message keeps its line breaks.
+
+### Deviations
+
+1. **`siteConfig.logo` / `LOGO_SIZE` and their 1351 × 200 PNG are left in place, unread.** Retiring them touches the brand pipeline; suggested as a separate task.
+2. **The Guidelines tabs' text is unchanged** (D-20); it still documents the previous client's site — suggested as a separate task.
+
+### Evidence
+
+- `npm test -- --watchAll=false`: 47 suites, 547 tests. `npm run build`: "Compiled successfully", no warnings.
+- `admin-walk.js`: **62/62**, twice (the final build included); "known race: not seen"; no console errors, no page errors.
+- An admin audit (scratch script, the public check's bar) at 360, 390, 844 × 390, 768, 1024, 1280, 1440 and 1920 plus reduced motion, on every screen and the phone index: no horizontal overflow, no text under 12 px, no serious / critical axe violation (WCAG 2.2 AA tags), no target under 24 px, no page error. Login text on the photograph: every box AA on its lightest pixel at five widths (worst: the 72 px italic accent, 3.70:1 against 3:1).
+- `public-check.js`: 90/90 clean (the `index.html` changes reach both surfaces).
+- `parity.js --suite admin`, the build against itself: 22/23, then 12/12 on a re-run (one one-row raster flip at a code block's edge, identical digest; noted in `scripts/qa/README.md`).
+
+### Open items
+
+1. The Guidelines password and the admin username still carry the previous brand (owner actions, unchanged).
+2. The Guidelines content (D-20) and the unread admin logo cut — two suggested follow-up tasks.

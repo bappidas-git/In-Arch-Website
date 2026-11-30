@@ -1,25 +1,49 @@
 /* ============================================
-   Dashboard Page — Dulcey Lead Services enquiry overview
+   Dashboard — the enquiry desk at a glance
+   --------------------------------------------
+   Opens like an IN-ARCH page: today's date as the eyebrow, a greeting in
+   Fraunces with its one italic terracotta word, and the screen's actions
+   (refresh, export, all leads). Then:
+
+   - the key figures as one ledger strip (four cells between hairlines,
+     figures in Fraunces with lining numerals);
+   - the 14-day trend (TrendChart) and the status breakdown — a thin
+     segmented bar in the status colours with a labelled legend (count and
+     share), so no status is read by colour alone;
+   - the five most recent enquiries: a table from 768 px, cards below.
+
+   Data and behaviour are unchanged: stats from the server-backed cache,
+   sync on mount, cross-tab updates, a 15 s poll while visible, refresh
+   with a snackbar, CSV export.
    ============================================ */
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Icon } from '@iconify/react';
-import { Chip, IconButton, Tooltip, Snackbar, Alert } from '@mui/material';
+import { Tooltip, Snackbar, Alert } from '@mui/material';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { getLeadStats, exportLeadsCSV, getLeads, syncLeadsFromServer, onLeadsChanged } from '../utils/leadService';
-import { getStatusConfig } from '../utils/leadStatus';
 import { siteConfig } from '../../data/siteConfig';
+import Button from '../../components/ui/Button/Button';
+import PageHeader from '../components/PageHeader';
+import StatusTag from '../components/StatusTag';
+import TrendChart from '../components/TrendChart';
+import ToolButton from '../components/ToolButton';
+import AdminIcon from '../components/AdminIcon';
 import styles from './Dashboard.module.css';
 
-const formatDate = () => {
-  const d = new Date();
-  return d.toLocaleDateString('en-US', {
+const formatDate = () =>
+  new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
-    day: '2-digit',
+    day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
+
+const greeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'afternoon';
+  return 'evening';
 };
 
 // Short "x ago" label for the recent-enquiries table.
@@ -46,53 +70,12 @@ const fullDate = (dateStr) => {
   });
 };
 
-const trendLabel = (dateStr) =>
-  new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+const share = (count, total) => (total > 0 ? Math.round((count / total) * 100) : 0);
 
-/* ── 14-day enquiry trend — hand-rolled SVG bar sparkline (no chart lib) ── */
-const TrendChart = ({ data = [] }) => {
-  const VB_W = 280;
-  const VB_H = 70;
-  const PAD_BOTTOM = 2;
-  const usableH = VB_H - 8;
-  const n = data.length || 1;
-  const slot = VB_W / n;
-  const barW = slot * 0.6;
-  const max = Math.max(1, ...data.map((d) => d.count));
-
-  return (
-    <svg
-      viewBox={`0 0 ${VB_W} ${VB_H}`}
-      className={styles.trendSvg}
-      role="img"
-      aria-label="Enquiries received over the last 14 days"
-    >
-      {data.map((d, i) => {
-        const h = d.count === 0 ? 2 : Math.max(2, (d.count / max) * usableH);
-        const x = i * slot + (slot - barW) / 2;
-        const y = VB_H - PAD_BOTTOM - h;
-        return (
-          <rect
-            key={d.date}
-            x={x}
-            y={y}
-            width={barW}
-            height={h}
-            rx={2}
-            fill={d.count > 0 ? 'var(--admin-accent)' : 'var(--admin-border)'}
-          >
-            <title>{`${trendLabel(d.date)}: ${d.count} ${d.count === 1 ? 'enquiry' : 'enquiries'}`}</title>
-          </rect>
-        );
-      })}
-    </svg>
-  );
-};
-
-/* ── Status breakdown — stacked proportion bar + chip-count legend ── */
+/* ── Status breakdown — thin segmented bar + labelled legend ── */
 const StatusBreakdown = ({ breakdown = [], total = 0 }) => (
   <>
-    <div className={styles.breakdownBar}>
+    <div className={styles.breakdownBar} aria-hidden="true">
       {total === 0 ? (
         <div className={styles.breakdownEmptyBar} />
       ) : (
@@ -102,21 +85,22 @@ const StatusBreakdown = ({ breakdown = [], total = 0 }) => (
             <div
               key={s.value}
               className={styles.breakdownSegment}
-              style={{ width: `${(s.count / total) * 100}%`, background: s.color }}
-              title={`${s.label}: ${s.count}`}
+              style={{ flexGrow: s.count, background: s.color }}
+              title={`${s.label}: ${s.count} (${share(s.count, total)}%)`}
             />
           ))
       )}
     </div>
-    <div className={styles.breakdownLegend}>
+    <ul className={styles.breakdownLegend}>
       {breakdown.map((s) => (
-        <div key={s.value} className={styles.legendItem}>
-          <span className={styles.legendDot} style={{ background: s.color }} />
+        <li key={s.value} className={styles.legendItem} data-empty={s.count === 0 ? '' : undefined}>
+          <span className={styles.legendDot} style={{ background: s.color }} aria-hidden="true" />
           <span className={styles.legendLabel}>{s.label}</span>
           <span className={styles.legendCount}>{s.count}</span>
-        </div>
+          <span className={styles.legendShare}>{share(s.count, total)}%</span>
+        </li>
       ))}
-    </div>
+    </ul>
   </>
 );
 
@@ -182,25 +166,23 @@ const Dashboard = () => {
     };
   }, []);
 
+  const rate = stats?.conversionRate ?? 0;
   const statCards = [
-    { label: 'Total Enquiries', value: stats?.totalLeads ?? 0, icon: 'mdi:account-multiple-outline', colorClass: 'statIconNavy' },
-    { label: 'New Today', value: stats?.newLeads24h ?? 0, icon: 'mdi:account-plus-outline', colorClass: 'statIconGreen' },
-    { label: 'This Week', value: stats?.weekLeads ?? 0, icon: 'mdi:calendar-week-outline', colorClass: 'statIconTeal' },
-    { label: 'Conversion Rate', value: `${stats?.conversionRate ?? 0}%`, icon: 'mdi:trending-up', colorClass: 'statIconAmber' },
+    { label: 'Total Enquiries', value: stats?.totalLeads ?? 0, note: 'All time' },
+    { label: 'New Today', value: stats?.newLeads24h ?? 0, note: 'Since midnight' },
+    { label: 'This Week', value: stats?.weekLeads ?? 0, note: 'Since Sunday' },
+    { label: 'Conversion Rate', value: rate, unit: '%', note: 'Enquiries marked Converted' },
   ];
 
   const recentLeads = stats?.recentLeads || [];
   const trend = stats?.trend || [];
   const trendTotal = trend.reduce((sum, d) => sum + d.count, 0);
   const breakdown = stats?.statusBreakdown || [];
+  const total = stats?.totalLeads ?? 0;
 
   const handleExportCSV = () => {
     const leads = getLeads();
     exportLeadsCSV(leads);
-  };
-
-  const handleViewLead = (leadId) => {
-    navigate(`/admin/lms/lead/${leadId}`);
   };
 
   const handleRefresh = async () => {
@@ -227,113 +209,91 @@ const Dashboard = () => {
 
   return (
     <div className={styles.dashboard}>
-      {/* Page Header */}
-      <div className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>{siteConfig.brandName} — Lead Management</h1>
-          <p className={styles.pageSubtitle}>
-            Welcome back. Here&rsquo;s your latest enquiry overview.
-          </p>
-        </div>
-        <div className={styles.headerRight}>
-          <Tooltip title="Refresh enquiries">
-            <span>
-              <IconButton
-                size="small"
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh enquiries"
-                sx={{
-                  border: "1px solid var(--admin-border)",
-                  borderRadius: "8px",
-                  color: "var(--admin-text-secondary)",
-                  "&:hover": {
-                    borderColor: "var(--admin-accent)",
-                    color: "var(--admin-accent)",
-                  },
-                }}
-              >
-                <Icon
-                  icon="mdi:refresh"
-                  width={20}
-                  className={refreshing ? styles.refreshSpinning : undefined}
+      <PageHeader
+        eyebrow={formatDate()}
+        title={
+          <>
+            Good <span className="ia-accent">{greeting()}.</span>
+          </>
+        }
+        lede="Here’s the latest from your enquiry desk."
+        actions={
+          <>
+            <Tooltip title="Refresh enquiries">
+              <span>
+                <ToolButton
+                  label="Refresh enquiries"
+                  icon="refresh"
+                  onClick={handleRefresh}
+                  disabled={refreshing}
+                  spinning={refreshing}
                 />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <div className={styles.headerDate}>
-            <Icon icon="mdi:calendar-outline" width={18} height={18} />
-            <span>{formatDate()}</span>
-          </div>
-        </div>
-      </div>
+              </span>
+            </Tooltip>
+            <Button variant="secondary" size="md" icon="arrow-down" onClick={handleExportCSV}>
+              Export CSV
+            </Button>
+            <Button size="md" to="/admin/lms">
+              View all leads
+            </Button>
+          </>
+        }
+      />
 
-      {/* Stats Cards */}
-      <div className={styles.statsGrid}>
+      {/* Key figures — one ledger strip */}
+      <dl className={styles.statsGrid}>
         {statCards.map((stat) => (
           <div key={stat.label} className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles[stat.colorClass]}`}>
-              <Icon icon={stat.icon} width={22} height={22} />
-            </div>
-            <div className={styles.statContent}>
-              <p className={styles.statValue}>{stat.value}</p>
-              <p className={styles.statLabel}>{stat.label}</p>
-            </div>
+            <dt className={styles.statLabel}>{stat.label}</dt>
+            <dd className={styles.statValue}>
+              {stat.value}
+              {stat.unit && <span className={styles.statUnit}>{stat.unit}</span>}
+            </dd>
+            <dd className={styles.statNote}>{stat.note}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       {/* Insights: 14-day trend + status breakdown */}
       <div className={styles.insightsGrid}>
-        <div className={styles.insightCard}>
+        <section className={styles.insightCard} aria-labelledby="dash-trend">
           <div className={styles.insightHeader}>
-            <h2 className={styles.insightTitle}>14-Day Enquiry Trend</h2>
+            <h2 id="dash-trend" className={styles.insightTitle}>
+              14-day enquiry trend
+            </h2>
             <span className={styles.insightMeta}>{trendTotal} in last 14 days</span>
           </div>
           <TrendChart data={trend} />
-          {trend.length > 0 && (
-            <div className={styles.trendAxis}>
-              <span>{trendLabel(trend[0].date)}</span>
-              <span>{trendLabel(trend[trend.length - 1].date)}</span>
-            </div>
-          )}
-        </div>
+        </section>
 
-        <div className={styles.insightCard}>
+        <section className={styles.insightCard} aria-labelledby="dash-status">
           <div className={styles.insightHeader}>
-            <h2 className={styles.insightTitle}>Status Breakdown</h2>
-            <span className={styles.insightMeta}>{stats?.totalLeads ?? 0} total</span>
+            <h2 id="dash-status" className={styles.insightTitle}>
+              Status breakdown
+            </h2>
+            <span className={styles.insightMeta}>{total} total</span>
           </div>
-          <StatusBreakdown breakdown={breakdown} total={stats?.totalLeads ?? 0} />
-        </div>
+          <StatusBreakdown breakdown={breakdown} total={total} />
+        </section>
       </div>
 
-      {/* Quick Actions */}
-      <div className={styles.quickActions}>
-        <Link to="/admin/lms" className={styles.actionSolid}>
-          <Icon icon="mdi:account-group-outline" width={18} height={18} />
-          View All Leads
-        </Link>
-        <button className={styles.actionOutlined} onClick={handleExportCSV}>
-          <Icon icon="mdi:download-outline" width={18} height={18} />
-          Export CSV
-        </button>
-      </div>
-
-      {/* Recent Enquiries Section */}
-      <div className={styles.recentSection}>
+      {/* Recent Enquiries */}
+      <section className={styles.recentSection} aria-labelledby="dash-recent">
         <div className={styles.recentHeader}>
-          <h2 className={styles.sectionTitle}>Recent Enquiries</h2>
+          <h2 id="dash-recent" className={styles.sectionTitle}>
+            Recent enquiries
+          </h2>
           <Link to="/admin/lms" className={styles.viewAllLink}>
-            View All <Icon icon="mdi:arrow-right" width={16} height={16} style={{ verticalAlign: 'middle' }} />
+            View all
+            <AdminIcon name="arrow-right" size={16} />
           </Link>
         </div>
 
         {recentLeads.length === 0 ? (
           <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>
-              <Icon icon="mdi:inbox-outline" width={56} height={56} />
-            </div>
+            <span className={styles.emptyIcon}>
+              <AdminIcon name="inbox" size={40} />
+            </span>
             <p className={styles.emptyText}>No enquiries yet</p>
             <p className={styles.emptySubtext}>
               New enquiries will appear here as they come in from your website forms.
@@ -346,105 +306,71 @@ const Dashboard = () => {
               <table className={styles.recentTable}>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Mobile</th>
-                    <th>Organization</th>
-                    <th>Interested In</th>
-                    <th>Status</th>
-                    <th>Received</th>
-                    <th>Action</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Mobile</th>
+                    <th scope="col">Organization</th>
+                    <th scope="col">Interested In</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Received</th>
+                    <th scope="col">
+                      <span className="ia-visually-hidden">Open</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {recentLeads.map((lead, idx) => {
-                    const sc = getStatusConfig(lead.status);
-                    return (
-                      <tr key={lead.lead_id} className={idx % 2 === 1 ? styles.rowAlt : undefined}>
-                        <td className={styles.leadName}>{lead.name || '—'}</td>
-                        <td>{lead.mobile || '—'}</td>
-                        <td>{lead.organization || '—'}</td>
-                        <td>{lead.service_interest || '—'}</td>
-                        <td>
-                          <Chip
-                            label={sc.label}
-                            size="small"
-                            sx={{
-                              bgcolor: sc.bg,
-                              color: sc.color,
-                              fontWeight: 600,
-                              fontSize: '0.7rem',
-                            }}
+                  {recentLeads.map((lead) => (
+                    <tr key={lead.lead_id}>
+                      <td className={styles.leadName}>
+                        <Link to={`/admin/lms/lead/${lead.lead_id}`} className={styles.leadLink}>
+                          {lead.name || '—'}
+                        </Link>
+                      </td>
+                      <td className={styles.leadMobile}>{lead.mobile || '—'}</td>
+                      <td className={styles.leadMuted}>{lead.organization || '—'}</td>
+                      <td className={styles.leadInterest}>{lead.service_interest || '—'}</td>
+                      <td>
+                        <StatusTag status={lead.status} />
+                      </td>
+                      <td className={styles.leadDate} title={fullDate(lead.submitted_at)}>
+                        {timeAgo(lead.submitted_at)}
+                      </td>
+                      <td className={styles.leadAction}>
+                        <Tooltip title="View details">
+                          <ToolButton
+                            label={`View ${lead.name || 'lead'}`}
+                            icon="arrow-right"
+                            size={36}
+                            onClick={() => navigate(`/admin/lms/lead/${lead.lead_id}`)}
                           />
-                        </td>
-                        <td className={styles.leadDate} title={fullDate(lead.submitted_at)}>
-                          {timeAgo(lead.submitted_at)}
-                        </td>
-                        <td>
-                          <IconButton
-                            size="small"
-                            onClick={() => handleViewLead(lead.lead_id)}
-                            sx={{ color: 'var(--admin-accent)' }}
-                          >
-                            <Icon icon="mdi:eye-outline" width={18} height={18} />
-                          </IconButton>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                        </Tooltip>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
 
             {/* Mobile Card Layout */}
-            <div className={styles.mobileCards}>
-              {recentLeads.map((lead) => {
-                const sc = getStatusConfig(lead.status);
-                return (
-                  <div
-                    key={lead.lead_id}
-                    className={styles.mobileCard}
-                    onClick={() => handleViewLead(lead.lead_id)}
-                  >
-                    <div className={styles.mobileCardTop}>
+            <ul className={styles.mobileCards}>
+              {recentLeads.map((lead) => (
+                <li key={lead.lead_id}>
+                  <Link to={`/admin/lms/lead/${lead.lead_id}`} className={styles.mobileCard}>
+                    <span className={styles.mobileCardTop}>
                       <span className={styles.mobileCardName}>{lead.name || '—'}</span>
-                      <Chip
-                        label={sc.label}
-                        size="small"
-                        sx={{
-                          bgcolor: sc.bg,
-                          color: sc.color,
-                          fontWeight: 600,
-                          fontSize: '0.65rem',
-                          height: 22,
-                        }}
-                      />
-                    </div>
-                    <div className={styles.mobileCardRow}>
-                      <Icon icon="mdi:phone-outline" width={14} height={14} />
-                      <span>{lead.mobile || '—'}</span>
-                    </div>
-                    <div className={styles.mobileCardRow}>
-                      <Icon icon="mdi:tag-outline" width={14} height={14} />
-                      <span>{lead.service_interest || '—'}</span>
-                    </div>
-                    <div className={styles.mobileCardBottom}>
-                      <Chip
-                        label={lead.organization || '—'}
-                        size="small"
-                        variant="outlined"
-                        sx={{ fontSize: '0.65rem', height: 22 }}
-                      />
-                      <span className={styles.mobileCardDate}>
-                        {timeAgo(lead.submitted_at)}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      <span className={styles.mobileCardDate}>{timeAgo(lead.submitted_at)}</span>
+                    </span>
+                    <span className={styles.mobileCardRow}>{lead.service_interest || '—'}</span>
+                    <span className={styles.mobileCardBottom}>
+                      <StatusTag status={lead.status} />
+                      <span className={styles.mobileCardMobile}>{lead.mobile || '—'}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </>
         )}
-      </div>
+      </section>
 
       {/* Footer Badge */}
       <p className={styles.footerBadge}>

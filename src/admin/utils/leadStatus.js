@@ -2,29 +2,39 @@
    Lead Status — Single Source of Truth
    ============================================
    Every admin surface (Lead Management table, Lead Detail, Dashboard,
-   activity timeline, snackbars, filter chips) must render the SAME set of
-   statuses. Previously the status list + labels were copy-pasted into four
-   files, which let raw internal keys (e.g. "contacted", "completed") leak
-   into the UI when one copy drifted. Keeping the list here — and importing
-   it everywhere — guarantees only the present statuses are ever shown:
+   activity timeline, snackbars, filter chips) renders the SAME set of
+   statuses from this list, so a raw internal key (e.g. "contacted",
+   "completed") never leaks into the UI:
 
      New · Contacted · Proposal Sent · Follow-Up · Converted · Not Interested
 
    The `value` keys are the canonical workflow keys persisted on each lead
    and sent in sync/export payloads. DO NOT rename them — only the human
-   `label` (and its color) is shown in the UI. The labels below map the
-   frozen keys onto Dulcey's consulting pipeline; the colors stay functional
-   (one distinct hue per stage) rather than brand-tinted, so a status is
-   readable at a glance in the table.
+   `label` and its `color` are shown in the UI.
+
+   `color` is the status's MARK colour — the swatch beside its label, the
+   segment in the dashboard's breakdown bar, the dot on the activity
+   timeline. Text is never set in it (labels stay in the ink colours). The
+   set was validated with the dataviz palette checks on the admin's paper
+   card surface (#FAF7F2):
+   - the four pipeline stages are one ordinal ramp of the IN-ARCH
+     terracotta, darkest first, so the stage that needs action reads
+     loudest: New is terracotta-700 itself (6.2:1), the lightest step
+     (Follow-Up, terracotta-300) still clears 2:1, and each step is at
+     least 0.06 lighter (OKLCH L) than the one before;
+   - Converted is a green with enough chroma to read as a hue (4.9:1);
+   - Not Interested is a warm grey, light enough to stay apart from the
+     green under deuteranopia (ΔE 11.7) — at 2.9:1 it relies on the label
+     beside it, which every status mark has.
    ============================================ */
 
 export const STATUS_OPTIONS = [
-  { value: "new", label: "New", color: "#2B7BD5", bg: "#EBF5FF" },
-  { value: "contacted", label: "Contacted", color: "#0E7490", bg: "#E0F7FA" },
-  { value: "consultation_booked", label: "Proposal Sent", color: "#B45309", bg: "#FEF3E2" },
-  { value: "procedure_scheduled", label: "Follow-Up", color: "#7C3AED", bg: "#EDE9FE" },
-  { value: "completed", label: "Converted", color: "#1E8E5A", bg: "#E7F5EE" },
-  { value: "not_interested", label: "Not Interested", color: "#6B7280", bg: "#F3F4F6" },
+  { value: "new", label: "New", color: "#8F4A2B" },
+  { value: "contacted", label: "Contacted", color: "#AB6140" },
+  { value: "consultation_booked", label: "Proposal Sent", color: "#C6805B" },
+  { value: "procedure_scheduled", label: "Follow-Up", color: "#DDA27F" },
+  { value: "completed", label: "Converted", color: "#2F7A4A" },
+  { value: "not_interested", label: "Not Interested", color: "#9A9086" },
 ];
 
 // Quick lookup maps derived from the canonical list above.
@@ -46,7 +56,7 @@ const STATUS_BY_LABEL = STATUS_OPTIONS.reduce((acc, s) => {
 }, {});
 
 /**
- * Resolve a status value to its full config (label/color/bg). Falls back to
+ * Resolve a status value to its full config (label/color). Falls back to
  * the first option ("New") so the UI never renders an unknown raw key.
  */
 export const getStatusConfig = (status) =>

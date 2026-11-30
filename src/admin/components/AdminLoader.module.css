@@ -1,0 +1,42 @@
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.line {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--ia-hairline);
+}
+
+.stroke {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--ia-terracotta-700);
+  animation: admin-loader-travel 1.2s var(--ia-ease-in-out) infinite;
+}
+
+@keyframes admin-loader-travel {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(120px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke {
+    animation: none;
+    transform: translateX(40px);
+  }
+}

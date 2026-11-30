@@ -1,30 +1,20 @@
 /* ============================================
    Protected Route Component
+   --------------------------------------------
+   While the stored session is read (one tick), the IN-ARCH boot screen
+   stays up, so the admin goes from the splash to its first screen without
+   a flash in between.
    ============================================ */
 
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { Box, CircularProgress } from '@mui/material';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import AdminBootFallback from '../../surfaces/AdminBootFallback';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAdminAuth();
 
-  if (isLoading) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-          backgroundColor: 'var(--admin-bg)',
-        }}
-      >
-        <CircularProgress sx={{ color: 'var(--admin-accent)' }} />
-      </Box>
-    );
-  }
+  if (isLoading) return <AdminBootFallback />;
 
   if (!isAuthenticated) {
     return <Navigate to="/admin/login" replace />;

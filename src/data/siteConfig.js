@@ -6,30 +6,27 @@
    phone numbers, emails, addresses or logo URLs.
 
    The public site reads `studio` (below). The few other keys on
-   `siteConfig` are read by the admin panel, which prints or draws them:
-   `brandName`, `legalName`, `logo` and `LOGO_SIZE`. Prompt 15 gave them
-   IN-ARCH's values (owner decisions D-01, D-22) without editing a file
-   under src/admin/; the commit it recorded in prompts/BUILD_LOG.md as the
-   "admin freeze commit" is what later work compares the admin against.
+   `siteConfig` belong to the admin panel: it prints `brandName` and
+   `legalName`. Prompt 15 gave them IN-ARCH's values (owner decisions D-01,
+   D-22). Since the admin was redesigned on IN-ARCH (30 November 2026) it
+   draws its wordmark and lockup with the kit's Logo from `studio.logos`;
+   `logo` and `LOGO_SIZE` (the 1351 × 200 cut prompt 15 made for the old
+   admin) are no longer read by any screen.
    ============================================ */
 
 export const siteConfig = {
   // Admin-bound. The admin's dashboard footer line ("… · Admin Panel").
   legalName: 'In-Arch Architects & Interior Designer',
-  // Admin-bound. The short name the admin prints: the login title, the
-  // dashboard heading ("… — Lead Management"), the mobile-menu footer, the
-  // Guidelines subtitle and one sentence of its SEO Setup guide, the alt text
-  // of all four logo images, and the admin's tab title ("Admin Panel — …",
-  // seoConfig.pages.admin in src/config/seo.js). Short on purpose: no admin
-  // heading wraps where the previous name did not.
+  // Admin-bound. The short name the admin prints: the alt text of its top
+  // bar's wordmark, the Guidelines lede and one sentence of its SEO Setup
+  // guide, and the admin's tab title ("Admin Panel — …",
+  // seoConfig.pages.admin in src/config/seo.js).
   brandName: 'IN-ARCH',
-  // Admin-bound. The wordmark the admin draws in its top bar (32 px tall,
-  // 24 px on narrow screens), mobile menu (28 px), login card (40 px) and
-  // Guidelines password gate (40 px): the dark-ink wordmark without its
-  // descriptor line (owner decision D-22), centred on a transparent
-  // 1351 × 200 canvas — LOGO_SIZE, the size of the file it replaced — so no
-  // admin box moves. Built by scripts/build-brand-assets.js. `/images/**` is
-  // served immutable, so a re-cut needs a new file name.
+  // No longer read (see above). The dark-ink wordmark without its descriptor
+  // line (owner decision D-22), centred on a transparent 1351 × 200 canvas,
+  // which the previous admin drew in its top bar, menu, login card and
+  // Guidelines gate. Built by scripts/build-brand-assets.js; kept, with
+  // LOGO_SIZE, until that build step is retired with it.
   logo: '/images/brand/inarch-admin-logo-1351.png',
   // Studio credit rendered in the footer's legal row (owner decision D-15).
   // External site, so the footer opens it in a new tab.
@@ -40,13 +37,9 @@ export const siteConfig = {
 };
 
 /**
- * Intrinsic pixel size of the admin's logo PNG (admin-bound).
- *
- * Read by the admin's top bar, login card and Guidelines gate: every `<img>`
- * that draws `siteConfig.logo` sets these as its `width` / `height`
- * attributes so the browser reserves the right 6.76:1 box before the file
- * lands. CSS then sets the rendered height and leaves `width: auto`. Must
- * match the file exactly (src/data/__tests__/content.test.js checks it).
+ * Intrinsic pixel size of `siteConfig.logo` (no longer read by the admin
+ * since its redesign on IN-ARCH). Must match the file exactly while both
+ * exist (src/data/__tests__/content.test.js checks it).
  */
 export const LOGO_SIZE = { width: 1351, height: 200 };
 

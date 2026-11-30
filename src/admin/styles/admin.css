@@ -1,0 +1,72 @@
+/* ============================================
+   IN-ARCH admin — the admin surface's global layer
+   --------------------------------------------
+   Loaded only by src/surfaces/AdminSurface.jsx, so nothing here reaches the
+   public site. It replaces the previous build's six legacy stylesheets
+   (Dulcey's tokens, Archivo from Google Fonts, the red-and-ink palette):
+   the admin now stands on the IN-ARCH design system like the public site —
+   the --ia-* tokens and the `.ia` base layer from src/styles/inarch/, the
+   self-hosted Fraunces and Manrope.
+
+   Every selector starts with html[data-surface="admin"] or `.ia-admin`
+   (the admin's root, which is also an `.ia` scope on the light tone).
+   Components keep their own CSS Modules; this file holds only what every
+   admin screen shares: the document ground, the layout tokens and the
+   admin-wide state of MUI's form controls.
+   ============================================ */
+
+html[data-surface="admin"] {
+  background: var(--ia-ivory);
+  scroll-behavior: auto;
+  scrollbar-color: var(--ia-border) var(--ia-ivory);
+  -webkit-text-size-adjust: 100%;
+}
+
+html[data-surface="admin"] body {
+  margin: 0;
+  background: var(--ia-ivory);
+  color: var(--ia-espresso);
+  font-family: var(--ia-font-sans);
+}
+
+/* ---------- The admin root ----------
+   <div class="ia ia-admin" data-tone="light"> in AdminSurface. The layout
+   tokens every admin screen reads:
+   --adm-gutter   page side padding: 16 px at 360, 40 px from 1280
+   --adm-max      the content column: 1440 px
+   --adm-bar      the top bar's height (sticky elements sit below it) */
+.ia-admin {
+  --adm-gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
+  --adm-max: 90rem;
+  --adm-bar: 64px;
+  --adm-card-pad: clamp(1rem, 0.75rem + 0.9vw, 1.5rem);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  .ia-admin {
+    --adm-bar: 72px;
+  }
+}
+
+/* Numbers that line up in columns and tags. */
+.ia-admin :is(table, [data-tabular]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Print ----------
+   Black on white; navigation and actions are the components' own business
+   (each hides its chrome in print). */
+@media print {
+  html[data-surface="admin"],
+  html[data-surface="admin"] body,
+  .ia-admin {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

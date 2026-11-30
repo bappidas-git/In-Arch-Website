@@ -1,359 +1,369 @@
 /* ============================================
-   Admin Topbar Styles — Primary Navigation
+   Admin Topbar — forest bar + phone index
    ============================================ */
 
-.topbar {
+.bar {
   position: sticky;
   top: 0;
-  height: 64px;
-  background: var(--admin-card-bg, #FFFFFF);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  z-index: var(--ia-z-dock);
+  background: var(--ia-forest);
+  color: var(--ia-ivory);
+  border-bottom: 1px solid var(--ia-forest-3);
+}
+
+.inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  z-index: 200;
+  gap: var(--ia-space-6);
+  max-width: var(--adm-max);
+  height: var(--adm-bar);
+  margin-inline: auto;
+  padding-inline: var(--adm-gutter);
 }
 
-/* ---- Left: Logo + Divider + Badge ---- */
-
-.topbarLeft {
+/* ---------- Brand: wordmark · rule · ADMIN ---------- */
+.brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.logo {
-  height: 32px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.divider {
-  width: 1px;
-  height: 24px;
-  background: var(--admin-border, #E7E7EA);
+  gap: var(--ia-space-3);
+  flex: none;
 }
 
 .wordmark {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--admin-text-secondary, #4A4A4F);
-  letter-spacing: 0.01em;
+  display: block;
 }
 
-/* ---- Center: Desktop Navigation ---- */
+.rule {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--ia-forest-3);
+}
 
-.desktopNav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.badge {
+  color: var(--ia-terracotta-300);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Desktop links: the dock's link style ---------- */
+.nav {
+  display: none;
+  align-items: stretch;
+  align-self: stretch;
+  margin-left: var(--ia-space-4);
 }
 
 .navLink {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--admin-text-secondary, #4A4A4F);
-  text-decoration: none;
-  border-radius: 8px;
-  border-bottom: 3px solid transparent;
-  transition: color 0.2s, background 0.2s, border-color 0.2s;
   position: relative;
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.navLink:hover {
-  color: var(--admin-accent, #D5192E);
-  background: rgba(213, 25, 46, 0.06);
-}
-
-.navLinkActive {
-  color: var(--admin-accent, #D5192E);
+  padding-inline: 18px;
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-label);
   font-weight: 600;
-  border-bottom-color: var(--admin-accent, #D5192E);
-  background: rgba(213, 25, 46, 0.08);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: color var(--ia-dur-2) var(--ia-ease-out);
 }
 
-/* ---- Right: User Info + Logout + Hamburger ---- */
-
-.topbarRight {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-shrink: 0;
+@media (hover: hover) and (pointer: fine) {
+  .navLink:hover {
+    color: var(--ia-ivory);
+  }
 }
 
-.userInfo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  color: var(--admin-text-primary, #0B0B0C);
+/* Current page: ivory, with the dock's terracotta dot under the label. */
+.navLinkActive {
+  color: var(--ia-ivory);
 }
 
-.userAvatar {
-  width: 32px;
-  height: 32px;
+.navLinkActive::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--admin-gradient, linear-gradient(135deg, #0B0B0C, #2A2A2E));
+  background: var(--ia-terracotta-300);
+  transform: translateX(-50%);
+}
+
+/* ---------- User · Log out · Menu ---------- */
+.end {
   display: flex;
+  align-items: center;
+  gap: var(--ia-space-5);
+  margin-left: auto;
+}
+
+.user {
+  display: none;
+  align-items: center;
+  gap: var(--ia-space-3);
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ia-terracotta-300);
+  border-radius: 50%;
+  color: var(--ia-terracotta-300);
+  font-family: var(--ia-font-serif);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .userName {
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-small);
   font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.logoutBtn {
-  background: none;
-  border: 1px solid var(--admin-border, #E7E7EA);
-  color: var(--admin-text-secondary, #4A4A4F);
-  cursor: pointer;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.logoutBtn:hover {
-  border-color: var(--admin-error, #D5192E);
-  color: var(--admin-error, #D5192E);
-  background: rgba(213, 25, 46, 0.05);
-}
-
-.hamburger {
+.logout {
   display: none;
-  background: none;
-  border: none;
-  color: var(--admin-text-secondary, #4A4A4F);
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.hamburger:hover {
-  background: var(--admin-bg, #F5F5F6);
-  color: var(--admin-text-primary, #0B0B0C);
-}
-
-/* ---- Mobile Overlay & Menu ---- */
-
-.mobileOverlay {
-  position: fixed;
-  top: 64px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 199;
-  display: none;
-}
-
-.mobileMenu {
-  background: var(--admin-card-bg, #FFFFFF);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-  display: flex;
-  flex-direction: column;
-  animation: slideDown 0.25s ease-out;
-  max-height: calc(100vh - 64px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.mobileMenuHeader {
-  padding: 20px 20px 12px;
-  display: flex;
-  align-items: center;
-}
-
-/* 28px → ~189px wide at 6.76:1, which clears the drawer. The `max-width` +
-   `object-fit` pair is the same floor every other surface keeps, so a narrower
-   drawer letterboxes the lockup rather than distorting it. */
-.mobileMenuLogo {
-  height: 28px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-
-.mobileNav {
-  display: flex;
-  flex-direction: column;
-  padding: 0 12px;
-  gap: 2px;
-}
-
-.mobileNavLink {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--admin-text-secondary, #4A4A4F);
-  text-decoration: none;
-  border-radius: 8px;
-  transition: color 0.2s, background 0.2s;
-  min-height: 44px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mobileNavLink:hover {
-  background: rgba(213, 25, 46, 0.06);
-  color: var(--admin-accent, #D5192E);
-}
-
-.mobileNavLinkActive {
-  color: var(--admin-accent, #D5192E);
+  gap: var(--ia-space-2);
+  min-height: 40px;
+  padding-inline: 16px;
+  border: 1px solid var(--ia-mist-2);
+  border-radius: var(--ia-radius);
+  color: var(--ia-ivory);
+  font-size: var(--ia-fs-label);
   font-weight: 600;
-  background: rgba(213, 25, 46, 0.1);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition:
+    background-color var(--ia-dur-2) var(--ia-ease-out),
+    border-color var(--ia-dur-2) var(--ia-ease-out),
+    color var(--ia-dur-2) var(--ia-ease-out);
 }
 
-.mobileMenuDivider {
-  height: 1px;
-  background: var(--admin-border, #E7E7EA);
-  margin: 8px 20px;
+@media (hover: hover) and (pointer: fine) {
+  .logout:hover {
+    background: var(--ia-ivory);
+    border-color: var(--ia-ivory);
+    color: var(--ia-forest);
+  }
 }
 
-.mobileUserSection {
-  padding: 8px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.logout:active,
+.menuButton:active,
+.indexLogout:active {
+  scale: 0.98;
 }
 
-.mobileUserRow {
-  display: flex;
+/* "Menu" in the bar and "Close" in the index share one look. */
+.menuButton {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-}
-
-.mobileUserName {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--admin-text-primary, #0B0B0C);
-}
-
-.mobileLogout {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--admin-error, #D5192E);
-  border: none;
-  background: none;
-  cursor: pointer;
-  border-radius: 8px;
-  width: 100%;
-  font-family: inherit;
+  gap: var(--ia-space-2);
   min-height: 44px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.2s;
+  margin-right: -8px;
+  padding-inline: 8px;
+  color: var(--ia-ivory);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-.mobileLogout:hover {
-  background: rgba(213, 25, 46, 0.06);
-}
-
-.mobileMenuFooter {
-  text-align: center;
-  font-size: 0.6875rem;
-  color: var(--admin-text-muted, #8B8B92);
-  padding: 16px 20px;
-  margin: 0;
-  border-top: 1px solid var(--admin-border, #E7E7EA);
-  margin-top: auto;
-}
-
-/* ---- Responsive: Tablet (768-1024px) ---- */
-
-@media (max-width: 1024px) {
-  .topbar {
-    padding: 0 16px;
-  }
-
-  .desktopNav {
-    display: none;
-  }
-
-  .userInfo,
-  .logoutBtn {
-    display: none;
-  }
-
-  .hamburger {
+@media (min-width: 1024px) {
+  .nav,
+  .user,
+  .logout {
     display: flex;
   }
 
-  .mobileOverlay {
-    display: block;
-  }
-}
-
-/* ---- Responsive: Mobile (<768px) ---- */
-
-@media (max-width: 768px) {
-  .topbar {
-    padding: 0 12px;
-  }
-
-  .logo {
-    height: 24px;
-  }
-
-  .divider,
-  .wordmark {
+  .end > .menuButton {
     display: none;
   }
 }
 
-/* ---- Print: hide navigation ---- */
+/* ---------- The phone index (below 1024 px) ---------- */
+.index {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ia-z-overlay);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--adm-gutter) max(var(--ia-space-6), env(safe-area-inset-bottom));
+  background: var(--ia-forest);
+  color: var(--ia-ivory);
+  animation: admin-index-in var(--ia-dur-3) var(--ia-ease-expo);
+}
+
+@keyframes admin-index-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.indexTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: var(--adm-bar);
+}
+
+.indexNav {
+  flex: 1 0 auto;
+  padding-top: var(--ia-space-8);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ia-forest-3);
+}
+
+.item {
+  border-bottom: 1px solid var(--ia-forest-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--ia-space-3);
+  min-height: 72px;
+  padding-block: var(--ia-space-4);
+  color: inherit;
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
+}
+
+.row:active {
+  scale: 0.98;
+}
+
+.num {
+  color: var(--ia-terracotta-300);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ia-space-1);
+  min-width: 0;
+}
+
+.rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ia-space-3);
+  color: var(--ia-ivory);
+}
+
+.dot {
+  display: none;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ia-terracotta-300);
+}
+
+.rowActive .dot {
+  display: block;
+}
+
+.rowDesc {
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-small);
+  line-height: 1.5;
+}
+
+.indexFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ia-space-4);
+  flex: none;
+  padding-top: var(--ia-space-8);
+}
+
+.indexFoot .user {
+  display: flex;
+}
+
+.indexUserName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ia-ivory);
+  font-size: var(--ia-fs-small);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.signedIn {
+  color: var(--ia-mist-2);
+  font-size: var(--ia-fs-caption);
+  font-weight: 500;
+}
+
+.indexLogout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ia-space-2);
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 1px solid var(--ia-ivory);
+  border-radius: var(--ia-radius);
+  color: var(--ia-ivory);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index {
+    animation: none;
+  }
+
+  .row:active,
+  .logout:active,
+  .menuButton:active,
+  .indexLogout:active {
+    scale: none;
+  }
+}
 
 @media print {
-  .topbar {
+  .bar {
     display: none;
   }
 }

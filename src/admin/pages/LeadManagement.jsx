@@ -1,7 +1,24 @@
 /* ============================================
-   Lead Management Page
-   Full-featured LMS with table, filters,
-   detail panel, notes, export/import
+   Lead Management — every enquiry, in IN-ARCH
+   --------------------------------------------
+   The page opens like the others (eyebrow, Fraunces title, lede, actions),
+   then a ledger strip of four figures and one paper card holding the
+   filters, the active-filter chips, the selection bar, the leads and the
+   pagination.
+
+   - Filters: a full-width search, then Status, Interested In, Source and
+     Date Range (two columns on phones, one row from 1024 px); a custom
+     range adds two date fields.
+   - The table from 768 px (Email and Interested In from 1025 px), cards
+     below. A lead's status is its swatch and label (StatusTag) and is
+     changed in place; selection reveals a forest bar, sticky under the top
+     bar, with "Change status" and "Delete selected".
+
+   Behaviour is the previous page's, unchanged: search, the four filters
+   and Clear All, sorting on every column, 10 / 25 / 50 per page, select
+   and select-all, bulk status and bulk delete (with confirm), inline
+   status, view, single delete (with confirm), CSV import and export,
+   refresh, the server sync on mount, the 15 s poll and cross-tab updates.
    ============================================ */
 
 import React, {
@@ -13,7 +30,6 @@ import React, {
 } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Typography,
   TextField,
   InputAdornment,
   Select,
@@ -28,9 +44,8 @@ import {
   TablePagination,
   TableSortLabel,
   Checkbox,
-  IconButton,
   Chip,
-  Button,
+  Button as MuiButton,
   Menu,
   Tooltip,
   Dialog,
@@ -41,7 +56,6 @@ import {
   Snackbar,
   Alert,
 } from "@mui/material";
-import { Icon } from "@iconify/react";
 import {
   getLeads,
   updateLeadStatus,
@@ -56,6 +70,11 @@ import {
 import { STATUS_OPTIONS, getStatusConfig } from "../utils/leadStatus";
 import { expertiseTitles } from "../../data/expertiseData";
 import useMediaQuery from "../../hooks/useMediaQuery";
+import Button from "../../components/ui/Button/Button";
+import PageHeader from "../components/PageHeader";
+import StatusTag from "../components/StatusTag";
+import ToolButton from "../components/ToolButton";
+import AdminIcon from "../components/AdminIcon";
 import styles from "./LeadManagement.module.css";
 
 // The enquiry form's catch-all option, mirrored from UnifiedLeadForm.
@@ -94,9 +113,27 @@ const COLUMNS = [
     hideTablet: true,
   },
   { id: "source", label: "Source", sortable: true, width: 130 },
-  { id: "status", label: "Status", sortable: true, width: 150 },
-  { id: "submitted_at", label: "Date", sortable: true, width: 100 },
+  { id: "status", label: "Status", sortable: true, width: 168 },
+  { id: "submitted_at", label: "Date", sortable: true, width: 112 },
 ];
+
+/** A lead's status, changed in place (table rows and cards). */
+const StatusSelect = ({ lead, onChange, className }) => (
+  <Select
+    value={lead.status || "new"}
+    size="small"
+    onChange={(e) => onChange(lead.lead_id, e.target.value)}
+    renderValue={(value) => <StatusTag status={value} variant="plain" />}
+    className={className}
+    SelectDisplayProps={{ "aria-label": `Status of ${lead.name || "this lead"}` }}
+  >
+    {STATUS_OPTIONS.map((s) => (
+      <MenuItem key={s.value} value={s.value}>
+        <StatusTag status={s.value} variant="plain" />
+      </MenuItem>
+    ))}
+  </Select>
+);
 
 const LeadManagement = () => {
   const navigate = useNavigate();
@@ -170,7 +207,7 @@ const LeadManagement = () => {
     customEnd,
   ]);
 
-  // "Interested In" options = the ten expertise titles + the form's catch-all,
+  // "Interested In" options = the service titles + the form's catch-all,
   // unioned with whatever is actually stored (so legacy values such as
   // "General Enquiry" stay selectable instead of being unfilterable).
   const interestOptions = useMemo(() => {
@@ -356,6 +393,11 @@ const LeadManagement = () => {
     navigate(`/admin/lms/lead/${lead.lead_id}`);
   };
 
+  const askDelete = (leadId) => {
+    setDeleteTarget(leadId);
+    setDeleteDialogOpen(true);
+  };
+
   const handleDeleteConfirm = () => {
     if (deleteTarget) {
       deleteLead(deleteTarget);
@@ -416,182 +458,127 @@ const LeadManagement = () => {
     sourceFilter !== "all" ||
     dateRange !== "all";
 
+  const visibleColumns = COLUMNS.filter((col) => !(col.hideTablet && isTablet));
+
+  const statCells = stats
+    ? [
+        { label: "Total Leads", value: stats.totalLeads },
+        { label: "New Today", value: stats.newLeads24h },
+        { label: "Conversion Rate", value: `${stats.conversionRate}%` },
+        { label: "Top Source", value: stats.topSource, text: true },
+      ]
+    : [];
+
   return (
     <div className={styles.page}>
-      {/* Page Header */}
-      <div className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>Enquiry Leads</h1>
-          <p className={styles.pageSubtitle}>
-            View and manage every enquiry from your website in one place.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <input
-            type="file"
-            accept=".csv"
-            ref={fileInputRef}
-            style={{ display: "none" }}
-            onChange={handleImport}
-          />
-          <Tooltip title="Refresh leads">
-            <span>
-              <IconButton
-                size="small"
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh leads"
-                sx={{
-                  border: "1px solid var(--admin-border)",
-                  borderRadius: "8px",
-                  color: "var(--admin-text-secondary)",
-                  "&:hover": {
-                    borderColor: "var(--admin-accent)",
-                    color: "var(--admin-accent)",
-                  },
-                }}
-              >
-                <Icon
-                  icon="mdi:refresh"
-                  width={20}
-                  className={refreshing ? styles.refreshSpinning : undefined}
-                />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Icon icon="mdi:upload" />}
-            onClick={() => fileInputRef.current?.click()}
-            sx={{
-              textTransform: "none",
-              borderColor: "var(--admin-border)",
-              color: "var(--admin-text-secondary)",
-              "&:hover": {
-                borderColor: "var(--admin-accent)",
-                color: "var(--admin-accent)",
-              },
-            }}
-          >
-            Import CSV
-          </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Icon icon="mdi:download" />}
-            onClick={handleExport}
-            sx={{
-              textTransform: "none",
-              borderColor: "var(--admin-border)",
-              color: "var(--admin-text-secondary)",
-              "&:hover": {
-                borderColor: "var(--admin-accent)",
-                color: "var(--admin-accent)",
-              },
-            }}
-          >
-            Export CSV
-          </Button>
-        </div>
-        {/* Mobile more menu */}
-        <IconButton
-          className={styles.moreMenuBtn}
-          onClick={(e) => setMoreMenuAnchor(e.currentTarget)}
-          size="small"
-          sx={{ border: "1px solid var(--admin-border)", borderRadius: "8px" }}
-        >
-          <Icon icon="mdi:dots-vertical" width={20} />
-        </IconButton>
-        <Menu
-          anchorEl={moreMenuAnchor}
-          open={Boolean(moreMenuAnchor)}
-          onClose={() => setMoreMenuAnchor(null)}
-        >
-          <MenuItem
-            onClick={() => {
-              handleRefresh();
-              setMoreMenuAnchor(null);
-            }}
-            disabled={refreshing}
-          >
-            <Icon
-              icon="mdi:refresh"
-              width={18}
-              style={{ marginRight: 8 }}
-              className={refreshing ? styles.refreshSpinning : undefined}
-            />{" "}
-            Refresh
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              fileInputRef.current?.click();
-              setMoreMenuAnchor(null);
-            }}
-          >
-            <Icon icon="mdi:upload" width={18} style={{ marginRight: 8 }} />{" "}
-            Import CSV
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              handleExport();
-              setMoreMenuAnchor(null);
-            }}
-          >
-            <Icon icon="mdi:download" width={18} style={{ marginRight: 8 }} />{" "}
-            Export CSV
-          </MenuItem>
-        </Menu>
-      </div>
+      <input
+        type="file"
+        accept=".csv"
+        ref={fileInputRef}
+        className={styles.fileInput}
+        onChange={handleImport}
+        tabIndex={-1}
+        aria-hidden="true"
+      />
 
-      {/* Stats Summary */}
+      <PageHeader
+        eyebrow="Leads"
+        title={
+          <>
+            Enquiry <span className="ia-accent">Leads</span>
+          </>
+        }
+        lede="View and manage every enquiry from your website in one place."
+        actions={
+          <>
+            <div className={styles.headerActions}>
+              <Tooltip title="Refresh leads">
+                <span>
+                  <ToolButton
+                    label="Refresh leads"
+                    icon="refresh"
+                    onClick={handleRefresh}
+                    disabled={refreshing}
+                    spinning={refreshing}
+                  />
+                </span>
+              </Tooltip>
+              <Button variant="secondary" size="md" icon="arrow-up" onClick={() => fileInputRef.current?.click()}>
+                Import CSV
+              </Button>
+              <Button variant="secondary" size="md" icon="arrow-down" onClick={handleExport}>
+                Export CSV
+              </Button>
+            </div>
+            {/* Phones: the same three actions in a menu */}
+            <span className={styles.moreMenuBtn}>
+              <ToolButton
+                label="More actions"
+                icon="more"
+                onClick={(e) => setMoreMenuAnchor(e.currentTarget)}
+                aria-haspopup="menu"
+                aria-expanded={Boolean(moreMenuAnchor)}
+              />
+            </span>
+          </>
+        }
+      />
+      <Menu
+        anchorEl={moreMenuAnchor}
+        open={Boolean(moreMenuAnchor)}
+        onClose={() => setMoreMenuAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <MenuItem
+          onClick={() => {
+            handleRefresh();
+            setMoreMenuAnchor(null);
+          }}
+          disabled={refreshing}
+        >
+          <AdminIcon name="refresh" size={18} />
+          Refresh
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            fileInputRef.current?.click();
+            setMoreMenuAnchor(null);
+          }}
+        >
+          <AdminIcon name="upload" size={18} />
+          Import CSV
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            handleExport();
+            setMoreMenuAnchor(null);
+          }}
+        >
+          <AdminIcon name="download" size={18} />
+          Export CSV
+        </MenuItem>
+      </Menu>
+
+      {/* Stats Summary — one ledger strip */}
       {stats && (
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconBlue}`}>
-              <Icon icon="mdi:account-multiple" width={20} />
+        <dl className={styles.statsGrid}>
+          {statCells.map((cell) => (
+            <div key={cell.label} className={styles.statCard}>
+              <dt className={styles.statLabel}>{cell.label}</dt>
+              <dd
+                className={cell.text ? `${styles.statValue} ${styles.statText}` : styles.statValue}
+                title={cell.text ? String(cell.value) : undefined}
+              >
+                {cell.value}
+              </dd>
             </div>
-            <div>
-              <p className={styles.statValue}>{stats.totalLeads}</p>
-              <p className={styles.statLabel}>Total Leads</p>
-            </div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconGreen}`}>
-              <Icon icon="mdi:account-plus" width={20} />
-            </div>
-            <div>
-              <p className={styles.statValue}>{stats.newLeads24h}</p>
-              <p className={styles.statLabel}>New Today</p>
-            </div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconTeal}`}>
-              <Icon icon="mdi:percent" width={20} />
-            </div>
-            <div>
-              <p className={styles.statValue}>{stats.conversionRate}%</p>
-              <p className={styles.statLabel}>Conversion Rate</p>
-            </div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconOrange}`}>
-              <Icon icon="mdi:target" width={20} />
-            </div>
-            <div>
-              <p className={styles.statValue} title={stats.topSource}>
-                {stats.topSource.length > 14
-                  ? stats.topSource.slice(0, 14) + "..."
-                  : stats.topSource}
-              </p>
-              <p className={styles.statLabel}>Top Source</p>
-            </div>
-          </div>
-        </div>
+          ))}
+        </dl>
       )}
 
       {/* Filters & Table Card */}
-      <div className={styles.card}>
+      <section className={styles.card} aria-label="Leads">
         {/* Filter Bar */}
         <div className={styles.filtersBar}>
           <TextField
@@ -602,42 +589,25 @@ const LeadManagement = () => {
               setSearch(e.target.value);
               setPage(0);
             }}
+            className={styles.search}
+            inputProps={{ "aria-label": "Search leads" }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Icon
-                    icon="mdi:magnify"
-                    width={20}
-                    style={{ color: "var(--admin-text-muted)" }}
-                  />
+                  <AdminIcon name="search" size={18} />
                 </InputAdornment>
               ),
             }}
-            sx={{
-              flex: "1 1 240px",
-              minWidth: isMobile ? "100%" : 240,
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "8px",
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--admin-accent)",
-                },
-              },
-            }}
           />
-          <FormControl size="small" sx={{ minWidth: 130 }}>
-            <InputLabel>Status</InputLabel>
+          <FormControl size="small" className={styles.filter}>
+            <InputLabel id="lms-filter-status-label">Status</InputLabel>
             <Select
+              labelId="lms-filter-status-label"
               value={statusFilter}
               label="Status"
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPage(0);
-              }}
-              sx={{
-                borderRadius: "8px",
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--admin-accent)",
-                },
               }}
             >
               <MenuItem value="all">All Status</MenuItem>
@@ -648,21 +618,15 @@ const LeadManagement = () => {
               ))}
             </Select>
           </FormControl>
-          <FormControl size="small" sx={{ minWidth: 170 }}>
-            <InputLabel>Interested In</InputLabel>
+          <FormControl size="small" className={`${styles.filter} ${styles.filterWide}`}>
+            <InputLabel id="lms-filter-interest-label">Interested In</InputLabel>
             <Select
+              labelId="lms-filter-interest-label"
               value={interestFilter}
               label="Interested In"
               onChange={(e) => {
                 setInterestFilter(e.target.value);
                 setPage(0);
-              }}
-              MenuProps={{ PaperProps: { sx: { maxHeight: 340 } } }}
-              sx={{
-                borderRadius: "8px",
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--admin-accent)",
-                },
               }}
             >
               <MenuItem value="all">All Interests</MenuItem>
@@ -673,20 +637,15 @@ const LeadManagement = () => {
               ))}
             </Select>
           </FormControl>
-          <FormControl size="small" sx={{ minWidth: 140 }}>
-            <InputLabel>Source</InputLabel>
+          <FormControl size="small" className={styles.filter}>
+            <InputLabel id="lms-filter-source-label">Source</InputLabel>
             <Select
+              labelId="lms-filter-source-label"
               value={sourceFilter}
               label="Source"
               onChange={(e) => {
                 setSourceFilter(e.target.value);
                 setPage(0);
-              }}
-              sx={{
-                borderRadius: "8px",
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--admin-accent)",
-                },
               }}
             >
               <MenuItem value="all">All Sources</MenuItem>
@@ -697,20 +656,15 @@ const LeadManagement = () => {
               ))}
             </Select>
           </FormControl>
-          <FormControl size="small" sx={{ minWidth: 140 }}>
-            <InputLabel>Date Range</InputLabel>
+          <FormControl size="small" className={styles.filter}>
+            <InputLabel id="lms-filter-date-label">Date Range</InputLabel>
             <Select
+              labelId="lms-filter-date-label"
               value={dateRange}
               label="Date Range"
               onChange={(e) => {
                 setDateRange(e.target.value);
                 setPage(0);
-              }}
-              sx={{
-                borderRadius: "8px",
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--admin-accent)",
-                },
               }}
             >
               {DATE_RANGE_OPTIONS.map((d) => (
@@ -729,7 +683,7 @@ const LeadManagement = () => {
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
                 InputLabelProps={{ shrink: true }}
-                sx={{ minWidth: 140 }}
+                className={styles.filter}
               />
               <TextField
                 size="small"
@@ -738,7 +692,7 @@ const LeadManagement = () => {
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
                 InputLabelProps={{ shrink: true }}
-                sx={{ minWidth: 140 }}
+                className={styles.filter}
               />
             </>
           )}
@@ -747,30 +701,15 @@ const LeadManagement = () => {
         {/* Active filter chips */}
         {hasActiveFilters && (
           <div className={styles.filterChips}>
+            <span className={styles.chipsLabel}>Filtered by</span>
             {search && (
-              <Chip
-                label={`Search: "${search}"`}
-                size="small"
-                onDelete={() => setSearch("")}
-                sx={{
-                  bgcolor: "var(--admin-accent-tint)",
-                  color: "var(--admin-accent)",
-                  "& .MuiChip-deleteIcon": { color: "var(--admin-accent)" },
-                }}
-              />
+              <Chip label={`Search: "${search}"`} size="small" onDelete={() => setSearch("")} />
             )}
             {statusFilter !== "all" && (
               <Chip
                 label={`Status: ${getStatusConfig(statusFilter).label}`}
                 size="small"
                 onDelete={() => setStatusFilter("all")}
-                sx={{
-                  bgcolor: getStatusConfig(statusFilter).bg,
-                  color: getStatusConfig(statusFilter).color,
-                  "& .MuiChip-deleteIcon": {
-                    color: getStatusConfig(statusFilter).color,
-                  },
-                }}
               />
             )}
             {interestFilter !== "all" && (
@@ -778,24 +717,10 @@ const LeadManagement = () => {
                 label={`Interested In: ${interestFilter}`}
                 size="small"
                 onDelete={() => setInterestFilter("all")}
-                sx={{
-                  bgcolor: "var(--admin-accent-tint)",
-                  color: "var(--admin-accent)",
-                  "& .MuiChip-deleteIcon": { color: "var(--admin-accent)" },
-                }}
               />
             )}
             {sourceFilter !== "all" && (
-              <Chip
-                label={`Source: ${sourceFilter}`}
-                size="small"
-                onDelete={() => setSourceFilter("all")}
-                sx={{
-                  bgcolor: "var(--admin-accent-tint)",
-                  color: "var(--admin-accent)",
-                  "& .MuiChip-deleteIcon": { color: "var(--admin-accent)" },
-                }}
-              />
+              <Chip label={`Source: ${sourceFilter}`} size="small" onDelete={() => setSourceFilter("all")} />
             )}
             {dateRange !== "all" && (
               <Chip
@@ -806,94 +731,59 @@ const LeadManagement = () => {
                   setCustomStart("");
                   setCustomEnd("");
                 }}
-                sx={{
-                  bgcolor: "var(--admin-accent-tint)",
-                  color: "var(--admin-accent)",
-                  "& .MuiChip-deleteIcon": { color: "var(--admin-accent)" },
-                }}
               />
             )}
-            <Chip
-              label="Clear All"
-              size="small"
-              variant="outlined"
-              onClick={clearFilters}
-              sx={{
-                cursor: "pointer",
-                borderColor: "var(--admin-text-muted)",
-                color: "var(--admin-text-muted)",
-              }}
-            />
+            <Chip label="Clear All" size="small" variant="outlined" onClick={clearFilters} />
           </div>
         )}
 
         {/* Bulk actions bar */}
         {selected.length > 0 && (
-          <div className={styles.bulkBar}>
-            <Typography
-              variant="body2"
-              sx={{ fontWeight: 600, color: "var(--admin-accent)", flex: 1 }}
-            >
+          <div className={styles.bulkBar} data-tone="dark">
+            <p className={styles.bulkCount}>
               {selected.length} lead{selected.length > 1 ? "s" : ""} selected
-            </Typography>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={(e) => setBulkStatusMenu(e.currentTarget)}
-              startIcon={<Icon icon="mdi:swap-horizontal" />}
-              sx={{
-                textTransform: "none",
-                borderColor: "var(--admin-accent)",
-                color: "var(--admin-accent)",
-              }}
-            >
-              Change Status
-            </Button>
+            </p>
+            <div className={styles.bulkActions}>
+              <MuiButton
+                size="small"
+                variant="outlined"
+                onClick={(e) => setBulkStatusMenu(e.currentTarget)}
+                startIcon={<AdminIcon name="swap" size={16} />}
+                className={styles.bulkButton}
+                aria-haspopup="menu"
+              >
+                Change Status
+              </MuiButton>
+              <MuiButton
+                size="small"
+                variant="outlined"
+                onClick={() => askDelete(null)}
+                startIcon={<AdminIcon name="trash" size={16} />}
+                className={`${styles.bulkButton} ${styles.bulkDanger}`}
+              >
+                Delete Selected
+              </MuiButton>
+            </div>
             <Menu
               anchorEl={bulkStatusMenu}
               open={Boolean(bulkStatusMenu)}
               onClose={() => setBulkStatusMenu(null)}
             >
               {STATUS_OPTIONS.map((s) => (
-                <MenuItem
-                  key={s.value}
-                  onClick={() => handleBulkStatusChange(s.value)}
-                >
-                  <Chip
-                    label={s.label}
-                    size="small"
-                    sx={{
-                      bgcolor: s.bg,
-                      color: s.color,
-                      fontWeight: 600,
-                      mr: 1,
-                    }}
-                  />
+                <MenuItem key={s.value} onClick={() => handleBulkStatusChange(s.value)}>
+                  <StatusTag status={s.value} variant="plain" />
                 </MenuItem>
               ))}
             </Menu>
-            <Button
-              size="small"
-              variant="outlined"
-              color="error"
-              onClick={() => {
-                setDeleteTarget(null);
-                setDeleteDialogOpen(true);
-              }}
-              startIcon={<Icon icon="mdi:delete-outline" />}
-              sx={{ textTransform: "none" }}
-            >
-              Delete Selected
-            </Button>
           </div>
         )}
 
         {/* Content: Empty / Table / Cards */}
         {leads.length === 0 ? (
           <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>
-              <Icon icon="mdi:account-group-outline" width={64} height={64} />
-            </div>
+            <span className={styles.emptyIcon}>
+              <AdminIcon name={hasActiveFilters ? "search" : "inbox"} size={40} />
+            </span>
             <p className={styles.emptyText}>No enquiry leads found</p>
             <p className={styles.emptySubtext}>
               {hasActiveFilters
@@ -901,18 +791,8 @@ const LeadManagement = () => {
                 : "New enquiry leads will appear here as they come in from your website forms."}
             </p>
             {hasActiveFilters && (
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={clearFilters}
-                sx={{
-                  mt: 2,
-                  textTransform: "none",
-                  borderColor: "var(--admin-accent)",
-                  color: "var(--admin-accent)",
-                }}
-              >
-                Clear Filters
+              <Button variant="secondary" size="md" icon="close" onClick={clearFilters}>
+                Clear filters
               </Button>
             )}
           </div>
@@ -921,13 +801,10 @@ const LeadManagement = () => {
             {/* Desktop Table */}
             <div className={styles.desktopTable}>
               <div className={styles.tableWrap}>
-                <Table size="small">
+                <Table size="small" className={styles.table}>
                   <TableHead>
                     <TableRow>
-                      <TableCell
-                        padding="checkbox"
-                        sx={{ bgcolor: "var(--admin-bg)", width: 48 }}
-                      >
+                      <TableCell padding="checkbox">
                         <Checkbox
                           indeterminate={
                             selected.length > 0 &&
@@ -939,39 +816,20 @@ const LeadManagement = () => {
                           }
                           onChange={handleSelectAll}
                           size="small"
+                          inputProps={{ "aria-label": "Select every lead on this page" }}
                         />
                       </TableCell>
-                      {COLUMNS.filter(
-                        (col) => !(col.hideTablet && isTablet),
-                      ).map((col) => (
+                      {visibleColumns.map((col) => (
                         <TableCell
                           key={col.id}
-                          sx={{
-                            bgcolor: "var(--admin-bg)",
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
-                            color: "var(--admin-text-muted)",
-                            whiteSpace: "nowrap",
-                            width: col.width || "auto",
-                            borderBottom: "1px solid var(--admin-border)",
-                          }}
+                          style={col.width ? { width: col.width } : undefined}
+                          sortDirection={orderBy === col.id ? order : false}
                         >
                           {col.sortable ? (
                             <TableSortLabel
                               active={orderBy === col.id}
                               direction={orderBy === col.id ? order : "asc"}
                               onClick={() => handleSort(col.id)}
-                              sx={{
-                                color: "var(--admin-text-muted) !important",
-                                "&.Mui-active": {
-                                  color: "var(--admin-accent) !important",
-                                },
-                                "& .MuiTableSortLabel-icon": {
-                                  color: "var(--admin-accent) !important",
-                                },
-                              }}
                             >
                               {col.label}
                             </TableSortLabel>
@@ -980,44 +838,19 @@ const LeadManagement = () => {
                           )}
                         </TableCell>
                       ))}
-                      <TableCell
-                        sx={{
-                          bgcolor: "var(--admin-bg)",
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.05em",
-                          color: "var(--admin-text-muted)",
-                          width: 80,
-                          borderBottom: "1px solid var(--admin-border)",
-                        }}
-                      >
+                      <TableCell align="right" style={{ width: 104 }}>
                         Actions
                       </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {paginatedLeads.map((lead) => {
-                      const sc = getStatusConfig(lead.status);
                       const isSelected = selected.includes(lead.lead_id);
                       return (
                         <TableRow
                           key={lead.lead_id}
                           onClick={() => handleViewDetail(lead)}
-                          sx={{
-                            cursor: "pointer",
-                            bgcolor: isSelected
-                              ? "var(--admin-accent-tint)"
-                              : "#fff",
-                            borderLeft: isSelected
-                              ? "3px solid var(--admin-accent)"
-                              : "3px solid transparent",
-                            "&:hover": { bgcolor: "var(--admin-bg)" },
-                            transition: "background 0.15s ease",
-                            "& td": {
-                              borderBottom: "1px solid var(--admin-border)",
-                            },
-                          }}
+                          className={isSelected ? `${styles.row} ${styles.rowSelected}` : styles.row}
                         >
                           <TableCell
                             padding="checkbox"
@@ -1027,167 +860,59 @@ const LeadManagement = () => {
                               checked={isSelected}
                               onChange={() => handleSelectOne(lead.lead_id)}
                               size="small"
+                              inputProps={{ "aria-label": `Select ${lead.name || "lead"}` }}
                             />
                           </TableCell>
-                          <TableCell>
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontWeight: 600,
-                                color: "var(--admin-text-primary)",
-                              }}
-                            >
-                              {lead.name || "—"}
-                            </Typography>
+                          <TableCell className={styles.cellName}>
+                            {lead.name || "—"}
                           </TableCell>
-                          <TableCell>
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontFamily:
-                                  "'SF Mono', 'Fira Code', 'Roboto Mono', monospace",
-                                fontSize: "0.8125rem",
-                              }}
-                            >
-                              {lead.mobile || "—"}
-                            </Typography>
+                          <TableCell className={styles.cellMobile}>
+                            {lead.mobile || "—"}
                           </TableCell>
                           {!isTablet && (
-                            <TableCell>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  maxWidth: 200,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                {lead.email || "—"}
-                              </Typography>
+                            <TableCell className={styles.cellEmail} title={lead.email || undefined}>
+                              {lead.email || "—"}
+                            </TableCell>
+                          )}
+                          <TableCell className={styles.cellMuted} title={lead.organization || undefined}>
+                            <span className={styles.clamp}>{lead.organization || "—"}</span>
+                          </TableCell>
+                          {!isTablet && (
+                            <TableCell className={styles.cellMuted} title={lead.service_interest || undefined}>
+                              <span className={styles.clamp}>{lead.service_interest || "—"}</span>
                             </TableCell>
                           )}
                           <TableCell>
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontSize: "0.8125rem",
-                                color: "var(--admin-text-secondary)",
-                                maxWidth: 160,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                              }}
-                              title={lead.organization || undefined}
-                            >
-                              {lead.organization || "—"}
-                            </Typography>
-                          </TableCell>
-                          {!isTablet && (
-                            <TableCell>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontSize: "0.8125rem",
-                                  color: "var(--admin-text-secondary)",
-                                }}
-                              >
-                                {lead.service_interest || "—"}
-                              </Typography>
-                            </TableCell>
-                          )}
-                          <TableCell>
-                            <Chip
-                              label={lead.source || "—"}
-                              size="small"
-                              variant="outlined"
-                              sx={{
-                                fontSize: "0.7rem",
-                                maxWidth: 130,
-                                "& .MuiChip-label": {
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                },
-                              }}
-                            />
+                            <span className={styles.sourceTag} title={lead.source || undefined}>
+                              {lead.source || "—"}
+                            </span>
                           </TableCell>
                           <TableCell onClick={(e) => e.stopPropagation()}>
-                            <Select
-                              value={lead.status || "new"}
-                              size="small"
-                              onChange={(e) =>
-                                handleStatusChange(lead.lead_id, e.target.value)
-                              }
-                              sx={{
-                                fontSize: "0.75rem",
-                                fontWeight: 600,
-                                bgcolor: sc.bg,
-                                color: sc.color,
-                                height: 28,
-                                borderRadius: "6px",
-                                "& .MuiSelect-select": { py: 0.3, px: 1 },
-                                "& .MuiOutlinedInput-notchedOutline": {
-                                  borderColor: sc.color + "44",
-                                },
-                                "&:hover .MuiOutlinedInput-notchedOutline": {
-                                  borderColor: sc.color + "88",
-                                },
-                              }}
-                            >
-                              {STATUS_OPTIONS.map((s) => (
-                                <MenuItem key={s.value} value={s.value}>
-                                  <Chip
-                                    label={s.label}
-                                    size="small"
-                                    sx={{
-                                      bgcolor: s.bg,
-                                      color: s.color,
-                                      fontWeight: 600,
-                                    }}
-                                  />
-                                </MenuItem>
-                              ))}
-                            </Select>
+                            <StatusSelect lead={lead} onChange={handleStatusChange} className={styles.statusSelect} />
                           </TableCell>
-                          <TableCell>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                whiteSpace: "nowrap",
-                                color: "var(--admin-text-secondary)",
-                              }}
-                            >
-                              {formatShortDate(lead.submitted_at)}
-                            </Typography>
+                          <TableCell className={styles.cellDate}>
+                            {formatShortDate(lead.submitted_at)}
                           </TableCell>
-                          <TableCell onClick={(e) => e.stopPropagation()}>
-                            <Tooltip title="View Details">
-                              <IconButton
-                                size="small"
-                                onClick={() => handleViewDetail(lead)}
-                                sx={{
-                                  color: "var(--admin-text-muted)",
-                                  "&:hover": { color: "var(--admin-accent)" },
-                                }}
-                              >
-                                <Icon icon="mdi:eye-outline" width={18} />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title="Delete">
-                              <IconButton
-                                size="small"
-                                onClick={() => {
-                                  setDeleteTarget(lead.lead_id);
-                                  setDeleteDialogOpen(true);
-                                }}
-                                sx={{
-                                  color: "var(--admin-text-muted)",
-                                  "&:hover": { color: "var(--admin-error)" },
-                                }}
-                              >
-                                <Icon icon="mdi:delete-outline" width={18} />
-                              </IconButton>
-                            </Tooltip>
+                          <TableCell align="right" onClick={(e) => e.stopPropagation()}>
+                            <span className={styles.rowActions}>
+                              <Tooltip title="View Details">
+                                <ToolButton
+                                  label={`View details for ${lead.name || "this lead"}`}
+                                  icon="view"
+                                  size={36}
+                                  onClick={() => handleViewDetail(lead)}
+                                />
+                              </Tooltip>
+                              <Tooltip title="Delete">
+                                <ToolButton
+                                  label={`Delete ${lead.name || "this lead"}`}
+                                  icon="trash"
+                                  size={36}
+                                  tone="danger"
+                                  onClick={() => askDelete(lead.lead_id)}
+                                />
+                              </Tooltip>
+                            </span>
                           </TableCell>
                         </TableRow>
                       );
@@ -1198,129 +923,55 @@ const LeadManagement = () => {
             </div>
 
             {/* Mobile Card Layout */}
-            <div className={styles.mobileCards}>
+            <ul className={styles.mobileCards}>
               {paginatedLeads.map((lead) => {
-                const sc = getStatusConfig(lead.status);
                 const isSelected = selected.includes(lead.lead_id);
                 return (
-                  <div
+                  <li
                     key={lead.lead_id}
                     className={`${styles.leadCard} ${isSelected ? styles.leadCardSelected : ""}`}
                   >
-                    <div className={styles.leadCardRow}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          flex: 1,
-                          minWidth: 0,
-                        }}
-                      >
-                        <Checkbox
-                          checked={isSelected}
-                          onChange={() => handleSelectOne(lead.lead_id)}
-                          size="small"
-                          sx={{ p: 0 }}
-                        />
-                        <span className={styles.leadCardName}>
-                          {lead.name || "—"}
-                        </span>
-                      </div>
+                    <div className={styles.leadCardTop}>
+                      <Checkbox
+                        checked={isSelected}
+                        onChange={() => handleSelectOne(lead.lead_id)}
+                        size="small"
+                        className={styles.leadCardCheck}
+                        inputProps={{ "aria-label": `Select ${lead.name || "lead"}` }}
+                      />
+                      <span className={styles.leadCardName}>{lead.name || "—"}</span>
                       <span className={styles.leadCardDate}>
                         {formatShortDate(lead.submitted_at)}
                       </span>
                     </div>
-                    <div
-                      className={styles.leadCardMobile}
-                      style={{ paddingLeft: 32 }}
-                    >
-                      {lead.mobile || "—"}
+                    <div className={styles.leadCardBody}>
+                      <span className={styles.leadCardMobile}>{lead.mobile || "—"}</span>
+                      <span className={styles.leadCardInterest}>
+                        {lead.service_interest || "—"}
+                        {lead.organization ? ` · ${lead.organization}` : ""}
+                      </span>
+                      <div className={styles.leadCardChips}>
+                        <span className={styles.sourceTag}>{lead.source || "—"}</span>
+                        <StatusSelect lead={lead} onChange={handleStatusChange} className={styles.statusSelect} />
+                      </div>
                     </div>
-                    <div
-                      className={styles.leadCardMobile}
-                      style={{
-                        paddingLeft: 32,
-                        fontFamily: "inherit",
-                        marginTop: 2,
-                      }}
-                    >
-                      {lead.service_interest || "—"}
-                      {lead.organization ? ` · ${lead.organization}` : ""}
-                    </div>
-                    <div
-                      className={styles.leadCardChips}
-                      style={{ paddingLeft: 32 }}
-                    >
-                      <Chip
-                        label={lead.source || "—"}
-                        size="small"
-                        variant="outlined"
-                        sx={{ fontSize: "0.7rem", height: 24 }}
-                      />
-                      <Select
-                        value={lead.status || "new"}
-                        size="small"
-                        onChange={(e) =>
-                          handleStatusChange(lead.lead_id, e.target.value)
-                        }
-                        sx={{
-                          fontSize: "0.7rem",
-                          fontWeight: 600,
-                          bgcolor: sc.bg,
-                          color: sc.color,
-                          height: 24,
-                          borderRadius: "12px",
-                          "& .MuiSelect-select": { py: 0, px: 1 },
-                          "& .MuiOutlinedInput-notchedOutline": {
-                            borderColor: sc.color + "44",
-                          },
-                        }}
-                      >
-                        {STATUS_OPTIONS.map((s) => (
-                          <MenuItem key={s.value} value={s.value}>
-                            <Chip
-                              label={s.label}
-                              size="small"
-                              sx={{
-                                bgcolor: s.bg,
-                                color: s.color,
-                                fontWeight: 600,
-                              }}
-                            />
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </div>
-                    <div
-                      className={styles.leadCardActions}
-                      style={{ paddingLeft: 32 }}
-                    >
-                      <IconButton
-                        size="small"
+                    <div className={styles.leadCardActions}>
+                      <ToolButton
+                        label={`View details for ${lead.name || "this lead"}`}
+                        icon="view"
                         onClick={() => handleViewDetail(lead)}
-                        sx={{ color: "var(--admin-text-muted)" }}
-                      >
-                        <Icon icon="mdi:eye-outline" width={18} />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          setDeleteTarget(lead.lead_id);
-                          setDeleteDialogOpen(true);
-                        }}
-                        sx={{
-                          color: "var(--admin-text-muted)",
-                          "&:hover": { color: "var(--admin-error)" },
-                        }}
-                      >
-                        <Icon icon="mdi:delete-outline" width={18} />
-                      </IconButton>
+                      />
+                      <ToolButton
+                        label={`Delete ${lead.name || "this lead"}`}
+                        icon="trash"
+                        tone="danger"
+                        onClick={() => askDelete(lead.lead_id)}
+                      />
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
             {/* Pagination */}
             <TablePagination
@@ -1334,30 +985,30 @@ const LeadManagement = () => {
                 setPage(0);
               }}
               rowsPerPageOptions={[10, 25, 50]}
-              sx={{
-                borderTop: "1px solid var(--admin-border)",
-                "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
-                  {
-                    fontSize: "0.8125rem",
-                    color: "var(--admin-text-secondary)",
-                  },
-                ...(isMobile && {
-                  "& .MuiTablePagination-selectLabel": { display: "none" },
-                  "& .MuiTablePagination-select": { display: "none" },
-                  "& .MuiInputBase-root": { display: "none" },
-                }),
-              }}
+              labelRowsPerPage="Per page"
+              sx={
+                isMobile
+                  ? {
+                      "& .MuiTablePagination-selectLabel": { display: "none" },
+                      "& .MuiTablePagination-select": { display: "none" },
+                      "& .MuiInputBase-root": { display: "none" },
+                    }
+                  : undefined
+              }
             />
           </>
         )}
-      </div>
+      </section>
 
       {/* Delete Confirmation Dialog */}
       <Dialog
         open={deleteDialogOpen}
         onClose={() => setDeleteDialogOpen(false)}
+        aria-labelledby="lms-delete-title"
       >
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle id="lms-delete-title">
+          {deleteTarget ? "Delete this lead?" : `Delete ${selected.length} lead${selected.length === 1 ? "" : "s"}?`}
+        </DialogTitle>
         <DialogContent>
           <DialogContentText>
             {deleteTarget
@@ -1366,20 +1017,10 @@ const LeadManagement = () => {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => setDeleteDialogOpen(false)}
-            sx={{ textTransform: "none" }}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDeleteConfirm}
-            color="error"
-            variant="contained"
-            sx={{ textTransform: "none" }}
-          >
+          <MuiButton onClick={() => setDeleteDialogOpen(false)}>Cancel</MuiButton>
+          <MuiButton onClick={handleDeleteConfirm} color="error" variant="contained">
             Delete
-          </Button>
+          </MuiButton>
         </DialogActions>
       </Dialog>
 
