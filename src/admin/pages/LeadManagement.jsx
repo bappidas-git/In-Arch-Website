@@ -19,6 +19,25 @@
    and select-all, bulk status and bulk delete (with confirm), inline
    status, view, single delete (with confirm), CSV import and export,
    refresh, the server sync on mount, the 15 s poll and cross-tab updates.
+
+   Website check, 30 November 2026:
+   - Selection is what you can see. The header checkbox reflects the leads
+     on the current page (it used to compare counts, so page 2 showed "all
+     selected" after selecting page 1, and unticking it dropped page 1's
+     selection); a lead that a filter, a search or a delete takes off the
+     list leaves the selection, so "Delete selected" never reaches a lead
+     that is not on screen.
+   - The page is kept in range: deleting the last lead of the last page (or
+     narrowing a filter) used to leave an empty table ("21–20 of 20").
+   - The delete dialog keeps its wording while it closes (it flashed
+     "Delete 0 leads?"), and deletes exactly what was confirmed.
+   - The custom range's dates bound each other, and change the page back to
+     the first; its chip names the dates.
+   - Until the store has loaded the list area is a loader (it said "No
+     enquiry leads found"); a failed load shows its reason with "Try again";
+     a change the server refuses is reported instead of a false success;
+     the import reports rows the server refused, and a file that is not a
+     leads CSV; "Lead deleted" from a lead's page is shown here.
    ============================================ */
 
 import React, {
@@ -28,7 +47,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   TextField,
   InputAdornment,
@@ -66,7 +85,10 @@ import {
   getLeadStats,
   syncLeadsFromServer,
   onLeadsChanged,
+  onLeadWriteFailed,
+  startOfLocalDay,
 } from "../utils/leadService";
+import useLeadSyncState from "../utils/useLeadSyncState";
 import { STATUS_OPTIONS, getStatusConfig } from "../utils/leadStatus";
 import { expertiseTitles } from "../../data/expertiseData";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -75,6 +97,8 @@ import PageHeader from "../components/PageHeader";
 import StatusTag from "../components/StatusTag";
 import ToolButton from "../components/ToolButton";
 import AdminIcon from "../components/AdminIcon";
+import AdminLoader from "../components/AdminLoader";
+import SyncNotice from "../components/SyncNotice";
 import styles from "./LeadManagement.module.css";
 
 // The enquiry form's catch-all option, mirrored from UnifiedLeadForm.
@@ -87,6 +111,23 @@ const DATE_RANGE_OPTIONS = [
   { value: "month", label: "This Month" },
   { value: "custom", label: "Custom Range" },
 ];
+
+/** The date filter's chip: the option's name, or a custom range's dates. */
+const dateChipLabel = (dateRange, start, end) => {
+  if (dateRange !== "custom") {
+    return DATE_RANGE_OPTIONS.find((d) => d.value === dateRange)?.label || "";
+  }
+  const day = (value) => {
+    const d = startOfLocalDay(value);
+    return d ? d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+  };
+  const from = day(start);
+  const to = day(end);
+  if (from && to) return `${from} – ${to}`;
+  if (from) return `from ${from}`;
+  if (to) return `until ${to}`;
+  return "Custom Range";
+};
 
 const formatShortDate = (dateStr) => {
   if (!dateStr) return "—";
@@ -137,6 +178,8 @@ const StatusSelect = ({ lead, onChange, className }) => (
 
 const LeadManagement = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { loaded, error: syncError } = useLeadSyncState();
 
   // Data state
   const [leads, setLeads] = useState([]);
@@ -160,7 +203,9 @@ const LeadManagement = () => {
 
   // UI state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null); // null = bulk, string = single id
+  // What the open dialog asks about — kept after it closes, so its wording
+  // does not change while it fades out: { ids, single }.
+  const [deleteRequest, setDeleteRequest] = useState({ ids: [], single: false });
   const [bulkStatusMenu, setBulkStatusMenu] = useState(null);
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -343,12 +388,37 @@ const LeadManagement = () => {
     return sorted;
   }, [leads, orderBy, order]);
 
+  // Keep the page in range when the list shrinks (a delete, a filter, a
+  // sync): the last page that exists is drawn at once — never an empty
+  // table — and stored.
+  const lastPage = Math.max(0, Math.ceil(sortedLeads.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, lastPage);
+  useEffect(() => {
+    if (page !== currentPage) setPage(currentPage);
+  }, [page, currentPage]);
+
   // Paginated leads
   const paginatedLeads = useMemo(
     () =>
-      sortedLeads.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-    [sortedLeads, page, rowsPerPage],
+      sortedLeads.slice(currentPage * rowsPerPage, currentPage * rowsPerPage + rowsPerPage),
+    [sortedLeads, currentPage, rowsPerPage],
   );
+
+  // The leads on this page, and how many of them are selected — what the
+  // header checkbox shows and toggles.
+  const pageIds = useMemo(() => paginatedLeads.map((l) => l.lead_id), [paginatedLeads]);
+  const selectedOnPage = pageIds.filter((id) => selected.includes(id)).length;
+
+  // Selection is what can be seen: a lead that a filter, a search, a delete
+  // or a sync takes off the list leaves the selection, so a bulk action
+  // never reaches a lead that is not on screen.
+  useEffect(() => {
+    const visible = new Set(leads.map((l) => l.lead_id));
+    setSelected((prev) => {
+      const next = prev.filter((id) => visible.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [leads]);
 
   // Handlers
   const handleSort = (column) => {
@@ -360,11 +430,12 @@ const LeadManagement = () => {
     }
   };
 
+  // Ticks or unticks this page's leads; a selection on other pages stays.
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelected(paginatedLeads.map((l) => l.lead_id));
+      setSelected((prev) => [...prev, ...pageIds.filter((id) => !prev.includes(id))]);
     } else {
-      setSelected([]);
+      setSelected((prev) => prev.filter((id) => !pageIds.includes(id)));
     }
   };
 
@@ -393,22 +464,24 @@ const LeadManagement = () => {
     navigate(`/admin/lms/lead/${lead.lead_id}`);
   };
 
+  // null = the selection (bulk), a lead id = that one lead.
   const askDelete = (leadId) => {
-    setDeleteTarget(leadId);
+    setDeleteRequest(leadId ? { ids: [leadId], single: true } : { ids: [...selected], single: false });
     setDeleteDialogOpen(true);
   };
 
+  // Deletes exactly what the dialog asked about.
   const handleDeleteConfirm = () => {
-    if (deleteTarget) {
-      deleteLead(deleteTarget);
+    const { ids, single } = deleteRequest;
+    if (single) {
+      deleteLead(ids[0]);
       showSnackbar("Lead deleted");
     } else {
-      deleteLeads(selected);
-      showSnackbar(`${selected.length} leads deleted`);
-      setSelected([]);
+      deleteLeads(ids);
+      showSnackbar(`${ids.length} lead${ids.length === 1 ? "" : "s"} deleted`);
     }
+    setSelected((prev) => prev.filter((id) => !ids.includes(id)));
     setDeleteDialogOpen(false);
-    setDeleteTarget(null);
     loadData();
   };
 
@@ -428,10 +501,18 @@ const LeadManagement = () => {
     reader.onload = async (ev) => {
       const result = await importLeadsCSV(ev.target.result);
       loadData();
+      if (result.error && !result.imported) {
+        showSnackbar(`Import failed: ${result.error}`, "error");
+        return;
+      }
       showSnackbar(
-        `Imported ${result.imported} leads (${result.duplicates} duplicates skipped)`,
+        `Imported ${result.imported} leads (${result.duplicates} duplicates skipped${
+          result.failed ? `, ${result.failed} not saved — try importing the file again` : ""
+        })`,
+        result.failed ? "warning" : "success",
       );
     };
+    reader.onerror = () => showSnackbar("Couldn’t read that file.", "error");
     reader.readAsText(file);
     e.target.value = "";
   };
@@ -450,6 +531,31 @@ const LeadManagement = () => {
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({ open: true, message, severity });
   };
+
+  // A change the server did not store: say so, instead of the success shown a
+  // moment ago. The lead service re-reads the store and the list follows.
+  useEffect(
+    () =>
+      onLeadWriteFailed(({ action, error }) => {
+        setSnackbar({
+          open: true,
+          message: `Couldn’t ${action === "delete" ? "delete" : "save the change"}${
+            error ? ` (${error})` : ""
+          }. The list has been reloaded from the server.`,
+          severity: "error",
+        });
+      }),
+    [],
+  );
+
+  // A confirmation handed over by another page (a lead's "Delete"): shown
+  // once, then cleared so a refresh or Back does not show it again.
+  useEffect(() => {
+    const flash = location.state && location.state.flash;
+    if (!flash) return;
+    setSnackbar({ open: true, message: flash, severity: "success" });
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [location.state, location.pathname, location.search, navigate]);
 
   const hasActiveFilters =
     search ||
@@ -560,8 +666,10 @@ const LeadManagement = () => {
         </MenuItem>
       </Menu>
 
+      <SyncNotice error={syncError} loaded={loaded} onRetry={handleRefresh} retrying={refreshing} />
+
       {/* Stats Summary — one ledger strip */}
-      {stats && (
+      {loaded && stats && (
         <dl className={styles.statsGrid}>
           {statCells.map((cell) => (
             <div key={cell.label} className={styles.statCard}>
@@ -681,8 +789,12 @@ const LeadManagement = () => {
                 type="date"
                 label="Start Date"
                 value={customStart}
-                onChange={(e) => setCustomStart(e.target.value)}
+                onChange={(e) => {
+                  setCustomStart(e.target.value);
+                  setPage(0);
+                }}
                 InputLabelProps={{ shrink: true }}
+                inputProps={{ max: customEnd || undefined }}
                 className={styles.filter}
               />
               <TextField
@@ -690,8 +802,12 @@ const LeadManagement = () => {
                 type="date"
                 label="End Date"
                 value={customEnd}
-                onChange={(e) => setCustomEnd(e.target.value)}
+                onChange={(e) => {
+                  setCustomEnd(e.target.value);
+                  setPage(0);
+                }}
                 InputLabelProps={{ shrink: true }}
+                inputProps={{ min: customStart || undefined }}
                 className={styles.filter}
               />
             </>
@@ -724,7 +840,7 @@ const LeadManagement = () => {
             )}
             {dateRange !== "all" && (
               <Chip
-                label={`Date: ${DATE_RANGE_OPTIONS.find((d) => d.value === dateRange)?.label}`}
+                label={`Date: ${dateChipLabel(dateRange, customStart, customEnd)}`}
                 size="small"
                 onDelete={() => {
                   setDateRange("all");
@@ -778,8 +894,10 @@ const LeadManagement = () => {
           </div>
         )}
 
-        {/* Content: Empty / Table / Cards */}
-        {leads.length === 0 ? (
+        {/* Content: Loading / Empty / Table / Cards */}
+        {!loaded ? (
+          !syncError && <AdminLoader label="Loading leads" />
+        ) : leads.length === 0 ? (
           <div className={styles.emptyState}>
             <span className={styles.emptyIcon}>
               <AdminIcon name={hasActiveFilters ? "search" : "inbox"} size={40} />
@@ -807,12 +925,12 @@ const LeadManagement = () => {
                       <TableCell padding="checkbox">
                         <Checkbox
                           indeterminate={
-                            selected.length > 0 &&
-                            selected.length < paginatedLeads.length
+                            selectedOnPage > 0 &&
+                            selectedOnPage < pageIds.length
                           }
                           checked={
-                            paginatedLeads.length > 0 &&
-                            selected.length === paginatedLeads.length
+                            pageIds.length > 0 &&
+                            selectedOnPage === pageIds.length
                           }
                           onChange={handleSelectAll}
                           size="small"
@@ -977,7 +1095,7 @@ const LeadManagement = () => {
             <TablePagination
               component="div"
               count={sortedLeads.length}
-              page={page}
+              page={currentPage}
               onPageChange={(_, p) => setPage(p)}
               rowsPerPage={rowsPerPage}
               onRowsPerPageChange={(e) => {
@@ -1007,13 +1125,15 @@ const LeadManagement = () => {
         aria-labelledby="lms-delete-title"
       >
         <DialogTitle id="lms-delete-title">
-          {deleteTarget ? "Delete this lead?" : `Delete ${selected.length} lead${selected.length === 1 ? "" : "s"}?`}
+          {deleteRequest.single
+            ? "Delete this lead?"
+            : `Delete ${deleteRequest.ids.length} lead${deleteRequest.ids.length === 1 ? "" : "s"}?`}
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            {deleteTarget
+            {deleteRequest.single
               ? "Are you sure you want to delete this lead? This action cannot be undone."
-              : `Are you sure you want to delete ${selected.length} selected lead(s)? This action cannot be undone.`}
+              : `Are you sure you want to delete ${deleteRequest.ids.length} selected lead(s)? This action cannot be undone.`}
           </DialogContentText>
         </DialogContent>
         <DialogActions>

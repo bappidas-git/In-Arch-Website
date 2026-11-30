@@ -13,6 +13,7 @@
    ============================================ */
 
 import { getConfig } from "../../utils/webhookSubmit";
+import { normalizeMobile } from "../../utils/validators";
 import { describeStatusChange, STATUS_OPTIONS } from "./leadStatus";
 
 // Shared secret used to authenticate against /api/leads.php admin actions.
@@ -25,6 +26,82 @@ const LEADS_ADMIN_KEY = process.env.REACT_APP_LEADS_ADMIN_KEY || "";
 // Reads filter this cache; writes update it optimistically AND mirror to the
 // server so the change is durable and visible to every other device.
 let _cache = [];
+
+// ---- Load state (website check, 30 November 2026) -------------------------
+// Until the first list call has answered, an empty cache means "not loaded
+// yet", not "no leads" — and when that call fails, the admin used to show an
+// empty inbox ("No enquiries yet", "Lead not found") with no word of the
+// error. Views read this state through onLeadSyncState() to show a loader
+// until the store has loaded, and the error (with "Try again") when it could
+// not be read.
+let _loaded = false;
+let _syncError = "";
+
+const SYNC_STATE_EVENT = "lp:leads-sync-state";
+
+const setSyncState = (loaded, error) => {
+  if (loaded === _loaded && error === _syncError) return;
+  _loaded = loaded;
+  _syncError = error;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(SYNC_STATE_EVENT));
+  }
+};
+
+/**
+ * `{ loaded, error }`: `loaded` once a list call has succeeded in this tab;
+ * `error` is the message of the latest failed one ('' after a success).
+ */
+export const getLeadSyncState = () => ({ loaded: _loaded, error: _syncError });
+
+/** Call `handler` whenever getLeadSyncState() changes. Returns an unsubscribe. */
+export const onLeadSyncState = (handler) => {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(SYNC_STATE_EVENT, handler);
+  return () => window.removeEventListener(SYNC_STATE_EVENT, handler);
+};
+
+// ---- Writes in flight -------------------------------------------------------
+// Every write updates the cache at once and then goes to the server. A list
+// call that was already on its way answers with the store as it was BEFORE
+// that write, and used to overwrite the fresh change — a status just set
+// flipped back until the next poll. While a write is in flight (or one
+// started after the list call did), the list answer is therefore set aside,
+// and the cache is reconciled with the server once the last write settles.
+let _pendingWrites = 0;
+let _writeGeneration = 0;
+
+const beginWrite = () => {
+  _pendingWrites += 1;
+  _writeGeneration += 1;
+};
+
+/** One write settled; reconcile once none is left in flight. */
+const endWrite = () => {
+  _pendingWrites = Math.max(0, _pendingWrites - 1);
+  if (_pendingWrites === 0) syncLeadsFromServer();
+};
+
+// A write the server refused (or never received). Views show it, so a change
+// that was not saved never reads as saved; the reconcile above then puts back
+// what the server really holds.
+const WRITE_FAILED_EVENT = "lp:leads-write-failed";
+
+const reportWriteFailure = (action, error) => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(WRITE_FAILED_EVENT, { detail: { action, error } }));
+};
+
+/**
+ * Call `handler({ action, error })` when a status change, note or delete
+ * could not be saved on the server. Returns an unsubscribe function.
+ */
+export const onLeadWriteFailed = (handler) => {
+  if (typeof window === "undefined") return () => {};
+  const listener = (event) => handler(event.detail || {});
+  window.addEventListener(WRITE_FAILED_EVENT, listener);
+  return () => window.removeEventListener(WRITE_FAILED_EVENT, listener);
+};
 
 // BroadcastChannel notifies every admin tab/window in the SAME browser that a
 // lead changed, so a mutation made in one window refreshes the others
@@ -146,12 +223,28 @@ const adminActionUrl = (url, action) =>
   `${url}?action=${action}&admin_key=${encodeURIComponent(LEADS_ADMIN_KEY)}`;
 
 /**
- * Fire-and-forget admin call to the leads API. Re-syncs from the server once
- * the write completes so the cache reflects the server's merged copy.
+ * An admin write to the leads API. The cache has already been updated, so the
+ * page does not wait for this; but its outcome is checked, not assumed:
+ *
+ * - saved: sibling tabs are told (broadcastLeadsChanged);
+ * - refused (any HTTP error) or not sent (network): the failure is reported
+ *   to the views (onLeadWriteFailed) instead of the success they used to show
+ *   for a change the server never stored.
+ *
+ * Either way, once no other write is in flight, the cache is re-synced from
+ * the server, so it holds the server's merged copy — or, after a failure,
+ * what the server really has. Resolves to `{ ok, error? }`.
  */
 const callLeadsApi = (action, body) => {
   const url = getLeadsApiUrl();
-  if (!url || !LEADS_ADMIN_KEY) return Promise.resolve();
+  if (!url || !LEADS_ADMIN_KEY) {
+    const error = !url
+      ? "LEADS_API_URL not configured"
+      : "REACT_APP_LEADS_ADMIN_KEY not set — cannot authenticate";
+    reportWriteFailure(action, error);
+    return Promise.resolve({ ok: false, error });
+  }
+  beginWrite();
   return fetch(adminActionUrl(url, action), {
     method: "POST",
     headers: {
@@ -162,7 +255,31 @@ const callLeadsApi = (action, body) => {
     // the server reads it as an auth fallback and never stores it.
     body: JSON.stringify({ ...body, admin_key: LEADS_ADMIN_KEY }),
     keepalive: true,
-  }).catch((err) => console.error(`[LeadsAPI] ${action} failed:`, err));
+  })
+    .then(
+      async (response) => {
+        if (response.ok) return { ok: true };
+        let detail = "";
+        try {
+          const data = await response.json();
+          detail = data && typeof data.error === "string" ? data.error : "";
+        } catch (err) {
+          /* not JSON: the status says enough */
+        }
+        return { ok: false, error: `Server returned ${response.status}${detail ? ` — ${detail}` : ""}` };
+      },
+      (err) => ({ ok: false, error: (err && err.message) || "Network error" })
+    )
+    .then((result) => {
+      if (result.ok) {
+        broadcastLeadsChanged();
+      } else {
+        console.error(`[LeadsAPI] ${action} failed:`, result.error);
+        reportWriteFailure(action, result.error);
+      }
+      endWrite();
+      return result;
+    });
 };
 
 /**
@@ -267,20 +384,15 @@ const replaceInCache = (id, updater) => {
  * Returns { synced, added, updated, removed, error? }.
  */
 export const syncLeadsFromServer = async () => {
+  const failed = (error) => {
+    setSyncState(_loaded, error);
+    return { synced: 0, added: 0, updated: 0, removed: 0, error };
+  };
   const url = getLeadsApiUrl();
-  if (!url) {
-    return { synced: 0, added: 0, updated: 0, removed: 0, error: "LEADS_API_URL not configured" };
-  }
-  if (!LEADS_ADMIN_KEY) {
-    return {
-      synced: 0,
-      added: 0,
-      updated: 0,
-      removed: 0,
-      error: "REACT_APP_LEADS_ADMIN_KEY not set — cannot authenticate",
-    };
-  }
+  if (!url) return failed("LEADS_API_URL not configured");
+  if (!LEADS_ADMIN_KEY) return failed("REACT_APP_LEADS_ADMIN_KEY not set — cannot authenticate");
 
+  const generation = _writeGeneration;
   try {
     const response = await fetch(adminActionUrl(url, "list"), {
       method: "GET",
@@ -289,16 +401,14 @@ export const syncLeadsFromServer = async () => {
       // list response would hide fresh leads until the cache expired.
       cache: "no-store",
     });
-    if (!response.ok) {
-      return {
-        synced: 0,
-        added: 0,
-        updated: 0,
-        removed: 0,
-        error: await describeSyncFailure(url, response.status),
-      };
-    }
+    if (!response.ok) return failed(await describeSyncFailure(url, response.status));
     const data = await response.json();
+    // A write began while this list call was out: its answer predates that
+    // write, and applying it would undo the change on screen. The sync that
+    // follows the last write (endWrite) brings the server's copy instead.
+    if (_pendingWrites > 0 || generation !== _writeGeneration) {
+      return { synced: 0, added: 0, updated: 0, removed: 0, stale: true };
+    }
     const serverLeads = Array.isArray(data.leads) ? data.leads : [];
     const normalized = serverLeads.map(normalizeLead);
 
@@ -325,11 +435,28 @@ export const syncLeadsFromServer = async () => {
     // first — the "0 leads right after login" race. Views re-read the cache
     // on this event (onLeadsChanged), so the first sync to land fills them.
     if (added || updated || removed) notifyLeadsChanged();
+    setSyncState(true, "");
     return { synced: normalized.length, added, updated, removed };
   } catch (err) {
     console.error("[LeadsAPI] sync failed:", err);
-    return { synced: 0, added: 0, updated: 0, removed: 0, error: err.message || "Network error" };
+    return failed((err && err.message) || "Network error");
   }
+};
+
+/**
+ * The start of a calendar day given as a date field's "YYYY-MM-DD", in the
+ * browser's own time zone — or null.
+ *
+ * `new Date("2026-11-29")` is UTC midnight, which in India is 05:30: a custom
+ * range used to start at 05:30 on its first day (leads from the small hours
+ * fell out of it), and west of UTC it ended a day early (website check,
+ * 30 November 2026).
+ */
+export const startOfLocalDay = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return null;
+  const day = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(day.getTime()) ? null : day;
 };
 
 /**
@@ -392,7 +519,7 @@ export const getLeads = (filters = {}) => {
         startDate = new Date(now.getFullYear(), now.getMonth(), 1);
         break;
       case "custom":
-        if (filters.startDate) startDate = new Date(filters.startDate);
+        startDate = startOfLocalDay(filters.startDate);
         break;
       default:
         break;
@@ -401,10 +528,10 @@ export const getLeads = (filters = {}) => {
     if (startDate) {
       leads = leads.filter((l) => new Date(l.submitted_at) >= startDate);
     }
-    if (filters.dateRange === "custom" && filters.endDate) {
-      const endDate = new Date(filters.endDate);
-      endDate.setHours(23, 59, 59, 999);
-      leads = leads.filter((l) => new Date(l.submitted_at) <= endDate);
+    const endDay = filters.dateRange === "custom" ? startOfLocalDay(filters.endDate) : null;
+    if (endDay) {
+      endDay.setHours(23, 59, 59, 999);
+      leads = leads.filter((l) => new Date(l.submitted_at) <= endDay);
     }
   }
 
@@ -449,9 +576,9 @@ export const updateLeadStatus = (id, status) => {
 
   notifyLeadsChanged();
 
-  // Mirror to the shared server store so other admins/devices see the change,
-  // and only tell sibling tabs once it is actually there (see
-  // broadcastLeadsChanged).
+  // Mirror to the shared server store so other admins/devices see the change.
+  // callLeadsApi tells sibling tabs once it is actually there (see
+  // broadcastLeadsChanged), and reports it if it could not be saved.
   callLeadsApi("update", {
     lead_id: id,
     patch: {
@@ -459,7 +586,7 @@ export const updateLeadStatus = (id, status) => {
       activity: updated.activity,
       updated_at: updated.updated_at,
     },
-  }).then(broadcastLeadsChanged);
+  });
 
   return updated;
 };
@@ -489,8 +616,8 @@ export const addLeadNote = (id, noteText) => {
 
   notifyLeadsChanged();
 
-  // Mirror to the shared server store so notes persist across admins, and only
-  // tell sibling tabs once it is actually there (see broadcastLeadsChanged).
+  // Mirror to the shared server store so notes persist across admins
+  // (callLeadsApi tells sibling tabs, or reports a failure).
   callLeadsApi("update", {
     lead_id: id,
     patch: {
@@ -498,7 +625,7 @@ export const addLeadNote = (id, noteText) => {
       activity: updated.activity,
       updated_at: updated.updated_at,
     },
-  }).then(broadcastLeadsChanged);
+  });
 
   return updated;
 };
@@ -509,8 +636,9 @@ export const addLeadNote = (id, noteText) => {
 export const deleteLead = (id) => {
   _cache = _cache.filter((l) => l.lead_id !== id);
   notifyLeadsChanged();
-  // Mirror delete to the shared server store, then tell sibling tabs.
-  callLeadsApi("delete", { lead_ids: [id] }).then(broadcastLeadsChanged);
+  // Mirror delete to the shared server store (callLeadsApi tells sibling
+  // tabs, or reports a failure and the lead comes back on the re-sync).
+  callLeadsApi("delete", { lead_ids: [id] });
   return true;
 };
 
@@ -522,13 +650,24 @@ export const deleteLeads = (ids) => {
   _cache = _cache.filter((l) => !idSet.has(l.lead_id));
   notifyLeadsChanged();
   if (ids.length > 0) {
-    callLeadsApi("delete", { lead_ids: ids }).then(broadcastLeadsChanged);
+    callLeadsApi("delete", { lead_ids: ids });
   }
   return true;
 };
 
 /**
- * Export leads to CSV string and trigger download
+ * Export leads to a CSV file and download it.
+ *
+ * Website check, 30 November 2026:
+ * - the file starts with a UTF-8 byte-order mark, so Excel reads it as UTF-8
+ *   (without one it shows a name typed in Devanagari, or a "₹", as mojibake);
+ * - "Message" — what the visitor actually wrote — is exported, last, so the
+ *   columns before it keep their places. The dashboard's export is the
+ *   store's backup (README, "Lead storage"), and it used to lose every
+ *   enquiry's message;
+ * - the download link is attached while it is clicked and its object URL is
+ *   released later, not in the same tick (some browsers cancel the download
+ *   when it is revoked at once).
  */
 export const exportLeadsCSV = (leads) => {
   const headers = [
@@ -548,6 +687,7 @@ export const exportLeadsCSV = (leads) => {
     "UTM Term",
     "UTM Content",
     "Notes",
+    "Message",
   ];
 
   // CSV/formula injection (website audit, 30 November 2026): a cell that
@@ -560,7 +700,7 @@ export const exportLeadsCSV = (leads) => {
 
   const escapeCSV = (val) => {
     const str = neutralise(String(val || ""));
-    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+    if (/[",\r\n]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;
@@ -582,132 +722,252 @@ export const exportLeadsCSV = (leads) => {
     l.utm_campaign,
     l.utm_term,
     l.utm_content,
-    (l.notes || []).map((n) => n.text).join(" | "),
+    (Array.isArray(l.notes) ? l.notes : []).map((n) => (n && n.text) || "").join(" | "),
+    l.message,
   ]);
 
   const csvContent =
     [headers.map(escapeCSV).join(","), ...rows.map((r) => r.map(escapeCSV).join(","))].join("\n");
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   const date = new Date().toISOString().split("T")[0];
   link.href = url;
   link.download = `leads_export_${date}.csv`;
+  link.style.display = "none";
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 
 /**
- * Import leads from a CSV string. New leads are created on the server (the
- * source of truth) and added to the cache. Dedupes by mobile against the
- * current cache.
+ * Parse CSV text into rows of cells, as RFC 4180 and every spreadsheet write
+ * it: a quoted cell may hold commas, line breaks and doubled quotes (`""`);
+ * CRLF, LF or CR ends a row; a leading byte-order mark is dropped.
+ *
+ * The import used to split each line on every comma, so one value with a
+ * comma in it — "Sharma, Rakesh", an organisation, a note, the exported notes
+ * column — shifted every later column: the mobile became a name, the status
+ * an interest (website check, 30 November 2026).
+ *
+ * @param {string} text
+ * @returns {string[][]}
+ */
+export const parseCSV = (text) => {
+  const src = String(text || "").replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (src[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else quoted = false;
+    } else if (ch === '"' && cell.trim() === "") {
+      cell = "";
+      quoted = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+};
+
+// CSV header (lower case) → lead key. Any other header becomes its snake_case
+// key ("Page URL" → page_url, "UTM Source" → utm_source).
+const IMPORT_FIELDS = {
+  "lead id": "lead_id",
+  name: "name",
+  mobile: "mobile",
+  email: "email",
+  // Canonical key is `service_interest` (kept from the public form); the
+  // exported header label is "Interested In", and older "Service Interest"
+  // CSVs still import into the same key.
+  "interested in": "service_interest",
+  "service interest": "service_interest",
+  organization: "organization",
+  // Pre-Dulcey exports carried a State column instead of Organization —
+  // still mapped so an old CSV round-trips into the same (unused) key.
+  state: "state",
+  source: "source",
+  status: "status",
+  "submitted at": "submitted_at",
+  message: "message",
+  notes: "notes",
+};
+
+// Keys the admin writes itself; a column of that name is ignored.
+const IMPORT_RESERVED = new Set(["activity", "updated_at", "admin_key"]);
+
+// A status as exported (its key) or as a person would type it (its label).
+const STATUS_BY_TEXT = STATUS_OPTIONS.reduce((acc, s) => {
+  acc[s.value.toLowerCase()] = s.value;
+  acc[s.label.toLowerCase()] = s.value;
+  return acc;
+}, {});
+
+const newLeadId = () =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+/**
+ * Import leads from a CSV (an export of this admin, or a sheet with at least a
+ * Name, Mobile or Email column). Each new lead is created on the server (the
+ * source of truth) and shown at once.
+ *
+ * - Rows already held — the same lead id, mobile, or (without a mobile) email
+ *   — are skipped as duplicates, and so is a row the server itself answers as
+ *   a duplicate; a row the server refuses is counted as failed. Neither stays
+ *   on screen.
+ * - A mobile number is stored as its 10 digits (as the form stores it), so the
+ *   server's duplicate check recognises it.
+ * - Status: a key or a label ("Proposal Sent"); anything else is "new".
+ *   "Notes" (the export's notes, joined with " | ") become notes again.
+ *   "Submitted At" is kept when it is a date, else the import time is used.
+ *
  * @param {string} csvText - Raw CSV content
- * @returns {Promise<{ imported: number, duplicates: number }>}
+ * @returns {Promise<{ imported: number, duplicates: number, failed: number, error?: string }>}
  */
 export const importLeadsCSV = async (csvText) => {
-  const lines = csvText.split("\n").filter((l) => l.trim());
-  if (lines.length < 2) return { imported: 0, duplicates: 0 };
+  const result = { imported: 0, duplicates: 0, failed: 0 };
+  const rows = parseCSV(csvText).filter((row) => row.some((cell) => cell.trim() !== ""));
+  if (rows.length < 2) return result;
 
-  const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim().toLowerCase());
-  const mobileIdx = headers.findIndex((h) => h === "mobile");
-  const emailIdx = headers.findIndex((h) => h === "email");
+  const keys = rows[0].map((header) => {
+    const label = header.trim().toLowerCase();
+    return IMPORT_FIELDS[label] || label.replace(/\s+/g, "_");
+  });
+  if (!keys.some((key) => key === "name" || key === "mobile" || key === "email")) {
+    return { ...result, error: "No Name, Mobile or Email column found — is this a leads CSV?" };
+  }
+
+  const existingIds = new Set(_cache.map((l) => l.lead_id));
   const existingMobiles = new Set(_cache.map((l) => l.mobile).filter(Boolean));
-  // Mobile is optional on the Dulcey form, so a mobile-only dedupe lets every
-  // phone-less lead re-import as a copy of itself. Email is required, so it is
-  // the fallback key — matching the server's rule for the field it does have.
-  const existingEmails = new Set(
-    _cache.map((l) => (l.email || "").toLowerCase()).filter(Boolean)
-  );
-
-  let imported = 0;
-  let duplicates = 0;
-
-  const fieldMap = {
-    "lead id": "lead_id",
-    name: "name",
-    mobile: "mobile",
-    email: "email",
-    // Canonical key is `service_interest` (kept from the public form); the
-    // exported header label is "Interested In", and older "Service Interest"
-    // CSVs still import into the same key.
-    "interested in": "service_interest",
-    "service interest": "service_interest",
-    organization: "organization",
-    // Pre-Dulcey exports carried a State column instead of Organization —
-    // still mapped so an old CSV round-trips into the same (unused) key.
-    state: "state",
-    source: "source",
-    status: "status",
-    "submitted at": "submitted_at",
-  };
+  // A lead without a mobile is matched by its email instead.
+  const existingEmails = new Set(_cache.map((l) => (l.email || "").toLowerCase()).filter(Boolean));
 
   const newLeads = [];
-  for (let i = 1; i < lines.length; i++) {
-    // The apostrophe exportLeadsCSV puts before a formula-like value is
-    // the export's, not the lead's: drop it.
-    const values = lines[i]
-      .split(",")
-      .map((v) => v.replace(/^"|"$/g, "").trim().replace(/^'(?=[=+\-@\t\r])/, ""));
-    const mobile = mobileIdx >= 0 ? values[mobileIdx] : null;
-    const email = emailIdx >= 0 ? (values[emailIdx] || "").toLowerCase() : "";
+  for (let i = 1; i < rows.length; i += 1) {
+    const record = {};
+    keys.forEach((key, idx) => {
+      if (!key || IMPORT_RESERVED.has(key)) return;
+      // The apostrophe exportLeadsCSV puts before a formula-like value is
+      // the export's, not the lead's: drop it.
+      const value = String(rows[i][idx] ?? "")
+        .trim()
+        .replace(/^'(?=[=+\-@\t\r])/, "");
+      if (value) record[key] = value;
+    });
+    if (!record.name && !record.mobile && !record.email) continue;
 
+    if (record.mobile) {
+      const digits = normalizeMobile(record.mobile);
+      if (digits.length === 10) record.mobile = digits;
+    }
+    const mobile = record.mobile || "";
+    const email = (record.email || "").toLowerCase();
     if (
+      (record.lead_id && existingIds.has(record.lead_id)) ||
       (mobile && existingMobiles.has(mobile)) ||
       (!mobile && email && existingEmails.has(email))
     ) {
-      duplicates++;
+      result.duplicates += 1;
       continue;
     }
 
     const now = new Date().toISOString();
+    const status = STATUS_BY_TEXT[(record.status || "").toLowerCase()] || "new";
+    const submitted = Date.parse(record.submitted_at || "");
     const lead = {
-      lead_id: crypto.randomUUID
-        ? crypto.randomUUID()
-        : Date.now().toString() + Math.random().toString(36).slice(2),
+      ...record,
+      lead_id: record.lead_id || newLeadId(),
       // Same default as normalizeLead, so a CSV without the column still
       // lands in the cache with the shape the admin UI expects.
-      organization: "",
-      status: "new",
-      submitted_at: now,
+      organization: record.organization || "",
+      status,
+      submitted_at: Number.isNaN(submitted) ? now : new Date(submitted).toISOString(),
       updated_at: now,
-      notes: [],
-      activity: [{ action: "Imported from CSV", status: "new", timestamp: now }],
+      notes: (record.notes || "")
+        .split(" | ")
+        .map((text) => text.trim())
+        .filter(Boolean)
+        .map((text, n) => ({ id: `${Date.now()}-${i}-${n}`, text, timestamp: now })),
+      activity: [{ action: "Imported from CSV", status, timestamp: now }],
     };
-
-    headers.forEach((h, idx) => {
-      const key = fieldMap[h] || h.replace(/\s+/g, "_");
-      if (values[idx]) lead[key] = values[idx];
-    });
-
     newLeads.push(lead);
+    existingIds.add(lead.lead_id);
     if (mobile) existingMobiles.add(mobile);
     if (email) existingEmails.add(email);
-    imported++;
   }
+  if (newLeads.length === 0) return result;
 
-  if (newLeads.length > 0) {
-    _cache = [..._cache, ...newLeads];
-    // Persist each imported lead to the server (the source of truth).
-    const url = getLeadsApiUrl();
-    if (url) {
-      await Promise.all(
-        newLeads.map((lead) =>
-          fetch(`${url}?action=create`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lead }),
-          }).catch((err) => console.error("[LeadsAPI] import create failed:", err))
-        )
-      );
+  const url = getLeadsApiUrl();
+  if (!url) return { ...result, failed: newLeads.length, error: "LEADS_API_URL not configured" };
+
+  // Shown at once. The creates count as writes, so a poll that answers
+  // mid-import cannot take the new rows off screen again (see beginWrite).
+  _cache = [..._cache, ...newLeads.map(normalizeLead)];
+  notifyLeadsChanged();
+  beginWrite();
+  const outcomes = await Promise.all(
+    newLeads.map((lead) =>
+      fetch(`${url}?action=create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lead }),
+      })
+        .then(async (response) => {
+          if (!response.ok) return "failed";
+          const data = await response.json().catch(() => ({}));
+          return data && data.duplicate ? "duplicate" : "imported";
+        })
+        .catch((err) => {
+          console.error("[LeadsAPI] import create failed:", err);
+          return "failed";
+        })
+    )
+  );
+
+  // What the server did not store leaves the screen again.
+  const notStored = new Set();
+  outcomes.forEach((outcome, idx) => {
+    if (outcome === "imported") {
+      result.imported += 1;
+      return;
     }
-    // Every create has already been awaited above, so the server is up to date
-    // and it is safe to tell sibling tabs to re-sync.
+    notStored.add(newLeads[idx].lead_id);
+    if (outcome === "duplicate") result.duplicates += 1;
+    else result.failed += 1;
+  });
+  if (notStored.size > 0) {
+    _cache = _cache.filter((l) => !notStored.has(l.lead_id));
     notifyLeadsChanged();
-    broadcastLeadsChanged();
   }
-
-  return { imported, duplicates };
+  // Every create has been answered, so the server is up to date and sibling
+  // tabs can re-sync.
+  if (result.imported > 0) broadcastLeadsChanged();
+  endWrite();
+  return result;
 };
 
 /**
