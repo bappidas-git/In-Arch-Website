@@ -23,6 +23,8 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
 .withIndex {
@@ -89,6 +91,11 @@
   }
 }
 
+/* Press: the CTA family's 0.98 (prompt 16). */
+.header:active {
+  scale: 0.98;
+}
+
 .header:active .toggle {
   border-color: var(--ia-fg);
 }
@@ -111,10 +118,12 @@
   animation: raise var(--ia-dur-3) var(--ia-ease-out) both;
 }
 
+/* An opened answer rises like every other text: the shared rise distance
+   (prompt 16; it was a one-off 12 px). */
 @keyframes raise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--ia-rise));
   }
 
   to {
@@ -126,6 +135,12 @@
 @media (prefers-reduced-motion: reduce) {
   .entering {
     animation: none;
+  }
+
+  .header,
+  .header:active {
+    scale: none;
+    transition: none;
   }
 
   .plus {

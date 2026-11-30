@@ -14,9 +14,11 @@
    | attribute            | effect                                                    |
    |----------------------|-----------------------------------------------------------|
    | data-m="rise"        | opacity 0→1, y 24 / 40 px → 0, 0.7 s power3.out; batched  |
-   |                      | with ScrollTrigger.batch, staggered 0.08 s                |
+   |                      | with ScrollTrigger.batch, staggered 0.08 s (closer in a   |
+   |                      | big group: GROUP in tokens.js)                            |
    | data-m="lines"       | SplitText lines in masks, yPercent 110 → 0, 1.0 s         |
-   |                      | expo.out, stagger 0.08 s; re-splits on font load / resize |
+   |                      | expo.out, stagger 0.08 s (closer for many lines); re-     |
+   |                      | splits on font load / resize                              |
    | data-m="shutter"     | [data-m-cover] child yPercent 0 → −101, 1.0 s             |
    |                      | power3.inOut; the image scales 1.12 → 1, 1.4 s power3.out |
    | data-m="rule"        | scaleX 0 → 1 from the left, 0.9 s power3.inOut            |
@@ -35,6 +37,13 @@
    |                      | 24 / 40                                                   |
    | data-m-now           | play on mount instead of on scroll (heroes); during a     |
    |                      | page transition, as the curtain leaves (revealGate.js)    |
+
+   Timing across a page (prompt 16): heroes follow HERO in tokens.js (image
+   from 0, headline lines at 0.15 s, supporting text from 0.65 s). A scroll
+   reveal that fires while the page curtain is still down waits for it, and
+   one that fires while a hero's headline is arriving waits until it has
+   landed (revealGate.introWait) — nothing plays unseen, and nothing moves
+   beside an arriving headline.
 
    Rules
    - Every hidden starting state is set here, by GSAP, never by CSS: if
@@ -69,13 +78,15 @@ import {
   EASE,
   RISE,
   STAGGER,
+  GROUP,
+  staggerFor,
   START,
   PARALLAX,
   SETTLE,
   WORDS,
   MQ,
 } from './tokens';
-import { isRevealHeld, onReveal } from './revealGate';
+import { isRevealHeld, onReveal, markIntro, introWait } from './revealGate';
 
 // gsapSetup.js stays the place ScrollTrigger and useGSAP are registered;
 // SplitText is only needed by this hook, so it is registered here, once.
@@ -84,6 +95,9 @@ if (typeof window !== 'undefined') {
 }
 
 const SCOPE_ATTR = 'data-m-scope';
+
+/** What a finished rise hands back to the stylesheet (its end state is the natural one). */
+const CLEAR_ON_ARRIVAL = 'opacity,transform,translate,rotate,scale';
 
 /** Class of each split headline line; its mask is `${SPLIT_LINE_CLASS}-mask`. */
 export const SPLIT_LINE_CLASS = 'ia-split-line';
@@ -148,8 +162,10 @@ export default function useMotionScope(options = {}) {
           const { desktop, reduce } = context.conditions;
           if (reduce) return;
 
-          const trigger = (el) =>
-            playsNow(el) ? undefined : { trigger: el, start, once: true };
+          // A hero (any `data-m-now` motion) starts its intro window the moment
+          // its motion starts: now, or as the page curtain lifts.
+          const heroHere = owned('[data-m-now]').length > 0;
+          if (heroHere && !isRevealHeld()) markIntro();
 
           // `data-m-now` motion created under the page curtain waits for it to
           // lift: the tween is built (so its hidden start state applies) but
@@ -165,6 +181,7 @@ export default function useMotionScope(options = {}) {
               cancelReveal = onReveal(
                 context.add('iaRevealNow', () => {
                   cancelReveal = null;
+                  markIntro();
                   waiting.forEach((t) => t.restart(true));
                   waiting.clear();
                 })
@@ -173,12 +190,64 @@ export default function useMotionScope(options = {}) {
             return tween;
           };
 
+          // A scroll reveal that fires under the page curtain waits for it to
+          // lift, and one that fires while a hero's headline is arriving waits
+          // until it has landed (`introWait`). `begin(extra)` starts it with
+          // `extra` seconds of delay. Keyed (by element, or by batch) so a
+          // re-split headline replaces its own earlier wait.
+          const later = new Map();
+          const beginLater = (key, begin) => {
+            const previous = later.get(key);
+            if (previous) previous();
+            later.delete(key);
+            if (!isRevealHeld()) {
+              begin(introWait());
+              return;
+            }
+            later.set(
+              key,
+              onReveal(
+                context.add('iaRevealLater', () => {
+                  later.delete(key);
+                  begin(introWait());
+                })
+              )
+            );
+          };
+          const mustWait = () => isRevealHeld() || introWait() > 0;
+
+          // ScrollTrigger has just played the animation (its toggle action
+          // runs before onEnter, in the same update — no frame is drawn in
+          // between): rewind it and let it begin later, delay kept.
+          const holdBack = (el, animation) => {
+            if (!animation || !mustWait()) return;
+            animation.pause(0);
+            const base = animation.delay();
+            beginLater(el, (extra) => {
+              animation.delay(base + extra);
+              animation.restart(true);
+            });
+          };
+
+          const trigger = (el) =>
+            playsNow(el)
+              ? undefined
+              : {
+                  trigger: el,
+                  start,
+                  once: true,
+                  onEnter: context.add('iaHoldBack', (self) => holdBack(el, self.animation)),
+                };
+
           /* ---- rise ---- */
           const riseEls = owned('[data-m="rise"]');
           if (riseEls.length) {
             gsap.set(riseEls, { opacity: 0, y: (i, el) => riseOf(el, desktop) });
 
-            const reveal = (els) =>
+            // A group's step is STAGGER.items, closer when the group is big
+            // (GROUP: a hero's at most 0.6 s in all, a scroll batch's 0.5 s).
+            const reveal = (els, extra = 0, max = GROUP.rise) => {
+              const step = staggerFor(els.length, max);
               els.forEach((el, i) =>
                 gateNow(
                   el,
@@ -187,13 +256,20 @@ export default function useMotionScope(options = {}) {
                     y: 0,
                     duration: DUR.reveal,
                     ease: EASE.out,
-                    delay: i * STAGGER.items + delayOf(el),
+                    delay: extra + i * step + delayOf(el),
                     overwrite: 'auto',
+                    // The end state is the natural one, so hand the element
+                    // back to its CSS: GSAP writes `scale: none` (and the
+                    // other individual transforms) inline while it moves a
+                    // transform, which would cancel a control's own 0.98
+                    // press for good (prompt 16).
+                    clearProps: CLEAR_ON_ARRIVAL,
                   })
                 )
               );
+            };
 
-            reveal(riseEls.filter(playsNow));
+            reveal(riseEls.filter(playsNow), 0, GROUP.max);
 
             const onScroll = riseEls.filter((el) => !playsNow(el));
             if (onScroll.length) {
@@ -202,7 +278,10 @@ export default function useMotionScope(options = {}) {
                 once: true,
                 // Fires later, outside this synchronous setup: add() makes
                 // it context-safe so its tweens are reverted with the scope.
-                onEnter: context.add('iaRiseEnter', (batch) => reveal(batch)),
+                onEnter: context.add('iaRiseEnter', (batch) => {
+                  if (mustWait()) beginLater(batch, (extra) => reveal(batch, extra));
+                  else reveal(batch);
+                }),
               });
             }
           }
@@ -228,7 +307,7 @@ export default function useMotionScope(options = {}) {
                     yPercent: 110,
                     duration: DUR.hero,
                     ease: EASE.lines,
-                    stagger: STAGGER.lines,
+                    stagger: staggerFor(self.lines.length, playsNow(el) ? GROUP.max : GROUP.lines, STAGGER.lines),
                     delay: delayOf(el),
                     scrollTrigger: trigger(el),
                   })
@@ -333,6 +412,7 @@ export default function useMotionScope(options = {}) {
                   ease: EASE.out,
                   delay: delayOf(el),
                   scrollTrigger: trigger(el),
+                  clearProps: 'opacity',
                 }
               )
             );
@@ -369,6 +449,8 @@ export default function useMotionScope(options = {}) {
 
           return () => {
             if (cancelReveal) cancelReveal();
+            later.forEach((cancel) => cancel());
+            later.clear();
           };
         }
       );

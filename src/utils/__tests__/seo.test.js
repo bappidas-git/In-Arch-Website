@@ -109,7 +109,9 @@ describe('case studies', () => {
       // Every word of the description comes from the summary, in order.
       expect(project.summary.startsWith(page.description.replace(/…$/, ''))).toBe(true);
       expect(page.image).toMatch(new RegExp(`^https?://[^/]+/images/inarch/${project.cover.wide}-\\d+\\.jpg$`));
-      expect(page.image).toMatch(project.cover.wide === 'pr-graphite-cover-wide' ? /-960\.jpg$/ : /-1080\.jpg$/);
+      // Every wide cover has a 1080 px JPEG since prompt 16 (the graphite one
+      // stopped at 960 before).
+      expect(page.image).toMatch(/-1080\.jpg$/);
       const crumbs = breadcrumbItemsFor(page);
       expect(crumbs.map((c) => c.name)).toEqual(['Home', 'Portfolio', project.title]);
       expect(crumbs[1].url).toMatch(/\/portfolio$/);

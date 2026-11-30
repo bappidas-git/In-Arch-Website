@@ -10,7 +10,7 @@ import { studio } from '../../../data/siteConfig';
 import { about, heroLine } from '../../../data/studioContent';
 import { services } from '../../../data/services';
 import { seoConfig } from '../../../config/seo';
-import HeroSection, { taglineLines, HERO_TITLE_ID } from '../sections/HeroSection';
+import HeroSection, { taglineLines, HERO_TITLE_ID, HERO_TALL_SIZES, HERO_WIDE_SIZES } from '../sections/HeroSection';
 import ManifestoSection from '../sections/ManifestoSection';
 
 const mockOpen = jest.fn();
@@ -87,7 +87,10 @@ describe('HeroSection', () => {
     const img = container.querySelector('img');
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('fetchpriority', 'high');
-    expect(img).toHaveAttribute('sizes', '100vw');
+    // Height-aware (prompt 16): the photograph covers a layer 17 % taller
+    // than the hero, so its height sets the drawn width.
+    expect(img).toHaveAttribute('sizes', HERO_WIDE_SIZES);
+    expect(container.querySelector('source[media="(max-width: 767px)"]')).toHaveAttribute('sizes', HERO_TALL_SIZES);
     expect(img).toHaveAttribute('width');
     expect(img).toHaveAttribute('height');
     const tall = container.querySelector('source[media="(max-width: 767px)"][type="image/avif"]');
@@ -131,5 +134,25 @@ describe('Home SEO entry', () => {
     expect(seoConfig.services.items.map((i) => i.name)).toEqual(services.map((s) => s.title));
     seoConfig.services.items.forEach((item, i) => expect(item.url).toMatch(new RegExp(`/expertise#e0${i + 1}$`)));
     expect(seoConfig.organization.knowsAbout).toEqual(services.map((s) => s.title));
+  });
+});
+
+describe('the hero preload in public/index.html', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { image: manifestImage, srcSet } = require('../../../data/images');
+  const html = fs.readFileSync(path.join(__dirname, '../../../../public/index.html'), 'utf8');
+  const block = html.slice(html.indexOf('LCP image preload — home route only'));
+  const script = block.slice(0, block.indexOf('</script>')).replace(/\s+/g, ' ');
+
+  test('carries each crop\'s AVIF set from the manifest', () => {
+    expect(script).toContain(`"${srcSet(manifestImage('home-hero-tall'), 'avif')}"`);
+    expect(script).toContain(`"${srcSet(manifestImage('home-hero-wide'), 'avif')}"`);
+  });
+
+  test('asks for the same file as the picture: the same height-aware sizes', () => {
+    expect(script).toContain(`sizes: "${HERO_TALL_SIZES}"`);
+    expect(script).toContain(`sizes: "${HERO_WIDE_SIZES}"`);
+    expect(script).toContain('link.setAttribute("imagesizes", heroes[i].sizes)');
   });
 });

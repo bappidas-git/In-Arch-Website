@@ -40,7 +40,7 @@ import TextLink from '../../../components/ui/TextLink/TextLink';
 import Frame from '../../../components/ui/Frame/Frame';
 import Picture from '../../../components/ui/Picture/Picture';
 import { useIsoLayoutEffect } from '../../../components/ui/_shared/refs';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, STAGGER, delayAttr } from '../../../motion';
 import styles from './InteriorsHero.module.css';
 
 export const HERO_TITLE_ID = 'interiors-hero-title';
@@ -68,7 +68,10 @@ export const leadArgs = (place) => [
 // 4 of 8 columns on tablets, at most 5 of 12 on desktop (616 px at the
 // 1680 px cap) — narrower when the band's height limits the arch.
 const HERO_SIZES = '(min-width: 1920px) 616px, (min-width: 1024px) 37vw, (min-width: 768px) 44vw, calc(100vw - 40px)';
-const INSET_SIZES = '200px';
+// The inset (from 1024 px only): two hero columns, at most 200 px, less its
+// 6 px paper ring — 118 px at 1024, 176 at 1440, 188 from about 1540
+// (prompt 16; it asked for 200 px everywhere and fetched a file twice too big).
+const INSET_SIZES = '(min-width: 1540px) 188px, 12.2vw';
 
 const InteriorsHero = ({ onReady }) => {
   const scope = useMotionScope();
@@ -87,16 +90,16 @@ const InteriorsHero = ({ onReady }) => {
       <Container className={styles.inner}>
         <Grid className={styles.grid}>
           <Col span="full" md={{ start: 1, span: 5 }} lg={{ start: 1, span: 6 }} className={styles.copy}>
-            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               {PAGE_LABEL}
             </Eyebrow>
-            <Heading as="h1" size="xl" lines data-m-now="" id={HERO_TITLE_ID} className={styles.title}>
+            <Heading as="h1" size="xl" lines data-m-now="" data-m-delay={delayAttr(HERO.lines)} id={HERO_TITLE_ID} className={styles.title}>
               Interiors, <em>composed.</em>
             </Heading>
-            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay="0.5">
+            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               {intro}
             </Lede>
-            <div className={styles.actions} data-m="rise" data-m-now="" data-m-delay="0.5">
+            <div className={styles.actions} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               <Button size="lg" data-primary-cta="" onClick={() => openLeadModal(...leadArgs('hero'))}>
                 Plan your interior
               </Button>
@@ -114,24 +117,18 @@ const InteriorsHero = ({ onReady }) => {
                 arch
                 reveal
                 data-m-now=""
-                data-m-delay="0.3"
+                data-m-delay={delayAttr(HERO.image)}
                 className={styles.arch}
               >
                 <Picture image="interiors-hero-tall" sizes={HERO_SIZES} priority onLoad={onReady} onError={onReady} />
               </Frame>
 
               {/* The inset drifts as a whole (its own [data-m-media] layer) and
-                  rises 40 px 0.2 s after the big arch begins to open. */}
-              <div
-                className={styles.inset}
-                data-m="rise"
-                data-m-now=""
-                data-m-rise="40"
-                data-m-delay="0.5"
-                data-m-parallax="7"
-              >
+                  opens with a shutter, like every photograph, one step
+                  (STAGGER.items) after the big arch. */}
+              <div className={styles.inset} data-m-parallax="7">
                 <div data-m-media="">
-                  <Frame ratio="4/5" arch>
+                  <Frame ratio="4/5" arch reveal data-m-now="" data-m-delay={delayAttr(HERO.image + STAGGER.items)}>
                     <Picture image="interiors-inset" sizes={INSET_SIZES} />
                   </Frame>
                 </div>

@@ -15,12 +15,6 @@
   max-width: 14ch;
 }
 
-/* The animated icons keep the static set's 1.5 px line at 32 and 96 px
-   (they are drawn on a 48 px canvas, so they would otherwise scale it). */
-.process [data-lottie] path {
-  vector-effect: non-scaling-stroke;
-}
-
 /* The panel exists from 1024 px only; hidden, its icons never load. */
 .panelCol {
   display: none;

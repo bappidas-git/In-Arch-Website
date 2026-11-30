@@ -16,16 +16,31 @@
   visibility: hidden;
 }
 
-.lottie[data-playing] .player {
+/* Armed (off-screen) and playing: the player shows. Armed hides the still
+   at once — nobody sees it; playing fades it out while the line draws over
+   it (400 ms), so an icon already in view never jumps to an empty frame. */
+.lottie[data-phase='armed'] .player,
+.lottie[data-phase='playing'] .player {
   visibility: visible;
 }
 
-.lottie[data-playing] .still {
+.lottie[data-phase='armed'] .still {
   visibility: hidden;
+}
+
+.lottie[data-phase='playing'] .still {
+  opacity: 0;
+  transition: opacity var(--ia-dur-3) var(--ia-ease-out);
 }
 
 .player svg {
   display: block;
+}
+
+/* The files are drawn on a 48 px canvas: keep the static set's 1.5 px line
+   at every size. */
+.player :global(path) {
+  vector-effect: non-scaling-stroke;
 }
 
 /* The files carry espresso and terracotta-500; these follow the tone

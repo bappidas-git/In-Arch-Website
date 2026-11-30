@@ -240,7 +240,7 @@ describe('the cover preload in public/index.html', () => {
   const fs = require('fs');
   const path = require('path');
   const { image: manifestImage, srcSet } = require('../../../data/images');
-  const { COVER_SIZES, coverArt } = require('../sections/ProjectCover');
+  const { COVER_TALL_SIZES, COVER_WIDE_SIZES, coverArt } = require('../sections/ProjectCover');
   const html = fs.readFileSync(path.join(__dirname, '../../../../public/index.html'), 'utf8');
   const block = html.slice(html.indexOf('LCP image preload — /portfolio/<slug>'));
   const script = block.slice(0, block.indexOf('</script>'));
@@ -262,8 +262,11 @@ describe('the cover preload in public/index.html', () => {
   });
 
   test('uses the cover\'s sizes and breakpoint', () => {
-    expect(COVER_SIZES).toBe('100vw');
-    expect(script).toContain('link.setAttribute("imagesizes", "100vw")');
+    // Height-aware since prompt 16: the preload must ask for the same file.
+    expect(script).toContain(`sizes: "${COVER_TALL_SIZES}"`);
+    expect(script.replace(/\s+/g, ' ')).toContain(`sizes: "${COVER_WIDE_SIZES}"`);
+    expect(script).toContain('link.setAttribute("imagesizes", crops[j].sizes)');
+    expect(coverArt(projects[0])[0].sizes).toBe(COVER_TALL_SIZES);
     expect(coverArt(projects[0])[0].media).toBe('(max-width: 767px)');
     expect(script).toContain('media: "(max-width: 767px)"');
     expect(script).toContain('media: "(min-width: 768px)"');

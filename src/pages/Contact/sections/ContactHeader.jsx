@@ -19,7 +19,7 @@ import Container from '../../../components/ui/Container/Container';
 import Eyebrow from '../../../components/ui/Eyebrow/Eyebrow';
 import Heading from '../../../components/ui/Heading/Heading';
 import Lede from '../../../components/ui/Lede/Lede';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../../motion';
 import styles from './ContactHeader.module.css';
 
 export const HEADER_TITLE_ID = 'contact-title';
@@ -30,13 +30,13 @@ const ContactHeader = () => {
   return (
     <Section ref={scope} tone="light" rhythm="none" className={styles.header} aria-labelledby={HEADER_TITLE_ID}>
       <Container>
-        <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+        <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
           Contact
         </Eyebrow>
-        <Heading as="h1" size="xl" lines id={HEADER_TITLE_ID} className={styles.title} data-m-now="" data-m-delay="0.05">
+        <Heading as="h1" size="xl" lines id={HEADER_TITLE_ID} className={styles.title} data-m-now="" data-m-delay={delayAttr(HERO.lines)}>
           {contactHeadline.lead} <em>{contactHeadline.accent}</em>
         </Heading>
-        <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay="0.35">
+        <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
           {contactInvitation.text}
         </Lede>
       </Container>

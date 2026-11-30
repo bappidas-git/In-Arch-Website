@@ -56,7 +56,7 @@
 }
 
 .open:active {
-  scale: 0.99;
+  scale: 0.98;
 }
 
 .frame {
@@ -89,12 +89,12 @@
 }
 
 .open:focus-visible .img {
-  transform: scale(1.02);
+  transform: scale(1.04);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .open:hover .img {
-    transform: scale(1.02);
+    transform: scale(1.04);
   }
 }
 

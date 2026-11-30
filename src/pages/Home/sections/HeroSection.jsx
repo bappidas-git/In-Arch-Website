@@ -40,18 +40,34 @@ import Lede from '../../../components/ui/Lede/Lede';
 import Button from '../../../components/ui/Button/Button';
 import Picture from '../../../components/ui/Picture/Picture';
 import { useIsoLayoutEffect } from '../../../components/ui/_shared/refs';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../../motion';
 import styles from './HeroSection.module.css';
 
 export const HERO_TITLE_ID = 'home-hero-title';
 
 /** The art-directed crop below 768 px; keep in sync with public/index.html. */
-const ART = [{ media: '(max-width: 767px)', image: 'home-hero-tall' }];
+/*
+ * `sizes` (prompt 16): the photograph fills the hero with object-fit: cover
+ * inside a drift layer 17 % taller than the section, so on most screens its
+ * HEIGHT sets the drawn width — e.g. 1872 px at 1440 × 900, 790 px at
+ * 390 × 844 — not 100vw. Keep both strings in step with public/index.html.
+ *
+ * Tall 4:5 crop (below 768): drawn = max(100vw, 0.936 × hero height), the
+ *   hero being clamp(620px, 100svh, 920px).
+ * Wide 16:9 crop (from 768): drawn = max(100vw, 2.08 × hero height), the hero
+ *   being min(100svh, 900px) on tablets and max(100svh, 680px) from 1024.
+ */
+export const HERO_TALL_SIZES =
+  '(min-aspect-ratio: 936/1000) 100vw, (max-height: 620px) 581px, (min-height: 920px) 862px, 94vh';
+export const HERO_WIDE_SIZES =
+  '(min-aspect-ratio: 208/100) 100vw, (min-width: 1024px) and (max-height: 679px) 1415px, (min-width: 1024px) 208vh, (min-height: 900px) 1872px, 208vh';
+
+const ART = [{ media: '(max-width: 767px)', image: 'home-hero-tall', sizes: HERO_TALL_SIZES }];
 
 // The h1 lines start at 0.15 s and run 1.0 s on expo.out, which has covered
 // 97 % of its travel 0.5 s in: that is when the first line has landed.
-const LINES_DELAY = '0.15';
-const AFTER_FIRST_LINE = '0.65';
+const LINES_DELAY = delayAttr(HERO.lines);
+const AFTER_FIRST_LINE = delayAttr(HERO.after);
 
 /**
  * The tagline as display lines, one sentence per line, in sentence case:
@@ -96,7 +112,7 @@ const HeroSection = ({ onReady }) => {
               ref={pictureRef}
               image="home-hero-wide"
               art={ART}
-              sizes="100vw"
+              sizes={HERO_WIDE_SIZES}
               priority
               className={styles.picture}
               imgClassName={styles.img}

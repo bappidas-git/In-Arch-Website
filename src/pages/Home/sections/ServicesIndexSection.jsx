@@ -11,15 +11,15 @@
    - Desktop: the ledger in columns 1–9; titles at display-md; from
      1280 px the tagline moves beside the title.
    - Desktop enhancement only: on a fine pointer from 1024 px, hovering or
-     focusing a row cross-fades that service's icon (160 px) into a fixed
+     focusing a row cross-fades that service's icon (96 px) into a fixed
      slot in columns 10–12. The slot is reserved, so nothing moves; on
      touch it is never rendered (and its icons are never fetched).
 
    After the ledger, one line points to the dedicated Interior Design page.
 
-   Motion: rows rise (batched, 0.08 s apart). Hover / focus moves the title
-   8 px right and swaps the arrow; under reduced motion only the arrow's
-   colour changes.
+   Motion: rows rise (batched, 0.08 s apart). Hover / focus swaps the arrow
+   and turns it terracotta, a press scales the row to 0.98 — the tile's
+   states (prompt 16); under reduced motion only the arrow's colour changes.
    ============================================ */
 
 import React, { useState } from 'react';
@@ -38,6 +38,10 @@ import ArrowSwap from '../../../components/ui/_shared/ArrowSwap';
 import useMatchMedia from '../../../components/shell/useMatchMedia';
 import { useMotionScope } from '../../../motion';
 import styles from './ServicesIndexSection.module.css';
+
+// The icon ladder is 24 / 32 / 48 / 96 px (prompt 16): the preview is the
+// largest step.
+const PREVIEW_SIZE = 96;
 
 export const SERVICES_TITLE_ID = 'home-services-title';
 
@@ -110,7 +114,7 @@ const ServicesIndexSection = () => {
                   <LineIcon
                     key={service.id}
                     name={service.icon}
-                    size={160}
+                    size={PREVIEW_SIZE}
                     className={styles.preview}
                     data-active={active === service.id ? '' : undefined}
                   />

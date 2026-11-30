@@ -23,7 +23,7 @@
      (CSS max sizes in svh / vw).
    - Motion: the backdrop fades in (240 ms) and the photograph zooms from
      0.96 (400 ms, expo); closing fades out in 240 ms. Under reduced motion
-     there is no zoom, only a plain 120 ms fade.
+     it appears and leaves at once (prompt 16: overlays are instant there).
    ============================================ */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -35,14 +35,14 @@ import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden
 import { useIsoLayoutEffect } from '../../../components/ui/_shared/refs';
 import useFocusTrap from '../../../hooks/useFocusTrap';
 import useScrollLock from '../../../hooks/useScrollLock';
-import { useReducedMotion } from '../../../motion';
+import { useReducedMotion, DUR } from '../../../motion';
 import styles from './Lightbox.module.css';
 
 export const LIGHTBOX_TITLE_ID = 'project-lightbox-title';
 
-/** Exit durations (ms): a fade; shorter, and the only motion, when reduced. */
-export const EXIT_MS = 240;
-export const EXIT_MS_REDUCED = 120;
+/** Exit duration (ms): the 240 ms fade (DUR.hover); none under reduced motion. */
+export const EXIT_MS = Math.round(DUR.hover * 1000);
+export const EXIT_MS_REDUCED = 0;
 
 // The least height the bars and the caption take (px): a short landscape
 // screen's. Erring small makes `sizes` err towards the larger file.

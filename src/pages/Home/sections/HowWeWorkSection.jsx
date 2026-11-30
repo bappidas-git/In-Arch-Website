@@ -71,7 +71,7 @@ const HowWeWorkSection = () => {
                 {row.numeral}
               </span>
               <div className={styles.body}>
-                {row.icon && <LineIcon name={row.icon} size={40} className={styles.icon} />}
+                {row.icon && <LineIcon name={row.icon} size={48} className={styles.icon} />}
                 <h3 className={`ia-t-display-sm ${styles.name}`}>{row.title}</h3>
                 <p className={`ia-t-small ${styles.steps}`}>
                   {row.steps.map((step, i) => (

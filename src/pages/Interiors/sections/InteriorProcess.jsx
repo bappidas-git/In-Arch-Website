@@ -34,9 +34,13 @@ import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden
 import cx from '../../../components/ui/_shared/cx';
 import useMatchMedia from '../../../components/shell/useMatchMedia';
 import { useMotionScope } from '../../../motion';
-import { MQ } from '../../../motion/tokens';
+import { GROUP, MQ, delayAttr, staggerFor } from '../../../motion/tokens';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
 import styles from './InteriorProcess.module.css';
+
+// The seven rules draw left to right as one group, within GROUP.rule (prompt
+// 16: a 0.9 s rule drawn 0.48 s late was still moving 1.38 s in).
+const RULE_STEP = staggerFor(processSteps.length, GROUP.rule);
 
 export const PROCESS_TITLE_ID = 'interiors-process-title';
 const ROW_ID = 'interiors-process-row';
@@ -141,7 +145,7 @@ const InteriorProcess = () => {
                 <span className={cx('ia-t-label', styles.num)} aria-hidden="true">
                   {step.num}
                 </span>
-                <span className={styles.rule} data-m="rule" data-m-delay={(i * 0.08).toFixed(2)} aria-hidden="true" />
+                <span className={styles.rule} data-m="rule" data-m-delay={delayAttr(i * RULE_STEP)} aria-hidden="true" />
                 <LineIcon name={step.icon} size={32} className={styles.icon} />
                 <h3 className={cx('ia-t-display-sm', styles.stepTitle)}>{step.title}</h3>
                 <p className={cx('ia-t-small', styles.stepText)}>{step.description}</p>

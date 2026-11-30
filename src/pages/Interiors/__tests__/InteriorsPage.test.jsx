@@ -193,7 +193,9 @@ describe('InteriorsHero', () => {
   test('the inset is the graphite kitchen, at most 200 px', () => {
     const { container } = renderAt(<InteriorsHero />);
     const inset = Array.from(container.querySelectorAll('img')).find((img) => /interiors-inset/.test(img.srcset));
-    expect(inset.getAttribute('sizes')).toBe('200px');
+    // Its drawn width (two hero columns less the ring), never above 188 px
+    // — the 200 px box minus its 6 px paper ring (prompt 16).
+    expect(inset.getAttribute('sizes')).toBe('(min-width: 1540px) 188px, 12.2vw');
     expect(inset.getAttribute('loading')).toBe('lazy');
   });
 });

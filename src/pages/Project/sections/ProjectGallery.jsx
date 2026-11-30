@@ -80,13 +80,27 @@ const SLOT_WIDTHS = {
   ],
 };
 
-/** `sizes` for the photograph in slot `i` of a `count`-image gallery. */
-export const slotSizes = (count, i, cap) => {
+// A photograph is never taller than the screen minus the dock's clearance
+// and 32 px (`--photo-room` in the CSS: 100svh − 6rem − 2rem), so a square
+// or upright one is narrowed by the viewport's HEIGHT (772 px at 1440 × 900
+// for the square kitchen) — prompt 16.
+const room = (ratio) => `calc((100vh - 8rem) * ${Number(ratio.toFixed(3))})`;
+
+/**
+ * `sizes` for the photograph in slot `i` of a `count`-image gallery.
+ * With `ratio`, each width is also bounded by the height (`min()`); a
+ * browser that cannot read `min()` in `sizes` skips those entries and uses
+ * the plain ones that follow.
+ */
+export const slotSizes = (count, i, cap, ratio) => {
   const layout = SLOT_WIDTHS[Math.min(Math.max(count, 1), 3)];
   const [xl, lg, md] = layout[Math.min(i, layout.length - 1)];
   // A capped (soft) photograph is drawn at its cap wherever its slot is wider.
   if (cap < SOFT_BELOW) return `(min-width: 768px) ${cap}px, ${CONTENT}`;
-  return `(min-width: 1774px) ${xl}, (min-width: 1024px) ${lg}, (min-width: 768px) ${md}, ${CONTENT}`;
+  const plain = `(min-width: 1774px) ${xl}, (min-width: 1024px) ${lg}, (min-width: 768px) ${md}, ${CONTENT}`;
+  if (!ratio) return plain;
+  const fit = (slot) => `min(${slot}, ${room(ratio)})`;
+  return `(min-width: 1774px) ${fit(xl)}, (min-width: 1024px) ${fit(lg)}, (min-width: 768px) ${fit(md)}, (min-width: 0px) ${fit(CONTENT)}, ${plain}`;
 };
 
 const ProjectGallery = ({ project }) => {
@@ -132,7 +146,7 @@ const ProjectGallery = ({ project }) => {
                       <span className={styles.media} data-m-media="">
                         <Picture
                           image={item.key}
-                          sizes={slotSizes(count, i, item.cap)}
+                          sizes={slotSizes(count, i, item.cap, item.ratio)}
                           alt=""
                           className={styles.picture}
                           imgClassName={styles.img}

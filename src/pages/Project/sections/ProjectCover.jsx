@@ -32,7 +32,7 @@ import TextLink from '../../../components/ui/TextLink/TextLink';
 import Picture from '../../../components/ui/Picture/Picture';
 import { useIsoLayoutEffect } from '../../../components/ui/_shared/refs';
 import { NAV_LINKS } from '../../../data/navigation';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../../motion';
 import styles from './ProjectCover.module.css';
 
 export const COVER_TITLE_ID = 'project-title';
@@ -40,11 +40,25 @@ export const COVER_TITLE_ID = 'project-title';
 /** The listing's visible name, from the navigation ("Portfolio"). */
 export const PORTFOLIO_LABEL = (NAV_LINKS.find((link) => link.to === '/portfolio') || {}).label || 'Portfolio';
 
-/** The cover's sizes: full-bleed at every width. Keep in step with public/index.html. */
-export const COVER_SIZES = '100vw';
+/*
+ * The cover's sizes (prompt 16). Full-bleed, but the photograph covers a
+ * drift layer 14 % taller than the cover, so its HEIGHT usually sets the
+ * drawn width: 584 px at 390 × 844, 1261 at 768 × 1024, 1157 at 1024 × 768.
+ * Keep both strings in step with public/index.html (the test checks it).
+ *
+ * Tall 4:5 crop (below 768): max(100vw, 0.912 × cover), the cover being
+ *   max(76svh, 480px).
+ * Wide 3:2 crop: max(100vw, 1.71 × cover), the cover being max(72svh, 560px)
+ *   on tablets and max(88svh, 560px) from 1024.
+ */
+export const COVER_TALL_SIZES = '(min-aspect-ratio: 693/1000) 100vw, (max-height: 631px) 438px, 70vh';
+export const COVER_WIDE_SIZES =
+  '(min-width: 1024px) and (min-aspect-ratio: 1505/1000) 100vw, (min-width: 1024px) 151vh, (min-aspect-ratio: 1231/1000) 100vw, (max-height: 777px) 958px, 124vh';
 
 /** The art-directed crop below 768 px. Keep in step with public/index.html. */
-export const coverArt = (project) => [{ media: '(max-width: 767px)', image: project.cover.tall }];
+export const coverArt = (project, sizes = COVER_TALL_SIZES) => [
+  { media: '(max-width: 767px)', image: project.cover.tall, sizes },
+];
 
 /**
  * A descriptive title as display text with one accent: its last word.
@@ -58,7 +72,7 @@ export const titleParts = (title = '') => {
 };
 
 // The link and the eyebrow rise first; the title lines start just after.
-const RISE = { 'data-m': 'rise', 'data-m-now': '', 'data-m-rise': '24' };
+const RISE = { 'data-m': 'rise', 'data-m-now': '', 'data-m-rise': '24', 'data-m-delay': delayAttr(HERO.after) };
 
 const ProjectCover = ({ project, number, category, onReady }) => {
   const scope = useMotionScope();
@@ -81,7 +95,7 @@ const ProjectCover = ({ project, number, category, onReady }) => {
               ref={pictureRef}
               image={project.cover.wide}
               art={coverArt(project)}
-              sizes={COVER_SIZES}
+              sizes={COVER_WIDE_SIZES}
               priority
               className={styles.picture}
               imgClassName={styles.img}
@@ -97,7 +111,7 @@ const ProjectCover = ({ project, number, category, onReady }) => {
         <TextLink to="/portfolio" arrow="arrow-left" className={styles.back} {...RISE}>
           {PORTFOLIO_LABEL}
         </TextLink>
-        <Eyebrow index={number} className={styles.eyebrow} {...RISE} data-m-delay="0.08">
+        <Eyebrow index={number} className={styles.eyebrow} {...RISE}>
           {category}
         </Eyebrow>
         <Heading
@@ -107,7 +121,7 @@ const ProjectCover = ({ project, number, category, onReady }) => {
           id={COVER_TITLE_ID}
           className={styles.title}
           data-m-now=""
-          data-m-delay="0.15"
+          data-m-delay={delayAttr(HERO.lines)}
         >
           {lead && (
             <>

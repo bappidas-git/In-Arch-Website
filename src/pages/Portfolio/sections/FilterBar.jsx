@@ -27,8 +27,13 @@ import Chip from '../../../components/ui/Chip/Chip';
 import Container from '../../../components/ui/Container/Container';
 import { useMergedRef } from '../../../components/ui/_shared/refs';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
+import { HERO, STAGGER, delayAttr } from '../../../motion/tokens';
 import { ALL } from '../usePortfolioFilter';
 import styles from './FilterBar.module.css';
+
+// The filter rises in the hero's reading order: after the header's eyebrow,
+// lede and count (each one STAGGER.items apart from HERO.after).
+export const FILTER_DELAY = delayAttr(HERO.after + 3 * STAGGER.items);
 
 export const FILTER_GROUP_LABEL = 'Filter projects by category';
 
@@ -92,7 +97,7 @@ const FilterBar = forwardRef(function FilterBar({ options, active, onChange, mes
             aria-label={FILTER_GROUP_LABEL}
             data-m="rise"
             data-m-now=""
-            data-m-delay="0.3"
+            data-m-delay={FILTER_DELAY}
           >
             {options.map((option) => (
               <Chip
