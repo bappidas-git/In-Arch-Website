@@ -4,6 +4,27 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.0] — 2026-11-30 — Website audit: images, data safety, polish
+
+A full audit of every page, route and interaction at ten widths (320–2560 px), with the fixes below. The evidence and the reasoning are in [`audit/`](audit/01_WEBSITE_AUDIT.md) (audit, fixes, testing report, production readiness, before/after screenshots).
+
+#### Fixed
+
+- **The lead store no longer loses enquiries when requests overlap** (`public/api/leads.php`). On a parallel server, 20 simultaneous enquiries all answered "success" and only 2–4 were stored; the admin's bulk status change and CSV import lost most of their writes. Every write now holds one exclusive lock from read to save, `list` a shared one; saves are atomic; an unreadable store is never overwritten; `create` bodies over 64 KB are refused (413). Same requests, same responses. New check: `scripts/qa/api-concurrency.js`.
+- **CSV formula injection** in the admin's lead export (`src/admin/utils/leadService.js`): cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with an apostrophe; the import removes it. No visible change. Covered by `src/admin/utils/__tests__/leadServiceCsv.test.js`.
+- **React Router 7.12.0 → 7.18.7** (patch-level within 7.x) for its high-severity advisories, including open redirects in `<Link>` / `useNavigate`; `@babel/runtime` refreshed to 7.29.16. Nothing vulnerable ships in the browser bundle any more.
+- **The masthead aligns with the page column at every width** — at 1920 the logo stood 120 px left of the content (440 px at 2560).
+- **Older engines:** the lead sheet's height cap, the lightbox's image box and the landscape display-type caps fall back to `vh` where `svh` is unknown (they were left uncapped, or headings fell to body size); the dock keeps its solid ground on Safari 15.4–16.1 (blur but no `color-mix()` made it transparent).
+- **320 px:** the dock's and the index overlay's "Start a project" stay on one line; a separator dot no longer leads a wrapped line in the Home hero's meta or the Studio experience rows.
+- `public/.htaccess`: security headers (nosniff, Referrer-Policy, frame protection, Permissions-Policy), AVIF in the `mod_expires` fallback, the previous client's name out of its header. The lead store's generated `data/.htaccess` works on Apache 2.4 without `mod_access_compat`.
+- `public/manifest.json`: an installed app may rotate (`orientation: any`), as the site itself does.
+
+#### Changed
+
+- **Images.** Five editorial placements whose client photograph did not hold up in place now use licensed Unsplash photographs: the Home hero (a murky frame whose wall sockets, switch plate and cable showed on large screens) and opening statement (an empty corner under a ceiling fan), the Studio band (wide-angle distortion, a fan blade across it) and philosophy panel (a ceiling-fan close-up), and the Contact panel (a dim corner). They are architecture, light and material studies; **every image of the studio's work — portfolio, case studies, selected work, room stories, material board — is still the client's own**, and a test enforces it. Sources in `stock images/` (`npm run fetch:stock`), credits in `src/data/credits.js` and `public/images/inarch/CREDITS.md`, new file names (`-v2-`) for the immutable cache. The hero and Studio band now reach 2560 px. The share image (`og-image.png`) follows the new hero.
+- **The Home hero's veil** was re-tuned for the new photograph by measurement — the lightest alphas that keep every text box at WCAG AA on its lightest pixel from 320 to 2560 px (`scripts/qa/photo-contrast.js`, new).
+- `scripts/qa/final-check.js` runs the contrast check; its frozen-file guard leaves out the two deliberately changed files above.
+
 ## [3.0.0] — 2026-11-30 — The IN-ARCH website
 
 The public site was rebuilt for **IN-ARCH: In-Arch Architects & Interior Designer** through the twenty prompts in [`prompts/`](prompts/00_INDEX.md); [`prompts/BUILD_LOG.md`](prompts/BUILD_LOG.md) records each session and [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) the final evidence and the go-live list.

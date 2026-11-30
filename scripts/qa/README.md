@@ -1,11 +1,13 @@
 # QA tools
 
-Eight tools, a runner and a router for checking the site the way it runs in production: the built React app, the PHP lead API and the admin, all on one origin.
+Ten tools, a runner and a router for checking the site the way it runs in production: the built React app, the PHP lead API and the admin, all on one origin.
 
 | Script | Checks |
 |---|---|
 | `final-check.js` | Runs everything below in order (unit tests and the admin-frozen diff included) and prints one summary |
 | `api-check.js` | The lead API by direct requests |
+| `api-concurrency.js` | The lead store keeps every write when requests overlap (a parallel server) |
+| `photo-contrast.js` | Text over the Home hero and the case-study covers meets AA on its lightest pixel |
 | `public-check.js` | Every route × width: errors, failed requests, overflow, axe, text size, targets |
 | `public-walk.js` | The public functional inventory: routes, deep links, filter, shell, the lead sheet from every CTA, states, SEO |
 | `lead-flow.js` | A real enquiry through the form, the API and the admin |
@@ -186,6 +188,26 @@ node scripts/qa/api-check.js
 ```
 
 `--base` as above (local servers only: it writes to the store). Direct requests, no browser: `health` answers; `list` is 401 without the admin key and with a wrong one; `create` stores a lead carrying the 21 frozen keys and keeps two extra keys intact; a repeated mobile and a repeated `lead_id` are answered `{ duplicate: true }` and store nothing; `update` and `delete` are refused without the key and work with it; `update` of an unknown lead is 404. The key is read from `.env` and never printed; the test lead (`qa-api-…`) is deleted at the end, also when a check fails.
+
+## `api-concurrency.js`: the lead store under parallel writes (audit, 30 November 2026)
+
+```bash
+PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8090 -t build scripts/dev-router.php
+```
+
+```bash
+node scripts/qa/api-concurrency.js --base http://127.0.0.1:8090 --rounds 5
+```
+
+PHP's development server runs one request at a time unless `PHP_CLI_SERVER_WORKERS` is set, which hides any race; Apache and PHP-FPM run requests in parallel, as the eight workers do here. Each round creates 20 leads at once (all 20 must be stored), changes all 20 statuses at once (the admin's bulk status change; all must hold), creates 10 more while 10 updates run (none of the 30 may be lost) and deletes them in two simultaneous batches. Leads carry the `qa-conc-` prefix and are always deleted; the key is read from `.env`, never printed; local servers only. Against the pre-audit `leads.php` it fails (2–4 of 20 creates stored); against the current one every check passes.
+
+## `photo-contrast.js`: text over photographs (audit, 30 November 2026)
+
+```bash
+node scripts/qa/photo-contrast.js [--routes /,/portfolio/<slug>] [--viewports 390x844,1440x900]
+```
+
+For the first section of each route (the Home hero, a case-study cover) and the masthead above it, the text is made transparent, the page captured under reduced motion, and the lightest pixel behind each text box compared with the text's colour: 4.5 : 1 for normal text, 3 : 1 for large (≥ 24 px, or ≥ 18.66 px bold); `aria-hidden` decoration is exempt. Defaults: `/` and the first case study at the ten audit widths (320 × 568 to 2560 × 1440). Run it whenever a hero photograph, its crop or its veil changes.
 
 ## `public-walk.js`: the public functional inventory
 
