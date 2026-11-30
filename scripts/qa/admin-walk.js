@@ -919,6 +919,13 @@ const main = async () => {
           if (/[?&]action=update\b/.test(res.url()) && res.request().method() === 'POST') statuses.push(res.status());
         };
         page.on('response', onUpdate);
+        const since = new Date(Date.now() - 1000).toISOString();
+        // Stored = the status AND this change's own activity entry are on the server copy
+        // (a lead that already had the status must not pass on a dropped request).
+        const landed = (lead) =>
+          Boolean(lead) &&
+          lead.status === KEY_OF[label] &&
+          (lead.activity || []).some((a) => a.status === KEY_OF[label] && a.timestamp >= since && a.action.endsWith(`to "${label}"`));
         try {
           await select();
           await bulkBar.getByRole('button', { name: /change status/i }).click();
@@ -932,12 +939,13 @@ const main = async () => {
             (v) => v.every((x) => x === label),
             { timeout: 4000 }
           );
-          const stored = await apiWait((leads) => targets.every((t) => (find(leads, t.lead_id) || {}).status === KEY_OF[label]));
+          const stored = await apiWait((leads) => targets.every((t) => landed(find(leads, t.lead_id))));
           await poll(async () => statuses.length, (n) => n >= targets.length, { timeout: 3000 });
-          const lost = targets.filter((t) => (find(stored.value, t.lead_id) || {}).status !== KEY_OF[label]).map((t) => t.name);
+          const lost = targets.filter((t) => !landed(find(stored.value, t.lead_id))).map((t) => t.name);
+          const allOk = statuses.length === targets.length && statuses.every((c) => c >= 200 && c < 300);
           const codes = Object.entries(statuses.reduce((acc, c) => ({ ...acc, [c]: (acc[c] || 0) + 1 }), {})).map(([c, n]) => `${n}×${c}`).join(' ');
           return {
-            ok: snack && ui.ok && stored.ok,
+            ok: snack && ui.ok && stored.ok && allOk,
             evidence: `UI ${ui.ok ? `all ${targets.length} "${label}"` : `[${(ui.value || []).join(', ')}]`}; ${statuses.length} update requests (${codes || 'none'}); API ${targets.length - lost.length}/${targets.length} stored${lost.length ? `, lost: ${lost.join(', ')} (after ${(stored.ms / 1000).toFixed(1)} s)` : ''}`,
           };
         } finally {
