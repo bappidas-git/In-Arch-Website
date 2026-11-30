@@ -4,7 +4,7 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [3.2.1] — 2026-11-30 — The previous admin's logo cut retired
+## [3.2.2] — 2026-11-30 — The previous admin's logo cut retired
 
 Housekeeping after the admin redesign (3.2.0), which draws its wordmark and lockup with the kit's `Logo` from `studio.logos`. Nothing visible changes.
 
@@ -14,6 +14,24 @@ Housekeeping after the admin redesign (3.2.0), which draws its wordmark and lock
 - Its build step in `scripts/build-brand-assets.js`: the `ADMIN_WORDMARK` box, the job, and the `band`, `edges` and `artHeight` options that only that job used. The script is its prompt 02 version again; `npm run build:brand` re-cuts the eight remaining files byte for byte unchanged.
 - The content test's check of that file and its size. The test keeps `brandName` and `legalName`, which the admin prints.
 - Its mentions in `CUSTOMIZATION_GUIDE.md` (§7, §9) and the README's project structure.
+
+## [3.2.1] — 2026-11-30 — The admin's Guidelines, rewritten for IN-ARCH
+
+The four tabs at `/admin/guideline` still documented the previous client's site — owner decision D-20 had kept their text through the rebuild: its domain, its red palette and type, stylesheets and animation hooks that no longer exist, ten consulting services and a five-page site. They now document this repository, every fact checked against the code (`public/api/leads.php`, `src/admin/utils/`, `src/styles/inarch/tokens.css`, `src/admin/styles/admin.css`, `src/theme/muiTheme.js`, `public/.htaccess`, `package-lock.json`) and the docs.
+
+#### Changed
+
+- **Lead Storage**: the shared store and how the admin syncs with it; the duplicate rule (phone required, a repeated number not stored — D-19); the 21 keys and the four additive ones; the six statuses with the keys stored for them; the server's key resolution and `health` diagnostic; the write lock; the CSV export and import as they actually behave.
+- **SEO Setup**: the two layers; every route's title and structured data; what is deliberately not claimed; the share image and icons; the sitemap's 13 URLs and `robots.txt`; the domain, not known yet (D-05), and `set-site-url`; the post-launch steps; the measurement hook (D-18).
+- **Deployment**: the build; what to upload and what never to; the shipped `.htaccess`, part by part; rotating the key and diagnosing a 401; first deploy, redeploys, the checks only the live Apache host can answer; what is still open before launch.
+- **For Developers**: versions from the lockfile; the current tree; the data layer; the IN-ARCH tokens and the admin's layer; `src/motion/`; the enquiry flow; the admin's architecture; the environment variables; the contracts not to break.
+
+Each tab keeps its structure, its `styles` classes and its first heading. The tabs name where a secret lives, never its value. The Guidelines password and the admin username are unchanged: they remain owner actions.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 47 suites, 547 tests. `CI=true npm run build`: "Compiled successfully" (warnings would fail it). `admin-walk.js` against the PHP-served build: **62/62** — the four tabs hold 9,349, 10,324, 12,150 and 17,669 characters of distinct text. No page-level horizontal overflow on any tab at 390 or 1440 px; every code block or table that scrolls sideways on a phone is reachable by keyboard.
+- `parity.js --suite admin` against a build from before this change reports the four Guidelines tab captures as different: that difference is this change.
 
 ## [3.2.0] — 2026-11-30 — The admin panel and its login, on IN-ARCH
 

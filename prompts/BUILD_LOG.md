@@ -3534,9 +3534,45 @@ Every trust signal on the site, the sentence of `details of in-arch.pdf` it come
 1. The Guidelines password and the admin username still carry the previous brand (owner actions, unchanged).
 2. The Guidelines content (D-20) and the unread admin logo cut — two suggested follow-up tasks.
 
+## 2026-11-30 — The admin's Guidelines, rewritten for IN-ARCH
+
+**Branch:** `claude/upbeat-volta-naaoys`, fast-forwarded onto `claude/adoring-sagan-c1e223` at `d1ed550` (the admin redesign, pull request #23, still open), so the guides describe the repository after the redesign: `src/admin/styles/admin.css` present, the six legacy stylesheets gone. **Asked for:** rewrite the four Guidelines tabs (`src/admin/pages/guidelineContent/`) so that every fact matches the current repository, keeping each component's structure, its `styles` classes and its first `<h2>`; leave the Guidelines password alone; where a fact is unknown (the domain), say so. This is the follow-up the redesign's entry suggested (its open item 2).
+
+**Starting state, confirmed:** the tabs named the previous client's domain (three times), its red and the font it used, `src/styles/variables.css` and three other deleted stylesheets, `src/animations/` and its hooks, `industriesData.js`, a "Who We Serve" page, ten consulting services, SweetAlert2, Framer Motion and Iconify, a `mockup/` folder and a `CLAUDE.md` that do not exist, email required and phone optional (the reverse of D-08), and a Netlify / Nginx / CloudFront table no source documents.
+
+### Files
+
+**Changed**
+- `src/admin/pages/guidelineContent/LeadStorageGuide.jsx`, `SEOSetupGuide.jsx`, `DeploymentGuide.jsx`, `DeveloperGuide.jsx` — rewritten. Sources: `README.md`, `CUSTOMIZATION_GUIDE.md`, `SEO_GUIDE.md`, `prompts/FINAL_REPORT.md`, `src/styles/inarch/tokens.css`, `src/admin/styles/admin.css`, `src/theme/muiTheme.js`, `public/api/leads.php`, `public/.htaccess`, `.env.example` (variable names only), and the code each tab describes (`leadService.js`, `leadStatus.js`, `adminAuth.js`, `webhookSubmit.js`, `leadPayload.js`, `validators.js`, `UnifiedLeadForm.jsx`, `src/config/seo.js`, `src/motion/`, `scripts/set-site-url.js`, `package-lock.json`).
+- `CUSTOMIZATION_GUIDE.md` §9 — where the Guidelines' text lives and when to update it. `prompts/FINAL_REPORT.md` — an update note atop the report. `prompts/00_INDEX.md` — D-20's last cell records the rewrite. `CHANGELOG.md` 3.2.1.
+
+### Decisions
+
+1. **Each tab keeps its first heading** ("How Leads Are Stored & Synced", "1. What SEO Means Here", "1. Build the Site", "1. Tech Stack") and its `styles` classes; the SEO tab's old status box above its heading is gone, so every tab now opens with its `<h2>`.
+2. **Exactly one sentence of the SEO tab still reads `siteConfig.brandName`**, so `CUSTOMIZATION_GUIDE.md` §9's admin-bound table and the comment in `src/data/siteConfig.js` stay true. No other shared value is imported.
+3. **Unknowns stay unknown:** the domain is written `https://<domain>` with a pointer to `npm run set-site-url`; the email and the full address are listed as still to come from the client.
+4. **No secret value is printed.** The tabs name where a credential lives; a script compared every value in `.env`, the Guidelines constant, the fallback key in `leads.php` and the fallbacks in `adminAuth.js` against the four files: no match.
+5. **Only what the repository supports.** The platform table for hosts other than Apache was dropped (nothing in the repository documents them); the `.htaccess` excerpt is quoted from the shipped file, and the tab says to copy the whole file into a `<Directory>` block where `.htaccess` is ignored.
+
+### Deviations
+
+None. `src/admin/pages/Guideline.jsx` (with the password constant) and `Guideline.module.css` are unchanged.
+
+### Evidence
+
+- `npm test -- --watchAll=false`: 47 suites, 547 tests. `CI=true npm run build`: "Compiled successfully"; `build/api/` holds only `leads.php` and `config.example.php`.
+- `admin-walk.js` against the build served by `php -S 127.0.0.1:8080 -t build scripts/dev-router.php`: **62/62**, twice (the second run on the final build): the gate, the wrong password, the right one, four tabs with distinct content (9,349 / 10,324 / 12,150 / 17,669 characters); no page or console errors; every seeded lead deleted.
+- Screenshots of every tab at 1440 × 900 and 390 × 844: no page-level horizontal overflow; on the phone, 1–5 code blocks or tables per tab scroll sideways inside their own box, each reachable by keyboard (`Guideline.jsx` marks them).
+- No previous-client name, font, colour, domain or deleted path in the four files; every file or folder they name exists, except what the server creates at run time (`api/config.php`, `api/data/`).
+
+### Open items
+
+1. The Guidelines password and the admin username still carry the previous brand (owner actions, unchanged).
+2. On phones, an inline code chip inside a narrow table cell may break mid-path (`overflow-wrap: anywhere` on `.guideInlineCode` in `Guideline.module.css`); a styling decision for the redesign, not changed here.
+
 ## 2026-11-30 — The previous admin's logo cut retired
 
-**Branch:** `claude/fervent-bohr-5dz8hn`, on top of the admin redesign (`claude/adoring-sagan-c1e223` at `d1ed550`, not yet merged). **Asked for:** remove `siteConfig.logo`, `LOGO_SIZE`, their PNG and its build step — the follow-up the entry above suggests (its first deviation) — without changing anything visible.
+**Branch:** `claude/fervent-bohr-5dz8hn`, started on the admin redesign (`claude/adoring-sagan-c1e223` at `d1ed550`) while it was still open; `main` was merged in once the redesign and the Guidelines rewrite above had landed. **Asked for:** remove `siteConfig.logo`, `LOGO_SIZE`, their PNG and its build step — the follow-up the redesign's entry suggests (its first deviation) — without changing anything visible.
 
 **Starting state, confirmed:** on `d1ed550` nothing under `src/` reads `siteConfig.logo` or `LOGO_SIZE`, and nothing spreads or enumerates `siteConfig`. Outside the history (`CHANGELOG.md`, `prompts/`) they were named only in `siteConfig.js`, `content.test.js`, `build-brand-assets.js`, `CUSTOMIZATION_GUIDE.md` and `README.md`. `npm run build:brand` reproduced all nine committed files byte for byte.
 
@@ -3548,15 +3584,14 @@ Every trust signal on the site, the sentence of `details of in-arch.pdf` it come
 - `src/data/siteConfig.js` — `logo` and `LOGO_SIZE` removed; the comments follow (D-22, which chose the wordmark, is no longer cited beside the names).
 - `scripts/build-brand-assets.js` — its prompt 02 version again (`552f71b`, byte for byte): without prompt 15's `ADMIN_WORDMARK` box and job, or the `band`, `edges` and `artHeight` options that only that job used.
 - `src/data/__tests__/content.test.js` — the admin test keeps `brandName` and `legalName`.
-- Docs: `CUSTOMIZATION_GUIDE.md` §7 and §9, `README.md` (project structure), `CHANGELOG.md` 3.2.1.
+- Docs: `CUSTOMIZATION_GUIDE.md` §7 and §9, `README.md` (project structure), `CHANGELOG.md` 3.2.2.
 
 ### Evidence
 
-- `npm test -- --watchAll=false`: 47 suites, 547 tests. `npm run build`: "Compiled successfully", no warnings.
-- `npm run build:brand`: the eight remaining files all "unchanged", exit 0.
+- `npm test -- --watchAll=false`: 47 suites, 547 tests. `npm run build`: "Compiled successfully", no warnings. `npm run build:brand`: the eight remaining files all "unchanged", exit 0. All three before and after merging `main`; after it, no file outside the history names the removed values, and the rewritten Guidelines tabs name only `siteConfig.brandName` and `legalName`.
 - **The build against `d1ed550`'s**, both built in the same layout: every chunk, stylesheet, image and font is byte-identical. The main bundle loses one property, `logo:"/images/brand/inarch-admin-logo-1351.png"` (48 bytes); `index.html` and `asset-manifest.json` differ only in that bundle's hash; the PNG is gone. `LOGO_SIZE` had already been tree-shaken.
 - `parity.js --suite admin`, `d1ed550`'s build against this one: **34/34 captures identical** — login, dashboard, leads (with its "Interested In" menu and delete dialog), lead detail, the Guidelines gate and its four tabs at 390, 768 and 1440, and the phone menu; 0 differing pixels and 0 style-digest differences in each.
 
 ### Open items
 
-None of its own. The Guidelines content (D-20) remains the redesign's open item.
+None.

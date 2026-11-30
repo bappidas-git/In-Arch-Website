@@ -180,6 +180,8 @@ Shared pieces: `PageHeader` (eyebrow, h1, lede, actions), `StatusTag` (a status 
 | `seoConfig.pages.admin` (`src/config/seo.js`) | The admin's tab title and `noindex` |
 | `getConfig()` (`src/utils/webhookSubmit.js`) | The leads API URL its lead service calls |
 
+**The Guidelines' text.** The four tabs at `/admin/guideline` are `src/admin/pages/guidelineContent/` — one component per tab, styled by the classes `Guideline.module.css` passes in as `styles`. They document this repository (lead storage, SEO, deployment, the code) and restate facts from README.md, this guide and SEO_GUIDE.md: when one of those changes, change the tab too. They name where secrets live, never a value. `admin-walk.js` needs each tab to keep more than 200 characters of its own text.
+
 **Checking a change.** `npm test -- --watchAll=false`, then `node scripts/qa/admin-walk.js` against a PHP-served build (README, "Run it"). To prove a change left the admin's look alone, compare two builds with `node scripts/qa/parity.js --suite admin` (scripts/qa/README.md), using a build of the redesign's commit or later as the reference.
 
 ## 10. Adding a page
