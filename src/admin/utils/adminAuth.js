@@ -72,13 +72,15 @@ export const clearStoredAuth = () => {
 };
 
 /**
- * Validate credentials against env vars or defaults
+ * Validate credentials against REACT_APP_ADMIN_USERNAME / _PASSWORD
  */
 export const validateCredentials = (username, password) => {
-  // Credentials come from .env; these fallbacks only apply to a build made
-  // without them (never the deployed one) — set real values before deploying.
-  const validUsername = process.env.REACT_APP_ADMIN_USERNAME || 'dulecyadmin';
-  const validPassword = process.env.REACT_APP_ADMIN_PASSWORD || 'Dulecy@Admin2026';
+  // Credentials come from .env, compiled in at build time. A build made
+  // without either value (or with it empty) accepts no login: there is no
+  // built-in default to fall back on — the old one was public in the repo.
+  const validUsername = process.env.REACT_APP_ADMIN_USERNAME;
+  const validPassword = process.env.REACT_APP_ADMIN_PASSWORD;
+  if (!validUsername || !validPassword) return false;
   return username === validUsername && password === validPassword;
 };
 
