@@ -472,6 +472,8 @@ const download = async (page, trigger, file) => {
 const main = async () => {
   const { chromium } = requirePlaywright();
   say(`admin-walk · ${BASE} · run ${RUN} · ${TZ}`);
+  // Failure screenshots describe one run: drop the previous run's.
+  if (fs.existsSync(OUT)) fs.readdirSync(OUT).filter((f) => /^fail-.*\.png$/.test(f)).forEach((f) => fs.unlinkSync(path.join(OUT, f)));
 
   const browser = await chromium.launch();
   const seeded = new Set();
