@@ -506,6 +506,38 @@ An audit against three bars — WCAG 2.2 AA, Core Web Vitals budgets on a thrott
 
 - 510 tests (+31): the sitemap against the route table and the projects, the static fallback against the run-time output, `set-site-url.js`, the structured data's facts and absences, the metadata lengths.
 
+### Prompt 19 — Conversion and trust review (2026-11-30)
+
+A review of the path from interest to enquiry, as a visitor with a project and a phone in hand, using only what is true. No route, lead key, admin file or business fact changed; `buildLeadPayload` and the submit path are untouched.
+
+#### Calls to action
+
+- **One primary per viewport, measured.** The dock now steps down to its secondary style while any part of an in-page primary is on screen (looking 120 px past each edge, so it switches just before the button arrives), instead of at 60 % visible. A frame-by-frame scroll of every page at 390 and 1440 px found 19 frames with two primary buttons in view on the previous build and none now.
+- **Context everywhere.** The dock, the index overlay and the footer pass the page they are pressed on as the lead's context ("Studio", "Portfolio — Graphite Gloss Kitchen"), so every enquiry records where it was made.
+- **WhatsApp speaks the page's language.** The Interior Design page opens WhatsApp with "Hello IN-ARCH, I would like to discuss an interior project.", a case study with "Hello IN-ARCH, I am interested in a project like {title}." (a WhatsApp link now sits beside "Discuss a project like this"), and the sheet's WhatsApp links follow the CTA that opened it. The footer's WhatsApp link now carries the site's greeting.
+- The Expertise page ends with "View the portfolio", so every page but Contact shows or links to the studio's real work.
+
+#### The form
+
+- "Questions about fees or process?" under every form links to the FAQ that answers "how do I start" and "what does it cost".
+- The success state adds "If you would rather not wait for our call, message the studio on WhatsApp now.", and its WhatsApp message carries the visitor's name.
+- The duplicate and failure brief is one readable line per thing typed — name, service, where the enquiry was made, email, location, area, budget, then the message as typed — and never longer than 600 characters.
+- Contact's form hint now says exactly what is required: "Your name, phone and what you need are enough to start; the rest helps us prepare."
+
+#### Trust
+
+- "Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India." — at the head of the lead sheet and under the studio's details on Contact (where it replaces the separate "Principal architect" fact).
+- "Read our reviews on Google" is wired for the footer and Contact but stays hidden until the owner supplies the profile (D-12); no rating is ever shown.
+- A sweep of the code and of every page's rendered text found no superlative, unsourced number, promise of time or price, or quotation to remove.
+
+#### Added
+
+- **`src/utils/track.js`** — the measurement hook (D-18). `track(event, data)` pushes to `window.dataLayer` only when a tag manager has created it; otherwise it does nothing (no script, cookie or request). Events: `lead_modal_open`, `lead_submit_success`, `lead_submit_duplicate`, `lead_submit_error` and `contact_click` (call, WhatsApp, email, directions), with the source and service only — never a name or a number.
+
+#### Tests
+
+- 531 tests (+21): the hook, the brief (encoding, the 600-character cap, Devanagari), the greetings, the attribution, the shell's page context and the hidden review link, and the form's new states.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

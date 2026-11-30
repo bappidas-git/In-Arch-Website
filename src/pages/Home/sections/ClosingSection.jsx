@@ -28,6 +28,7 @@ import Heading from '../../../components/ui/Heading/Heading';
 import Lede from '../../../components/ui/Lede/Lede';
 import Button from '../../../components/ui/Button/Button';
 import TextLink from '../../../components/ui/TextLink/TextLink';
+import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden';
 import { WHATSAPP_GREETING } from '../../../components/shell/Dock/Dock';
 import { useMotionScope } from '../../../motion';
 import styles from './ClosingSection.module.css';
@@ -39,7 +40,13 @@ const ClosingSection = () => {
   const { openLeadModal } = useModal();
 
   return (
-    <Section ref={scope} tone="dark" className={styles.closing} aria-labelledby={CLOSING_TITLE_ID}>
+    <Section
+      ref={scope}
+      tone="dark"
+      className={styles.closing}
+      aria-labelledby={CLOSING_TITLE_ID}
+      data-track-source="home-closing"
+    >
       <Container className={styles.inner}>
         <Grid>
           <Col span="full" md={{ span: 7 }} lg={{ span: 8 }}>
@@ -63,6 +70,7 @@ const ClosingSection = () => {
                 <li>
                   <TextLink href={studioWhatsAppHref(WHATSAPP_GREETING)} target="_blank" arrow="external">
                     WhatsApp
+                    <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
                   </TextLink>
                 </li>
               )}

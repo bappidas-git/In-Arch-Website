@@ -90,7 +90,7 @@ const Masthead = () => {
   const tablet = useMatchMedia('(min-width: 768px)');
 
   return (
-    <header className={`ia ${styles.masthead}`} data-tone={tone}>
+    <header className={`ia ${styles.masthead}`} data-tone={tone} data-track-source="masthead">
       <TLink to="/" className={styles.home} aria-label={`${studio.name} — home`}>
         {desktop ? (
           <Logo variant="lockup" height={48} alt="" />

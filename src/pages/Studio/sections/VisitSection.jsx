@@ -51,7 +51,13 @@ const VisitSection = () => {
   const { openLeadModal } = useModal();
 
   return (
-    <Section ref={scope} tone="dark" className={styles.visit} aria-labelledby={VISIT_TITLE_ID}>
+    <Section
+      ref={scope}
+      tone="dark"
+      className={styles.visit}
+      aria-labelledby={VISIT_TITLE_ID}
+      data-track-source={CLOSING_SOURCE}
+    >
       <Container>
         <h2 id={VISIT_TITLE_ID} className="ia-visually-hidden">
           Visit and talk

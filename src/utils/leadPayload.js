@@ -116,23 +116,56 @@ export const formatMobile = (mobile) => {
   return digits.length === 10 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
 };
 
+/** The longest pre-filled WhatsApp brief, in characters (prompt 19). */
+export const WHATSAPP_BRIEF_MAX = 600;
+
+const ELLIPSIS = '…';
+// Counted and cut by code point, so a surrogate pair is never split.
+const chars = (text) => Array.from(text);
+
 /**
  * The brief a visitor can send on WhatsApp when the store cannot take the
- * enquiry (a duplicate number, or a failure): greeting, name, service and
- * the composed message, one item per line.
+ * enquiry (a duplicate number, or a failure), so it still reaches the
+ * studio: the greeting, then one labelled line per thing typed — name,
+ * service, where the enquiry was made (the CTA's context label), email,
+ * project details — and the visitor's own message last, as typed.
+ *
+ * It is never longer than `max` characters: the message is shortened
+ * first (ending "…"), and only if the other lines alone are too long is
+ * the whole brief cut. The mobile number is not repeated — WhatsApp shows
+ * the sender's own.
  *
  * @param {Object} values - the form values
- * @param {string} greeting - the first line (the dock's WhatsApp greeting)
+ * @param {string} greeting - the first line (a WhatsApp greeting)
+ * @param {Object} [options]
+ * @param {string} [options.contextLabel] - the CTA's `context.label`
+ * @param {number} [options.max] - the length cap (WHATSAPP_BRIEF_MAX)
  */
-export const composeWhatsAppBrief = (values = {}, greeting = '') => {
+export const composeWhatsAppBrief = (values = {}, greeting = '', { contextLabel = '', max = WHATSAPP_BRIEF_MAX } = {}) => {
   const lines = [clean(greeting)].filter(Boolean);
-  const name = clean(values.name);
-  const service = clean(values.service_interest);
-  const message = composeMessage(values);
-  if (name) lines.push(`Name: ${name}`);
-  if (service) lines.push(`Service: ${service}`);
-  if (message) lines.push(message);
-  return lines.join('\n');
+  const add = (label, value) => {
+    const text = clean(value);
+    if (text) lines.push(`${label}: ${text}`);
+  };
+  add('Name', values.name);
+  add('Service', values.service_interest);
+  add('Enquiry from', contextLabel);
+  add('Email', values.email);
+  add('Location', values.project_location);
+  add('Area', values.project_area);
+  add('Budget', values.budget_range);
+
+  const head = lines.join('\n');
+  const own = clean(values.message);
+  if (!own) return chars(head).length > max ? `${chars(head).slice(0, max - 1).join('').trimEnd()}${ELLIPSIS}` : head;
+
+  const prefix = `${head ? '\n' : ''}Message: `;
+  const whole = `${head}${prefix}${own}`;
+  if (chars(whole).length <= max) return whole;
+
+  const room = max - chars(head).length - chars(prefix).length - 1;
+  if (room >= 1) return `${head}${prefix}${chars(own).slice(0, room).join('').trimEnd()}${ELLIPSIS}`;
+  return `${chars(head).slice(0, max - 1).join('').trimEnd()}${ELLIPSIS}`;
 };
 
 /** The visitor's first name, for "Thank you, {first name}." */

@@ -10,7 +10,10 @@
    - Four groups — stacked on phones, two columns from 768, four across from
      1024: Explore (NAV_LINKS) · Services (the seven, each to
      /expertise#e0N) · Visit (address, hours, directions) · Talk (phone,
-     WhatsApp, and email only once it is supplied, D-03).
+     WhatsApp with the site's generic greeting, email only once it is
+     supplied, D-03, and "Read our reviews on Google" only once
+     `studio.social.googleBusiness` holds a URL, D-12 — no rating, ever).
+     "Start a project" passes the page as its context label (prompt 19).
    - Legal row: copyright, the developer credit (D-15), any credit a licence
      requires (src/data/credits.js; none today, D-13) and "Back to top".
 
@@ -20,6 +23,7 @@
    ============================================ */
 
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useModal } from '../../../context/ModalContext';
 import { NAV_LINKS } from '../../../data/navigation';
 import { services } from '../../../data/services';
@@ -31,6 +35,7 @@ import {
   studioHoursLabel,
   studioMailHref,
   studioMapsHref,
+  studioReviewsHref,
   studioTelHref,
   studioWhatsAppHref,
 } from '../../../data/siteConfig';
@@ -40,6 +45,8 @@ import TextLink from '../../ui/TextLink/TextLink';
 import IconButton from '../../ui/IconButton/IconButton';
 import VisuallyHidden from '../../ui/VisuallyHidden/VisuallyHidden';
 import useMatchMedia from '../useMatchMedia';
+import { WHATSAPP_GREETING } from '../Dock/Dock';
+import { shellLeadExtras } from '../pageLabel';
 import styles from './Footer.module.css';
 
 const NEW_TAB = ' (opens in a new tab)';
@@ -67,12 +74,13 @@ const Group = ({ id, title, children, ...rest }) => (
 
 const Footer = () => {
   const { openLeadModal } = useModal();
+  const { pathname } = useLocation();
   const tablet = useMatchMedia('(min-width: 768px)');
   const year = new Date().getFullYear();
   const credits = footerCredits.filter((credit) => credit && credit.href && credit.label);
 
   return (
-    <footer className={`ia ${styles.footer}`} data-tone="dark">
+    <footer className={`ia ${styles.footer}`} data-tone="dark" data-track-source="footer">
       <div className="ia-container">
         {/* ---------- Opening line ---------- */}
         <div className={styles.opening}>
@@ -82,7 +90,7 @@ const Footer = () => {
           </div>
           <p className={styles.invite}>
             <span className={styles.inviteText}>Have a project in mind?</span>
-            <TextLink arrow accent onClick={() => openLeadModal('footer-cta')}>
+            <TextLink arrow accent onClick={() => openLeadModal('footer-cta', shellLeadExtras(pathname))}>
               Start a project
             </TextLink>
           </p>
@@ -139,8 +147,18 @@ const Footer = () => {
               )}
               {studio.whatsapp && (
                 <li>
-                  <TextLink href={studioWhatsAppHref()} target="_blank">
+                  <TextLink href={studioWhatsAppHref(WHATSAPP_GREETING)} target="_blank">
                     WhatsApp
+                    <VisuallyHidden>{NEW_TAB}</VisuallyHidden>
+                  </TextLink>
+                </li>
+              )}
+              {/* D-12: only once the owner supplies the profile, and never
+                  a star count or number — those change and are Google's. */}
+              {studioReviewsHref && (
+                <li data-footer-reviews="">
+                  <TextLink href={studioReviewsHref} target="_blank">
+                    Read our reviews on Google
                     <VisuallyHidden>{NEW_TAB}</VisuallyHidden>
                   </TextLink>
                 </li>

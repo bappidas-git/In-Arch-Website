@@ -3178,3 +3178,223 @@ Found by the matrix (`public-check --matrix full`), its new checks, the overlay,
 5. **Owner data:** a PIN code (and building) would complete the PostalAddress (`studio.address.postalCode`); social or Google Business links would fill `sameAs` (`studio.social`) — both appear in the schema by themselves once set.
 6. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
 7. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-30 — Prompt 19: Conversion and trust review
+
+**Branch:** `claude/adoring-allen-fm56bv`, from `f150ea4` (prompt 18 merged). **Admin freeze commit:** `199b761c5ac3c2873250af5bb76d58dbdeb64919` (prompt 15's record), built in the worktree `../inarch-freeze` (its `node_modules` hard-linked from this checkout; the lockfile has no diff) and served on port 8081 for the admin parity proof. The pre-prompt state (`f150ea4`) was built in `../inarch-pre19` and served on port 8082 for the before / after scroll test. Both worktrees were removed afterwards. **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`.
+
+**Starting state, confirmed:**
+- Prompts 01–18 are done, as their entries record; nothing was unfinished, so nothing had to be stopped for. The admin freeze commit is recorded (prompt 15).
+- Owner decisions read from `00_INDEX.md` §12. **D-12** (social profiles and the Google Business Profile): hidden until supplied — `studio.social.googleBusiness` is empty, so no review link is shown. **D-18** (analytics): none installed; the hook is prepared here. **No analytics or tag-manager ID is recorded in the index**, so nothing is attached; once the owner adds a tag manager (whose snippet creates `window.dataLayer`), the five events below flow to it without a code change. Also applied: D-03 (no email: the `email` channel exists in the hook but no `mailto:` link ships), D-08 / D-19 (phone required; a duplicate number's brief goes to WhatsApp), D-11 (no portrait or quotation — the attribution line is typographic). Nothing in `src/data/` disagreed with the index, so nothing needed reconciling; no admin-bound value was touched.
+- The open items earlier prompts addressed to this one were collected first; the table at the end of this entry answers each.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Measurement hook | `src/utils/track.js` (`track`, `contactChannel`, `contactSource`, `handleContactClick`, `listenForContactClicks`) |
+| Shell helper | `src/components/shell/pageLabel.js` (`pageLabel`, `shellLeadExtras`) |
+| Tests | `src/utils/__tests__/track.test.js` (6); `src/components/shell/__tests__/conversion.test.jsx` (6) |
+
+**Changed**
+
+- **Lead flow:** `src/components/common/UnifiedLeadForm/UnifiedLeadForm.jsx` + `.module.css` (the CTA's WhatsApp line, the brief with its context, the success copy, "Questions about fees or process?", the three outcome events, `data-track-source`); `src/components/common/LeadModal/LeadModal.jsx` + `.module.css` (the principal's attribution at the head of the body, `lead_modal_open`); `src/utils/leadPayload.js` (`composeWhatsAppBrief` and `WHATSAPP_BRIEF_MAX` only — `buildLeadPayload` and `composeMessage` have no diff).
+- **Shell:** `src/components/layout/PublicLayout/PublicLayout.jsx` (installs the contact-click listener); `src/components/shell/Dock/Dock.jsx` (the step-down rule, the page as context, `WHATSAPP_GREETING` from the data); `src/components/shell/Footer/Footer.jsx` (the generic WhatsApp greeting, the page as context, the D-12 review link); `src/components/shell/IndexOverlay/IndexOverlay.jsx` (the page as context, "Call" in the phone link's name); `src/components/shell/Masthead/Masthead.jsx` (`data-track-source`).
+- **Data:** `src/data/enquiry.js` (`whatsappGreetings`); `src/data/studioContent.js` (`principalAttribution`); `src/data/siteConfig.js` (`studioReviewsHref`, additive — no admin-bound value moved).
+- **Pages:** Home `ClosingSection.jsx`; Studio `VisitSection.jsx`; Expertise `ChooserSection.jsx` + `.module.css`; Interior Design `InteriorsHero.jsx`, `InteriorClosing.jsx`; case study `ProjectEnquiry.jsx` + `.module.css`; Contact `EnquirySection.jsx` + `.module.css`, `QuickContact.jsx`, `FindUs.jsx`.
+- **Tests updated** (they asserted the old arguments or copy, or rendered the form outside a router): `UnifiedLeadForm.test.jsx` (+4 tests, a router wrapper), `LeadModal.test.jsx` (+1, a router wrapper), `leadPayload.test.js` (the brief, +2), `content.test.js` (+2), `ContactPage.test.jsx`, `InteriorsPage.test.jsx`, `ProjectPage.test.jsx`.
+- `CHANGELOG.md`.
+
+**Deleted:** nothing.
+
+**Not edited:** anything under `src/admin/` or `public/api/`, the admin-frozen files, `.env`, `.env.example`, `src/context/ModalContext.jsx`, `src/utils/webhookSubmit.js`, `buildLeadPayload`, any route, `scripts/qa/lead-flow.js` (it passes unmodified: no label it selects by was reworded).
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing; the same paths plus `src/surfaces/AdminSurface.jsx` and `src/data/expertiseData.js` against `199b761` print nothing. `siteConfig.brandName`, `legalName`, `logo`, `LOGO_SIZE`, `expertiseTitles`, `seoConfig.pages.admin` and `getConfig()` are unchanged.
+
+### The CTA inventory
+
+Every element that can start a conversation, as built. **P** = carries `data-primary-cta` (the dock steps down while it is near the screen). "Generic" WhatsApp = "Hello IN-ARCH, I would like to discuss a project."; "Interiors" = "Hello IN-ARCH, I would like to discuss an interior project."; "Project" = "Hello IN-ARCH, I am interested in a project like {title}.". Every sheet opening passes through `openLeadModal(source, extras)`; `context.label` is shown in the sheet ("From: …"), stored as `context_label` and heads the WhatsApp brief; `context.greeting` (new, additive, never stored) is the first line of the sheet's WhatsApp links.
+
+| Page | Section | Label | Variant | What it does | P |
+|---|---|---|---|---|---|
+| every page | Dock (phones: centre; desktop: right) | Start a project | primary; secondary while an in-page primary is on screen or within 120 px | `dock-cta`, label = the page ("Home", "Studio", "Expertise", "Interior Design", "Portfolio", "Portfolio — {title}"; none on the 404) | — (the constant) |
+| `/contact` | Dock | Write to us | as above | scrolls to `#enquiry` and focuses "Your name" (the sheet with `dock-cta` + "Contact" if the form is missing) | — |
+| every page | Dock (phones) | WhatsApp icon ("Message IN-ARCH on WhatsApp") | icon button | WhatsApp, generic | — |
+| every page | Masthead | call icon (phones, tablets) · the number (desktop) | icon button · text link | `tel:` | — |
+| every page | Index overlay (phones, tablets) | Start a project | primary (the overlay covers the page; the dock is out) | `dock-cta`, label = the page | — |
+| every page | Index overlay | the number ("Call +91 72928 31128") · WhatsApp icon | text link · icon button | `tel:` · WhatsApp, generic | — |
+| every page | Footer opening | "Have a project in mind?" Start a project | accent text link | `footer-cta`, label = the page | — |
+| every page | Footer Visit / Talk | Get directions · the number ("Call …") · WhatsApp · Read our reviews on Google | text links | Google Maps (new tab) · `tel:` · WhatsApp, generic (was no text) · **not rendered** (D-12, no profile) | — |
+| the sheet | form | Send enquiry | primary (the dock is out while the sheet is open) | submits | — |
+| the sheet · `/contact` | form, under the button | Prefer to talk? WhatsApp · Call +91 72928 31128 · **Questions about fees or process?** | text links | WhatsApp with the CTA's line (else generic) · `tel:` · `/expertise#faq` (new) | — |
+| the sheet · `/contact` | success | Message us on WhatsApp · Close | secondary · text link | WhatsApp: the CTA's line + "Name: {full name}" · closes the sheet | — |
+| the sheet · `/contact` | duplicate | Send this brief on WhatsApp · Call … | text links | WhatsApp with the brief (below) · `tel:` | — |
+| the sheet · `/contact` | failure | Try again · Send on WhatsApp instead · Call … | secondary · text links | resubmits · the brief · `tel:` | — |
+| `/` | Hero | Start a project (from 768 px) · View selected work | primary · ghost | `home-hero`, "Home — hero" · `/portfolio` | P |
+| `/` | Statement · work · services · process · principal | Discover the studio · tiles, View all work · seven rows, the Interior Design page · See the full seven-step process · About the principal | text links, tiles | navigate (`/about`, case studies, `/portfolio`, `/expertise#e0N`, `/interior-design`, `/expertise#process`, `/about#principal`) | — |
+| `/` | Closing | Start a conversation · WhatsApp · Call +91 72928 31128 | primary · text links | `home-closing`, "Home — closing" · generic · `tel:` | P |
+| `/about` | Visit and talk | the number · WhatsApp · Talk to the studio · Get directions | text links · secondary | `tel:` · generic · `studio-closing`, "Studio" · Google Maps | — |
+| `/expertise` | Hero | Services · Process · Questions | text links | `#services`, `#process`, `#faq` | — |
+| `/expertise` | Ledger (×7) | Discuss this service · (e02) See the Interior Design page | secondary · text link | `expertise-e0N`, the service, "Expertise — {title}" · `/interior-design` | — |
+| `/expertise` | Chooser | eight chips (the seven services, Something else) · **View the portfolio** (new) | chips · text link | `expertise-closing`, the chip's value, "Expertise — chooser" · `/portfolio` | — |
+| `/interior-design` | Hero | Plan your interior · See interior projects | primary · text link | `interiors-hero`, Interior Design, "Interior Design — hero", Interiors line · `#projects` | P |
+| `/interior-design` | Stories · projects | See this project (×3) · tiles · Open the portfolio — all seven projects | text links, tiles | navigate | — |
+| `/interior-design` | Closing | Book an interior consultation · WhatsApp | primary · text link | `interiors-closing`, Interior Design, "Interior Design — closing", Interiors line · WhatsApp, **Interiors** (was generic) | P |
+| `/portfolio` | Grid | the invitation tile, Start a project | accent text link over the whole tile | `portfolio-invite`, "Portfolio" | P |
+| `/portfolio` | Empty filter | Show all work | chip | clears the filter | — |
+| `/portfolio/:slug` | Cover · gallery · next | Portfolio · the photographs · Next project {title} | links, buttons | `/portfolio` · the lightbox · the next case study | — |
+| `/portfolio/:slug` | Enquiry | Discuss a project like this · **WhatsApp** (new) | secondary · text link | `project-<slug>`, Interior Design, "Portfolio — {title}", Project line · WhatsApp, **Project** | — |
+| `/contact` | Quick contact (phones row; desktop stack) | Call (+91 72928 31128) · WhatsApp | secondary | `tel:` · generic | — |
+| `/contact` | Enquiry | the full form, Send enquiry | primary | `contact-page`, "Contact page" | P |
+| `/contact` | Find us | Get directions · Show map · Open in Google Maps | secondary · secondary · text link | Google Maps · the map on demand · Google Maps | — |
+| 404 (and an unknown slug) | — | Back to home · Portfolio · Contact · Start a project | primary · text links · accent text link | `/` · `/portfolio` · `/contact` · `notfound`, "Page not found" | P |
+| error state | — | Try again · Back to home | secondary · text link | retries the route · `/` | — |
+
+**One primary per page, in its own words:** Home "Start a project" (hero, from 768 px) / "Start a conversation" (closing); Studio "Talk to the studio" — secondary, so the dock's "Start a project" is the primary throughout (prompt 08's design, confirmed); Expertise "Discuss this service" and the chooser — secondary, the dock is primary; Interior Design "Plan your interior" / "Book an interior consultation"; Portfolio "Start a project" (the invitation); case study "Discuss a project like this" — secondary; Contact "Send enquiry"; the dock's "Start a project" ("Write to us" on Contact) everywhere.
+
+**Verbs:** "Start a project" / "Start a conversation" / "Talk to the studio" / "Plan your interior" / "Book an interior consultation" / "Write to us" always open (or, on Contact, go to) the form; "Discuss …" always opens it with a service or project pre-selected; "View …", "See …", "Open …", "Discover …", "About the principal", "Back to home" always navigate; "Call" (visible or in the accessible name) always dials; "WhatsApp" always opens WhatsApp. No control says "Submit", "Click here", "Learn more" or "Get started" (searched).
+
+### The trust signals
+
+Every trust signal on the site, the sentence of `details of in-arch.pdf` it comes from, and where it appears.
+
+| Signal | Source in the PDF | Where it appears |
+|---|---|---|
+| The principal: Ar. Mohammad Hassanuddin, Principal Architect | §2 "…an architectural and interior design practice based in Patna, Bihar, led by Principal Architect Ar. Mohammad Hassanuddin."; §3 "Principal Architect \| Founder, In-Arch Architects & Interior Designer" | Home hero meta ("Led by …, Principal Architect"); Home §7 (name, role); Studio (in full); Contact side column and the sheet (the attribution line, below) |
+| "Registered Architect, Council of Architecture, India" | §3 credentials | Home §7; Studio credentials; the attribution line |
+| Registered Architect, Patna Municipal Corporation and Gaya Municipal Corporation | §3 credentials | Home §7 (one line); Studio credentials and experience table |
+| B.Arch, Piloo Mody College of Architecture, Cuttack | §3 credentials and education | Home §7; Studio education |
+| Biography, experience (Zenith without dates, D-23), internship | §3 | Studio |
+| **The attribution line** "Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India." | §2 (led by) + §3 (the Council of Architecture registration), built from `studioContent` (`principalAttribution`) | **new:** the Contact side column (under the studio's facts, replacing the "Principal architect" fact so the name is not said twice) and the head of the sheet's body |
+| The seven-step process | §7 "Our Design & Project Process" | Expertise `#process` (all seven); Interior Design `#process`; Home "How we work" (grouped, links to `/expertise#process`); Contact "What happens next" (§7 steps 01–02 and FAQ 7) |
+| What happens after an enquiry: "We will call you on +91 … to arrange an initial consultation." | §8 FAQ 7 "…to schedule an initial consultation"; `contactNextSteps[0]` | the success state (sheet and Contact); Contact "What happens next" |
+| "How do I start" (q7) and "What does it cost" (q8) | §8 FAQ 7 and 8, verbatim | Expertise `#faq` (all eight); Interior Design (five, q7 and q8 included); **new:** linked from every form, "Questions about fees or process?" → `/expertise#faq` |
+| Real work: the client's 13 photographs as seven projects | the client's own photographs (`in-arch images/`), grouped per D-07; never the PDF's pictures | Home (hero, statement, three tiles); Studio (band, detail); Expertise (the e02 item, and **new** "View the portfolio"); Interior Design; Portfolio; case studies; Contact (the nook); the 404 links to the portfolio |
+| Location: Boring Road, Patna, Bihar, India | §9 Office details (D-04) | the footer (Visit) and the index overlay on every page; masthead ("Patna, Bihar"); Studio; Contact |
+| Phone and WhatsApp +91 72928 31128 | §9 Office details | the footer (Talk) and the index overlay on every page; masthead; dock (WhatsApp); Home closing; Studio; Contact; every form |
+| Hours "From 10:00 AM" | §9 "10:00 AM onwards" (D-14) | footer; Studio; Contact |
+| Directions and the map | §9 (address); name-based search verified in prompt 13 (D-16) | footer; Studio; Contact (map on demand) |
+| Vision "To establish In-Arch as a trusted … practice …" | §2 Our Vision, verbatim (an aim, not a claim of trust) | Studio |
+| Philosophy (four principles), mission, the seven differentiators | §2, §6 | Studio; Expertise |
+| "Your details are used only to respond to this enquiry." | no factual claim about the studio: it says what the form's data is for, which is true (leads go only to the studio's own store and admin) | directly under every "Send enquiry" |
+| "Read our reviews on Google" | D-12; §14 "I recommend not hardcoding these ratings" | **not shown** — `studio.social.googleBusiness` is empty. With a URL it appears in the footer's Talk group and the Contact side column, with no star count or number |
+| **Deliberately absent** | the PDF's ratings (Google 5.0 / 63, Justdial 4.9 / 64), any testimonial, award, client name, year, team size or response time | nowhere |
+
+**Removed as unverifiable:** nothing — the language sweep (below) found no superlative, unsourced number, promise of time or price, or quotation. One hint was reworded because it read like a requirement that does not exist: Contact's "Four details are enough to start; the rest helps us prepare." (only three fields are required) → "Your name, phone and what you need are enough to start; the rest helps us prepare.".
+
+### Decisions
+
+1. **The dock steps down while any part of an in-page primary is on screen, looking 120 px past the top and bottom edges** (`PRIMARY_THRESHOLD = 0`, `rootMargin: 120px 0px`). The 60 % rule of prompts 04–18 left frames in which a primary half-scrolled off an edge (≤ 59 % visible) sat on screen beside the primary dock: the scroll test below counted **19 such frames in 7 of 16 runs on the pre-prompt build** (Home at both widths, Interior Design, Contact, the 404). With "any part" alone an `IntersectionObserver` still reports one frame late, so the margin makes the dock change just before the button arrives and just after it leaves. A viewport may now show *no* primary for a moment near a button below the fold; it never shows two. The dock changes once per entry and once per exit (counted: no flicker); its colours cross-fade over 240 ms as before.
+2. **Shell CTAs say where they were pressed.** The dock, the index overlay and the footer pass `{ context: { label } }` from `pageLabel(pathname)`: the navigation's own label, or "Portfolio — {title}" on a case study; nothing on an unknown path (the 404's own CTA carries "Page not found"). The sources stay `dock-cta` / `footer-cta`.
+3. **`context.greeting` is additive and never stored.** `buildLeadPayload` reads only `context.label`; the form uses `greeting` as the first line of its WhatsApp links ("Prefer to talk?", success, and the duplicate / failure brief). The Interior Design CTAs pass the interiors line, the case-study CTA the project line. `whatsappGreetings` lives in `src/data/enquiry.js` and is built from `studio.name`; `WHATSAPP_GREETING` (Dock.jsx) re-exports the generic line, so every existing import keeps working.
+4. **The brief:** the greeting, then `Name:`, `Service:`, `Enquiry from:` (the context label), `Email:`, `Location:`, `Area:`, `Budget:` — one line each, only when filled — and `Message:` last, exactly as typed (line breaks kept). The mobile is not repeated: WhatsApp shows the sender's number. It is capped at 600 characters by code point: the message is shortened first (ending "…"); only if the other lines alone exceed the cap is the whole brief cut. `encodeURIComponent` (unchanged in `studioWhatsAppHref`) carries `&`, `#`, line breaks and Devanagari.
+5. **The success state** keeps "Thank you, {first name}." and "Your enquiry has reached the studio. We will call you on +91 … to arrange an initial consultation." (PDF §8 FAQ 7), and adds "If you would rather not wait for our call, message the studio on WhatsApp now." — WhatsApp offered as the faster channel without promising any time. Its WhatsApp message is the CTA's line plus "Name: {full name}", so the studio can match it to the enquiry.
+6. **The sheet's attribution opens the scrolling body, not the pinned header.** In the header the three lines (at 390 px) would stay on screen permanently and shrink the room left when the on-screen keyboard is up; at the head of the body it is read right after the heading and scrolls away while the visitor types. Consequence at 390 × 844: "Send enquiry" now starts at the foot of the sheet's first screen (its top edge shows; one short scroll brings it up — the timing below includes that scroll).
+7. **On Contact the attribution replaces the "Principal architect" fact** rather than repeating the name 100 px below it; the side column keeps its height within a line (its sticky offset is measured, prompt 13, so nothing needed retuning).
+8. **"Questions about fees or process?"** is a router `TextLink` to `/expertise#faq` under the "Prefer to talk?" row of both forms. From the sheet it navigates: the sheet closes on the route change (ModalContext, unchanged), the scroll lock is released, the page lands on the FAQ 32 px from the top, and the typed values wait in the session draft if the visitor comes back (WCAG 3.3.7).
+9. **"The process one tap from every enquiry CTA"** is met at the form: every enquiry CTA opens the one form, and its new link reaches the FAQ (q7 "How can I start a project", q4, q5, q8), which on the Expertise page directly follows the seven-step process; Contact also shows "What happens next" under its form, and Expertise and Interior Design carry `#process` sections of their own. No process link was added to pages that have none (Studio, Portfolio, case studies) — that would be new content beyond this prompt's scope.
+10. **The measurement hook.** `track()` pushes only onto an existing array (`Array.isArray`, which a tag manager's `dataLayer` is). `lead_modal_open` is reported from `LeadModal` once per opening (a ref keyed on the opening, so StrictMode's double effect in development does not count twice); the three outcomes from the form's submit; `contact_click` from one capture-phase listener the public layout installs on `document`, which classifies `tel:`, `mailto:`, `wa.me` and Google Maps links and names the source from the nearest `data-track-source` (`dock`, `masthead`, `overlay`, `footer`, `form-<source>`, `home-closing`, `studio-closing`, `interiors-closing`, `project-<slug>`, `contact-quick`, `contact-find-us`; else the path). No event carries a name, number, email or message.
+11. **Expertise links to the real work.** By default its only photograph sits in the closed Interior Design item (e01 opens on arrival), and nothing in the page linked to the portfolio; the chooser now ends with "View the portfolio".
+12. **The review link** (`studioReviewsHref`) accepts only an `https://` URL; it is null today, so neither the footer nor Contact renders anything. When set, it is the plain text "Read our reviews on Google", opening in a new tab, with no number beside it.
+13. **Contact's hint** said "Four details are enough to start" while three fields are required; it now names them.
+14. **Bundle:** main JS 525,031 B / 169,646 B by `gzip -c` (`perf-check` reports 166.3 KiB), against 520,405 / 168,279 after prompt 18 — **+1.4 KB gzip**: the hook, `pageLabel`, the greetings, the attribution and the copy. 29 JS files, as before; no chunk was added.
+
+### Deviations from the prompt
+
+1. **The step-down threshold is "any part, with a 120 px look-ahead", not 60 %** (Decision 1). The prompt's own acceptance test — no frame with two primary buttons — fails at 60 %.
+2. **The sheet's attribution is at the head of the body, not inside the pinned header** (Decision 6).
+3. **Contact's "Principal architect" fact was replaced by the attribution** (Decision 7), not kept beside it.
+4. **Files beyond the list:** `src/data/enquiry.js`, `studioContent.js` and `siteConfig.js` (additive exports only, no admin-bound value); `src/utils/leadPayload.js` (`composeWhatsAppBrief` only — the payload builder is unchanged); `src/components/layout/PublicLayout/PublicLayout.jsx` (the listener); `src/components/shell/pageLabel.js`; `data-track-source` attributes on page sections; the Expertise chooser's link; a WhatsApp link beside the case study's button (the prompt asks that a case study use the project line, and the page had no WhatsApp link of its own).
+5. **The slow-scroll "recording" is a frame-by-frame measurement**, not a video: every 30 px down and 60 px up, two animation frames apart, the probe counts the primary-styled buttons a visitor can see (displayed, opaque, inside the viewport and not covered — `elementFromPoint` at 15 points) and the dock's state. It is stricter than watching a video and gives counts.
+6. **The form timings are a scripted visitor at a stated human pace** (no person was available to watch): taps, 250 ms a key (about 4 characters a second), 0.9 s between fields, 2.5 s in the native service list, 1.5 s to tap an autofill suggestion. Real people vary; the margins below are wide.
+7. **The `email` channel of `contact_click` cannot be exercised on the site** — no email is published (D-03); the unit test covers it.
+8. **The QA probes** (scroll test, source coverage, fallbacks, timing, `track`, text sweep, keyboard / tree, admin walk) were driven with Playwright from the session scratchpad, as in prompts 01–18; they were not committed.
+
+### Evidence
+
+- **`npm ci`** (lockfile unchanged); **`npm test -- --watchAll=false`: 45 suites, 531 tests, all passing** (510 before; +21: `track` 6, the shell's page context, greeting and review link 6, the brief 2, the attribution and greetings 2, the form's reassurance / success / duplicate / failure 4, the sheet's attribution and `lead_modal_open` 1). **`npm run build`: "Compiled successfully.", no warnings.**
+- **Primary-action scroll test** (production build on PHP; 8 routes × 390 × 844 touch and 1440 × 900; 30 px steps down, 60 px up):
+
+  | Build | Clean runs | Frames with two primaries in view |
+  |---|---|---|
+  | `f150ea4` (before, 60 % rule) | 9 / 16 | 19: `/` 390 (2) and 1440 (2), `/interior-design` 390 (3) and 1440 (3), `/contact` 390 (3) and 1440 (4), the 404 at 390 (2) |
+  | this branch | **16 / 16** | **0** (5,177 frames) |
+
+  Dock changes per run on this branch: 0 on Studio, Expertise and the case study (no in-page primary); 2 per in-page primary per direction elsewhere (e.g. Home 1440: 6 — hero out, closing in and out, closing in and out, hero in) — no flicker. Primaries seen: Home — dock, "Start a project" (1440), "Start a conversation"; Interior Design — dock, "Plan your interior", "Book an interior consultation"; Contact — dock, "Send enquiry"; 404 — dock, "Back to home"; Studio, Expertise, Portfolio, case study — dock only (the invitation tile's "Start a project" is an accent link, not a primary-styled button).
+- **Source coverage** (1440, one real enquiry per family, a different mobile each, the request intercepted and the admin read):
+
+  | Family | `source` | `service_interest` | `context_label` |
+  |---|---|---|---|
+  | dock (on Expertise) | `dock-cta` | chosen | Expertise |
+  | footer (on Portfolio) | `footer-cta` | chosen | Portfolio |
+  | Home hero | `home-hero` | chosen | Home — hero |
+  | Home closing | `home-closing` | chosen | Home — closing |
+  | Studio | `studio-closing` | chosen | Studio |
+  | an Expertise service (`#e03`) | `expertise-e03` | Residential Architecture (pre-selected) | Expertise — Residential Architecture |
+  | the Expertise chooser | `expertise-closing` | 3D Visualisation & Architectural Presentation (pre-selected) | Expertise — chooser |
+  | Interior Design hero | `interiors-hero` | Interior Design (pre-selected) | Interior Design — hero |
+  | Interior Design closing | `interiors-closing` | Interior Design (pre-selected) | Interior Design — closing |
+  | the portfolio invitation | `portfolio-invite` | chosen | Portfolio |
+  | a case study | `project-graphite-gloss-kitchen` | Interior Design (pre-selected) | Portfolio — Graphite Gloss Kitchen |
+  | the 404 | `notfound` | chosen | Page not found |
+  | the Contact form | `contact-page` | chosen | Contact page |
+
+  In `/admin/lms` the Source filter listed all 13 keys, and each lead's detail page showed its interested-in value, message and source. The 13 test leads were deleted through the API.
+- **Form timing** (390 × 844, touch, the sheet from the dock, Decision 6's scroll included, API mocked with a 400 ms answer): **typed, the three required fields 12.0 s; typed, with a 30-character message 20.8 s** (target < 45 s); **autofill, the three required fields 7.2 s; autofill with the message 16.0 s** (target < 20 s). No error appeared while typing in any run (errors show on blur or submit only); the button ended 820 px down the 844 px screen after its scroll. The keyboard lift (`visualViewport`) cannot be emulated headless (prompt 17's open item stands).
+- **Fallbacks** (real store for the duplicate, a forced `internetdisconnected` for the failure; from the sheet on a case study and from `/contact`; 390 and 1440): the message "Kitchen & dining for flat #4B", a line break, then "दो कमरे और रसोई का नया डिज़ाइन". Both notices keep every value; both WhatsApp links carry the same brief — greeting (the project line from the case study, the generic one on Contact), name, service, "Enquiry from: …", location, message as typed — 266 and 221 characters; the query string contains no raw `&`, `#`, line break or space (all encoded) and decodes back exactly. 35 / 35 checks; the one test lead deleted.
+- **The FAQ link** from the sheet and from Contact (390, 1440): lands on `/expertise#faq` 32 px from the top, the sheet closed and the scroll lock released, q7 and q8 present.
+- **`track`** (1440, API mocked, contact links stopped from navigating): with `window.dataLayer = []`, exactly ten pushes in order — `lead_modal_open` (`dock-cta`), `lead_submit_success` (`dock-cta`, Interior Design), `lead_modal_open` (`studio-closing`), `lead_submit_duplicate`, `lead_submit_error` (`studio-closing`, Interior Design), `contact_click` call / masthead, call / footer, whatsapp / footer, directions / footer, whatsapp / `studio-closing` — no name or number in any; without a `dataLayer`: it stays undefined, no page or console error (other than the forced failure's own log), no request leaves the origin and no cookie is set, in either run.
+- **Language sweep.** `grep -rniE "best|leading|award|trusted by|years of experience|guarantee|#1|within (a|one|24)|testimonial" src --include=*.jsx --include=*.js` outside `src/admin`: hex colours (`#161E19`, `#1E8E5A` …), "leading" in comments ("a leading 0", "its own title's leading words"), "within a ThemeProvider / ModalProvider" in error messages, and test guards that *assert the absence* of these words — **no claim**. The rendered text of nine routes (every reveal played) and the sheet in its idle, success, duplicate and failure states, against a wider pattern (best, leading, award, trusted by, top-rated, premier, guarantee, years of experience, since 19xx, within …, testimonial, rated / ratings / reviews / stars, client lists, percentages, "free consultation", urgency words): **no match**.
+- **Placement** (390 and 1440): every route but Contact shows (Home 5, Studio 2, Interior Design 15–16, Portfolio 7, case study 4) or links to (Expertise 1, the 404 1) real project photographs; "Boring Road, Patna" and the phone are in the footer and the index overlay on every route; the attribution is in the sheet and on Contact; no review link anywhere.
+- **Keyboard and tree** (390 and 1440): from the dock by Enter, the sheet's stops are Close → name → phone → service → message → "Add project details (optional)" → Send enquiry → WhatsApp → Call +91 72928 31128 → **Questions about fees or process?** → Close, all inside the dialog, every one with a 2 px ring; Escape returns focus to the dock's button. The dialog reads the attribution as a paragraph after its heading; the case study's link is "WhatsApp (opens in a new tab)", 101–106 × 44 px. Reduced motion: the new elements are visible with no transform.
+- **`node scripts/qa/public-check.js --matrix full`** (11 routes × 16 viewports + reduced motion): **198 / 198 clean**. **`node scripts/qa/public-check.js`**: **90 / 90 clean**.
+- **`node scripts/qa/lead-flow.js`**: **37/37 at 390 and 37/37 at 1440**, unmodified.
+- **`node scripts/qa/perf-check.js`** (3 cold loads, Fast 4G, 4× CPU, 390 × 844 @3×, gzip front; medians):
+
+  | Route | LCP | LCP element | CLS | TBT | First-screen image | 3rd party |
+  |---|---|---|---|---|---|---|
+  | `/` | 2,008 | the hero lede | 0.000 | 493 | 100.5 KB | 0 |
+  | `/about` | 1,964 | the band photograph | 0.000 | 404 | 52.7 KB | 0 |
+  | `/expertise` | 1,964 | the lede | 0.000 | 424 | 23.7 KB | 0 |
+  | `/interior-design` | 1,800 | the hero photograph | 0.000 | 646 | 46.6 KB | 0 |
+  | `/portfolio` | 1,508 | the first tile | 0.000 | 282 | 62.8 KB | 0 |
+  | `/portfolio/walnut-and-marble-living-hall` | 1,596 | the cover | 0.000 | 253 | 100.5 KB | 0 |
+  | `/contact` | 1,928 | the lede | 0.000 | 255 | 23.7 KB | 0 |
+
+  INP: overlay 96–112 ms, lead sheet 136–152 ms, accordion 56, filter 40 — all within 200 ms (the sheet was 152–208 in prompt 18). Over budget exactly as prompt 18 recorded, for its reasons: TBT on every route, the main bundle (166.3 KiB gzip, +1.3), the italic preload on Home and the case studies. (A first run lost the PHP server to the session's background time limit after Home; the server was restarted and the whole run repeated — the table is the repeat.)
+- **Admin parity** (`parity.js --suite admin`, the freeze commit `199b761` on 8081 against this branch on 8080): calibration (`199b761` against itself) 33/34, the one difference `dashboard-390`; comparison **33/34, the one difference `dashboard-390`, where the freeze build "never showed the seeded leads"** — the pre-existing dashboard race (prompt 03, open item 1); then `--widths 390` three times: **12/12 identical each time**, `dashboard-390` included. Every one of the 34 captures is therefore shown identical, 0 pixels and 0 digest differences; no `/fonts/` request on the admin.
+- **Regression pass** (production build on PHP):
+  - **Routes** are the matrix above (every route at 390 and 1440 among its viewports: one `h1`, landmarks, no overflow, no console error, no failed request, zero serious or critical axe violations), plus `/industries` → `/portfolio` and the static files through `public-check`'s route list.
+  - **The sheet from three CTAs and more:** the scroll, source-coverage, fallback, `track` and keyboard probes open it from the dock, the footer, Home's hero and closing, Studio, an Expertise service, the chooser, both Interior Design CTAs, the invitation, a case study and the 404; Escape closes it and focus returns to the opener.
+  - **Enquiries:** through the sheet and `/contact`, success, then the same mobile again → duplicate (`lead-flow.js`, the fallback probe).
+  - **Admin walk, 24/24** (one real enquiry from a case study with `?utm_source=qa19` plus 11 seeds through the API; credentials and the Guidelines password read at run time, never printed): `/admin` → login; login; the dashboard heading "IN-ARCH — Lead Management", its counts and the new lead in the recent table; search by mobile (one row); Interested In "Interior Design" (6 rows), Source "project-prayer-units" (1), Status "New", Date Range "Today", Clear All; sorting by Name both ways; pagination 11–12 of 12; inline status (stored `contacted`); select all → Delete Selected → Cancel (all 12 kept); CSV export (contains the lead) and import ("Imported 0 leads (… duplicates skipped)"); row delete (Cancel keeps, Delete removes); the detail page with name, mobile, email, interested-in, message, source and page URL; a note and a status change (`consultation_booked`) stored; the Guidelines gate and its four distinct tabs; logout. Run five times on a clean store on this branch (three clean; in two the dashboard rendered "No enquiries yet" before the leads synced, once even after its own refresh button) and twice on the freeze build (one clean, one with the same race) — the race is the admin's own, unchanged; every other check passed in every run. A first run counted 15 leads instead of 12: the parity harness had left its three seeds in the store; they were removed and the walk re-run.
+  - Every test lead and the parity seeds were deleted: all three stores ended empty (`build/api/data/leads.json` is `[]`); `public/api/data/` was never created.
+- **Admin-frozen check:** prints nothing (above).
+- **Evidence images** in `prompts/evidence/prompt-19/` (2×): `sheet-head-390.jpg` (the context line and the attribution), `sheet-foot-390.jpg` (the reassurance, "Prefer to talk?" and the FAQ link), `case-study-enquiry-390.jpg` (the button and its WhatsApp link, the dock primary), `contact-attribution-1440.jpg` ("Send enquiry" the only primary, the dock stepped down, the attribution under the facts).
+
+### Earlier open items addressed to prompt 19
+
+| From | Item | Outcome |
+|---|---|---|
+| 06 #5 | Home hero buttons past column 5 at 1024–1279 px | Looked at 1024 and 1180: one row ending at x 514, clear of the meta stack (x ≈ 770); reads well; unchanged |
+| 07 #5 | Home's in-page primaries | Hero "Start a project" (from 768 px) and closing "Start a conversation"; the scroll test shows never two in view |
+| 08 #5 | Studio has no in-page primary | Confirmed: the dock is primary throughout, "Talk to the studio" secondary |
+| 09 #6 | Expertise has no in-page primary | Confirmed; the chooser's chips are the ending action, now followed by "View the portfolio" |
+| 10 #5 | Interior Design's two primaries | Confirmed; never in view together, nor with the dock |
+| 12 #5 | Case studies have no in-page primary | Confirmed; "Discuss a project like this" secondary, now with the project's WhatsApp line beside it |
+| 13 #3 | The map embed's place card shows Google's live rating; the form's "Prefer to talk?" row repeats WhatsApp / Call on Contact; "Send enquiry" the page's only primary | The rating is Google's own content, loaded only after "Show map"; the page states none — unchanged. The repeated row stays (prompt 13's reason). "Send enquiry" confirmed the only in-page primary |
+| 16 #5 (06 #3) | The Home hero photograph reads dark on desktop | Not changed: lighter needs a different crop or photograph, a visual change outside this prompt; remains for the owner (better originals) |
+
+### Open items
+
+1. **Owner (D-12):** a Google Business Profile URL in `studio.social.googleBusiness` makes "Read our reviews on Google" appear in the footer's Talk group and on Contact (no rating, ever). Social profile URLs still fill `sameAs` (prompt 18).
+2. **Owner (D-18):** to measure, attach a tag manager; the five events arrive without a code change (field list in `src/utils/track.js`). A tag that sets cookies or loads third-party scripts brings consent obligations and new third-party requests; that is a decision for the owner, not something this build does.
+3. **The sheet at 390 × 844:** with the attribution, "Send enquiry" starts at the foot of the first screen (Decision 6). If the owner would rather see the button at once, the line can move under the reassurance.
+4. **Real devices and assistive technology** (unchanged): the keyboard lift on iOS / Android, a VoiceOver / NVDA pass of the sheet and its new link and line.
+5. **Budgets not met** (prompt 18, unchanged in kind): TBT, the main bundle, the italic preload on Home and the case studies, the black kitchen's cover.
+6. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
+7. `npm audit` advisories in CRA 5's tree are unchanged.

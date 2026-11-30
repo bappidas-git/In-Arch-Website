@@ -16,7 +16,10 @@
    | formId          | prefixes every field and error id (two may coexist)   |
    | variant         | "full" (default) · "compact" (four fields + details)  |
    | prefill         | { service_interest } — used only if it is an option   |
-   | context         | { label, ref } — `label` is stored as `context_label` |
+   | context         | { label, ref, greeting } — `label` is stored as       |
+   |                 | `context_label` and heads the WhatsApp brief;         |
+   |                 | `greeting` is the first line of the form's WhatsApp   |
+   |                 | links (else the generic one)                          |
    | onSubmitSuccess | called with the lead once it is stored                |
    | onClose         | shows "Close" in the success state (the modal)        |
    | primaryCta      | marks "Send enquiry" data-primary-cta, so the dock    |
@@ -39,7 +42,13 @@
    (an info notice above the untouched form) · failure (an error notice,
    values kept, "Try again") · success (replaces the form, focus on its
    heading). No pop-up. WhatsApp, call and email are secondary — never the
-   submit path. A draft lives in sessionStorage ("inarch:lead-draft") until
+   submit path. Under the button: one line of reassurance, the "Prefer to
+   talk?" row and "Questions about fees or process?" (→ the Expertise FAQ,
+   which answers "how do I start" and "what does it cost"; prompt 19). The
+   duplicate and failure notices hand the whole brief to WhatsApp, capped at
+   600 characters (composeWhatsAppBrief). The outcomes are reported to the
+   measurement hook (src/utils/track.js): lead_submit_success / _duplicate /
+   _error with the source and service only — never a name or a number. A draft lives in sessionStorage ("inarch:lead-draft") until
    the enquiry is stored. A honeypot ("company_website") filled by a bot
    shows the success state and sends nothing.
    ============================================ */
@@ -63,6 +72,7 @@ import {
 import { budgetRanges, isServiceOption, serviceOptions } from '../../../data/enquiry';
 import { studio, studioMailHref, studioTelHref, studioWhatsAppHref } from '../../../data/siteConfig';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
+import { track } from '../../../utils/track';
 import { WHATSAPP_GREETING } from '../../shell/Dock/Dock';
 import cx from '../../ui/_shared/cx';
 import Field from '../../ui/Field/Field';
@@ -169,6 +179,11 @@ const isAutofilled = (el) => {
 
 const FALLBACK_FAILURE = `We couldn't submit your enquiry right now. Please try again or call us at ${studio.phoneDisplay}.`;
 
+/** Where the form links to the two answers that most often hold an enquiry back (FAQ q7, q8). */
+export const FAQ_HREF = '/expertise#faq';
+
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+
 const UnifiedLeadForm = ({
   source = 'general',
   formId = 'lead-form',
@@ -195,7 +210,7 @@ const UnifiedLeadForm = ({
   const [outcome, setOutcome] = useState('idle');
   const [failure, setFailure] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [sent, setSent] = useState({ name: '', mobile: '' });
+  const [sent, setSent] = useState({ name: '', fullName: '', mobile: '' });
   const [detailsOpen, setDetailsOpen] = useState(() => !compact || DETAIL_KEYS.some((key) => values[key]));
 
   const refs = {
@@ -324,7 +339,7 @@ const UnifiedLeadForm = ({
     const trap = honeypotRef.current;
     if (trap && trap.value && !isAutofilled(trap)) {
       clearDraft();
-      setSent({ name: firstName(values.name), mobile: '' });
+      setSent({ name: firstName(values.name), fullName: '', mobile: '' });
       setOutcome('success');
       return;
     }
@@ -342,6 +357,7 @@ const UnifiedLeadForm = ({
     setSending(true);
 
     const lead = buildLeadPayload(values, { source, context });
+    const measure = { source: lead.source, service_interest: lead.service_interest };
     let result;
     try {
       result = await submitLeadToWebhook(lead);
@@ -355,17 +371,20 @@ const UnifiedLeadForm = ({
     setSending(false);
     setAttempt((n) => n + 1);
     if (result && result.duplicate) {
+      track('lead_submit_duplicate', measure);
       setFailure('');
       setOutcome('duplicate');
       return;
     }
     if (result && result.success) {
+      track('lead_submit_success', measure);
       clearDraft();
-      setSent({ name: firstName(lead.name), mobile: lead.mobile });
+      setSent({ name: firstName(lead.name), fullName: lead.name, mobile: lead.mobile });
       setOutcome('success');
       if (onSubmitSuccess) onSubmitSuccess(lead);
       return;
     }
+    track('lead_submit_error', measure);
     setFailure((result && result.message) || FALLBACK_FAILURE);
     setOutcome('error');
   };
@@ -377,16 +396,28 @@ const UnifiedLeadForm = ({
 
   // ---- Shared bits -----------------------------------------------------
 
-  const briefHref = studio.whatsapp ? studioWhatsAppHref(composeWhatsAppBrief(values, WHATSAPP_GREETING)) : null;
-  const greetingHref = studio.whatsapp ? studioWhatsAppHref(WHATSAPP_GREETING) : null;
+  // The CTA's own WhatsApp line (Interior Design, a case study), else the generic one.
+  const greeting = text(context && context.greeting) || WHATSAPP_GREETING;
+  const contextLabel = text(context && context.label);
+  const briefHref = studio.whatsapp
+    ? studioWhatsAppHref(composeWhatsAppBrief(values, greeting, { contextLabel }))
+    : null;
+  const greetingHref = studio.whatsapp ? studioWhatsAppHref(greeting) : null;
   const callLabel = `Call ${studio.phoneDisplay}`;
   const rootClass = cx('ia', styles.root, compact ? styles.compact : styles.full, className);
+  // contact_click's source for the links inside the form (src/utils/track.js).
+  const trackSource = `form-${source}`;
 
   // ---- Success -----------------------------------------------------------
 
   if (outcome === 'success') {
+    // After success, WhatsApp opens with the visitor's name, so the studio
+    // can match the message to the enquiry it has just received.
+    const thanksHref = studio.whatsapp
+      ? studioWhatsAppHref(sent.fullName ? `${greeting}\nName: ${sent.fullName}` : greeting)
+      : null;
     return (
-      <div className={rootClass} data-tone="paper">
+      <div className={rootClass} data-tone="paper" data-track-source={trackSource}>
         <div className={styles.success} role="status">
           <Illustration name="enquiry-sent" size={120} decorative className={styles.successArt} />
           <Heading as="h3" size="sm" ref={successHeadingRef} tabIndex={-1} className={styles.successHead}>
@@ -403,9 +434,14 @@ const UnifiedLeadForm = ({
               'We will call you to arrange an initial consultation.'
             )}
           </p>
+          {thanksHref && (
+            <p className={cx('ia-t-body', styles.successBody)}>
+              If you would rather not wait for our call, message the studio on WhatsApp now.
+            </p>
+          )}
           <div className={styles.successActions}>
-            {greetingHref && (
-              <Button variant="secondary" href={greetingHref} target="_blank" icon="chat">
+            {thanksHref && (
+              <Button variant="secondary" href={thanksHref} target="_blank" icon="chat">
                 Message us on WhatsApp
               </Button>
             )}
@@ -608,7 +644,7 @@ const UnifiedLeadForm = ({
   );
 
   return (
-    <div className={rootClass} data-tone="paper">
+    <div className={rootClass} data-tone="paper" data-track-source={trackSource}>
       <form
         id={formId}
         className={styles.form}
@@ -685,6 +721,12 @@ const UnifiedLeadForm = ({
           {studio.phone && <TextLink href={studioTelHref}>{callLabel}</TextLink>}
           {studioMailHref && <TextLink href={studioMailHref}>Email</TextLink>}
         </div>
+
+        <p className={cx('ia-t-small', styles.faq)}>
+          <TextLink to={FAQ_HREF} arrow>
+            Questions about fees or process?
+          </TextLink>
+        </p>
 
         {/* Honeypot: invisible to people and to assistive technology. */}
         <div className="ia-visually-hidden" aria-hidden="true">

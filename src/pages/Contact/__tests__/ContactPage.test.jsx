@@ -189,7 +189,10 @@ describe('EnquirySection', () => {
     // The panel: paper, the h2 and its line.
     const h2 = within(region).getByRole('heading', { level: 2, name: 'Tell us about your project' });
     expect(h2.closest('[data-tone="paper"]')).toBeTruthy();
-    expect(screen.getByText('Four details are enough to start; the rest helps us prepare.')).toHaveClass('ia-t-small');
+    // What is required, said plainly (prompt 19: a hint must not read as a requirement it is not).
+    expect(screen.getByText('Your name, phone and what you need are enough to start; the rest helps us prepare.')).toHaveClass(
+      'ia-t-small'
+    );
     // The form's first field is the first text field in #enquiry (the dock focuses it).
     expect(region.querySelector('input:not([type="hidden"]), textarea, select')).toHaveAttribute('id', 'contact-page-name');
   });
@@ -198,11 +201,10 @@ describe('EnquirySection', () => {
     renderInScope(<EnquirySection />);
     const list = document.querySelector('dl');
     const terms = Array.from(list.querySelectorAll('dt')).map((dt) => dt.textContent);
-    expect(terms).toEqual(['Studio', 'Principal architect', 'Address', 'Hours', 'Phone and WhatsApp']);
+    expect(terms).toEqual(['Studio', 'Address', 'Hours', 'Phone and WhatsApp']);
     const values = Array.from(list.querySelectorAll('dd')).map((dd) => squash(dd.textContent));
     expect(values).toEqual([
       studio.fullName,
-      studio.principal.name,
       'Boring Road, Patna, Bihar, India',
       'From 10:00 AM',
       studio.phoneDisplay,
@@ -211,6 +213,14 @@ describe('EnquirySection', () => {
     expect(within(list).queryByRole('link')).toBeNull();
     expect(addressLine()).toBe(studioAddressLines.join(', '));
     expect(phoneLabel()).toBe('Phone and WhatsApp');
+    // The principal moved from the facts to one line of attribution (prompt 19).
+    expect(
+      screen.getByText(
+        'Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India.'
+      )
+    ).toHaveClass('ia-t-small');
+    // D-12: no review link while no Google Business Profile is supplied.
+    expect(screen.queryByText(/reviews on google/i)).toBeNull();
     // The email pair exists but renders nothing while empty.
     expect(studioFacts().find((f) => f.label === 'Email').value).toBe('');
     expect(screen.getByRole('heading', { level: 3, name: 'The studio' })).toBeInTheDocument();

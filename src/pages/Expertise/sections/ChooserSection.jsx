@@ -9,6 +9,10 @@
 
    There is no separate button: the chips are the action. None carries
    data-primary-cta, so the dock keeps its primary "Start a project".
+   Below them, for a visitor not ready to choose, "View the portfolio" —
+   the one link on this page to the studio's real work (prompt 19: every
+   page but Contact shows or links to a real project photograph; this
+   page's only photograph sits in the closed Interior Design item).
 
    - Phones: the chips two to a row (equal widths, long titles wrap inside
      their chip), each at least 44 px tall.
@@ -29,6 +33,7 @@ import Grid, { Col } from '../../../components/ui/Grid/Grid';
 import Heading from '../../../components/ui/Heading/Heading';
 import Text from '../../../components/ui/Text/Text';
 import Chip from '../../../components/ui/Chip/Chip';
+import TextLink from '../../../components/ui/TextLink/TextLink';
 import { useMotionScope } from '../../../motion';
 import styles from './ChooserSection.module.css';
 
@@ -71,6 +76,11 @@ const ChooserSection = () => {
                 </li>
               ))}
             </ul>
+            <p className={styles.more} data-m="rise">
+              <TextLink to="/portfolio" arrow>
+                View the portfolio
+              </TextLink>
+            </p>
           </Col>
         </Grid>
       </Container>

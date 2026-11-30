@@ -39,6 +39,7 @@ const QuickContact = forwardRef(function QuickContact({ layout = 'row', classNam
       ref={ref}
       role="group"
       aria-label="Talk to the studio"
+      data-track-source="contact-quick"
       className={cx(styles.quick, layout === 'stack' ? styles.stack : styles.row, className)}
       {...rest}
     >

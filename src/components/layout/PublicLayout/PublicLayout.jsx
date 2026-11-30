@@ -17,7 +17,10 @@
    This layout owns the index overlay's open state: the Menu button toggles
    it, any route change closes it, and crossing 1024 px closes it so the
    scroll lock can never outlive the overlay. It also keeps the browser
-   toolbar colour (theme-color) at forest on the public surface.
+   toolbar colour (theme-color) at forest on the public surface, and it
+   installs the one listener that counts followed call, WhatsApp, email and
+   directions links for the measurement hook (src/utils/track.js, prompt
+   19) — a no-op until a tag manager provides `window.dataLayer`.
 
    The routed page is keyed by its pathname, so a navigation between two
    URLs of one route (/portfolio/a → /portfolio/b) mounts a fresh page — the
@@ -33,6 +36,7 @@ import Footer from '../../shell/Footer/Footer';
 import Curtain from '../../shell/Curtain/Curtain';
 import RouteAnnouncer from '../../shell/RouteAnnouncer/RouteAnnouncer';
 import { MQ } from '../../../motion/tokens';
+import { listenForContactClicks } from '../../../utils/track';
 import styles from './PublicLayout.module.css';
 
 export const PUBLIC_THEME_COLOR = '#161E19';
@@ -72,6 +76,10 @@ const PublicLayout = () => {
     mql.addEventListener('change', handleChange);
     return () => mql.removeEventListener('change', handleChange);
   }, []);
+
+  // contact_click (prompt 19): one delegated listener for the whole public
+  // surface, portals included. It only ever pushes to an existing dataLayer.
+  useEffect(() => listenForContactClicks(document), []);
 
   // The shell owns the toolbar colour on public routes (ThemeContext skips
   // its write here). Re-asserted on mount, e.g. after coming back from /admin.

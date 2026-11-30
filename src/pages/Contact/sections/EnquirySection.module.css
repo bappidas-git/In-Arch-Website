@@ -52,6 +52,19 @@
   max-width: 100%;
 }
 
+/* Who leads the projects (prompt 19), under the facts it belongs with. */
+.attribution {
+  margin: var(--ia-space-5) 0 0;
+  max-width: 40ch;
+  color: var(--ia-fg-2);
+  text-wrap: pretty;
+}
+
+/* D-12: rendered only once a Google Business Profile is supplied. */
+.reviews {
+  margin: var(--ia-space-3) 0 0;
+}
+
 /* ---------- Tablets: the details and the photograph side by side ---------- */
 @media (min-width: 768px) {
   .layout {

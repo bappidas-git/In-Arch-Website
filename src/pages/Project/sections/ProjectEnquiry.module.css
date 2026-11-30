@@ -1,7 +1,7 @@
 /* ============================================
    Case study / Enquire about something similar
    One left-aligned line under a hairline: the question, then the button
-   (stacked on phones, side by side from 768).
+   and the WhatsApp link (stacked on phones, side by side from 768).
    ============================================ */
 
 .line {
@@ -16,6 +16,15 @@
 .heading {
   margin: 0;
   color: var(--ia-fg);
+}
+
+/* The secondary button and its WhatsApp link (prompt 19): one row that
+   wraps, 8 px between the rows when it does (prompt 17's target rule). */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ia-space-2) var(--ia-space-6);
 }
 
 @media (min-width: 768px) {

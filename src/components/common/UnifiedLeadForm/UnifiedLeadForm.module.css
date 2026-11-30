@@ -158,6 +158,12 @@
   }
 }
 
+/* "Questions about fees or process?" (prompt 19): the last line of the
+   form, close under the "Prefer to talk?" row it belongs with. */
+.faq {
+  margin: calc(var(--ia-space-2) * -1) 0 0;
+}
+
 /* ---------- Notices ---------- */
 .notice {
   /* Keeps the whole notice clear of a sticky edge when scrolled into view. */
