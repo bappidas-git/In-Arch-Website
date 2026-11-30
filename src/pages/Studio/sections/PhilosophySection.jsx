@@ -42,10 +42,11 @@ import styles from './PhilosophySection.module.css';
 export const PHILOSOPHY_TITLE_ID = 'studio-philosophy-title';
 
 // The panel is never shown below 1024, so the image is never requested there.
-// Its 4:5 frame is about 34vw wide at 1024, 30vw at 1440 and 561 px at the
-// 1680 cap, and the 1.46 : 1 crop covers it by height — drawn 1.83 × the
-// frame's width (prompt 16).
-const DETAIL_SIZES = '(min-width: 1920px) 1030px, (min-width: 1440px) 55vw, 62vw';
+// Its 4:5 frame is at most about 34vw wide at 1024, 30vw at 1440 and 561 px
+// at the 1680 cap (less where the sticky room is short). Since the audit of
+// 30 November 2026 the photograph is cut 4:5 too, so it is drawn at the
+// frame's width (the old 1.46 : 1 crop was drawn 1.83 × wider, prompt 16).
+const DETAIL_SIZES = '(min-width: 1680px) 561px, (min-width: 1440px) 30vw, 34vw';
 
 /** The principle whose block contains the middle line of the viewport. */
 const useCurrentPrinciple = (listRef, count) => {
@@ -106,7 +107,7 @@ const PhilosophySection = () => {
                 ))}
               </div>
               <Frame ratio="4/5" reveal className={styles.frame}>
-                <Picture image="studio-detail" sizes={DETAIL_SIZES} imgClassName={styles.detailImg} />
+                <Picture image="studio-detail" sizes={DETAIL_SIZES} />
               </Frame>
             </div>
           </Col>

@@ -68,7 +68,8 @@ Open `/admin` (it redirects to `/admin/login`). The username and password are `R
 | `npm start` | Development server on port 3000 (with the Design Lab at `/__lab`) |
 | `npm run build` | Production build into `build/` |
 | `npm test` | Unit tests (Jest via CRA); `npm test -- --watchAll=false` runs them once |
-| `npm run build:images` | Re-cut the photographs from `in-arch images/` into `public/images/inarch/` and rewrite `src/data/imageManifest.json` |
+| `npm run build:images` | Re-cut the photographs from `in-arch images/` and `stock images/` into `public/images/inarch/` and rewrite `src/data/imageManifest.json` |
+| `npm run fetch:stock` | Re-fetch the five licensed (Unsplash) editorial photographs into `stock images/` (network needed; the files are committed) |
 | `npm run build:brand` | Re-cut the logo files from `logos/` into `public/images/brand/` |
 | `npm run build:icons` | Redraw the line icons (`public/images/inarch/icons/`) and their animated versions (`…/lottie/`) |
 | `npm run generate:icons` | Favicons and PWA icons from the "IA" monogram |
@@ -105,6 +106,7 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
 ```
 ├── details of in-arch.pdf     # The client's content document: the source of every fact
 ├── in-arch images/            # The client's photographs (source only; never served)
+├── stock images/              # Five licensed Unsplash photographs for editorial placements only (source only; never served)
 ├── logos/                     # The client's logo files (source only; never served)
 ├── prompts/                   # The build record: index, prompts, BUILD_LOG.md, FINAL_REPORT.md, evidence/
 ├── public/
@@ -154,9 +156,9 @@ Every business fact — name, principal, phone, WhatsApp, address, hours, the ma
 - The store is a JSON file the endpoint creates on first use, `api/data/leads.json`, with a generated `.htaccess` that denies web access on Apache. `public/api/data/` and any real `public/api/config.php` are git-ignored.
 - `GET /api/leads.php?action=health` is a public diagnostic: where the server's key comes from, a short fingerprint, whether the caller's key matched, and whether the store is writable. It exposes no lead data.
 
-**Know before going live.** `create` is public and unauthenticated by design; the only bot measure is a honeypot field, and there is no rate limiting. The admin key, username and password are compiled into the admin's JavaScript chunks, which anyone can download, and the admin sends its key in the `list` request's query string, so it can appear in server logs. Rotate the credentials before deployment (CUSTOMIZATION_GUIDE.md §8) and treat the admin as protecting low-value data from casual access, not from a determined attacker.
+**Know before going live.** `create` is public and unauthenticated by design; the only bot measures are a honeypot field and the 64 KB body limit, and there is no rate limiting — it cannot be added inside `leads.php` without breaking the admin's CSV import, which calls `create` (without the key) once per row, all at once. If spam appears, rate-limit `/api/leads.php` at the host (mod_evasive, mod_security, or a CDN rule). The admin key, username and password are compiled into the admin's JavaScript chunks, which anyone can download, and the admin sends its key in the `list` request's query string, so it can appear in server logs. Rotate the credentials before deployment (CUSTOMIZATION_GUIDE.md §8) and treat the admin as protecting low-value data from casual access, not from a determined attacker.
 
-**Concurrent writes can lose leads.** `leads.php` reads the store without a lock and rewrites it by truncating the file, and each action reads, changes and saves without holding one lock across all three steps. On a server that handles requests in parallel (Apache, PHP-FPM — not PHP's single-worker development server), two writes at the same moment can overwrite each other: the admin's bulk status change, which sends one update per lead at once, loses some of them while reporting success, and an enquiry arriving during an admin save can replace the whole store with a near-empty copy. This predates the IN-ARCH build and lives in the frozen API; the fix (one exclusive lock held from read to save, and a shared lock for reads) needs the owner's approval to edit `leads.php` — see `prompts/FINAL_REPORT.md`. Until it is fixed, change statuses one lead at a time and export a CSV backup regularly.
+**Concurrent writes — fixed (website audit, 30 November 2026).** `leads.php` used to read the store without a lock and rewrite it in place, so on a server that runs requests in parallel (Apache, PHP-FPM) overlapping writes overwrote each other: measured on an 8-worker server, 20 simultaneous enquiries all answered "success" and only 2–4 were stored, and the admin's bulk status change and CSV import lost most of their writes. Every write action now holds one exclusive lock (`api/data/.leads.lock`) from before it reads until after it saves, `list` takes a shared lock, saves are atomic (a temporary file renamed over the store), and a store that exists but cannot be parsed is never overwritten (the action answers 500 instead). `create` bodies over 64 KB are refused (413). Request and response shapes are unchanged. `node scripts/qa/api-concurrency.js` proves it against a parallel server (see `scripts/qa/README.md`). Exporting a CSV backup from the dashboard now and then is still good practice.
 
 ## Environment variables
 
@@ -180,6 +182,8 @@ The QA scripts use the Playwright already installed in the session (`require('pl
 | `node scripts/qa/final-check.js` | Runs everything below in order and prints one summary (`npm run qa:final`) |
 | `npm test -- --watchAll=false` | Unit tests: tokens, data, components, pages, SEO, sitemap, static fallback |
 | `node scripts/qa/api-check.js` | The lead API by direct requests: health, 401 without the key, create (extra keys kept), duplicates, update, delete |
+| `node scripts/qa/api-concurrency.js` | The lead store under parallel writes (creates, updates and deletes at once); run against `PHP_CLI_SERVER_WORKERS=8 php -S …` |
+| `node scripts/qa/photo-contrast.js` | Text over the Home hero and case-study covers meets WCAG AA on its lightest pixel, at ten widths |
 | `node scripts/qa/public-check.js` | Every route × seven widths (+ reduced motion): console errors, failed requests, overflow, axe, text size, targets. `--matrix full` runs the 16-viewport device matrix |
 | `node scripts/qa/public-walk.js` | The functional inventory: routes (direct, refresh, navigation), deep links, filter, shell, the lead sheet from every CTA, states, SEO |
 | `node scripts/qa/lead-flow.js` | A real enquiry through the sheet and `/contact`, the 21 frozen keys, duplicate, failure, then the admin |
@@ -204,4 +208,4 @@ The scripts read the admin credentials and key from `.env` at run time and never
 
 ## Licence
 
-Proprietary — `UNLICENSED`. © In-Arch Architects & Interior Designer. All rights reserved. The fonts are SIL Open Font License 1.1 (`public/fonts/*-OFL.txt`); the illustrations are from unDraw under its licence (`src/data/credits.js`).
+Proprietary — `UNLICENSED`. © In-Arch Architects & Interior Designer. All rights reserved. The fonts are SIL Open Font License 1.1 (`public/fonts/*-OFL.txt`); the illustrations are from unDraw under its licence; five editorial photographs are from Unsplash under the Unsplash Licence, credited in `src/data/credits.js` and `public/images/inarch/CREDITS.md` (every photograph of the studio's work is the client's own).

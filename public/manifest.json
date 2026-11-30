@@ -35,7 +35,7 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "theme_color": "#161E19",
   "background_color": "#F4EFE7",
   "categories": ["business", "productivity"],

@@ -34,6 +34,20 @@
    read-only, never served). `.jpg13`, `.jpg15` and `.jpg16` repeat `.jpg2`,
    `.jpg6` and `.jpg3` (mean grey difference ≤ 1.6 / 255 at 96 × 54) and are
    never used.
+
+   Licensed photographs (website audit, 30 November 2026). Five editorial
+   placements whose client photograph did not hold up in place — Home's
+   hero and opening, the Studio band and philosophy panel, the Contact
+   panel — use open-licence photographs (Unsplash Licence) from
+   `stock images/` instead (`dir`, `origin` below). They are fetched and
+   prepared by scripts/fetch-stock-images.js and credited in
+   src/data/credits.js and public/images/inarch/CREDITS.md. They are
+   architecture, light and material studies, never a project: every
+   portfolio cover, case-study gallery, room story, material swatch and
+   project tile stays on the client's own photographs. The client sources
+   those placements used (ph05–ph08, ph11) remain in their projects.
+   `tint` (optional) multiplies the source's R, G, B after the shared
+   grade, to sit a neutral render on the ivory page.
    ============================================ */
 
 /** Pixel x at which `.jpg12.jpg` (a two-picture collage) is split. */
@@ -156,6 +170,84 @@ const SOURCES = {
       'seen through the shelving, in the next room: a mirror with a dangling cable (x 10.5–16.2, y 47–51) and a remote on a shelf (x 17–19.6, y 54–56) — tiny; avoided where the framing allows',
     ],
   },
+
+  // ---------- Licensed photographs (stock images/; Unsplash Licence) ----------
+  // `sharpTo` is the stored width: these are full-frame camera files (and
+  // one render), sharp at every size the site asks for.
+  os01: {
+    file: 'unsplash-timber-stair.jpg',
+    dir: 'stock images',
+    sharpTo: 4800,
+    shows: 'curved timber-clad walls above a spiral stair, its handrail lit by a warm line of light',
+    exclude: [],
+    origin: {
+      provider: 'Unsplash',
+      cdnId: 'photo-1758800601206-11fe50fb1da8',
+      photographer: 'Declan Sun',
+      page: 'https://unsplash.com/photos/modern-wooden-staircase-with-warm-ambient-lighting-J9NFc4iJmrA',
+      licence: 'Unsplash Licence',
+      // A small printed safety sign on the wall above the landing.
+      retouch: [{ box: [24.75, 66.6, 1.55, 1.05] }],
+    },
+  },
+  os02: {
+    file: 'unsplash-sunlit-arcade.jpg',
+    dir: 'stock images',
+    sharpTo: 3120,
+    shows: 'a plastered arcade in low sun, its arches casting curved shadows across a brick-paved walk',
+    exclude: [],
+    origin: {
+      provider: 'Unsplash',
+      cdnId: 'photo-1543067297-22d24b0d852c',
+      photographer: 'MohammadHosein Mohebbi',
+      page: 'https://unsplash.com/photos/gray-concrete-hallway-suPYZTJ2qAQ',
+      licence: 'Unsplash Licence',
+    },
+  },
+  os03: {
+    file: 'unsplash-arched-gallery.jpg',
+    dir: 'stock images',
+    sharpTo: 4800,
+    shows: 'a render of a long white vaulted gallery of repeating arches, lit by tall slit windows',
+    exclude: [],
+    // Neutral grey-white render: warmed toward the page's ivory (#F4EFE7).
+    tint: [1, 0.982, 0.948],
+    origin: {
+      provider: 'Unsplash',
+      cdnId: 'photo-1622798023168-76a8f3b1f24e',
+      photographer: 'Sebastian Svenson',
+      page: 'https://unsplash.com/photos/a-white-room-with-a-long-row-of-windows-vaC0w7XBSXw',
+      licence: 'Unsplash Licence',
+    },
+  },
+  os04: {
+    file: 'unsplash-plaster-stair.jpg',
+    dir: 'stock images',
+    sharpTo: 3200,
+    shows: 'a plastered stair rising between pale walls to a landing with a clay pot',
+    exclude: [],
+    origin: {
+      provider: 'Unsplash',
+      cdnId: 'photo-1601993957728-1e56ab70c5a8',
+      photographer: 'Alesia Kazantceva',
+      page: 'https://unsplash.com/photos/minimalist-concrete-staircase-with-vase-0B7ijYKaKcE',
+      licence: 'Unsplash Licence',
+    },
+  },
+  os05: {
+    file: 'unsplash-colour-samples.jpg',
+    dir: 'stock images',
+    sharpTo: 3200,
+    shows: 'a hand fanning out colour samples over drawings on a timber desk (the hand only; no face)',
+    exclude: [],
+    origin: {
+      provider: 'Unsplash',
+      cdnId: 'photo-1667400104764-a5fd01a919b0',
+      photographer: 'Karolina Grabowska',
+      page: 'https://unsplash.com/photos/hand-holding-color-swatches-over-blueprints-and-open-book-pdCTX1harH4',
+      licence: 'Unsplash Licence',
+    },
+  },
 };
 
 const W4 = [480, 768, 1080];
@@ -172,51 +264,67 @@ const COVER_TALL = [320, 480, 768, 1080, 1440];
  */
 const DERIVATIVES = [
   // ---------- Home ----------
+  // Audit (30 November 2026): the hero and the opening moved from the
+  // client's ph08 / ph06 to licensed photographs. ph08 under the hero's veil
+  // read muddy, its wall sockets, switch plate and a hanging cable showed on
+  // large screens, and on phones the switch plate sat behind the lede like a
+  // highlight; ph06 is an empty corner under a ceiling fan. Both stay in
+  // their projects. `rev: 2`: new file names (/images/** is immutable).
   {
     key: 'home-hero-wide',
-    source: 'ph08',
-    crop: { ratio: [16, 9] },
-    widths: [768, 1080, 1440, 1920],
-    review: 'full frame; fan blade tip and a dark doorway at the far left are part of the room',
+    source: 'os01',
+    crop: { ratio: [16, 9], focal: [50, 50] },
+    widths: [768, 1080, 1440, 1920, 2560],
+    rev: 2,
+    review:
+      'timber curves above, the lit handrail across the middle, the stair at lower right; the landing (lower left) carries the copy. 2560 so wide screens no longer stop at 1920',
   },
   {
     key: 'home-hero-tall',
-    source: 'ph08',
-    crop: { ratio: [4, 5], focal: [45, 52] },
+    source: 'os01',
+    crop: { ratio: [4, 5], focal: [55, 50] },
     widths: [480, 768, 1080, 1440],
-    review: 'veined panel, fluted wall and console; clean',
+    rev: 2,
+    review:
+      'the S-curve where the two timber volumes meet sits in the open upper part of a phone screen; the handrail’s light and the stair lie under the copy',
   },
   {
     key: 'home-intro',
-    source: 'ph06',
-    crop: { ratio: [4, 5], focal: [62, 50] },
+    source: 'os02',
+    crop: { ratio: [4, 5], focal: [50, 55] },
     widths: W4,
-    review: 'mouldings, tray ceiling and fan; the loose cable (x 22) and bouquet are outside',
+    rev: 2,
+    review: 'the receding arches and their shadows on the paving; no people',
   },
 
   // ---------- Studio ----------
+  // Audit (30 November 2026): ph07's band showed strong wide-angle
+  // distortion with a fan blade across its top edge, and the philosophy
+  // panel (ph05) was a close-up of a ceiling fan. Licensed photographs now;
+  // ph07 and ph05 remain in their projects.
   {
     key: 'studio-band-wide',
-    source: 'ph07',
+    source: 'os03',
     crop: { ratio: [21, 9], focal: [50, 52] },
-    widths: [768, 1080, 1440, 1920],
-    review: 'whole hall; edges keep their distortion but nothing is cut tight',
+    widths: [768, 1080, 1440, 1920, 2560],
+    rev: 2,
+    review: 'the gallery’s vanishing point centred; slit windows either side. 2560 for wide screens',
   },
   {
     key: 'studio-band-tall',
-    source: 'ph07',
-    crop: { ratio: [4, 3], focal: [62, 55] },
+    source: 'os03',
+    crop: { ratio: [4, 3], focal: [50, 50] },
     widths: W4,
-    review: 'feature wall, shelving and ceilings',
+    rev: 2,
+    review: 'the arches centred',
   },
   {
     key: 'studio-detail',
-    source: 'ph05',
-    crop: { box: [34, 0, 41.5, 50.5] },
+    source: 'os04',
+    crop: { ratio: [4, 5], focal: [50, 56] },
     widths: [480, 768, 1080, 1440],
-    review: 'tray ceiling, fan and the upper media wall between fluted panels',
-    deviation:
-      'brief box 36, 0, 42, 62 would include the socket and hanging cable (x 44–45.6 from y 51) and the doorway edge (x ≥ 76): the box stops at y 50.5 and x 75.5',
+    rev: 2,
+    review: 'the stair centred, the landing and its pot above; 4:5, the panel’s own ratio',
   },
 
   // ---------- Expertise ----------
@@ -287,12 +395,16 @@ const DERIVATIVES = [
   },
 
   // ---------- Contact ----------
+  // Audit (30 November 2026): ph11 (a dim corner, sharp only to 1080 px)
+  // gave way to a licensed photograph of a design conversation; ph11 stays
+  // in its project's gallery.
   {
     key: 'contact-nook',
-    source: 'ph11',
-    crop: { ratio: [4, 5], focal: [58, 60], within: { x: [24, 92] } },
+    source: 'os05',
+    crop: { ratio: [4, 5], focal: [52, 62] },
     widths: [320, 480, 768],
-    review: 'buttoned bench, chairs and blind; mirror and door frame outside',
+    rev: 2,
+    review: 'the fan of colour samples over the drawings; the hand only',
   },
 
   // ---------- Project covers ----------
@@ -537,12 +649,15 @@ const DERIVATIVES = [
   },
 
   // ---------- Open Graph source (prompt 04 composes the final image) ----------
+  // Follows the Home hero (audit, 30 November 2026): the ivory lockup sat
+  // over ph08's white veined panel, its weakest contrast.
   {
     key: 'og-source',
-    source: 'ph08',
-    crop: { ratio: [1200, 630], focal: [50, 50] },
+    source: 'os01',
+    crop: { ratio: [1200, 630], focal: [50, 45] },
     widths: [1200],
-    review: 'full width, centred',
+    rev: 2,
+    review: 'timber curves and the lit handrail; an even mid-tone behind the centred lockup',
   },
 ];
 

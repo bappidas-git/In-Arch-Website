@@ -75,6 +75,14 @@ Adding a project with new photographs:
 
 Open-licence photographs never go into the portfolio and are never presented as IN-ARCH's work; every shipped asset has a line in `src/data/credits.js`.
 
+**The licensed editorial photographs (website audit, 30 November 2026).** Five placements where a client photograph did not hold up — Home's hero and opening statement, the Studio band and philosophy panel, the Contact enquiry panel — use Unsplash photographs (sources `os01`–`os05` in `scripts/image-specs.js`, files in `stock images/`, credits in `src/data/credits.js` and `public/images/inarch/CREDITS.md`). Every image that shows the studio's work — portfolio and selected-work covers, case-study galleries and details, room stories, the material board — stays on the client's photographs; `src/data/__tests__/content.test.js` fails if a licensed photograph is ever used there. To swap one:
+
+1. Add or change the source in `image-specs.js` with its `origin` (Unsplash CDN id, photographer, page URL, licence; free photographs only — never Unsplash+), and any `retouch` box. Run `npm run fetch:stock` (network needed).
+2. Point the key at it with a new `rev`, run `npm run build:images`, and update the key's alt text (`src/data/images.js`) and both credit files.
+3. For the Home hero: update the preload sets in `public/index.html` (a test compares them with the manifest), run `npm run generate:og`, and re-measure the veil with `node scripts/qa/photo-contrast.js` — the veil's alphas in `HeroSection.module.css` are the lightest that keep every text box at WCAG AA on its lightest pixel, and a different photograph needs them re-tuned.
+
+When the client sends better photographs of their own (or of their architecture), they can replace these: point the same keys at a client source.
+
 ## 5. FAQs, process and page wording
 
 - **FAQs** — `faqs` in `src/data/faqs.js` (`id`, `question`, `answer`, `topics`). The Expertise page shows all of them; the Interior Design page shows the ids in `interiorFaqIds` (`src/data/interiors.js`). Each page's `FAQPage` structured data is generated from exactly the questions it shows.
@@ -96,7 +104,7 @@ The design system is `src/styles/inarch/`: `tokens.css` (every value, as `--ia-*
 
 - `npm run build:brand` cuts them into `public/images/brand/` — the full lockup (for logos 44 px tall or more), the wordmark without its descriptor line (below 44 px, where the descriptor is illegible), the monogram, and the admin's 1351 × 200 wordmark. The logo is never recoloured, outlined or stretched. Output names carry their width; a re-cut needs a new name (immutable caching) and the new name in `studio.logos`.
 - `npm run generate:icons` makes the favicons, the Apple touch icon and the PWA icons (the ivory monogram on an espresso tile).
-- `npm run generate:og` makes `public/og-image.png`, the 1200 × 630 share card (a client photograph under the forest overlay with the ivory lockup).
+- `npm run generate:og` makes `public/og-image.png`, the 1200 × 630 share card (the `og-source` cut of the Home hero's photograph under the forest overlay, with the ivory lockup; the script reads the current file name from the manifest).
 - Vector logos from the client would let every size be cut sharper; replace the PNGs in `logos/` under the same names and re-run the three scripts.
 
 **Icons.** The 15 line icons and their 8 animated versions are drawn in-house by `npm run build:icons` (Icons8 could not be reached when the site was built). If Icons8 icons replace them without a paid licence, add `ICONS8_CREDIT` to `footerCredits` in `src/data/credits.js`: the free licence requires a visible link, and the footer renders it.

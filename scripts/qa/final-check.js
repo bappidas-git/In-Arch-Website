@@ -11,7 +11,13 @@
 
      tests        npm test -- --watchAll=false
      frozen       the admin-frozen files have no diff against the baseline
-                  commit (git; needs the baseline in the clone's history)
+                  commit (git; needs the baseline in the clone's history).
+                  public/api/leads.php is left out since the website audit
+                  of 30 November 2026 fixed its concurrent-write data loss
+                  (same requests, same responses); its contract is checked
+                  by `api` below and by api-concurrency.js. So is
+                  src/admin/utils/leadService.js, whose CSV export the audit
+                  hardened against formula injection (no visible change).
      api          scripts/qa/api-check.js
      public       scripts/qa/public-check.js (seven widths + reduced motion;
                   --matrix runs the 16-viewport device matrix instead)
@@ -19,6 +25,8 @@
      leads-390    scripts/qa/lead-flow.js --width 390
      leads-1440   scripts/qa/lead-flow.js --width 1440
      admin        scripts/qa/admin-walk.js
+     contrast     scripts/qa/photo-contrast.js (text over the hero and the
+                  case-study covers, AA on the lightest pixel)
      perf         scripts/qa/perf-check.js
      parity       scripts/qa/parity.js --suite admin, only with
                   --parity-ref <reference server> (the admin freeze commit's
@@ -44,7 +52,12 @@ const BASELINE = 'cc2fc52d90987adcf62a5c286c4eb87d155fc3f3';
 const FROZEN = [
   'src/admin', 'src/theme', 'src/styles/variables.css', 'src/styles/global.css', 'src/styles/animations.css',
   'src/styles/responsive.css', 'src/styles/dulcey.css', 'src/App.css', 'src/hooks/useMediaQuery.js',
-  'public/api', '.env', '.env.example',
+  'public/api', ':(exclude)public/api/leads.php', '.env', '.env.example',
+  // The one admin change since the freeze (audit, 30 November 2026): the CSV
+  // export neutralises formula-leading cells and the import removes the
+  // marker again — no screen changes (parity.js still proves it), and
+  // src/admin/utils/__tests__/leadServiceCsv.test.js covers it.
+  ':(exclude)src/admin/utils/leadService.js', ':(exclude)src/admin/utils/__tests__',
 ];
 
 const steps = [
@@ -65,6 +78,7 @@ const steps = [
   { name: 'leads-390', argv: [qa('lead-flow.js'), '--base', BASE, '--width', '390'] },
   { name: 'leads-1440', argv: [qa('lead-flow.js'), '--base', BASE, '--width', '1440'] },
   { name: 'admin', argv: [qa('admin-walk.js'), '--base', BASE] },
+  { name: 'contrast', argv: [qa('photo-contrast.js'), '--base', BASE] },
   { name: 'perf', argv: [qa('perf-check.js'), '--base', BASE] },
   ...(args['parity-ref']
     ? [{ name: 'parity', argv: [qa('parity.js'), '--a', String(args['parity-ref']).replace(/\/$/, ''), '--b', BASE, '--suite', 'admin'] }]

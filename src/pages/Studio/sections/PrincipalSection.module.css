@@ -168,6 +168,46 @@
   display: none;
 }
 
+/* When role and period do not fit one line (below about 340 px of column),
+   the period wrapped with its dot leading the new line ("· December 2020 –
+   Present"; audit, 30 November 2026). Each cell now carries a 1.625rem
+   gutter on its start side (the period's holds its dot), and every row is
+   pulled that far left inside a body that clips sideways: whichever cell
+   starts a line has its gutter — and so the dot — clipped, while between
+   role and period on one line the dot shows as before (about 13 px either
+   side). Padding, not an inline slot, so a cell's own wrapped lines are
+   never clipped; the row's hairline is clipped at the column's edge too.
+   Engines without `overflow-x: clip` keep the rules above. From 1280 the
+   rows are a real table (below). */
+@supports (overflow-x: clip) {
+  @media (max-width: 1279px) {
+    .tbody {
+      overflow-x: clip;
+    }
+
+    .row {
+      margin-inline-start: -1.625rem;
+      column-gap: 0;
+    }
+
+    .row > td {
+      padding-inline-start: 1.625rem;
+    }
+
+    .period {
+      position: relative;
+    }
+
+    .period:not(:empty)::before {
+      position: absolute;
+      left: 0;
+      width: 1.625rem;
+      margin-right: 0;
+      text-align: center;
+    }
+  }
+}
+
 .education {
   display: grid;
   gap: var(--ia-space-1);

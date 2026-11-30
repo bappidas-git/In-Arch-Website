@@ -1,8 +1,10 @@
 /* ============================================
    generate-og.js — the Open Graph / social share image (IN-ARCH, prompt 04)
    --------------------------------------------
-   public/og-image.png, 1200 × 630: the `og-source` photograph (the client's
-   own ph08, cut by scripts/build-images.js) under a forest overlay
+   public/og-image.png, 1200 × 630: the `og-source` photograph (cut by
+   scripts/build-images.js from the Home hero's licensed photograph since
+   the audit of 30 November 2026; it was the client's ph08, whose white
+   veined panel sat right behind the lockup) under a forest overlay
    rgba(22, 30, 25, 0.62), with the ivory lockup centred at 520 px wide.
    No other text: the build machine's fonts are not the brand's.
 
@@ -11,7 +13,8 @@
    as in the full 1.91 : 1 card.
 
    Inputs (both already in public/, produced by earlier prompts):
-     public/images/inarch/og-source-1200.jpg       (npm run build:images)
+     the largest `og-source` JPEG in src/data/imageManifest.json
+       (npm run build:images; og-source-v2-1200.jpg today)
      public/images/brand/inarch-lockup-on-dark-1600.png   (npm run build:brand)
 
    Usage:  node scripts/generate-og.js   (npm run generate:og)
@@ -23,7 +26,10 @@ const path = require('path');
 const sharp = require('sharp');
 
 const ROOT = path.resolve(__dirname, '..');
-const PHOTO = path.join(ROOT, 'public', 'images', 'inarch', 'og-source-1200.jpg');
+// The manifest names the current file (a re-cut gets a new name: `rev`).
+const MANIFEST = require(path.join(ROOT, 'src', 'data', 'imageManifest.json'));
+const OG_JPG = MANIFEST['og-source'].sources.jpg;
+const PHOTO = path.join(ROOT, 'public', OG_JPG[OG_JPG.length - 1].src);
 const LOCKUP = path.join(ROOT, 'public', 'images', 'brand', 'inarch-lockup-on-dark-1600.png');
 const OUT = path.join(ROOT, 'public', 'og-image.png');
 

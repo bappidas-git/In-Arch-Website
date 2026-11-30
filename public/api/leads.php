@@ -1,6 +1,7 @@
 <?php
 /* ============================================
-   Lead Storage API — Dulcey Lead Services
+   Lead Storage API — IN-ARCH (In-Arch Architects
+   & Interior Designer)
    Server-side shared storage for leads so the
    admin panel can see leads submitted from any
    browser/device (localStorage is per-device).
@@ -9,7 +10,8 @@
      POST /api/leads.php?action=create
        Body: { "lead": {...} }
        Public — no auth. Called by webhookSubmit.js
-       after the Pabbly POST.
+       (the site's enquiry form) and by the admin's
+       CSV import. Bodies over 64 KB are refused.
 
      GET  /api/leads.php?action=list
        Header: X-Admin-Key: <ADMIN_API_KEY>
@@ -46,7 +48,25 @@
 
    Storage: a JSON file at api/data/leads.json.
    The data/ folder is created on first use and
-   protected with a .htaccess "Deny from all".
+   protected with a .htaccess that denies all web
+   access (Apache 2.4 and 2.2 syntax).
+
+   Concurrency (website audit, 30 November 2026):
+   every action that changes the store holds one
+   EXCLUSIVE lock (api/data/.leads.lock) from
+   before it reads until after it has saved, and
+   `list` holds a SHARED lock while it reads.
+   Saves are atomic (a temporary file renamed over
+   the store), and a store that exists but cannot
+   be parsed is never overwritten. Before this, the
+   store was read without a lock and rewritten in
+   place: on a server that runs requests in
+   parallel (Apache, PHP-FPM) overlapping writes —
+   the admin's bulk status change, its CSV import,
+   an enquiry arriving during an admin save — lost
+   updates or replaced the store with a near-empty
+   copy. The request and response shapes are
+   unchanged.
    ============================================ */
 
 header('Content-Type: application/json');
@@ -70,9 +90,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $dataDir  = __DIR__ . '/data';
 $dataFile = $dataDir . '/leads.json';
 
+$lockFile = $dataDir . '/.leads.lock';
+
 if (!is_dir($dataDir)) {
     @mkdir($dataDir, 0755, true);
-    @file_put_contents($dataDir . '/.htaccess', "Require all denied\nDeny from all\n");
+    // Both syntaxes, each only where its module is loaded: a bare
+    // "Deny from all" is an unknown directive on Apache 2.4 without
+    // mod_access_compat (a 500 for the folder, and noise in the error log).
+    @file_put_contents(
+        $dataDir . '/.htaccess',
+        "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n" .
+        "<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n"
+    );
     @file_put_contents($dataDir . '/index.html', '');
 }
 
@@ -122,28 +151,74 @@ if ($adminKey === '') {
 }
 
 // ----- Helpers -----
+
+// One lock for the whole store, on its own file (the store itself is
+// replaced by rename on every save, so it cannot carry the lock). LOCK_EX
+// for read-change-save, LOCK_SH for a read. Returns the handle, or null if
+// the lock cannot be taken.
+function store_lock($lockFile, $mode) {
+    $fp = @fopen($lockFile, 'c');
+    if (!$fp) return null;
+    if (!flock($fp, $mode)) {
+        fclose($fp);
+        return null;
+    }
+    return $fp;
+}
+
+function store_unlock($fp) {
+    if ($fp) {
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
+}
+
+// Reply with an error and stop, releasing the lock first.
+function fail_locked($lock, $status, $message) {
+    store_unlock($lock);
+    http_response_code($status);
+    echo json_encode(['error' => $message]);
+    exit;
+}
+
+// The stored leads; [] when there is no store yet. null when a store exists
+// but cannot be read or parsed: a write must then refuse rather than save
+// over it (treating it as empty is how a whole store used to be lost).
 function load_leads($file) {
     if (!file_exists($file)) return [];
     $raw = @file_get_contents($file);
-    if ($raw === false || $raw === '') return [];
+    if ($raw === false) return null;
+    if (trim($raw) === '') return [];
     $data = json_decode($raw, true);
-    return is_array($data) ? $data : [];
+    return is_array($data) ? $data : null;
 }
 
+// Atomic save: the new store is written beside the old one and renamed over
+// it, so a reader sees either the old file or the new one, never half of
+// either. Call with the exclusive lock held.
 function save_leads($file, $leads) {
-    $fp = fopen($file, 'c+');
-    if (!$fp) return false;
-    if (!flock($fp, LOCK_EX)) {
-        fclose($fp);
-        return false;
+    $json = json_encode($leads, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) return false; // never write an empty store
+    $dir = dirname($file);
+    $tmp = @tempnam($dir, '.leads-');
+    if ($tmp !== false) {
+        $written = @file_put_contents($tmp, $json);
+        if ($written === strlen($json)) {
+            @chmod($tmp, file_exists($file) ? (fileperms($file) & 0777) : 0644);
+            if (@rename($tmp, $file)) return true;
+        }
+        @unlink($tmp);
     }
+    // Fallback for a host that refuses a temporary file or the rename: the
+    // old in-place rewrite (still under the caller's exclusive lock).
+    $fp = @fopen($file, 'c+');
+    if (!$fp) return false;
     ftruncate($fp, 0);
     rewind($fp);
-    fwrite($fp, json_encode($leads, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    $ok = fwrite($fp, $json) === strlen($json);
     fflush($fp);
-    flock($fp, LOCK_UN);
     fclose($fp);
-    return true;
+    return $ok;
 }
 
 // Union-merge two append-only arrays (notes or activity) coming from different
@@ -227,6 +302,15 @@ $input  = json_decode($raw, true);
 if (!is_array($input)) $input = [];
 $action = $_GET['action'] ?? ($input['action'] ?? '');
 
+// The public `create` is the one unauthenticated write: a real enquiry (or an
+// imported CSV row) is a couple of kilobytes, so anything over 64 KB is
+// refused before anything is stored.
+if ($action === 'create' && strlen((string) $raw) > 65536) {
+    http_response_code(413);
+    echo json_encode(['error' => 'Payload too large']);
+    exit;
+}
+
 // ----- Routes -----
 
 // Public diagnostic. Exposes no lead data and no key material: the 8-char
@@ -251,38 +335,58 @@ if ($action === 'health') {
 
 if ($method === 'GET' && ($action === '' || $action === 'list')) {
     require_admin_auth($adminKey, read_admin_key($input));
-    echo json_encode(['success' => true, 'leads' => load_leads($dataFile)]);
+    $lock  = store_lock($lockFile, LOCK_SH);
+    $leads = load_leads($dataFile);
+    store_unlock($lock);
+    if ($leads === null) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Lead store unreadable']);
+        exit;
+    }
+    echo json_encode(['success' => true, 'leads' => $leads]);
     exit;
 }
 
 if ($method === 'POST' && $action === 'create') {
     $lead = $input['lead'] ?? null;
-    if (!is_array($lead) || empty($lead['lead_id'])) {
+    if (
+        !is_array($lead) || empty($lead['lead_id'])
+        || !is_scalar($lead['lead_id']) || strlen((string) $lead['lead_id']) > 128
+    ) {
         http_response_code(400);
         echo json_encode(['error' => 'Invalid lead payload']);
         exit;
     }
+    // Read, check and append under one exclusive lock, so two enquiries (or an
+    // enquiry and an admin save) can never overwrite each other.
+    $lock = store_lock($lockFile, LOCK_EX);
+    if (!$lock) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Failed to save lead']);
+        exit;
+    }
     $leads = load_leads($dataFile);
+    if ($leads === null) fail_locked($lock, 500, 'Failed to save lead');
     // Dedup by lead_id (idempotent re-submits) and by mobile number
     // (cross-device duplicate prevention — the same applicant submitting
     // again from any browser/device is treated as a duplicate).
-    $incomingMobile = isset($lead['mobile']) ? trim((string) $lead['mobile']) : '';
+    $incomingMobile = isset($lead['mobile']) && is_scalar($lead['mobile']) ? trim((string) $lead['mobile']) : '';
     foreach ($leads as $existing) {
         if (($existing['lead_id'] ?? null) === $lead['lead_id']) {
+            store_unlock($lock);
             echo json_encode(['success' => true, 'duplicate' => true]);
             exit;
         }
-        if ($incomingMobile !== '' && trim((string) ($existing['mobile'] ?? '')) === $incomingMobile) {
+        $existingMobile = isset($existing['mobile']) && is_scalar($existing['mobile']) ? trim((string) $existing['mobile']) : '';
+        if ($incomingMobile !== '' && $existingMobile === $incomingMobile) {
+            store_unlock($lock);
             echo json_encode(['success' => true, 'duplicate' => true]);
             exit;
         }
     }
     $leads[] = $lead;
-    if (!save_leads($dataFile, $leads)) {
-        http_response_code(500);
-        echo json_encode(['error' => 'Failed to save lead']);
-        exit;
-    }
+    if (!save_leads($dataFile, $leads)) fail_locked($lock, 500, 'Failed to save lead');
+    store_unlock($lock);
     echo json_encode(['success' => true]);
     exit;
 }
@@ -296,7 +400,16 @@ if ($method === 'POST' && $action === 'update') {
         echo json_encode(['error' => 'Missing lead_id or patch']);
         exit;
     }
+    // One exclusive lock from read to save: the admin's bulk status change
+    // sends one update per lead at the same moment.
+    $lock = store_lock($lockFile, LOCK_EX);
+    if (!$lock) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Failed to save lead']);
+        exit;
+    }
     $leads = load_leads($dataFile);
+    if ($leads === null) fail_locked($lock, 500, 'Failed to save lead');
     $found = false;
     foreach ($leads as &$lead) {
         if (($lead['lead_id'] ?? null) === $id) {
@@ -317,12 +430,9 @@ if ($method === 'POST' && $action === 'update') {
         }
     }
     unset($lead);
-    if (!$found) {
-        http_response_code(404);
-        echo json_encode(['error' => 'Lead not found']);
-        exit;
-    }
-    save_leads($dataFile, $leads);
+    if (!$found) fail_locked($lock, 404, 'Lead not found');
+    if (!save_leads($dataFile, $leads)) fail_locked($lock, 500, 'Failed to save lead');
+    store_unlock($lock);
     echo json_encode(['success' => true]);
     exit;
 }
@@ -330,21 +440,32 @@ if ($method === 'POST' && $action === 'update') {
 if ($method === 'POST' && $action === 'delete') {
     require_admin_auth($adminKey, read_admin_key($input));
     $ids = $input['lead_ids'] ?? [];
-    if (!is_array($ids) || count($ids) === 0) {
+    $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+    if (count($ids) === 0) {
         http_response_code(400);
         echo json_encode(['error' => 'Missing lead_ids']);
         exit;
     }
     $idSet = array_flip($ids);
+    $lock = store_lock($lockFile, LOCK_EX);
+    if (!$lock) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Failed to delete leads']);
+        exit;
+    }
     $leads = load_leads($dataFile);
+    if ($leads === null) fail_locked($lock, 500, 'Failed to delete leads');
     $remaining = [];
     foreach ($leads as $lead) {
         $lid = $lead['lead_id'] ?? '';
-        if (!isset($idSet[$lid])) {
+        if (!is_string($lid) || !isset($idSet[$lid])) {
             $remaining[] = $lead;
         }
     }
-    save_leads($dataFile, $remaining);
+    if (count($remaining) !== count($leads) && !save_leads($dataFile, $remaining)) {
+        fail_locked($lock, 500, 'Failed to delete leads');
+    }
+    store_unlock($lock);
     echo json_encode([
         'success' => true,
         'removed' => count($leads) - count($remaining),

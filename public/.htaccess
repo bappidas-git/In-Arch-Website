@@ -1,15 +1,16 @@
 # ==============================================================================
-# Dulcey Lead Services — Apache configuration
+# IN-ARCH — In-Arch Architects & Interior Designer — Apache configuration
 #
 # This file lives in public/ so `npm run build` copies it verbatim into build/.
 # Upload it with the rest of build/ and it becomes the web-root .htaccess.
 # You do NOT need to hand-write one on the server.
 #
-# It does four things, in this order:
+# It does five things, in this order:
 #   1. Hardening      — no directory listings, no dotfile downloads
 #   2. SPA rewrites   — deep links work, and /api/ is NEVER swallowed
 #   3. Caching        — hashed bundles + imagery cached hard, HTML never
 #   4. Compression    — text assets gzipped
+#   5. Security headers (website audit, 30 November 2026)
 #
 # Everything is wrapped in <IfModule> where Apache allows it, so a host that
 # is missing mod_headers or mod_deflate degrades instead of returning a 500.
@@ -136,6 +137,7 @@ Options -Indexes
   ExpiresByType text/css                "access plus 1 year"
   ExpiresByType application/javascript  "access plus 1 year"
   ExpiresByType text/javascript         "access plus 1 year"
+  ExpiresByType image/avif              "access plus 1 year"
   ExpiresByType image/webp              "access plus 1 year"
   ExpiresByType image/jpeg              "access plus 1 year"
   ExpiresByType image/png               "access plus 1 year"
@@ -162,4 +164,30 @@ Options -Indexes
   AddOutputFilterByType DEFLATE application/json
   AddOutputFilterByType DEFLATE application/xml
   AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+
+# ------------------------------------------------------------------------------
+# 5. Security headers
+# ------------------------------------------------------------------------------
+# Conservative defaults that change nothing the site does:
+#   - nosniff: a file is only ever run as the type the server declares.
+#   - Referrer-Policy: other sites see the origin of a link, never the path
+#     or query (an admin URL with a lead id, a utm_* campaign).
+#   - X-Frame-Options / frame-ancestors: no other site can frame these pages
+#     (clickjacking of the admin or the enquiry form). The site frames
+#     nothing of its own; the Contact map is Google's page framed BY us,
+#     which these headers do not affect.
+#   - Permissions-Policy: none of these features is used, so none may be.
+# A full Content-Security-Policy is deliberately not set here: index.html
+# carries inline boot scripts and the admin loads Google Fonts and Iconify,
+# so a policy needs hashes and testing on the live host first. HSTS belongs
+# on the host once HTTPS is confirmed for the domain (D-05) — set
+# `Strict-Transport-Security: max-age=31536000` there.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 </IfModule>

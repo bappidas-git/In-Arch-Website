@@ -29,8 +29,11 @@
   bottom: var(--ia-kb, 0px);
   display: flex;
   flex-direction: column;
-  max-height: 92vh;
-  max-height: min(92svh, calc(100% - var(--ia-kb, 0px)));
+  /* vh first: an engine without svh (Chrome < 108, Safari < 15.4) would
+     otherwise keep the svh declaration — it holds a var(), so it passes
+     parsing — and drop it only when computing, leaving no cap at all
+     (audit, 30 November 2026). The svh version follows under @supports. */
+  max-height: min(92vh, calc(100% - var(--ia-kb, 0px)));
   background: var(--ia-bg);
   color: var(--ia-fg);
   box-shadow: var(--ia-shadow-overlay);
@@ -94,6 +97,12 @@
 }
 
 /* ---------- From 768 px: a right-hand panel ---------- */
+@supports (height: 1svh) {
+  .sheet {
+    max-height: min(92svh, calc(100% - var(--ia-kb, 0px)));
+  }
+}
+
 @media (min-width: 768px) {
   .sheet {
     inset-inline: auto 0;

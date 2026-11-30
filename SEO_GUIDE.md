@@ -46,7 +46,7 @@ src/data/navigation.js ──────────┘      title, description
 
 - Home's title and 198-character description are the client document's (§12); every other description is 144–158 characters, written from the page's own copy. A case study's description is its summary, cut to at most 155 characters.
 - The canonical is the page's own path on the site's origin, without query or hash: every filtered portfolio URL canonicalises to `/portfolio`. `og:url` and `twitter:url` equal it.
-- The share image is `og-image.png` (1200 × 630, the ivory lockup over a client photograph) on every page except the case studies, which share their own 1080 × 720 cover with its alt text.
+- The share image is `og-image.png` (1200 × 630, the ivory lockup over the Home hero's licensed timber-stair photograph since the audit of 30 November 2026 — it was a client photograph whose white panel sat behind the lockup) on every page except the case studies, which share their own 1080 × 720 cover (the client's photograph) with its alt text.
 - `/industries` has no entry: it forwards to `/portfolio` before anything renders.
 - `<html lang="en-IN">`.
 

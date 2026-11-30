@@ -544,8 +544,16 @@ export const exportLeadsCSV = (leads) => {
     "Notes",
   ];
 
+  // CSV/formula injection (website audit, 30 November 2026): a cell that
+  // starts with = + - @ or a tab / carriage return would run as a formula
+  // when the file is opened in Excel, Sheets or LibreOffice — and several
+  // exported fields come from visitors (the name, the utm_* values from the
+  // page's URL). A leading apostrophe makes the spreadsheet show the value
+  // as text; importLeadsCSV removes it again.
+  const neutralise = (str) => (/^[=+\-@\t\r]/.test(str) ? `'${str}` : str);
+
   const escapeCSV = (val) => {
-    const str = String(val || "");
+    const str = neutralise(String(val || ""));
     if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -630,7 +638,11 @@ export const importLeadsCSV = async (csvText) => {
 
   const newLeads = [];
   for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(",").map((v) => v.replace(/^"|"$/g, "").trim());
+    // The apostrophe exportLeadsCSV puts before a formula-like value is
+    // the export's, not the lead's: drop it.
+    const values = lines[i]
+      .split(",")
+      .map((v) => v.replace(/^"|"$/g, "").trim().replace(/^'(?=[=+\-@\t\r])/, ""));
     const mobile = mobileIdx >= 0 ? values[mobileIdx] : null;
     const email = emailIdx >= 0 ? (values[emailIdx] || "").toLowerCase() : "";
 

@@ -315,7 +315,8 @@ describe('images', () => {
       ['avif', 'webp', 'jpg'].forEach((f) => {
         expect(entry.sources[f].map((s) => s.w)).toEqual(widths);
         entry.sources[f].forEach((s) => {
-          expect(s.src).toBe(`/images/inarch/${entry.key}-${s.w}.${f}`);
+          // `<key>-<w>.<ext>`, or `<key>-v<rev>-<w>.<ext>` for a re-cut key.
+          expect(s.src).toMatch(new RegExp(`^/images/inarch/${entry.key}(-v\\d+)?-${s.w}\\.${f}$`));
           expect(exists(s.src)).toBe(true);
         });
       });
@@ -328,14 +329,55 @@ describe('images', () => {
 
   it('image() merges alt text and fails loudly on an unknown key', () => {
     const hero = image('home-hero-wide');
-    expect(hero.alt).toMatch(/living hall/i);
-    expect(srcSet(hero, 'avif')).toMatch(/home-hero-wide-768\.avif 768w/);
+    expect(hero.alt).toMatch(/timber-clad/i);
+    expect(srcSet(hero, 'avif')).toMatch(/home-hero-wide-v2-768\.avif 768w/);
     expect(() => image('no-such-key')).toThrow(/no such key/);
   });
 
   it('derives nothing from the repeated photographs', () => {
     const report = JSON.parse(read(path.join(ROOT, 'src/lab/imageReport.json')));
     Object.values(report).forEach((r) => expect(['.jpg13.jpg', '.jpg15.jpg', '.jpg16.jpg']).not.toContain(r.file));
+  });
+
+  // The owner's rule (website audit, 30 November 2026): licensed (open-
+  // licence) photographs may stand in for a weak client photograph in an
+  // editorial placement, but every image that shows the studio's work —
+  // portfolio and selected-work covers, case-study galleries and details,
+  // room stories, the material board — is the client's own photograph.
+  it('shows only the client\'s own photographs wherever work is shown', () => {
+    const report = JSON.parse(read(path.join(ROOT, 'src/lab/imageReport.json')));
+    const work = new Set();
+    projects.forEach((p) => {
+      [p.cover.tall, p.cover.wide, ...p.images, ...(p.swatches || [])].forEach((k) => work.add(k));
+    });
+    roomStories.forEach((story) => story.images.forEach((k) => work.add(k)));
+    materials.forEach((m) => work.add(m.image));
+    expect(work.size).toBeGreaterThan(35);
+    work.forEach((key) => {
+      expect([key, report[key] && report[key].file]).toEqual([key, expect.stringMatching(/^\.jpg\d+\.jpg$/)]);
+    });
+  });
+
+  it('credits every licensed photograph the manifest ships', () => {
+    const report = JSON.parse(read(path.join(ROOT, 'src/lab/imageReport.json')));
+    const licensedFiles = new Set(
+      Object.values(report)
+        .map((r) => r.file)
+        .filter((f) => f && !/^\.jpg\d+\.jpg$/.test(f))
+    );
+    expect(licensedFiles.size).toBeGreaterThan(0);
+    const creditText = JSON.stringify(credits);
+    const md = read(path.join(PUBLIC, 'images/inarch/CREDITS.md'));
+    credits
+      .filter((c) => c.id.startsWith('unsplash-'))
+      .forEach((c) => {
+        expect(c.sourceUrl).toMatch(/^https:\/\/unsplash\.com\/photos\//);
+        expect(c.author).toBeTruthy();
+        expect(md).toContain(c.sourceUrl);
+        expect(md).toContain(c.author);
+      });
+    expect(credits.filter((c) => c.id.startsWith('unsplash-'))).toHaveLength(licensedFiles.size);
+    expect(creditText).not.toMatch(/IN-ARCH's work|our work/i);
   });
 });
 
