@@ -156,6 +156,8 @@ Every business fact — name, principal, phone, WhatsApp, address, hours, the ma
 
 **Know before going live.** `create` is public and unauthenticated by design; the only bot measure is a honeypot field, and there is no rate limiting. The admin key, username and password are compiled into the admin's JavaScript chunks, which anyone can download, and the admin sends its key in the `list` request's query string, so it can appear in server logs. Rotate the credentials before deployment (CUSTOMIZATION_GUIDE.md §8) and treat the admin as protecting low-value data from casual access, not from a determined attacker.
 
+**Concurrent writes can lose leads.** `leads.php` reads the store without a lock and rewrites it by truncating the file, and each action reads, changes and saves without holding one lock across all three steps. On a server that handles requests in parallel (Apache, PHP-FPM — not PHP's single-worker development server), two writes at the same moment can overwrite each other: the admin's bulk status change, which sends one update per lead at once, loses some of them while reporting success, and an enquiry arriving during an admin save can replace the whole store with a near-empty copy. This predates the IN-ARCH build and lives in the frozen API; the fix (one exclusive lock held from read to save, and a shared lock for reads) needs the owner's approval to edit `leads.php` — see `prompts/FINAL_REPORT.md`. Until it is fixed, change statuses one lead at a time and export a CSV backup regularly.
+
 ## Environment variables
 
 `.env` is committed (the agency's existing workflow), so treat every value in it as published. CRA compiles them in at build time: a change needs a rebuild. Use a git-ignored `.env.development.local` for local overrides.
