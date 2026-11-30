@@ -7,21 +7,35 @@ const DeploymentGuide = ({ styles }) => {
       <h2 className={styles.guideTitle}>1. Build the Site</h2>
       <div className={styles.guideSection}>
         <p className={styles.guideParagraph}>
-          Deploying means uploading a <em>build</em> — a compiled copy of the site. The source
-          code in <code className={styles.guideInlineCode}>src/</code> is never uploaded.
+          Deploying means uploading a <em>build</em>: a compiled copy of the site. The source code
+          in <code className={styles.guideInlineCode}>src/</code> is never uploaded. Build on a
+          clean checkout of the project:
         </p>
         <pre className={styles.guideCode}>
-{`# In the project folder
-npm install        # first time only
-npm run build      # creates build/`}
+{`npm ci                          # install exactly what package-lock.json pins
+npm test -- --watchAll=false    # the unit tests, once
+npm run build                   # empties build/, then writes the site into it`}
         </pre>
         <div className={styles.guideNoteWarning}>
           <strong>Environment values are baked in at build time.</strong> Everything in{' '}
-          <code className={styles.guideInlineCode}>.env</code> — admin username, admin password,
-          the leads API URL and the leads admin key — is compiled into the JavaScript when you run{' '}
-          <code className={styles.guideInlineCode}>npm run build</code>. Changing{' '}
+          <code className={styles.guideInlineCode}>.env</code> (the admin username and password,
+          the leads API address and the leads admin key) is compiled into the JavaScript when you
+          run <code className={styles.guideInlineCode}>npm run build</code>. Changing{' '}
           <code className={styles.guideInlineCode}>.env</code> on its own changes nothing on the
-          server; you must rebuild and re-upload.
+          server: rebuild and upload again. <code className={styles.guideInlineCode}>.env</code> is
+          committed to the repository, so treat every value in it as already public; local
+          overrides go in a git-ignored{' '}
+          <code className={styles.guideInlineCode}>.env.development.local</code>.
+        </div>
+        <div className={styles.guideNote}>
+          <strong>Before the first deployment, set the domain.</strong> It is not known yet (owner
+          decision D-05). Once it is, run{' '}
+          <code className={styles.guideInlineCode}>npm run set-site-url -- https://&lt;domain&gt;</code>{' '}
+          before building: it writes the domain into{' '}
+          <code className={styles.guideInlineCode}>src/data/siteConfig.js</code>,{' '}
+          <code className={styles.guideInlineCode}>public/index.html</code>,{' '}
+          <code className={styles.guideInlineCode}>public/sitemap.xml</code> and{' '}
+          <code className={styles.guideInlineCode}>public/robots.txt</code> (see the SEO Setup tab).
         </div>
       </div>
 
@@ -30,11 +44,14 @@ npm run build      # creates build/`}
       <div className={styles.guideSection}>
         <p className={styles.guideParagraph}>
           Upload the <strong>contents</strong> of{' '}
-          <code className={styles.guideInlineCode}>build/</code> — not the folder itself — into
-          your web root (<code className={styles.guideInlineCode}>public_html</code> on most
-          hosts). The web root should directly contain{' '}
+          <code className={styles.guideInlineCode}>build/</code>, not the folder itself, into your
+          web root (<code className={styles.guideInlineCode}>public_html</code> on most hosts),{' '}
+          <strong>dotfiles included</strong>. The web root should then directly contain{' '}
           <code className={styles.guideInlineCode}>index.html</code>,{' '}
-          <code className={styles.guideInlineCode}>static/</code> and{' '}
+          <code className={styles.guideInlineCode}>.htaccess</code>,{' '}
+          <code className={styles.guideInlineCode}>static/</code>,{' '}
+          <code className={styles.guideInlineCode}>images/</code>,{' '}
+          <code className={styles.guideInlineCode}>fonts/</code> and{' '}
           <code className={styles.guideInlineCode}>api/</code>.
         </p>
         <table className={styles.guideTable}>
@@ -46,148 +63,203 @@ npm run build      # creates build/`}
           </thead>
           <tbody>
             <tr>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>index.html</code> + <code className={styles.guideInlineCode}>static/</code></td>
-              <td className={styles.guideTableCell}>The site itself</td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>index.html</code> +{' '}
+                <code className={styles.guideInlineCode}>static/</code>
+              </td>
+              <td className={styles.guideTableCell}>
+                The site itself. The bundles in <code className={styles.guideInlineCode}>static/</code>{' '}
+                carry a content hash in their names, so a changed bundle always gets a new file
+                name.
+              </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>api/</code></td>
               <td className={styles.guideTableCell}>
-                The lead store. Without it the enquiry form has nowhere to save and the Admin
-                Panel stays empty.
+                <code className={styles.guideInlineCode}>images/</code>,{' '}
+                <code className={styles.guideInlineCode}>fonts/</code>
+              </td>
+              <td className={styles.guideTableCell}>
+                The photographs (AVIF, WebP and JPEG), logos, icons and illustrations, and the
+                self-hosted Fraunces and Manrope fonts.
+              </td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>api/leads.php</code> (and{' '}
+                <code className={styles.guideInlineCode}>config.example.php</code>)
+              </td>
+              <td className={styles.guideTableCell}>
+                The lead store. Without it the enquiry form has nowhere to save and the Admin Panel
+                stays empty.
               </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>api/data/</code></td>
               <td className={styles.guideTableCell}>
-                Created automatically on first submission and must be writable by PHP. It holds{' '}
-                <code className={styles.guideInlineCode}>leads.json</code> — <strong>never
-                overwrite it on a redeploy</strong>, that is your live lead data.
+                <strong>Not in a clean build, and never uploaded.</strong> The folder is created on
+                the server the first time the API is used, with its own{' '}
+                <code className={styles.guideInlineCode}>.htaccess</code>; the first enquiry adds{' '}
+                <code className={styles.guideInlineCode}>leads.json</code>, your live lead data.
+                Never overwrite it on a redeploy.
               </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>robots.txt</code>, <code className={styles.guideInlineCode}>sitemap.xml</code>, icons, <code className={styles.guideInlineCode}>og-image.png</code></td>
-              <td className={styles.guideTableCell}>SEO and share previews</td>
+              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>.htaccess</code></td>
+              <td className={styles.guideTableCell}>
+                Deep links, the <code className={styles.guideInlineCode}>/api/</code> exclusion,
+                caching, compression and security headers (section 3). Many FTP clients and ZIP
+                tools hide or skip dotfiles: make sure it arrived.
+              </td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>robots.txt</code>,{' '}
+                <code className={styles.guideInlineCode}>sitemap.xml</code>,{' '}
+                <code className={styles.guideInlineCode}>manifest.json</code>,{' '}
+                <code className={styles.guideInlineCode}>og-image.png</code>, the favicons
+              </td>
+              <td className={styles.guideTableCell}>Search engines, share previews and the installed app's icon</td>
             </tr>
           </tbody>
         </table>
+        <div className={styles.guideNoteWarning}>
+          <strong>Check <code className={styles.guideInlineCode}>build/api/</code> before
+          uploading:</strong> it should hold only{' '}
+          <code className={styles.guideInlineCode}>leads.php</code> and{' '}
+          <code className={styles.guideInlineCode}>config.example.php</code>. The build copies
+          everything in <code className={styles.guideInlineCode}>public/</code>, so a local{' '}
+          <code className={styles.guideInlineCode}>public/api/data/</code> left by testing ends up
+          in it; and if you served the build locally to test it, its test leads are in{' '}
+          <code className={styles.guideInlineCode}>build/api/data/</code>. Rebuild on a clean
+          checkout rather than upload either.
+        </div>
         <div className={styles.guideNote}>
-          <strong>PHP is required.</strong> Any normal shared host, cPanel, Hostinger, Cloudways
-          or VPS works. Purely static hosts (Netlify, Vercel, S3) cannot run{' '}
-          <code className={styles.guideInlineCode}>leads.php</code> — if you use one, host the{' '}
-          <code className={styles.guideInlineCode}>api/</code> folder on a small PHP server and
-          point <code className={styles.guideInlineCode}>REACT_APP_LEADS_API_URL</code> at its
-          full URL, then rebuild.
+          <strong>Server requirements:</strong> Apache with PHP 7.4 or newer and{' '}
+          <code className={styles.guideInlineCode}>mod_rewrite</code>; ideally also{' '}
+          <code className={styles.guideInlineCode}>mod_headers</code>,{' '}
+          <code className={styles.guideInlineCode}>mod_expires</code> and{' '}
+          <code className={styles.guideInlineCode}>mod_deflate</code> (the file degrades without
+          them instead of failing). A host with no PHP cannot store enquiries. If the API ever has
+          to live on another server, set{' '}
+          <code className={styles.guideInlineCode}>REACT_APP_LEADS_API_URL</code> to its full
+          address and rebuild; <code className={styles.guideInlineCode}>leads.php</code> accepts
+          requests from other sites.
         </div>
       </div>
 
       {/* Section 3: SPA routing */}
-      <h2 className={styles.guideTitle}>3. SPA Rewrites (Required)</h2>
+      <h2 className={styles.guideTitle}>3. Rewrites, Caching &amp; Headers (.htaccess)</h2>
       <div className={styles.guideSection}>
         <p className={styles.guideParagraph}>
           The site is a single-page app: <code className={styles.guideInlineCode}>/about</code>,{' '}
-          <code className={styles.guideInlineCode}>/expertise</code> and{' '}
-          <code className={styles.guideInlineCode}>/admin/dashboard</code> are handled by
-          JavaScript, not by real files on disk. Without a rewrite rule, opening one of those URLs
-          directly (or refreshing the page) returns a 404. The fix is to serve{' '}
+          <code className={styles.guideInlineCode}>/portfolio/prayer-units</code> or{' '}
+          <code className={styles.guideInlineCode}>/admin/dashboard</code> are drawn by JavaScript,
+          not by files on disk. Without a rewrite rule, opening one of those addresses directly (or
+          refreshing it) returns a 404. The fix is to serve{' '}
           <code className={styles.guideInlineCode}>index.html</code> for anything that is not a
           real file, and let the router take it from there.
         </p>
-        <h3 className={styles.guideSubtitle}>Apache (cPanel, Hostinger, Cloudways)</h3>
-        <div className={styles.guideNote}>
-          <strong>Already done for you.</strong> The repository ships{' '}
+        <div className={styles.guideTip}>
+          <strong>Already done for you.</strong> The project ships{' '}
           <code className={styles.guideInlineCode}>public/.htaccess</code>, and{' '}
           <code className={styles.guideInlineCode}>npm run build</code> copies it into{' '}
-          <code className={styles.guideInlineCode}>build/</code> — so uploading the build contents
-          puts the rewrite, caching and hardening rules in the web root automatically. You only
-          need the block below if your host ignores{' '}
-          <code className={styles.guideInlineCode}>.htaccess</code> and you must paste the rules
-          into a vhost config instead. Check the upload actually arrived: FTP clients and ZIP tools
-          frequently hide dotfiles.
-        </div>
-        <pre className={styles.guideCode}>
-{`Options -MultiViews
-RewriteEngine On
-
-# Never rewrite the PHP lead API or real files
-RewriteCond %{REQUEST_URI} ^/api/ [OR]
-RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^ - [L]
-
-RewriteRule ^ index.html [QSA,L]`}
-        </pre>
-        <div className={styles.guideNoteWarning}>
-          <strong>Exclude <code className={styles.guideInlineCode}>/api/</code> from the rewrite.</strong>{' '}
-          A blanket “send everything to index.html” rule swallows{' '}
-          <code className={styles.guideInlineCode}>/api/leads.php</code>, and every enquiry then
-          fails silently while the site looks perfectly fine.
+          <code className={styles.guideInlineCode}>build/</code>, so uploading the build puts these
+          rules in the web root. Do not hand-write another one.
         </div>
         <table className={styles.guideTable}>
           <thead className={styles.guideTableHead}>
             <tr>
-              <th>Platform</th>
-              <th>Rewrite</th>
+              <th>Part of the file</th>
+              <th>What it does</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className={styles.guideTableCell}>Apache (cPanel / Cloudways)</td>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>.htaccess</code> as above</td>
+              <td className={styles.guideTableCell}><strong>1. Hardening</strong></td>
+              <td className={styles.guideTableCell}>
+                No directory listings, no content negotiation (MultiViews), and any dotfile (
+                <code className={styles.guideInlineCode}>/.env</code>,{' '}
+                <code className={styles.guideInlineCode}>/.git/</code>) refused, except{' '}
+                <code className={styles.guideInlineCode}>/.well-known/</code>, which certificate
+                renewal needs
+              </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>Nginx</td>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>try_files $uri /index.html;</code> (with a separate PHP location block for <code className={styles.guideInlineCode}>/api/</code>)</td>
+              <td className={styles.guideTableCell}><strong>2. SPA rewrites</strong></td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>/api/</code> is never rewritten; real
+                files and folders are served as they are; every other address gets{' '}
+                <code className={styles.guideInlineCode}>index.html</code>, with its query string
+                (so <code className={styles.guideInlineCode}>?utm_source=…</code> survives)
+              </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>Netlify</td>
-              <td className={styles.guideTableCell}><code className={styles.guideInlineCode}>public/_redirects</code> containing <code className={styles.guideInlineCode}>{'/* /index.html 200'}</code> — static only, so the API must live elsewhere</td>
+              <td className={styles.guideTableCell}><strong>3. Caching</strong></td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>/static/</code>,{' '}
+                <code className={styles.guideInlineCode}>/images/</code> and{' '}
+                <code className={styles.guideInlineCode}>/fonts/</code> cached for a year as
+                immutable; HTML re-checked with the server on every visit (
+                <code className={styles.guideInlineCode}>no-cache</code>); the favicons for a day;
+                PHP responses never stored (
+                <code className={styles.guideInlineCode}>no-store</code>)
+              </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>CloudFront</td>
-              <td className={styles.guideTableCell}>Custom error response: 404 → <code className={styles.guideInlineCode}>/index.html</code> with status 200</td>
+              <td className={styles.guideTableCell}><strong>4. Compression</strong></td>
+              <td className={styles.guideTableCell}>Gzip for HTML, CSS, JavaScript, JSON, XML, text and SVG</td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}><strong>5. Security headers</strong></td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>nosniff</code>; other sites see only the
+                domain a visitor came from, never the path; no framing by other sites; and a
+                permissions policy that turns off camera, microphone, location, payment and USB
+              </td>
             </tr>
           </tbody>
         </table>
-
-        <h3 className={styles.guideSubtitle}>Caching &amp; compression for static assets</h3>
-        <p className={styles.guideParagraph}>
-          Everything under <code className={styles.guideInlineCode}>/static/</code> and{' '}
-          <code className={styles.guideInlineCode}>/images/</code> is content-addressed or
-          version-stable, so it can be cached for a year. Text assets should also be
-          compressed — the JavaScript bundle is roughly a third of its size gzipped. Add
-          this alongside the rewrite rules:
-        </p>
+        <p className={styles.guideParagraph}>The heart of part 2, as it stands in the file:</p>
         <pre className={styles.guideCode}>
-{`# Long-cache fingerprinted bundles and page imagery
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/png  "access plus 1 year"
-  ExpiresByType text/css   "access plus 1 year"
-  ExpiresByType application/javascript "access plus 1 year"
-</IfModule>
+{`RewriteEngine On
+RewriteBase /
 
-<IfModule mod_headers.c>
-  <FilesMatch "\\.(webp|jpg|jpeg|png|svg|woff2)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-  # index.html must stay fresh — it points at the hashed bundles
-  <FilesMatch "\\.(html)$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
-</IfModule>
+# Refuse dotfiles, but keep /.well-known/ reachable
+RewriteRule (^|/)\\.(?!well-known/) - [F,L]
 
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
-</IfModule>`}
+# Never rewrite the PHP lead API
+RewriteRule ^api/ - [L]
+
+# Serve anything that really exists
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else is a client-side route
+RewriteRule ^ index.html [QSA,L]`}
         </pre>
         <div className={styles.guideNoteWarning}>
-          <strong>Never long-cache{' '}
-          <code className={styles.guideInlineCode}>index.html</code>.</strong> It carries the
-          hashed bundle filenames, so a cached copy pins visitors to an old deploy. The API
-          responses under <code className={styles.guideInlineCode}>/api/</code> already send{' '}
-          <code className={styles.guideInlineCode}>Cache-Control: no-store</code> and must
-          stay that way.
+          <strong>Never let the rewrite swallow{' '}
+          <code className={styles.guideInlineCode}>/api/</code>.</strong> A blanket “send
+          everything to index.html” rule would answer{' '}
+          <code className={styles.guideInlineCode}>/api/leads.php</code> with the web page, and
+          every enquiry would then fail silently while the site looks perfectly fine.
+        </div>
+        <div className={styles.guideNote}>
+          <strong>A host that ignores <code className={styles.guideInlineCode}>.htaccess</code></strong>{' '}
+          needs the same rules in its virtual-host configuration: copy the whole file, not the
+          excerpt above (it also tags the long-cache paths), into a{' '}
+          <code className={styles.guideInlineCode}>{'<Directory>'}</code> block for the web root,
+          where the rules work as they do in{' '}
+          <code className={styles.guideInlineCode}>.htaccess</code>.
+        </div>
+        <div className={styles.guideNoteWarning}>
+          <strong>Never long-cache <code className={styles.guideInlineCode}>index.html</code>.</strong>{' '}
+          It names the hashed bundles, so a cached copy pins visitors to an old deploy. And
+          because <code className={styles.guideInlineCode}>/images/</code> is cached for a year,
+          a changed photograph must ship under a <strong>new file name</strong> (the image
+          pipeline's <code className={styles.guideInlineCode}>rev</code>, see
+          CUSTOMIZATION_GUIDE.md §4): a browser that has the old file will not ask again.
         </div>
       </div>
 
@@ -195,60 +267,79 @@ RewriteRule ^ index.html [QSA,L]`}
       <h2 className={styles.guideTitle}>4. Admin Key Alignment (the one that bites)</h2>
       <div className={styles.guideSection}>
         <p className={styles.guideParagraph}>
-          The Admin Panel authenticates to the lead API with a shared key. The build carries{' '}
+          The Admin Panel proves itself to the lead API with a shared key. The build carries{' '}
           <code className={styles.guideInlineCode}>REACT_APP_LEADS_ADMIN_KEY</code>; the server
-          resolves its key in this order:
+          takes its key from the first of these that exists:
         </p>
         <ol className={styles.guideStepList}>
           <li className={styles.guideStepItem}>
             <code className={styles.guideInlineCode}>ADMIN_API_KEY</code> defined in{' '}
-            <code className={styles.guideInlineCode}>api/config.php</code> — <strong>wins over
-            everything else</strong>
+            <code className={styles.guideInlineCode}>api/config.php</code> on the server:{' '}
+            <strong>wins over everything else</strong>
           </li>
           <li className={styles.guideStepItem}>
-            a <code className={styles.guideInlineCode}>LEADS_ADMIN_KEY</code> /{' '}
-            <code className={styles.guideInlineCode}>ADMIN_API_KEY</code> server environment variable
+            a <code className={styles.guideInlineCode}>LEADS_ADMIN_KEY</code> or{' '}
+            <code className={styles.guideInlineCode}>ADMIN_API_KEY</code> environment variable set
+            in the hosting panel
           </li>
           <li className={styles.guideStepItem}>
-            the committed fallback inside{' '}
-            <code className={styles.guideInlineCode}>api/leads.php</code>, which already matches
-            the <code className={styles.guideInlineCode}>.env</code> in this repo
+            the fallback inside <code className={styles.guideInlineCode}>api/leads.php</code>,
+            which matches the committed <code className={styles.guideInlineCode}>.env</code>
           </li>
         </ol>
         <div className={styles.guideNote}>
-          <strong>It works out of the box.</strong> You do <strong>not</strong> need to create{' '}
-          <code className={styles.guideInlineCode}>config.php</code>. Create it only to replace
-          the shipped key with your own private one — and if you do, put the same value in{' '}
-          <code className={styles.guideInlineCode}>.env</code> and rebuild:
+          <strong>It works out of the box, but the shipped key is public.</strong> Because{' '}
+          <code className={styles.guideInlineCode}>.env</code> is committed, rotate the key (with
+          the admin username and password) before launch. Do all three steps together:
         </div>
+        <ol className={styles.guideStepList}>
+          <li className={styles.guideStepItem}>
+            On the server, copy <code className={styles.guideInlineCode}>api/config.example.php</code>{' '}
+            to <code className={styles.guideInlineCode}>api/config.php</code> and set a long random
+            key in it (or set <code className={styles.guideInlineCode}>LEADS_ADMIN_KEY</code> in
+            the hosting panel instead).
+          </li>
+          <li className={styles.guideStepItem}>
+            Put the <strong>same value</strong> in <code className={styles.guideInlineCode}>.env</code>{' '}
+            as <code className={styles.guideInlineCode}>REACT_APP_LEADS_ADMIN_KEY</code>.
+          </li>
+          <li className={styles.guideStepItem}>
+            <code className={styles.guideInlineCode}>npm run build</code> and upload the build.
+          </li>
+        </ol>
         <pre className={styles.guideCode}>
-{`# On the server: api/config.php
-define('ADMIN_API_KEY', 'a-long-random-string-you-generated');
+{`# On the server: api/config.php (copied from api/config.example.php)
+define('ADMIN_API_KEY', '<a long random string you generated>');
 
-# Locally: .env  (same value, then npm run build and re-upload)
-REACT_APP_LEADS_API_URL="/api/leads.php"
-REACT_APP_LEADS_ADMIN_KEY="a-long-random-string-you-generated"`}
+# In the project: .env, the same value, then npm run build and upload
+REACT_APP_LEADS_ADMIN_KEY="<the same long random string>"`}
         </pre>
         <div className={styles.guideNoteWarning}>
           <strong>Seeing “Refresh failed: Server returned 401”?</strong> The server's key and the
-          key baked into the build do not match — nearly always because{' '}
-          <code className={styles.guideInlineCode}>api/config.php</code> was created (or left
-          behind from an earlier deploy) with a different{' '}
-          <code className={styles.guideInlineCode}>ADMIN_API_KEY</code>. This exact mismatch broke
-          the first live deploy of the previous build, so check it first.
+          key compiled into the build do not match, nearly always because an{' '}
+          <code className={styles.guideInlineCode}>api/config.php</code> (or a host variable)
+          holds a different key than the build. The Admin Panel explains it after the dash: it asks
+          the server why the key was refused and names the thing to change.
           <p style={{ marginTop: '8px' }}>
-            The tell-tale symptom: <strong>the public form keeps saving leads normally</strong>{' '}
-            (creating a lead needs no key) while every Admin Panel call 401s. No data is lost —
-            the leads are safe in <code className={styles.guideInlineCode}>api/data/leads.json</code>{' '}
-            and appear the moment the keys line up. Fix by editing{' '}
-            <code className={styles.guideInlineCode}>api/config.php</code> to the build's key, or
-            deleting the file to fall back to the shipped key, or rebuilding with the server's
-            value.
+            The tell-tale sign: <strong>the public form keeps saving enquiries</strong> (sending one
+            needs no key) while every Admin Panel request fails, on every device. No data is lost:
+            the leads are safe in{' '}
+            <code className={styles.guideInlineCode}>api/data/leads.json</code> and appear the
+            moment the keys match. Fix it by putting the build's key in{' '}
+            <code className={styles.guideInlineCode}>api/config.php</code>, by deleting that file
+            (the server then uses the next source in the list above), or by rebuilding with the
+            server's value.
           </p>
           <p style={{ marginTop: '8px' }}>
             Open <code className={styles.guideInlineCode}>/api/leads.php?action=health</code> on
-            your domain — it reports which key source is active, a fingerprint of that key, and
-            whether the caller's key matches. No lead data is exposed.
+            your domain: it answers with{' '}
+            <code className={styles.guideInlineCode}>keySource</code> (
+            <code className={styles.guideInlineCode}>config</code>,{' '}
+            <code className={styles.guideInlineCode}>env</code> or{' '}
+            <code className={styles.guideInlineCode}>default</code>), an 8-character{' '}
+            <code className={styles.guideInlineCode}>keyFingerprint</code>, whether the request
+            carried a matching key, and{' '}
+            <code className={styles.guideInlineCode}>storeWritable</code>. It exposes no lead data.
           </p>
         </div>
       </div>
@@ -258,32 +349,45 @@ REACT_APP_LEADS_ADMIN_KEY="a-long-random-string-you-generated"`}
       <div className={styles.guideSection}>
         <ol className={styles.guideStepList}>
           <li className={styles.guideStepItem}>
-            Set a strong <code className={styles.guideInlineCode}>REACT_APP_ADMIN_USERNAME</code>{' '}
-            and <code className={styles.guideInlineCode}>REACT_APP_ADMIN_PASSWORD</code> in{' '}
-            <code className={styles.guideInlineCode}>.env</code>
+            Set the domain:{' '}
+            <code className={styles.guideInlineCode}>npm run set-site-url -- https://&lt;domain&gt;</code>{' '}
+            (still to be supplied by the client).
           </li>
           <li className={styles.guideStepItem}>
-            <code className={styles.guideInlineCode}>npm run build</code>
+            Rotate the credentials in <code className={styles.guideInlineCode}>.env</code>: a new{' '}
+            <code className={styles.guideInlineCode}>REACT_APP_ADMIN_USERNAME</code> (it is shown in
+            the Admin Panel's top bar and menu), a{' '}
+            <code className={styles.guideInlineCode}>REACT_APP_ADMIN_PASSWORD</code> of 16 or more
+            characters, and a new <code className={styles.guideInlineCode}>REACT_APP_LEADS_ADMIN_KEY</code>{' '}
+            matched on the server (section 4).
+          </li>
+          <li className={styles.guideStepItem}>
+            On a clean checkout: <code className={styles.guideInlineCode}>npm ci</code>,{' '}
+            <code className={styles.guideInlineCode}>npm test -- --watchAll=false</code>,{' '}
+            <code className={styles.guideInlineCode}>npm run build</code>.
           </li>
           <li className={styles.guideStepItem}>
             Upload the contents of <code className={styles.guideInlineCode}>build/</code> to the
-            web root
+            web root, <code className={styles.guideInlineCode}>.htaccess</code> included, and no{' '}
+            <code className={styles.guideInlineCode}>api/data/</code>.
           </li>
           <li className={styles.guideStepItem}>
-            Add the <code className={styles.guideInlineCode}>.htaccess</code> rewrite rules
+            Enable SSL and redirect <code className={styles.guideInlineCode}>http://</code> and
+            the other host name (with or without <code className={styles.guideInlineCode}>www</code>)
+            to the one address you gave <code className={styles.guideInlineCode}>set-site-url</code>,
+            with one 301, so the canonical tags and the sitemap agree with the address visitors
+            land on. Once HTTPS works, add{' '}
+            <code className={styles.guideInlineCode}>Strict-Transport-Security: max-age=31536000</code>{' '}
+            at the host.
           </li>
           <li className={styles.guideStepItem}>
-            Make sure <code className={styles.guideInlineCode}>api/data/</code> is writable by PHP
-            (<code className={styles.guideInlineCode}>chmod 755</code> on a VPS; automatic on most
-            shared hosts)
+            Open <code className={styles.guideInlineCode}>/api/leads.php?action=health</code>: it
+            must answer JSON with <code className={styles.guideInlineCode}>"storeWritable": true</code>{' '}
+            and the <code className={styles.guideInlineCode}>keySource</code> you intended.
           </li>
           <li className={styles.guideStepItem}>
-            Enable SSL (free Let's Encrypt on nearly every host) and force HTTPS
-          </li>
-          <li className={styles.guideStepItem}>
-            Submit a test enquiry, then open{' '}
-            <code className={styles.guideInlineCode}>/admin/lms</code> — it should appear within
-            15 seconds
+            Send a test enquiry, find it in the Admin Panel within about 15 seconds, then delete
+            it, so the first real figures are honest.
           </li>
         </ol>
       </div>
@@ -293,21 +397,22 @@ REACT_APP_LEADS_ADMIN_KEY="a-long-random-string-you-generated"`}
       <div className={styles.guideSection}>
         <ol className={styles.guideStepList}>
           <li className={styles.guideStepItem}>
-            <code className={styles.guideInlineCode}>npm run build</code> and upload{' '}
-            <code className={styles.guideInlineCode}>build/</code> over the old files
+            Build on a clean checkout and upload the contents of{' '}
+            <code className={styles.guideInlineCode}>build/</code> over the old files.
           </li>
           <li className={styles.guideStepItem}>
-            <strong>Leave <code className={styles.guideInlineCode}>api/data/</code> alone</strong> —
-            it holds every lead ever submitted. Take a copy of{' '}
-            <code className={styles.guideInlineCode}>leads.json</code> (or an Admin Panel CSV
-            export) before any risky deploy.
+            <strong>Leave <code className={styles.guideInlineCode}>api/data/</code> alone</strong>:
+            it holds every lead ever submitted. Export a CSV from the Dashboard (or copy{' '}
+            <code className={styles.guideInlineCode}>leads.json</code>) before any risky deploy.
           </li>
           <li className={styles.guideStepItem}>
-            If you keep a custom <code className={styles.guideInlineCode}>api/config.php</code>,
-            leave that alone too, and make sure the new build was compiled with the matching key
+            Leave a custom <code className={styles.guideInlineCode}>api/config.php</code> alone too,
+            and make sure the new build was compiled with the matching key.
           </li>
           <li className={styles.guideStepItem}>
-            Hard-refresh once (Ctrl/Cmd + Shift + R) so the browser drops the old JavaScript
+            Old bundle files in <code className={styles.guideInlineCode}>static/</code> can stay; the
+            new <code className={styles.guideInlineCode}>index.html</code> no longer names them. An
+            Admin Panel tab that was already open keeps running the old code until it is reloaded.
           </li>
         </ol>
       </div>
@@ -315,6 +420,11 @@ REACT_APP_LEADS_ADMIN_KEY="a-long-random-string-you-generated"`}
       {/* Section 7: checklist */}
       <h2 className={styles.guideTitle}>7. Post-Deployment Checklist</h2>
       <div className={styles.guideSection}>
+        <p className={styles.guideParagraph}>
+          The local test server reads no <code className={styles.guideInlineCode}>.htaccess</code>,
+          so these can only be checked on the real host. Response headers are visible in the
+          browser's developer tools (Network tab).
+        </p>
         <table className={styles.guideTable}>
           <thead className={styles.guideTableHead}>
             <tr>
@@ -326,231 +436,182 @@ REACT_APP_LEADS_ADMIN_KEY="a-long-random-string-you-generated"`}
           <tbody>
             <tr>
               <td className={styles.guideTableCell}>1</td>
-              <td className={styles.guideTableCell}>Home page loads over HTTPS</td>
-              <td className={styles.guideTableCell}>Visit the domain, look for the padlock</td>
+              <td className={styles.guideTableCell}>The site loads over HTTPS</td>
+              <td className={styles.guideTableCell}>Visit the domain; look for the padlock</td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>2</td>
-              <td className={styles.guideTableCell}>All five pages render</td>
-              <td className={styles.guideTableCell}>Home, About, Expertise, Who We Serve, Contact</td>
+              <td className={styles.guideTableCell}>Every page renders</td>
+              <td className={styles.guideTableCell}>
+                Home, Studio (<code className={styles.guideInlineCode}>/about</code>), Expertise,
+                Interior Design, Portfolio, a case study, Contact;{' '}
+                <code className={styles.guideInlineCode}>/industries</code> forwards to the
+                portfolio
+              </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>3</td>
               <td className={styles.guideTableCell}>Deep links and refresh work</td>
               <td className={styles.guideTableCell}>
-                Open <code className={styles.guideInlineCode}>/expertise</code> directly and press
-                refresh — a 404 means the rewrite rule is missing
+                Open <code className={styles.guideInlineCode}>/portfolio/prayer-units</code> and{' '}
+                <code className={styles.guideInlineCode}>/expertise#e05</code> directly and reload:
+                the page loads (the fifth service opens), not a 404
               </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>4</td>
-              <td className={styles.guideTableCell}>The enquiry form submits</td>
-              <td className={styles.guideTableCell}>Send a test enquiry; the success state appears in place</td>
+              <td className={styles.guideTableCell}>The API answers</td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>/api/leads.php?action=health</code>{' '}
+                returns JSON. If it returns the web page, the rewrite is swallowing{' '}
+                <code className={styles.guideInlineCode}>/api/</code>; if it downloads as a file,
+                PHP is not running.
+              </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>5</td>
-              <td className={styles.guideTableCell}>Admin login works</td>
+              <td className={styles.guideTableCell}>The lead file is private</td>
               <td className={styles.guideTableCell}>
-                <code className={styles.guideInlineCode}>/admin</code> with the{' '}
-                <code className={styles.guideInlineCode}>.env</code> credentials
+                After the first enquiry,{' '}
+                <code className={styles.guideInlineCode}>/api/data/leads.json</code> answers{' '}
+                <strong>403</strong>, never the file
               </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>6</td>
-              <td className={styles.guideTableCell}>The test lead is in the Admin Panel</td>
+              <td className={styles.guideTableCell}>Caching and compression are on</td>
               <td className={styles.guideTableCell}>
-                Dashboard “Recent Enquiries” and{' '}
-                <code className={styles.guideInlineCode}>/admin/lms</code>, within 15s
+                <code className={styles.guideInlineCode}>Cache-Control: public, max-age=31536000, immutable</code>{' '}
+                on <code className={styles.guideInlineCode}>/static/</code>,{' '}
+                <code className={styles.guideInlineCode}>/images/</code> and{' '}
+                <code className={styles.guideInlineCode}>/fonts/</code>;{' '}
+                <code className={styles.guideInlineCode}>no-cache</code> on{' '}
+                <code className={styles.guideInlineCode}>index.html</code>; gzip on HTML, CSS,
+                JavaScript, JSON and SVG
               </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>7</td>
-              <td className={styles.guideTableCell}>Cross-device sync works</td>
+              <td className={styles.guideTableCell}>The enquiry form submits</td>
               <td className={styles.guideTableCell}>
-                Submit from a phone, watch it appear on the desktop Admin Panel. A 401 here means
-                the key mismatch in section 4.
+                Send a test enquiry from <code className={styles.guideInlineCode}>/contact</code>:
+                “Thank you, …” replaces the form
               </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>8</td>
-              <td className={styles.guideTableCell}>Status change and note stick</td>
-              <td className={styles.guideTableCell}>Change a status, reload — it should persist</td>
+              <td className={styles.guideTableCell}>Admin login works</td>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>/admin</code> leads to the login; sign in
+                with the new credentials
+              </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>9</td>
-              <td className={styles.guideTableCell}>CSV export opens correctly</td>
-              <td className={styles.guideTableCell}>Export from the Leads page, open in a spreadsheet</td>
+              <td className={styles.guideTableCell}>The test lead arrives everywhere</td>
+              <td className={styles.guideTableCell}>
+                On the Dashboard's recent enquiries and in{' '}
+                <code className={styles.guideInlineCode}>/admin/lms</code>, on a second device too,
+                within about 15 seconds. A 401 here means the key mismatch in section 4.
+              </td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>10</td>
-              <td className={styles.guideTableCell}>Mobile layout is clean</td>
-              <td className={styles.guideTableCell}>Test on a real phone, not just a narrow window</td>
+              <td className={styles.guideTableCell}>A status change and a note stick</td>
+              <td className={styles.guideTableCell}>Change both, reload: they persist</td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>11</td>
-              <td className={styles.guideTableCell}>Share preview shows the right image</td>
-              <td className={styles.guideTableCell}>Paste the URL into WhatsApp or Slack</td>
+              <td className={styles.guideTableCell}>The CSV export opens</td>
+              <td className={styles.guideTableCell}>Export from the Leads page, open it in a spreadsheet</td>
             </tr>
             <tr>
               <td className={styles.guideTableCell}>12</td>
+              <td className={styles.guideTableCell}>Share previews are right</td>
+              <td className={styles.guideTableCell}>Paste the home page and a case study into WhatsApp</td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}>13</td>
+              <td className={styles.guideTableCell}>Phones work</td>
+              <td className={styles.guideTableCell}>Try the lead sheet and the menu on a real phone, not only a narrow window</td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}>14</td>
               <td className={styles.guideTableCell}>Delete the test lead</td>
-              <td className={styles.guideTableCell}>So the client's first real number is honest</td>
+              <td className={styles.guideTableCell}>So the first real figures are honest</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       {/* Section 8: go-live checklist */}
-      <h2 className={styles.guideTitle}>8. Go-Live Checklist (First Launch)</h2>
+      <h2 className={styles.guideTitle}>8. Still Open Before Launch</h2>
       <div className={styles.guideSection}>
         <p className={styles.guideParagraph}>
-          Section 7 checks a deploy that already works. This is the <strong>one-time
-          rotate-and-verify run</strong> for pointing the site at its real domain. Work top to
-          bottom — steps 1–3 must happen together, because the admin key is baked into the build.
+          These need the owner or the client. Nothing on the site invents a missing fact: each
+          surface stays silent until its value exists.
         </p>
         <table className={styles.guideTable}>
           <thead className={styles.guideTableHead}>
             <tr>
-              <th>#</th>
-              <th>Do this</th>
-              <th>Confirm it worked</th>
+              <th>Item</th>
+              <th>Where it goes</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className={styles.guideTableCell}>1</td>
+              <td className={styles.guideTableCell}>The domain (D-05)</td>
               <td className={styles.guideTableCell}>
-                Set the final{' '}
-                <code className={styles.guideInlineCode}>REACT_APP_ADMIN_USERNAME</code> /{' '}
-                <code className={styles.guideInlineCode}>REACT_APP_ADMIN_PASSWORD</code> and a new{' '}
-                <code className={styles.guideInlineCode}>REACT_APP_LEADS_ADMIN_KEY</code> in{' '}
-                <code className={styles.guideInlineCode}>.env</code>
-              </td>
-              <td className={styles.guideTableCell}>
-                Both differ from the values committed to the repository. Everything in{' '}
-                <code className={styles.guideInlineCode}>.env</code> is versioned in git, so the
-                shipped values must be treated as already public.
+                <code className={styles.guideInlineCode}>npm run set-site-url -- https://&lt;domain&gt;</code>
               </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>2</td>
+              <td className={styles.guideTableCell}>New admin username, password and leads key</td>
               <td className={styles.guideTableCell}>
-                Align the server key: either set the same value as{' '}
-                <code className={styles.guideInlineCode}>ADMIN_API_KEY</code> in{' '}
-                <code className={styles.guideInlineCode}>api/config.php</code>,{' '}
-                <strong>or delete <code className={styles.guideInlineCode}>config.php</code></strong>{' '}
-                so the committed fallback is used
-              </td>
-              <td className={styles.guideTableCell}>
-                A leftover <code className={styles.guideInlineCode}>config.php</code> from an
-                earlier deploy <strong>overrides everything</strong> and is the single most common
-                cause of a broken launch (section 4).
+                <code className={styles.guideInlineCode}>.env</code> and{' '}
+                <code className={styles.guideInlineCode}>api/config.php</code> (section 4)
               </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>3</td>
+              <td className={styles.guideTableCell}>The Guidelines password</td>
               <td className={styles.guideTableCell}>
-                <code className={styles.guideInlineCode}>npm run build</code>
-              </td>
-              <td className={styles.guideTableCell}>
-                Finishes with “Compiled successfully.” The new key is now compiled into the bundle
-                — a build from before step 1 will 401.
+                A constant at the top of{' '}
+                <code className={styles.guideInlineCode}>src/admin/pages/Guideline.jsx</code>;
+                changing it is an edit to the Admin Panel's code, for the owner to authorise
               </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>4</td>
+              <td className={styles.guideTableCell}>The Apache checks</td>
+              <td className={styles.guideTableCell}>Section 7, on the live host</td>
+            </tr>
+            <tr>
+              <td className={styles.guideTableCell}>The email address (D-03)</td>
               <td className={styles.guideTableCell}>
-                Upload the <strong>contents</strong> of{' '}
-                <code className={styles.guideInlineCode}>build/</code> to the web root, and make
-                sure <code className={styles.guideInlineCode}>api/</code> is served by PHP
-              </td>
-              <td className={styles.guideTableCell}>
-                <code className={styles.guideInlineCode}>/api/leads.php?action=health</code>{' '}
-                returns <strong>JSON</strong>. If it returns HTML, the rewrite is swallowing{' '}
-                <code className={styles.guideInlineCode}>/api/</code>; if it downloads as a file,
-                PHP is not executing.
+                <code className={styles.guideInlineCode}>studio.email</code> in{' '}
+                <code className={styles.guideInlineCode}>src/data/siteConfig.js</code>: the email
+                button and links then appear everywhere by themselves
               </td>
             </tr>
             <tr>
-              <td className={styles.guideTableCell}>5</td>
+              <td className={styles.guideTableCell}>The full postal address and PIN code (D-04)</td>
               <td className={styles.guideTableCell}>
-                Confirm the hidden{' '}
-                <code className={styles.guideInlineCode}>.htaccess</code> actually uploaded
-              </td>
-              <td className={styles.guideTableCell}>
-                Enable “show hidden files” in your FTP client / File Manager. Many clients skip
-                dotfiles silently, which breaks every deep link.
-              </td>
-            </tr>
-            <tr>
-              <td className={styles.guideTableCell}>6</td>
-              <td className={styles.guideTableCell}>
-                Open{' '}
-                <code className={styles.guideInlineCode}>/api/leads.php?action=health</code> on the
-                live domain
-              </td>
-              <td className={styles.guideTableCell}>
-                <code className={styles.guideInlineCode}>keySource</code> is the source you
-                intended, <code className={styles.guideInlineCode}>storeWritable: true</code>. Then
-                log into the Admin Panel — if leads load, the keys match.
-              </td>
-            </tr>
-            <tr>
-              <td className={styles.guideTableCell}>7</td>
-              <td className={styles.guideTableCell}>
-                Submit a real test enquiry, find it in the Admin Panel, then delete it
-              </td>
-              <td className={styles.guideTableCell}>
-                Inline “Thank you” on the site; the lead appears on Dashboard and{' '}
-                <code className={styles.guideInlineCode}>/admin/lms</code> within 15s; the count
-                returns to zero after deleting.
-              </td>
-            </tr>
-            <tr>
-              <td className={styles.guideTableCell}>8</td>
-              <td className={styles.guideTableCell}>
-                Deep-link refresh test: open{' '}
-                <code className={styles.guideInlineCode}>/expertise#e05</code> directly and press
-                reload
-              </td>
-              <td className={styles.guideTableCell}>
-                The page loads, item 05 is open and scrolled into view — not a 404.
-              </td>
-            </tr>
-            <tr>
-              <td className={styles.guideTableCell}>9</td>
-              <td className={styles.guideTableCell}>
-                Force HTTPS and one canonical host at the hosting level (redirect{' '}
-                <code className={styles.guideInlineCode}>http://</code> and the bare domain to{' '}
-                <code className={styles.guideInlineCode}>https://www.dulceyleadservices.com</code>)
-              </td>
-              <td className={styles.guideTableCell}>
-                All three variants land on the <code className={styles.guideInlineCode}>www</code>{' '}
-                HTTPS URL with a single 301. This must match the{' '}
-                <code className={styles.guideInlineCode}>canonical</code> tags and{' '}
-                <code className={styles.guideInlineCode}>sitemap.xml</code>, or the site competes
-                with itself in search.
-              </td>
-            </tr>
-            <tr>
-              <td className={styles.guideTableCell}>10</td>
-              <td className={styles.guideTableCell}>
-                Submit <code className={styles.guideInlineCode}>sitemap.xml</code> in Google Search
-                Console
-              </td>
-              <td className={styles.guideTableCell}>
-                Verify the property first, then submit{' '}
-                <code className={styles.guideInlineCode}>https://www.dulceyleadservices.com/sitemap.xml</code>{' '}
-                — it should report the five public URLs and no errors.
+                <code className={styles.guideInlineCode}>studio.address.line1</code> and{' '}
+                <code className={styles.guideInlineCode}>postalCode</code>
               </td>
             </tr>
           </tbody>
         </table>
+        <p className={styles.guideParagraph}>
+          The complete list of owner actions, from confirming the services and projects to
+          checks on real phones and other browsers, is section 10 of{' '}
+          <code className={styles.guideInlineCode}>prompts/FINAL_REPORT.md</code>. Its item 2, the
+          lead store losing writes under load, has since been fixed.
+        </p>
         <div className={styles.guideNoteWarning}>
-          <strong>Never paste real credentials into a ticket, PR or chat.</strong> They live in{' '}
-          <code className={styles.guideInlineCode}>.env</code> (client side) and{' '}
-          <code className={styles.guideInlineCode}>api/config.php</code> or the server's
-          environment (server side). Refer to where a value lives, not to the value itself.
+          <strong>Never paste real credentials into a ticket, pull request or chat.</strong> They
+          live in <code className={styles.guideInlineCode}>.env</code> (the build) and in{' '}
+          <code className={styles.guideInlineCode}>api/config.php</code> or the host's environment
+          (the server). Refer to where a value lives, never to the value itself.
         </div>
       </div>
     </div>
