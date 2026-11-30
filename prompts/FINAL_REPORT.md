@@ -2,7 +2,7 @@
 
 **Prompt 20 of 20, 30 November 2026.** Branch `claude/awesome-curie-bmwvht`, built on prompt 19's commit `88dacd8` (its pull request, #20, was still open; see "Before merging"). Baseline `cc2fc52`; admin freeze commit `199b761`.
 
-**Summary.** ⟨SUMMARY⟩
+**Summary.** The public site and the admin pass every functional, visual, accessibility and parity check on the final build, and the admin is pixel- and style-identical to the admin freeze commit (34/34). The site is ready to deploy once the owner closes the go-live list in section 10. Three findings matter most: **the domain is still unset**; **the lead store (`leads.php`, frozen since before this build) loses or wipes leads when writes overlap on a production server**, which needs the owner's approval to fix; and **the committed credentials must be rotated**. Prompt 18's performance budgets for blocking time, the main bundle and one font preload are still missed; LCP, CLS and every interaction are within budget.
 
 How it was checked: the production build served by PHP 8.3's built-in server through `scripts/dev-router.php` (site, `/api/leads.php` and `/admin` on one origin), Node 22, Chromium 1243 through Playwright 1.63. Every row below is backed by a command's output, a measured value or a screenshot; the scripts are committed in `scripts/qa/` and `node scripts/qa/final-check.js` runs them all. Firefox and WebKit are not installed in this environment, no screen reader is available, and no real phone was attached: those checks are owner actions (section 10).
 
@@ -12,7 +12,7 @@ How it was checked: the production build served by PHP 8.3's built-in server thr
 
 ## 1. Functional parity — the inventory, row by row
 
-Sources of evidence: `public-walk.js` (134 checks), `lead-flow.js` (37 checks at 390 and at 1440), `api-check.js` (14), `admin-walk.js` (62), `public-check.js`. Times are this session's runs; the regression loop (section 9) re-ran all of them on the final build.
+Sources of evidence: `public-walk.js` (134 checks), `lead-flow.js` (37 checks at 390 and at 1440), `api-check.js` (14), `admin-walk.js` (62), `public-check.js`. Counts are from this session's runs; the regression loop (section 9) re-ran all of them on the final build.
 
 ### Public routes — direct load, refresh, client-side navigation
 
@@ -214,7 +214,7 @@ Budgets (prompt 18): LCP ≤ 2,500 ms, CLS ≤ 0.05, TBT ≤ 200 ms, main JS ≤
 
 - `package.json`: `name` "in-arch-website", description and keywords; `analyze` removed (its tool is not installed); `qa:final` added. `package-lock.json`'s name follows.
 - Previous-brand comments and the wrong JSDoc (section 4); 11 unused re-export files deleted.
-- `README.md`, `CUSTOMIZATION_GUIDE.md`, `SEO_GUIDE.md` rewritten; `CHANGELOG.md` 3.0.0 closed.
+- `README.md`, `CUSTOMIZATION_GUIDE.md`, `SEO_GUIDE.md` rewritten (the README states the lead store's concurrent-write defect); `CHANGELOG.md` 3.0.0 closed.
 - `scripts/qa/`: `api-check.js`, `public-walk.js`, `admin-walk.js`, `final-check.js`; its README.
 - `prompts/evidence/prompt-20/`: first and last screens.
 
@@ -222,7 +222,7 @@ No visible page, style, route, lead key or admin file changed.
 
 ## 9. Regression loop and fresh clone
 
-⟨REGRESSION⟩
+`node scripts/qa/final-check.js --parity-ref http://127.0.0.1:8081` on the final build, after the last change to application code: unit tests 45 suites / 531 tests pass; the admin-frozen diff is empty; `api-check` 14/14; `public-check` 90/90; `public-walk` 134/134 (now also asserting that the dock steps out for the lead sheet); `lead-flow` 37/37 at 390 and 37/37 at 1440; `admin-walk` 61/62 — the miss was the walk's own assumption that the store held only its seeds (the parity harness had left its 3 seed leads; every card matched the store); the check was corrected and the walk re-run: **62/62**, the dashboard race seen once and absorbed by one reload; `perf-check` the budgets in section 5 (LCP, CLS and interactions met everywhere); `parity --suite admin` against the freeze build 33/34 — `mobile-menu-390`'s reference side (the freeze build) hit the pre-existing dashboard race and never showed the seeded leads; re-run at 390: **12/12 identical**, 0 pixels and 0 digest differences.
 
 **Clean build from scratch:** `node_modules` and `build` deleted; `npm ci`, `npm test -- --watchAll=false` (45 suites, 531 tests) and `npm run build` ("Compiled successfully", no warnings) all succeed. The only notices are npm's deprecation warnings for CRA 5's own dependencies and Browserslist's "caniuse-lite is outdated"; none comes from this project's code.
 
