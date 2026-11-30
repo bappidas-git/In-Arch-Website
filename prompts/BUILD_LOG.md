@@ -2937,7 +2937,7 @@ Found by the matrix (`public-check --matrix full`), its new checks, the overlay,
   | 2 | 196 / 198 | WhatsApp / Call rows at 320 |
   | 3 | 194 / 198 | the 1920 caps under a classic scrollbar (−7.5 px; fixed with `max(0px, …)`) |
   | 4 | **198 / 198** | — |
-  | final build | *running when this entry was committed; its result is added below* | — |
+  | **final build** | **198 / 198** | — (the confirming run on the committed build, after the invitation tile: 396 screenshots) |
 
   Pass 4 ran on the build that preceded one landscape-only change (the portfolio's invitation tile, Defect 9), which was then checked at 844 × 390, 640 × 360, 390 × 844 and 1440 × 900 on its own. Every run checks: no console error or failed request, no document overflow and no element past the viewport's sides (classic scrollbar on the desktops), zero serious or critical axe violations, no text under 12 px, no clipped label, every touch target ≥ 44 × 44 with ≥ 8 px to its neighbours, no text under the dock at the end of the page. 396 screenshots in `qa-artifacts/responsive/`.
 - **Text spacing, every route × every viewport** (`--matrix full --text-spacing`): **198 / 198 clean** (before Defect 13's fix, 81 / 88 on the six-viewport run).
