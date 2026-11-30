@@ -27,7 +27,11 @@
     visibility 0s linear 0s;
 }
 
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+/* Both features, not just the blur (audit, 30 November 2026): Safari
+   15.4–16.1 blur but have no color-mix(), and since the value holds a
+   var() it passed parsing there and failed at use, leaving the bar fully
+   transparent. Such engines now keep the solid ground above. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) and (background: color-mix(in srgb, red 50%, transparent)) {
   .dock {
     background: color-mix(in srgb, var(--ia-bg) 86%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -267,8 +271,12 @@
   }
 }
 
-/* Below 360 px (prompt 17's range) the arrow gives way, and the label may
-   wrap onto two lines inside the bar rather than overflow. */
+/* Below 360 px (prompt 17's range) the arrow gives way. The tracking
+   tightens from 0.14em to 0.08em and the side padding to 8 px, so the label
+   ("START A PROJECT", about 110 px) stays on one line in the 121 px left at
+   320 (audit, 30 November 2026: at 0.14em it broke onto two lines there).
+   It may still wrap inside the bar, rather than overflow, on anything
+   narrower. The index overlay's bar matches (IndexOverlay.module.css). */
 @media (max-width: 359px) {
   .compact .cta > span:last-child {
     display: none;
@@ -277,6 +285,8 @@
   .dock .cta {
     white-space: normal;
     padding-block: var(--ia-space-1);
+    padding-inline: 8px;
+    letter-spacing: 0.08em;
   }
 }
 

@@ -11,7 +11,13 @@
   justify-content: space-between;
   gap: var(--ia-space-4);
   height: 72px;
-  padding-inline: var(--ia-gutter);
+  /* The page column's edges (.ia-container: up to --ia-max wide, centred,
+     with the gutter inside), so the logo sits over the content's left edge
+     and the phone over its right at every width. With the gutter alone the
+     masthead ran wider than the column past 1680 + 2 gutters: at 1920 the
+     logo stood 120 px left of the page's text and footer (audit,
+     30 November 2026). */
+  padding-inline: max(var(--ia-gutter), calc((100% - var(--ia-max)) / 2 + var(--ia-gutter)));
   /* The tone sets the ink; the section beneath supplies the ground. */
   background: transparent;
   pointer-events: none;

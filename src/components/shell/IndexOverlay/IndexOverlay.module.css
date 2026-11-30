@@ -186,6 +186,8 @@
   white-space: nowrap;
 }
 
+/* As the dock's bar below 360 px (Dock.module.css): no arrow, tighter
+   tracking and padding, so the label keeps one line at 320. */
 @media (max-width: 359px) {
   .bar .cta > span:last-child {
     display: none;
@@ -194,6 +196,8 @@
   .bar .cta {
     white-space: normal;
     padding-block: var(--ia-space-1);
+    padding-inline: 8px;
+    letter-spacing: 0.08em;
   }
 }
 

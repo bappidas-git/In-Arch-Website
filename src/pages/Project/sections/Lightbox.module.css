@@ -76,10 +76,18 @@
    is sized here, never from the file's own pixels, so it does not depend on
    which source the browser picked. */
 .picture {
-  --lb-img-h: calc(100svh - var(--lb-top) - var(--lb-bottom) - var(--lb-caption));
+  /* vh where svh is unknown (a custom property passes parsing whatever it
+     holds, so the svh value alone would leave the box uncapped there). */
+  --lb-img-h: calc(100vh - var(--lb-top) - var(--lb-bottom) - var(--lb-caption));
   display: block;
   width: min(100%, calc(var(--lb-img-h) * var(--photo-ratio)));
   aspect-ratio: var(--photo-ratio);
+}
+
+@supports (height: 1svh) {
+  .picture {
+    --lb-img-h: calc(100svh - var(--lb-top) - var(--lb-bottom) - var(--lb-caption));
+  }
 }
 
 .slide .img {

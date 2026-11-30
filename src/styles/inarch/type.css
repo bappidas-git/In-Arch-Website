@@ -70,9 +70,23 @@
    these variables follow automatically. */
 @media (max-height: 500px) and (orientation: landscape) {
   :root {
-    --ia-fs-display-2xl: max(2.75rem, min(1.2rem + 7.2vw, 8.5rem, 17svh));
-    --ia-fs-display-xl: max(2.5rem, min(1.35rem + 5.2vw, 6.5rem, 12.5svh));
-    --ia-fs-display-lg: max(min(2.5rem, 1.3rem + 3.2vw), min(1.3rem + 3.2vw, 4.5rem, 10.5svh));
+    --ia-fs-display-2xl: max(2.75rem, min(1.2rem + 7.2vw, 8.5rem, 17vh));
+    --ia-fs-display-xl: max(2.5rem, min(1.35rem + 5.2vw, 6.5rem, 12.5vh));
+    --ia-fs-display-lg: max(min(2.5rem, 1.3rem + 3.2vw), min(1.3rem + 3.2vw, 4.5rem, 10.5vh));
+  }
+}
+
+/* The same caps on the small viewport where the engine knows it. Without
+   this split an engine lacking svh (Chrome < 108, Safari < 15.4) kept the
+   custom properties and failed them at use, and the three display steps
+   fell back to body size (audit, 30 November 2026). */
+@supports (height: 1svh) {
+  @media (max-height: 500px) and (orientation: landscape) {
+    :root {
+      --ia-fs-display-2xl: max(2.75rem, min(1.2rem + 7.2vw, 8.5rem, 17svh));
+      --ia-fs-display-xl: max(2.5rem, min(1.35rem + 5.2vw, 6.5rem, 12.5svh));
+      --ia-fs-display-lg: max(min(2.5rem, 1.3rem + 3.2vw), min(1.3rem + 3.2vw, 4.5rem, 10.5svh));
+    }
   }
 }
 
