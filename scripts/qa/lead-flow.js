@@ -308,8 +308,10 @@ const main = async () => {
     admin.on('pageerror', (err) => errors.push(`admin: ${err.message}`));
     await admin.setViewportSize({ width: 1440, height: 900 });
     await admin.goto(`${BASE}/admin/login`, { waitUntil: 'networkidle' });
-    await admin.getByPlaceholder('Enter username').fill(user);
-    await admin.getByPlaceholder('Enter password').fill(pass);
+    // The login's fields are labelled, not placeholdered, since the admin's
+    // redesign on IN-ARCH (30 November 2026); their ids are unchanged.
+    await admin.locator('#username').fill(user);
+    await admin.locator('#password').fill(pass);
     await admin.locator('button[type="submit"]').click();
     await admin.waitForURL(/\/admin\/dashboard/, { timeout: 10000 });
     await admin.goto(`${BASE}/admin/lms`, { waitUntil: 'networkidle' });

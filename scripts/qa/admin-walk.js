@@ -203,12 +203,19 @@ const filterLeads = (all, f = {}) => {
   if (f.status) leads = leads.filter((l) => (l.status || 'new') === f.status);
   if (f.interest) leads = leads.filter((l) => (l.service_interest || '') === f.interest);
   if (f.source) leads = leads.filter((l) => l.source === f.source);
+  // A date field's "YYYY-MM-DD" is a calendar day in the browser's time zone
+  // (the page runs in this machine's, TZ below), as getLeads() reads it since
+  // the website check of 30 November 2026 — not UTC midnight.
+  const localDay = (value) => {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
   if (f.startDate) {
-    const start = new Date(f.startDate);
+    const start = localDay(f.startDate);
     leads = leads.filter((l) => new Date(l.submitted_at) >= start);
   }
   if (f.endDate) {
-    const end = new Date(f.endDate);
+    const end = localDay(f.endDate);
     end.setHours(23, 59, 59, 999);
     leads = leads.filter((l) => new Date(l.submitted_at) <= end);
   }
@@ -669,13 +676,16 @@ const main = async () => {
       await check('the refresh button re-syncs', refreshedOk && afterRefresh === exp.total, refreshedOk ? `"${(await refreshed.first().innerText()).trim()}", total ${afterRefresh}` : 'no snackbar', page);
 
       const csv = await download(page, () => page.getByRole('button', { name: /export csv/i }).click(), 'dashboard-export.csv');
-      const lines = csv.text.split('\n').filter((l) => l.trim());
+      // The file opens with a UTF-8 byte-order mark (so Excel reads it as
+      // UTF-8; website check, 30 November 2026), then the header.
+      const bom = csv.text.startsWith('\uFEFF');
+      const lines = csv.text.replace(/^\uFEFF/, '').split('\n').filter((l) => l.trim());
       const header = lines[0] || '';
       const seedLine = lines.find((l) => l.startsWith(`${seeds[0].lead_id},`)) || '';
       await check(
         'Export CSV downloads a file whose rows include the seeds',
-        header.startsWith('Lead ID,Name,Mobile') && lines.length - 1 === exp.total && seedLine.includes(seeds[0].mobile) && seeds.every((s) => lines.some((l) => l.startsWith(`${s.lead_id},`))),
-        `${csv.name}: ${lines.length - 1} rows, ${seeds.filter((s) => lines.some((l) => l.startsWith(`${s.lead_id},`))).length}/${seeds.length} seeds`,
+        bom && header.startsWith('Lead ID,Name,Mobile') && header.endsWith(',Notes,Message') && lines.length - 1 === exp.total && seedLine.includes(seeds[0].mobile) && seeds.every((s) => lines.some((l) => l.startsWith(`${s.lead_id},`))),
+        `${csv.name}: ${lines.length - 1} rows, ${seeds.filter((s) => lines.some((l) => l.startsWith(`${s.lead_id},`))).length}/${seeds.length} seeds, UTF-8 BOM ${bom ? 'yes' : 'no'}, last column ${header.split(',').pop()}`,
         page
       );
       await shot(page, 'dashboard');
