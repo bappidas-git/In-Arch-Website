@@ -1,65 +1,58 @@
 /* ============================================
-   Admin Layout Styles
+   Admin Layout — bar + canvas
    ============================================ */
 
 .layout {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--admin-bg, #F5F5F6);
-  /* Remove 300ms tap delay on all touch elements */
-  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+  background: var(--ia-ivory);
 }
 
-.mainArea {
-  flex: 1;
+.main {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: calc(100vh - 64px);
+}
+
+.main:focus {
+  outline: none;
 }
 
 .content {
-  flex: 1;
-  padding: 24px;
-  max-width: 1400px;
+  flex: 1 0 auto;
   width: 100%;
-  margin: 0 auto;
-  box-sizing: border-box;
+  max-width: var(--adm-max);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem) var(--adm-gutter) clamp(3rem, 2rem + 3vw, 5rem);
 }
 
-@media (max-width: 1024px) {
-  .content {
-    padding: 20px;
-  }
+/* ---------- Skip link: hidden until focused ---------- */
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--ia-z-dock) + 1);
+  padding: 12px 16px;
+  border-radius: var(--ia-radius);
+  background: var(--ia-ivory);
+  color: var(--ia-espresso);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
 }
 
-@media (max-width: 768px) {
-  .content {
-    padding: 16px;
-  }
+.skip:focus-visible {
+  transform: none;
 }
 
-/* ---- Print Styles ---- */
 @media print {
-  .layout {
-    background: #fff;
-  }
-
   .content {
-    max-width: 100%;
+    max-width: none;
     padding: 0;
-  }
-
-  * {
-    color: #000 !important;
-    background: #fff !important;
-    box-shadow: none !important;
-  }
-
-  /* Keep table/card borders visible */
-  table,
-  th,
-  td {
-    border-color: #ccc !important;
   }
 }

@@ -10,14 +10,16 @@
    it"). In order:
 
      tests        npm test -- --watchAll=false
-     frozen       the admin-frozen files have no diff against the baseline
-                  commit (git; needs the baseline in the clone's history).
+     frozen       the frozen files have no diff against the baseline commit
+                  (git; needs the baseline in the clone's history): the
+                  lead API's config template and the committed .env files.
                   public/api/leads.php is left out since the website audit
                   of 30 November 2026 fixed its concurrent-write data loss
                   (same requests, same responses); its contract is checked
-                  by `api` below and by api-concurrency.js. So is
-                  src/admin/utils/leadService.js, whose CSV export the audit
-                  hardened against formula injection (no visible change).
+                  by `api` below and by api-concurrency.js. The admin's own
+                  files were frozen until the admin was redesigned on IN-ARCH
+                  (30 November 2026); since then `admin` (admin-walk.js) is
+                  their proof: every screen and behaviour, end to end.
      api          scripts/qa/api-check.js
      public       scripts/qa/public-check.js (seven widths + reduced motion;
                   --matrix runs the 16-viewport device matrix instead)
@@ -49,16 +51,11 @@ const node = process.execPath;
 const qa = (file) => path.join(ROOT, 'scripts', 'qa', file);
 
 const BASELINE = 'cc2fc52d90987adcf62a5c286c4eb87d155fc3f3';
-const FROZEN = [
-  'src/admin', 'src/theme', 'src/styles/variables.css', 'src/styles/global.css', 'src/styles/animations.css',
-  'src/styles/responsive.css', 'src/styles/dulcey.css', 'src/App.css', 'src/hooks/useMediaQuery.js',
-  'public/api', ':(exclude)public/api/leads.php', '.env', '.env.example',
-  // The one admin change since the freeze (audit, 30 November 2026): the CSV
-  // export neutralises formula-leading cells and the import removes the
-  // marker again — no screen changes (parity.js still proves it), and
-  // src/admin/utils/__tests__/leadServiceCsv.test.js covers it.
-  ':(exclude)src/admin/utils/leadService.js', ':(exclude)src/admin/utils/__tests__',
-];
+// What must never change by accident: the lead API (its contract is
+// checked by `api`; leads.php itself was fixed by the audit) and the
+// committed credentials. The admin's UI files left this list when the admin
+// was redesigned on IN-ARCH; admin-walk.js (`admin`) proves its behaviour.
+const FROZEN = ['public/api', ':(exclude)public/api/leads.php', '.env', '.env.example'];
 
 const steps = [
   { name: 'tests', cmd: process.platform === 'win32' ? 'npm.cmd' : 'npm', argv: ['test', '--', '--watchAll=false'], env: { CI: 'true' } },

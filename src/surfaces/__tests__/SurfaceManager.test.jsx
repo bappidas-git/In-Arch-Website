@@ -6,7 +6,7 @@ import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import SurfaceManager from '../SurfaceManager';
-import AdminBootFallback, { BOOT_BOX_STYLE } from '../AdminBootFallback';
+import AdminBootFallback, { BOOT_BOX_STYLE, BOOT_LABEL } from '../AdminBootFallback';
 import { hardNavigate } from '../surface';
 
 jest.mock('../surface', () => ({
@@ -82,26 +82,25 @@ describe('SurfaceManager', () => {
 });
 
 describe('AdminBootFallback', () => {
-  test('a self-contained replica: inline styles, an inline SVG and its own keyframes', () => {
+  test('the IN-ARCH splash drawn again: forest, the ivory mark, a hairline that fills', () => {
     const { container } = render(<AdminBootFallback />);
-    const box = container.firstChild;
-    expect(box.style.minHeight).toBe('400px');
+    const box = screen.getByRole('progressbar', { name: BOOT_LABEL });
+    expect(box).toBe(container.firstChild);
+    expect(box).toHaveAttribute('aria-busy', 'true');
+    // The splash's ground and box (public/index.html, .ia-initial-loader).
+    expect(BOOT_BOX_STYLE.background).toBe('#161E19');
+    expect(box.style.minHeight).toBe('100vh');
     expect(box.style.display).toBe('flex');
-    // jsdom cannot parse a gradient, so read the value React is given.
-    expect(BOOT_BOX_STYLE.background).toBe('linear-gradient(180deg, #F5F5F6 0%, #FFFFFF 100%)');
-    const root = screen.getByRole('progressbar');
-    expect(root.style.width).toBe('40px');
-    expect(root.style.animation).toMatch(/admin-boot-fade 0.3s ease/);
-    const svg = root.querySelector('svg');
-    expect(svg.getAttribute('viewBox')).toBe('22 22 44 44');
-    const circle = svg.querySelector('circle');
-    expect(circle.getAttribute('r')).toBe('20.5');
-    expect(circle.getAttribute('stroke-width')).toBe('3');
-    expect(circle.style.animation).toMatch(/admin-boot-dash 1.4s ease-in-out infinite/);
-    const css = container.querySelector('style').textContent;
-    expect(css).toMatch(/@keyframes admin-boot-fade/);
-    expect(css).toMatch(/@keyframes admin-boot-dash/);
-    // Nothing from MUI.
+    // The ivory monogram the surface script preloads, decorative.
+    const mark = box.querySelector('img');
+    expect(mark).toHaveAttribute('src', '/images/brand/inarch-mark-on-dark-266.png');
+    expect(mark).toHaveAttribute('alt', '');
+    expect(mark.style.height).toBe('56px');
+    // The 120 px hairline and its terracotta-300 fill, on keyframes of its own.
+    const fill = box.querySelector('span[aria-hidden="true"] > span');
+    expect(fill.style.animation).toMatch(/admin-boot-fill 2s 0.2s/);
+    expect(container.querySelector('style').textContent).toMatch(/@keyframes admin-boot-fill/);
+    // Self-contained: inline styles only, nothing from MUI or a stylesheet.
     expect(container.querySelector('[class]')).toBeNull();
   });
 });

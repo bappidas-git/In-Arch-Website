@@ -319,6 +319,12 @@ export const syncLeadsFromServer = async () => {
     const removed = _cache.filter((l) => !serverIds.has(l.lead_id)).length;
 
     _cache = normalized;
+    // Tell every view in this tab when the cache really changed. The layout
+    // and the page each sync on mount; whichever lands second saw no change
+    // of its own and used to leave its page on the empty cache it rendered
+    // first — the "0 leads right after login" race. Views re-read the cache
+    // on this event (onLeadsChanged), so the first sync to land fills them.
+    if (added || updated || removed) notifyLeadsChanged();
     return { synced: normalized.length, added, updated, removed };
   } catch (err) {
     console.error("[LeadsAPI] sync failed:", err);
@@ -780,7 +786,6 @@ export const getLeadStats = () => {
     value: s.value,
     label: s.label,
     color: s.color,
-    bg: s.bg,
     count: statusCounts[s.value] || 0,
   }));
 

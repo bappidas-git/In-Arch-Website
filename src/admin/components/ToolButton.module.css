@@ -1,0 +1,134 @@
+.tool {
+  --tool-fg: var(--ia-fg);
+  --tool-fill: var(--ia-fg);
+  --tool-fg-hover: var(--ia-bg);
+  --tool-border: var(--ia-line-strong);
+  --ia-focus-radius: 50%;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tool-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  scale: 1;
+  transition:
+    color var(--ia-dur-3) var(--ia-ease-expo),
+    scale var(--ia-dur-1) var(--ia-ease-out);
+}
+
+.tool::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--tool-border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.small {
+  width: 36px;
+  height: 36px;
+}
+
+.danger {
+  --tool-fill: var(--ia-feedback-error);
+  --tool-fg-hover: var(--ia-paper);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tool-fill);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform var(--ia-dur-3) var(--ia-ease-expo);
+}
+
+.tool:focus-visible {
+  color: var(--tool-fg-hover);
+}
+
+.tool:focus-visible .fill {
+  transform: scaleY(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover:not(:disabled) {
+    color: var(--tool-fg-hover);
+  }
+
+  .tool:hover:not(:disabled) .fill {
+    transform: scaleY(1);
+  }
+}
+
+.tool:active:not(:disabled) {
+  scale: 0.98;
+}
+
+.tool:disabled {
+  --tool-fg: var(--ia-fg-3);
+  --tool-border: var(--ia-line);
+  cursor: progress;
+}
+
+.icon {
+  position: relative;
+}
+
+.spin {
+  position: relative;
+  animation: tool-spin 0.9s linear infinite;
+}
+
+@keyframes tool-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool {
+    transition: color var(--ia-dur-2) linear;
+  }
+
+  .fill,
+  .tool:focus-visible .fill {
+    transform: none;
+    opacity: 0;
+    transition: opacity var(--ia-dur-2) linear;
+  }
+
+  .tool:focus-visible .fill {
+    opacity: 1;
+  }
+
+  .tool:active:not(:disabled) {
+    scale: none;
+  }
+
+  .spin {
+    animation-duration: 2.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .tool:hover:not(:disabled) .fill {
+    transform: none;
+    opacity: 1;
+  }
+}

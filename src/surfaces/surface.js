@@ -40,14 +40,13 @@ export const hardNavigate = (url) => {
  * Put back a lazy chunk's stylesheet that webpack dropped although its own
  * rules loaded.
  *
- * The admin's legacy CSS (src/styles/global.css, never edited) starts with
- * `@import url(https://fonts.googleapis.com/…)`. Inside main.css a failed
- * import was harmless. In the lazy AdminSurface chunk it is not: when the
- * import fails (Google Fonts blocked by a network, an extension or the QA
- * harness), Chrome reports the whole stylesheet as failed, webpack's CSS
- * loader removes the <link> and rejects the chunk — and the admin would
- * render nothing. The stylesheet's own rules did load, exactly as they did
- * inside main.css.
+ * Written for the admin's former legacy CSS, which began with an
+ * `@import` of Google Fonts: when that import failed (fonts blocked by a
+ * network, an extension or the QA harness), Chrome reported the whole
+ * stylesheet as failed, webpack's CSS loader removed the <link> and
+ * rejected the chunk — and the admin rendered nothing, although the
+ * stylesheet's own rules had loaded. The admin's IN-ARCH stylesheet imports
+ * nothing, so this is now only a safety net for the same failure mode.
  *
  * This appends a <link rel="stylesheet"> with the chunk's path (the form
  * webpack looks for, so a retried import() treats the chunk as loaded) and

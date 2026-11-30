@@ -1,0 +1,12 @@
+.icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.checkbox {
+  display: block;
+  flex: none;
+  overflow: visible;
+}

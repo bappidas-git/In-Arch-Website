@@ -1,1199 +1,629 @@
 /* ============================================
-   MUI Theme Configuration — Dulcey Design System
-   Dulcey Lead Services
-   "Beyond Business Support"
+   MUI theme — the admin panel in the IN-ARCH design system
+   --------------------------------------------
+   Loaded only by the admin surface (src/surfaces/AdminSurface.jsx); the
+   public site never loads MUI.
+
+   Every value comes from the IN-ARCH contract (src/styles/inarch/
+   tokens.css). MUI needs real colours for its own colour maths, so the
+   palette repeats the token hexes; style overrides use the --ia-* custom
+   properties where MUI only emits CSS.
+
+   - Surfaces: ivory canvas, paper fields and overlays, 1 px hairlines,
+     2 px radius on controls; no shadow except on overlays (menus, dialogs,
+     snackbars): 0 24px 60px rgba(22, 30, 25, .18).
+   - Type: Manrope for text and UI, Fraunces for dialog titles; button
+     labels in the CTA family's 0.75rem / 600 / 0.14em uppercase.
+   - Accent: terracotta-700 for focus, active and selected states; the
+     focus ring is the site's 2 px terracotta ring at a 3 px offset.
+   - No ripples: the admin presses the way the site does (colour, not ink).
+   - MUI's own icons (select chevron, sort arrow, pagination, checkbox,
+     chip delete, alert icons) are swapped for the IN-ARCH line glyphs.
    ============================================ */
 
+import React from 'react';
 import { createTheme, alpha } from '@mui/material/styles';
+import AdminIcon, {
+  AlertCloseIcon,
+  CheckboxGlyph,
+  ChevronDownIcon,
+  ChipDeleteIcon,
+  NextPageIcon,
+  PreviousPageIcon,
+  SortArrowIcon,
+} from '../admin/components/AdminIcon';
 
-// Color palette — Dulcey ink / red.
-// Matches the tokens in src/styles/variables.css.
-const colors = {
-  primary: {
-    main: '#0B0B0C',
-    light: '#2A2A2E',
-    dark: '#0B0B0C',
-    contrastText: '#FFFFFF',
-  },
-  secondary: {
-    main: '#D5192E',
-    light: '#F0293E',
-    dark: '#A80E1E',
-    contrastText: '#FFFFFF',
-  },
-  // Dulcey red — primary CTA buttons and key highlights.
-  accent: {
-    main: '#D5192E',
-    light: '#F0293E',
-    dark: '#A80E1E',
-    contrastText: '#FFFFFF',
-    50: '#FDECEE',
-    100: '#FAD1D6',
-    200: '#F3A6AF',
-    300: '#EC7382',
-    400: '#F0293E',
-    500: '#D5192E',
-    600: '#A80E1E',
-    700: '#870A17',
-    800: '#660711',
-    900: '#45040B',
-  },
-  // Legacy alias — many components still reference `palette.orange.*`.
-  // Mapped to Dulcey red so CTAs render correctly without sweeping renames.
-  orange: {
-    main: '#D5192E',
-    light: '#F0293E',
-    dark: '#A80E1E',
-    50: '#FDECEE',
-    100: '#FAD1D6',
-    200: '#F3A6AF',
-    300: '#EC7382',
-    400: '#F0293E',
-    500: '#D5192E',
-    600: '#A80E1E',
-    700: '#870A17',
-    800: '#660711',
-    900: '#45040B',
-  },
-  // Legacy alias — `palette.navy.*` now resolves to the Dulcey ink ramp.
-  navy: {
-    main: '#0B0B0C',
-    light: '#2A2A2E',
-    dark: '#0B0B0C',
-    50: '#F5F5F6',
-    100: '#E7E7EA',
-    200: '#C9C9CE',
-    300: '#8B8B92',
-    400: '#6B6B70',
-    500: '#4A4A4F',
-    600: '#3A3A3E',
-    700: '#2A2A2E',
-    800: '#1A1A1D',
-    900: '#0B0B0C',
-  },
-  success: {
-    main: '#1E8E5A',
-    light: '#4FB07F',
-    dark: '#13683F',
-    contrastText: '#FFFFFF',
-  },
-  warning: {
-    main: '#E0A100',
-    light: '#F0C24A',
-    dark: '#B07E00',
-    contrastText: '#0B0B0C',
-  },
-  error: {
-    main: '#D5192E',
-    light: '#F0293E',
-    dark: '#A80E1E',
-    contrastText: '#FFFFFF',
-  },
-  info: {
-    main: '#0B0B0C',
-    light: '#2A2A2E',
-    dark: '#0B0B0C',
-    contrastText: '#FFFFFF',
-  },
-  grey: {
-    50: '#FAFAFB',
-    100: '#F8F8F9',
-    200: '#F5F5F6',
-    300: '#E7E7EA',
-    400: '#8B8B92',
-    500: '#6B6B70',
-    600: '#4A4A4F',
-    700: '#3A3A3E',
-    800: '#2A2A2E',
-    900: '#0B0B0C',
-  },
-  background: {
-    default: '#FFFFFF',
-    paper: '#FFFFFF',
-    dark: '#0B0B0C',
-    light: '#F5F5F6',
-  },
-  text: {
-    primary: '#0B0B0C',
-    secondary: '#4A4A4F',
-    disabled: '#8B8B92',
-    dark: '#0B0B0C',
-    light: '#FFFFFF',
-  },
-  iconColors: {
-    gold: '#0B0B0C',
-    green: '#1E8E5A',
-    purple: '#6B3FA0',
-    orange: '#D5192E',
-    pink: '#D5192E',
-    red: '#D5192E',
-    teal: '#0B0B0C',
-    blue: '#0B0B0C',
-  },
-  cardBg: {
-    yellow: '#FDECEE',
-    green: '#F5F5F6',
-    pink: '#FDECEE',
-    purple: '#F5F5F6',
-    orange: '#FDECEE',
-    blue: '#F5F5F6',
-  },
+// The IN-ARCH contract, as MUI needs it (see src/styles/inarch/tokens.css).
+export const IA = {
+  ivory: '#F4EFE7',
+  paper: '#FAF7F2',
+  sand: '#E9E3D8',
+  stone: '#DAD3C6',
+  forest: '#161E19',
+  forest2: '#1E2823',
+  forest3: '#28342E',
+  espresso: '#231B15',
+  ink2: '#4F453D',
+  ink3: '#6B6058',
+  mist: '#B9BDB6',
+  mist2: '#8E958D',
+  terracotta700: '#8F4A2B',
+  terracotta500: '#B5653F',
+  terracotta300: '#DDA27F',
+  hairline: '#D8D0C3',
+  border: '#8A7F74',
+  success: '#3F6B4F',
+  successDark: '#8FBF9F',
+  error: '#A4372A',
+  errorDark: '#F0A090',
 };
 
-// Brand gradients — mirror `--grad` / `--grad-text` in variables.css.
-const gradients = {
-  brand: 'linear-gradient(135deg, #E8293E 0%, #A80E1E 100%)',
-  brandReverse: 'linear-gradient(135deg, #A80E1E 0%, #E8293E 100%)',
-  text: 'linear-gradient(180deg, #E8293E, #A80E1E)',
+const SANS = '"Manrope", "Manrope Fallback", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif';
+const SERIF = '"Fraunces", "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+const OVERLAY_SHADOW = '0 24px 60px rgba(22, 30, 25, 0.18)';
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/** The site's focus ring. */
+const ring = (colour = IA.terracotta700) => ({
+  outline: `2px solid ${colour}`,
+  outlineOffset: 3,
+});
+
+/** The CTA family's label: 12 px, 600, uppercase, 0.14em. */
+const ctaLabel = {
+  fontFamily: SANS,
+  fontSize: '0.75rem',
+  fontWeight: 600,
+  letterSpacing: '0.14em',
+  lineHeight: 1.25,
+  textTransform: 'uppercase',
 };
 
-// Breakpoints matching CSS variables
-const breakpoints = {
-  values: {
-    xs: 0,
-    sm: 640,
-    md: 768,
-    lg: 1024,
-    xl: 1280,
-    xxl: 1440,
-  },
-};
+// Elevation: nothing below 6; every overlay (snackbar 6, menu 8, dialog 24)
+// gets the one overlay shadow.
+const shadows = Array.from({ length: 25 }, (_, i) => (i >= 6 ? OVERLAY_SHADOW : 'none'));
 
-// Typography configuration — Archivo everywhere, Instrument Serif for the
-// italic display accents used in the mockup.
-// The leading 'Inter' is not a second typeface: it is loaded as a two-glyph
-// subset scoped to `unicode-range: U+26, U+2e` so the full stop renders round
-// instead of Archivo's square and the ampersand renders as a conventional open
-// `&` instead of Archivo's closed rotated-8. Mirrors --font-primary in
-// variables.css.
-const FONT_SANS = "'Inter', 'Archivo', system-ui, sans-serif";
-const FONT_SERIF = "'Instrument Serif', serif";
-
-const typography = {
-  fontFamily: FONT_SANS,
-  fontFamilyHeading: FONT_SANS,
-  fontFamilySerif: FONT_SERIF,
-  fontWeightLight: 300,
-  fontWeightRegular: 400,
-  fontWeightMedium: 500,
-  fontWeightSemiBold: 600,
-  fontWeightBold: 700,
-  fontWeightExtraBold: 800,
-  h1: {
-    fontFamily: FONT_SANS,
-    fontWeight: 700,
-    fontSize: 'clamp(2.5rem, 2rem + 2.5vw, 4.5rem)',
-    lineHeight: 1.04,
-    letterSpacing: '-0.035em',
-    color: colors.primary.main,
-  },
-  h2: {
-    fontFamily: FONT_SANS,
-    fontWeight: 700,
-    fontSize: 'clamp(2rem, 1.5rem + 2.5vw, 3rem)',
-    lineHeight: 1.06,
-    letterSpacing: '-0.03em',
-    color: colors.primary.main,
-  },
-  h3: {
-    fontFamily: FONT_SANS,
-    fontWeight: 700,
-    fontSize: 'clamp(1.75rem, 1.4rem + 1.75vw, 2.5rem)',
-    lineHeight: 1.15,
-    letterSpacing: '-0.025em',
-    color: colors.primary.main,
-  },
-  h4: {
-    fontFamily: FONT_SANS,
-    fontWeight: 700,
-    fontSize: 'clamp(1.5rem, 1.25rem + 1.25vw, 2rem)',
-    lineHeight: 1.25,
-    letterSpacing: '-0.02em',
-    color: colors.primary.main,
-  },
-  h5: {
-    fontFamily: FONT_SANS,
-    fontWeight: 600,
-    fontSize: 'clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)',
-    lineHeight: 1.3,
-    letterSpacing: '-0.02em',
-    color: colors.primary.main,
-  },
-  h6: {
-    fontFamily: FONT_SANS,
-    fontWeight: 600,
-    fontSize: 'clamp(1.1rem, 1rem + 0.5vw, 1.25rem)',
-    lineHeight: 1.4,
-    letterSpacing: '-0.02em',
-    color: colors.primary.main,
-  },
-  subtitle1: {
-    fontFamily: FONT_SANS,
-    fontWeight: 500,
-    fontSize: '1.125rem',
-    lineHeight: 1.5,
-    color: colors.text.secondary,
-  },
-  subtitle2: {
-    fontFamily: FONT_SANS,
-    fontWeight: 500,
-    fontSize: '0.875rem',
-    lineHeight: 1.5,
-    color: colors.text.secondary,
-  },
-  body1: {
-    fontFamily: FONT_SANS,
-    fontWeight: 400,
-    fontSize: '1rem',
-    lineHeight: 1.625,
-    color: colors.text.primary,
-  },
-  body2: {
-    fontFamily: FONT_SANS,
-    fontWeight: 400,
-    fontSize: '0.875rem',
-    lineHeight: 1.5,
-    color: colors.text.secondary,
-  },
-  button: {
-    fontFamily: FONT_SANS,
-    fontWeight: 600,
-    fontSize: '0.9375rem',
-    lineHeight: 1,
-    textTransform: 'none',
-    letterSpacing: '0.025em',
-  },
-  caption: {
-    fontFamily: FONT_SANS,
-    fontWeight: 400,
-    fontSize: '0.75rem',
-    lineHeight: 1.5,
-    color: colors.text.secondary,
-  },
-  overline: {
-    fontFamily: FONT_SANS,
-    fontWeight: 600,
-    fontSize: '0.75rem',
-    lineHeight: 1.5,
-    textTransform: 'uppercase',
-    letterSpacing: '0.1em',
-    color: colors.secondary.main,
-  },
-};
-
-// Shadows configuration
-const shadows = [
-  'none',
-  '0 1px 2px rgba(0, 0, 0, 0.05)',
-  '0 1px 3px rgba(0, 0, 0, 0.1)',
-  '0 4px 6px rgba(0, 0, 0, 0.05)',
-  '0 4px 8px rgba(0, 0, 0, 0.08)',
-  '0 4px 12px rgba(0, 0, 0, 0.08)',
-  '0 4px 20px rgba(0, 0, 0, 0.08)',
-  '0 8px 16px rgba(0, 0, 0, 0.1)',
-  '0 8px 24px rgba(0, 0, 0, 0.1)',
-  '0 8px 30px rgba(0, 0, 0, 0.12)',
-  '0 12px 40px rgba(0, 0, 0, 0.12)',
-  '0 12px 48px rgba(0, 0, 0, 0.15)',
-  '0 16px 56px rgba(0, 0, 0, 0.15)',
-  '0 16px 64px rgba(0, 0, 0, 0.18)',
-  '0 20px 72px rgba(0, 0, 0, 0.18)',
-  '0 20px 80px rgba(0, 0, 0, 0.2)',
-  '0 24px 88px rgba(0, 0, 0, 0.2)',
-  '0 24px 96px rgba(0, 0, 0, 0.22)',
-  '0 28px 104px rgba(0, 0, 0, 0.22)',
-  '0 28px 112px rgba(0, 0, 0, 0.24)',
-  '0 32px 120px rgba(0, 0, 0, 0.24)',
-  '0 32px 128px rgba(0, 0, 0, 0.26)',
-  '0 36px 136px rgba(0, 0, 0, 0.26)',
-  '0 36px 144px rgba(0, 0, 0, 0.28)',
-  '0 40px 152px rgba(0, 0, 0, 0.28)',
-];
-
-// Red shadow for CTA buttons and highlights.
-// Legacy exports kept as `orangeShadow*` / `amberShadow*` so existing imports keep working.
-const orangeShadow = '0 10px 26px rgba(213, 25, 46, 0.35)';
-const orangeShadowHover = '0 14px 34px rgba(213, 25, 46, 0.38)';
-const amberShadow = orangeShadow;
-const amberShadowHover = orangeShadowHover;
-
-// Create theme
 const theme = createTheme({
   palette: {
     mode: 'light',
-    primary: colors.primary,
-    secondary: colors.secondary,
-    success: colors.success,
-    warning: colors.warning,
-    error: colors.error,
-    info: colors.info,
-    grey: colors.grey,
-    background: colors.background,
-    text: colors.text,
-    accent: colors.accent,
-    orange: colors.orange,
-    navy: colors.navy,
-    iconColors: colors.iconColors,
-    cardBg: colors.cardBg,
-    divider: colors.grey[300],
+    primary: { main: IA.espresso, light: IA.ink2, dark: '#120D0A', contrastText: IA.ivory },
+    secondary: { main: IA.terracotta700, light: IA.terracotta500, dark: '#6E3820', contrastText: IA.ivory },
+    error: { main: IA.error, light: '#C0503F', dark: '#82291F', contrastText: IA.ivory },
+    success: { main: IA.success, light: '#4F8462', dark: '#2E513B', contrastText: IA.ivory },
+    warning: { main: '#8A6A1F', contrastText: IA.ivory },
+    info: { main: IA.forest, contrastText: IA.ivory },
+    background: { default: IA.ivory, paper: IA.paper },
+    text: { primary: IA.espresso, secondary: IA.ink2, disabled: IA.ink3 },
+    divider: IA.hairline,
     action: {
-      active: colors.primary.main,
-      hover: alpha(colors.primary.main, 0.06),
-      selected: alpha(colors.primary.main, 0.12),
-      disabled: colors.grey[400],
-      disabledBackground: colors.grey[200],
-      focus: alpha(colors.primary.main, 0.12),
+      active: IA.ink2,
+      hover: alpha(IA.espresso, 0.05),
+      selected: alpha(IA.terracotta700, 0.08),
+      focus: alpha(IA.terracotta700, 0.12),
+      disabled: IA.ink3,
+      disabledBackground: IA.stone,
     },
   },
-  breakpoints,
-  typography,
+
+  typography: {
+    fontFamily: SANS,
+    fontSize: 14,
+    h1: { fontFamily: SERIF, fontWeight: 300, letterSpacing: '-0.02em' },
+    h2: { fontFamily: SERIF, fontWeight: 300, letterSpacing: '-0.02em' },
+    h3: { fontFamily: SERIF, fontWeight: 400, letterSpacing: '-0.02em' },
+    h4: { fontFamily: SERIF, fontWeight: 400, letterSpacing: '-0.02em' },
+    h5: { fontFamily: SERIF, fontWeight: 400, letterSpacing: '-0.02em' },
+    h6: { fontFamily: SERIF, fontWeight: 400, letterSpacing: '-0.02em' },
+    body1: { fontSize: '0.9375rem', lineHeight: 1.6 },
+    body2: { fontSize: '0.875rem', lineHeight: 1.55 },
+    caption: { fontSize: '0.8125rem', lineHeight: 1.5 },
+    button: ctaLabel,
+  },
+
+  shape: { borderRadius: 2 },
   shadows,
-  shape: {
-    borderRadius: 8,
-  },
-  spacing: 8,
+
   transitions: {
-    duration: {
-      shortest: 150,
-      shorter: 200,
-      short: 250,
-      standard: 300,
-      complex: 375,
-      enteringScreen: 225,
-      leavingScreen: 195,
-    },
     easing: {
-      easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
-      easeOut: 'cubic-bezier(0.0, 0, 0.2, 1)',
-      easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-      sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
-      spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-      bounce: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+      easeInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
+      easeOut: EASE,
+      easeIn: 'cubic-bezier(0.65, 0, 0.35, 1)',
+      sharp: EASE,
     },
   },
-  zIndex: {
-    mobileStepper: 100,
-    fab: 105,
-    speedDial: 105,
-    appBar: 200,
-    drawer: 400,
-    modal: 600,
-    snackbar: 800,
-    tooltip: 900,
-  },
+
   components: {
-    // Global CSS Baseline
     MuiCssBaseline: {
       styleOverrides: {
-        '*': {
-          boxSizing: 'border-box',
-          margin: 0,
-          padding: 0,
-        },
-        html: {
-          scrollBehavior: 'smooth',
-          WebkitTextSizeAdjust: '100%',
-        },
         body: {
+          backgroundColor: IA.ivory,
+          color: IA.espresso,
+          fontFamily: SANS,
           WebkitFontSmoothing: 'antialiased',
           MozOsxFontSmoothing: 'grayscale',
-          overflowX: 'hidden',
         },
-        '::selection': {
-          backgroundColor: colors.accent.main,
-          color: colors.background.default,
-        },
-        '::-webkit-scrollbar': {
-          width: 8,
-          height: 8,
-        },
-        '::-webkit-scrollbar-track': {
-          background: colors.grey[200],
-          borderRadius: 4,
-        },
-        '::-webkit-scrollbar-thumb': {
-          background: colors.primary.main,
-          borderRadius: 4,
-          '&:hover': {
-            background: colors.primary.dark,
-          },
-        },
+        '::selection': { backgroundColor: IA.terracotta700, color: IA.ivory },
       },
     },
-    // Button Component
+
+    MuiButtonBase: {
+      defaultProps: { disableRipple: true },
+    },
+
+    // ---------- Buttons ----------
     MuiButton: {
-      defaultProps: {
-        disableElevation: true,
-      },
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 999,
-          padding: '12px 24px',
-          fontWeight: 600,
-          fontSize: '0.9375rem',
-          textTransform: 'none',
-          transition: 'all 0.25s ease',
-          '&:focus-visible': {
-            outline: `2px solid ${colors.primary.main}`,
-            outlineOffset: 2,
-          },
+          ...ctaLabel,
+          minHeight: 44,
+          padding: '10px 20px',
+          borderRadius: 2,
+          gap: 4,
+          transition: `background-color 240ms ${EASE}, color 240ms ${EASE}, border-color 240ms ${EASE}`,
+          '&.Mui-focusVisible': ring(),
+          '&:active': { transform: 'scale(0.98)' },
+          '@media (prefers-reduced-motion: reduce)': { '&:active': { transform: 'none' } },
         },
-        contained: {
-          boxShadow: 'none',
-          '&:hover': {
-            boxShadow: shadows[4],
-            transform: 'translateY(-2px)',
-          },
-        },
-        // CTA button — Dulcey red gradient with white text.
+        startIcon: { marginLeft: 0, marginRight: 4 },
+        endIcon: { marginLeft: 4, marginRight: 0 },
         containedPrimary: {
-          background: gradients.brand,
-          color: colors.accent.contrastText,
-          boxShadow: amberShadow,
-          '&:hover': {
-            background: gradients.brandReverse,
-            boxShadow: amberShadowHover,
-            transform: 'translateY(-2px)',
-          },
-          '&:active': {
-            transform: 'translateY(0)',
-          },
+          backgroundColor: IA.espresso,
+          color: IA.ivory,
+          '&:hover': { backgroundColor: IA.terracotta700 },
         },
-        containedSecondary: {
-          backgroundColor: colors.primary.main,
-          color: colors.background.default,
-          '&:hover': {
-            backgroundColor: colors.primary.light,
-          },
+        containedError: {
+          backgroundColor: IA.error,
+          color: IA.ivory,
+          '&:hover': { backgroundColor: '#82291F' },
         },
         outlined: {
-          borderWidth: 2,
-          '&:hover': {
-            borderWidth: 2,
-          },
+          borderColor: IA.espresso,
+          color: IA.espresso,
+          backgroundColor: 'transparent',
+          '&:hover': { backgroundColor: IA.espresso, borderColor: IA.espresso, color: IA.ivory },
         },
-        outlinedPrimary: {
-          borderColor: colors.primary.main,
-          color: colors.primary.main,
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.08),
-            borderColor: colors.primary.main,
-          },
-        },
-        outlinedSecondary: {
-          borderColor: colors.secondary.main,
-          color: colors.secondary.main,
-          '&:hover': {
-            backgroundColor: alpha(colors.secondary.main, 0.08),
-            borderColor: colors.secondary.main,
-          },
+        outlinedError: {
+          borderColor: IA.error,
+          color: IA.error,
+          '&:hover': { backgroundColor: IA.error, borderColor: IA.error, color: IA.ivory },
         },
         text: {
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.08),
-          },
+          color: IA.espresso,
+          '&:hover': { backgroundColor: alpha(IA.espresso, 0.06) },
         },
-        sizeLarge: {
-          padding: '16px 32px',
-          fontSize: '1rem',
-        },
-        sizeSmall: {
-          padding: '8px 16px',
-          fontSize: '0.8125rem',
-        },
+        sizeSmall: { minHeight: 36, padding: '6px 14px' },
       },
     },
-    // Icon Button
+
     MuiIconButton: {
       styleOverrides: {
         root: {
-          transition: 'all 0.25s ease',
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.1),
-          },
+          borderRadius: 2,
+          color: IA.ink2,
+          transition: `background-color 240ms ${EASE}, color 240ms ${EASE}`,
+          '&:hover': { backgroundColor: alpha(IA.espresso, 0.06), color: IA.espresso },
+          '&.Mui-focusVisible': ring(),
+          '&.Mui-disabled': { color: IA.stone },
         },
+        sizeSmall: { padding: 8 },
       },
     },
-    // Card Component
-    MuiCard: {
-      defaultProps: {
-        elevation: 0,
-      },
+
+    // ---------- Fields ----------
+    MuiFormLabel: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
-          boxShadow: shadows[6],
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            boxShadow: shadows[9],
-            transform: 'translateY(-4px)',
-          },
+          fontFamily: SANS,
+          color: IA.ink2,
+          '&.Mui-focused': { color: IA.terracotta700 },
+          '&.Mui-error': { color: IA.error },
         },
       },
     },
-    MuiCardContent: {
+
+    // 16 px labels: shrunk into the outline (scale 0.75) they are 12 px, the
+    // smallest text the admin sets. The notch is sized to match below.
+    MuiInputLabel: {
       styleOverrides: {
-        root: {
-          padding: 24,
-          '&:last-child': {
-            paddingBottom: 24,
-          },
-        },
+        root: { fontSize: '1rem', fontWeight: 500 },
+        shrink: { fontWeight: 600, letterSpacing: '0.01em' },
       },
     },
-    // Paper Component
-    MuiPaper: {
-      defaultProps: {
-        elevation: 0,
-      },
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-        },
-        rounded: {
-          borderRadius: 16,
-        },
-        elevation1: {
-          boxShadow: shadows[2],
-        },
-        elevation2: {
-          boxShadow: shadows[4],
-        },
-        elevation3: {
-          boxShadow: shadows[6],
-        },
-      },
-    },
-    // AppBar Component
-    MuiAppBar: {
-      defaultProps: {
-        elevation: 0,
-      },
-      styleOverrides: {
-        root: {
-          backgroundColor: 'transparent',
-          backgroundImage: 'none',
-        },
-        colorPrimary: {
-          backgroundColor: 'transparent',
-        },
-      },
-    },
-    // Toolbar Component
-    MuiToolbar: {
-      styleOverrides: {
-        root: {
-          minHeight: 80,
-          '@media (min-width: 600px)': {
-            minHeight: 80,
-          },
-        },
-      },
-    },
-    // TextField/Input Components
-    MuiTextField: {
-      defaultProps: {
-        variant: 'outlined',
-        fullWidth: true,
-      },
-      styleOverrides: {
-        root: {
-          '& .MuiOutlinedInput-root': {
-            borderRadius: 12,
-            transition: 'all 0.25s ease',
-            '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: colors.primary.main,
-            },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: colors.primary.main,
-              borderWidth: 2,
-            },
-          },
-        },
-      },
-    },
+
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: colors.primary.main,
+          borderRadius: 2,
+          backgroundColor: IA.paper,
+          color: IA.espresso,
+          fontSize: '0.875rem',
+          transition: `border-color 240ms ${EASE}`,
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: IA.border,
+            transition: `border-color 240ms ${EASE}`,
+          },
+          // The notch measures the shrunk label: 12 px, 600, as drawn.
+          '& .MuiOutlinedInput-notchedOutline legend': {
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            letterSpacing: '0.01em',
+          },
+          '&:hover:not(.Mui-disabled):not(.Mui-focused) .MuiOutlinedInput-notchedOutline': {
+            borderColor: IA.espresso,
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: colors.primary.main,
+            borderColor: IA.terracotta700,
+            borderWidth: 1,
           },
-        },
-        notchedOutline: {
-          borderColor: colors.grey[300],
-          transition: 'border-color 0.25s ease',
+          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: IA.error },
+          // The ring sits on the box, never on the inner element; keyboard
+          // focus only (a click that opens a select draws none).
+          '&:has(:focus-visible)': ring(),
+          '&.Mui-disabled': { backgroundColor: IA.stone },
+          // 16 px where the on-screen keyboard is: iOS never zooms.
+          '@media (max-width: 767px), (pointer: coarse)': { fontSize: '1rem' },
         },
         input: {
-          padding: '14px 16px',
-        },
-      },
-    },
-    MuiInputLabel: {
-      styleOverrides: {
-        root: {
-          color: colors.text.secondary,
-          '&.Mui-focused': {
-            color: colors.primary.main,
+          '&::placeholder': { color: IA.ink3, opacity: 1 },
+          '&:focus-visible': { outline: 'none' },
+          '&:-webkit-autofill': {
+            WebkitBoxShadow: `0 0 0 100px ${IA.paper} inset`,
+            WebkitTextFillColor: IA.espresso,
           },
         },
+        inputSizeSmall: { paddingTop: 10, paddingBottom: 10 },
       },
     },
-    // Select Component
+
+    MuiInputAdornment: {
+      styleOverrides: { root: { color: IA.ink3 } },
+    },
+
     MuiSelect: {
+      defaultProps: {
+        IconComponent: ChevronDownIcon,
+        MenuProps: { PaperProps: { sx: { maxHeight: 360 } } },
+      },
       styleOverrides: {
-        root: {
-          borderRadius: 12,
-        },
         select: {
-          '&:focus': {
-            backgroundColor: 'transparent',
-          },
+          '&:focus': { backgroundColor: 'transparent' },
+          '&:focus-visible': { outline: 'none' },
         },
+        icon: {
+          right: 12,
+          color: IA.espresso,
+          top: 'calc(50% - 9px)',
+          transition: `transform 240ms ${EASE}`,
+        },
+        iconOpen: { transform: 'rotate(180deg)' },
       },
     },
-    // Menu Component
-    MuiMenu: {
+
+    // ---------- Overlays ----------
+    MuiPaper: {
+      styleOverrides: {
+        root: { backgroundImage: 'none' },
+        rounded: { borderRadius: 2 },
+      },
+    },
+
+    MuiPopover: {
       styleOverrides: {
         paper: {
-          borderRadius: 12,
-          boxShadow: shadows[8],
-          marginTop: 8,
+          marginTop: 4,
+          backgroundColor: IA.paper,
+          border: `1px solid ${IA.hairline}`,
+          boxShadow: OVERLAY_SHADOW,
         },
       },
     },
+
+    MuiMenu: {
+      styleOverrides: {
+        list: { padding: '6px 0' },
+      },
+    },
+
     MuiMenuItem: {
       styleOverrides: {
         root: {
-          padding: '12px 16px',
-          transition: 'background-color 0.2s ease',
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.08),
+          fontFamily: SANS,
+          fontSize: '0.875rem',
+          minHeight: 44,
+          padding: '10px 16px',
+          gap: 10,
+          color: IA.espresso,
+          '&:hover': { backgroundColor: alpha(IA.espresso, 0.05) },
+          '&.Mui-focusVisible': {
+            backgroundColor: IA.sand,
+            boxShadow: `inset 2px 0 0 ${IA.terracotta700}`,
           },
           '&.Mui-selected': {
-            backgroundColor: alpha(colors.primary.main, 0.12),
-            '&:hover': {
-              backgroundColor: alpha(colors.primary.main, 0.16),
-            },
+            backgroundColor: alpha(IA.terracotta700, 0.08),
+            fontWeight: 600,
+            '&:hover': { backgroundColor: alpha(IA.terracotta700, 0.12) },
+            '&.Mui-focusVisible': { backgroundColor: alpha(IA.terracotta700, 0.14) },
           },
         },
       },
     },
-    // Chip Component
-    MuiChip: {
-      styleOverrides: {
-        root: {
-          borderRadius: 20,
-          fontWeight: 500,
-          transition: 'all 0.2s ease',
-        },
-        filled: {
-          '&:hover': {
-            boxShadow: shadows[2],
-          },
-        },
-        outlined: {
-          borderWidth: 1.5,
-        },
-        colorPrimary: {
-          backgroundColor: colors.primary.main,
-          color: '#FFFFFF',
-          '&:hover': {
-            backgroundColor: colors.primary.light,
-          },
-        },
-        colorSecondary: {
-          backgroundColor: colors.secondary.main,
-          color: colors.background.default,
-        },
-      },
+
+    MuiListItemIcon: {
+      styleOverrides: { root: { minWidth: 0, color: 'inherit' } },
     },
-    // Avatar Component
-    MuiAvatar: {
-      styleOverrides: {
-        root: {
-          fontWeight: 600,
-        },
-        colorDefault: {
-          backgroundColor: colors.grey[200],
-          color: colors.text.primary,
-        },
-      },
-    },
-    // Badge Component
-    MuiBadge: {
-      styleOverrides: {
-        badge: {
-          fontWeight: 600,
-        },
-        colorPrimary: {
-          backgroundColor: colors.primary.main,
-          color: '#FFFFFF',
-        },
-      },
-    },
-    // Tabs Component
-    MuiTabs: {
-      styleOverrides: {
-        root: {
-          minHeight: 48,
-        },
-        indicator: {
-          height: 3,
-          borderRadius: '3px 3px 0 0',
-          backgroundColor: colors.primary.main,
-        },
-      },
-    },
-    MuiTab: {
-      styleOverrides: {
-        root: {
-          minHeight: 48,
-          padding: '12px 24px',
-          fontWeight: 600,
-          fontSize: '0.9375rem',
-          textTransform: 'none',
-          transition: 'all 0.2s ease',
-          '&.Mui-selected': {
-            color: colors.primary.main,
-          },
-          '&:hover': {
-            color: colors.primary.main,
-            opacity: 1,
-          },
-        },
-      },
-    },
-    // Slider Component
-    MuiSlider: {
-      styleOverrides: {
-        root: {
-          height: 6,
-          '&.Mui-disabled': {
-            color: colors.grey[400],
-          },
-        },
-        track: {
-          border: 'none',
-          background: `linear-gradient(90deg, ${colors.primary.main}, ${colors.primary.light})`,
-        },
-        rail: {
-          opacity: 0.3,
-          backgroundColor: colors.grey[400],
-        },
-        thumb: {
-          width: 20,
-          height: 20,
-          backgroundColor: colors.primary.main,
-          boxShadow: amberShadow,
-          '&:hover, &.Mui-focusVisible': {
-            boxShadow: amberShadowHover,
-          },
-          '&:before': {
-            display: 'none',
-          },
-        },
-        valueLabel: {
-          borderRadius: 8,
-          backgroundColor: colors.primary.main,
-          '&:before': {
-            display: 'none',
-          },
-        },
-        mark: {
-          backgroundColor: colors.grey[400],
-          width: 4,
-          height: 4,
-          borderRadius: 2,
-        },
-        markActive: {
-          backgroundColor: colors.primary.light,
-        },
-      },
-    },
-    // Switch Component
-    MuiSwitch: {
-      styleOverrides: {
-        root: {
-          width: 48,
-          height: 26,
-          padding: 0,
-        },
-        switchBase: {
-          padding: 2,
-          '&.Mui-checked': {
-            transform: 'translateX(22px)',
-            color: colors.background.default,
-            '& + .MuiSwitch-track': {
-              backgroundColor: colors.primary.main,
-              opacity: 1,
-            },
-          },
-        },
-        thumb: {
-          width: 22,
-          height: 22,
-          boxShadow: shadows[2],
-        },
-        track: {
-          borderRadius: 13,
-          backgroundColor: colors.grey[400],
-          opacity: 1,
-          transition: 'background-color 0.3s ease',
-        },
-      },
-    },
-    // Checkbox Component
-    MuiCheckbox: {
-      styleOverrides: {
-        root: {
-          color: colors.grey[400],
-          '&.Mui-checked': {
-            color: colors.primary.main,
-          },
-        },
-      },
-    },
-    // Radio Component
-    MuiRadio: {
-      styleOverrides: {
-        root: {
-          color: colors.grey[400],
-          '&.Mui-checked': {
-            color: colors.primary.main,
-          },
-        },
-      },
-    },
-    // Tooltip Component
+
     MuiTooltip: {
+      defaultProps: { arrow: true, enterDelay: 300 },
       styleOverrides: {
         tooltip: {
-          backgroundColor: colors.primary.main,
-          color: colors.background.default,
-          fontSize: '0.8125rem',
+          backgroundColor: IA.forest,
+          color: IA.ivory,
+          fontFamily: SANS,
+          fontSize: '0.75rem',
           fontWeight: 500,
-          padding: '8px 12px',
-          borderRadius: 8,
-          boxShadow: shadows[4],
+          lineHeight: 1.4,
+          borderRadius: 2,
+          padding: '6px 10px',
         },
-        arrow: {
-          color: colors.primary.main,
-        },
+        arrow: { color: IA.forest },
       },
     },
-    // Dialog/Modal Component
-    MuiDialog: {
-      styleOverrides: {
-        paper: {
-          borderRadius: 20,
-          boxShadow: shadows[12],
-        },
-      },
-    },
-    MuiDialogTitle: {
-      styleOverrides: {
-        root: {
-          fontSize: '1.5rem',
-          fontWeight: 700,
-          fontFamily: typography.fontFamilyHeading,
-          padding: '24px 24px 16px',
-        },
-      },
-    },
-    MuiDialogContent: {
-      styleOverrides: {
-        root: {
-          padding: '16px 24px',
-        },
-      },
-    },
-    MuiDialogActions: {
-      styleOverrides: {
-        root: {
-          padding: '16px 24px 24px',
-          gap: 12,
-        },
-      },
-    },
-    // Drawer Component
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          borderRadius: '24px 24px 0 0',
-          boxShadow: shadows[10],
-        },
-      },
-    },
-    // Snackbar Component
-    MuiSnackbar: {
-      styleOverrides: {
-        root: {
-          '& .MuiPaper-root': {
-            borderRadius: 12,
-          },
-        },
-      },
-    },
-    MuiAlert: {
-      styleOverrides: {
-        root: {
-          borderRadius: 12,
-          fontWeight: 500,
-        },
-        standardSuccess: {
-          backgroundColor: alpha(colors.success.main, 0.12),
-          color: colors.success.dark,
-        },
-        standardError: {
-          backgroundColor: alpha(colors.error.main, 0.12),
-          color: colors.error.dark,
-        },
-        standardWarning: {
-          backgroundColor: alpha(colors.warning.main, 0.12),
-          color: colors.warning.dark,
-        },
-        standardInfo: {
-          backgroundColor: alpha(colors.info.main, 0.12),
-          color: colors.info.dark,
-        },
-      },
-    },
-    // Accordion Component
-    MuiAccordion: {
-      defaultProps: {
-        disableGutters: true,
-        elevation: 0,
-      },
-      styleOverrides: {
-        root: {
-          backgroundColor: 'transparent',
-          '&:before': {
-            display: 'none',
-          },
-          '&.Mui-expanded': {
-            margin: 0,
-          },
-        },
-      },
-    },
-    MuiAccordionSummary: {
-      styleOverrides: {
-        root: {
-          padding: '16px 0',
-          minHeight: 'auto',
-          '&.Mui-expanded': {
-            minHeight: 'auto',
-          },
-        },
-        content: {
-          margin: 0,
-          '&.Mui-expanded': {
-            margin: 0,
-          },
-        },
-      },
-    },
-    MuiAccordionDetails: {
-      styleOverrides: {
-        root: {
-          padding: '0 0 16px',
-        },
-      },
-    },
-    // Divider Component
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          borderColor: colors.grey[200],
-        },
-      },
-    },
-    // Skeleton Component
-    MuiSkeleton: {
-      styleOverrides: {
-        root: {
-          backgroundColor: colors.grey[200],
-        },
-        rectangular: {
-          borderRadius: 8,
-        },
-      },
-    },
-    // Backdrop Component
+
     MuiBackdrop: {
       styleOverrides: {
         root: {
-          backgroundColor: alpha(colors.primary.main, 0.7),
-          backdropFilter: 'blur(4px)',
+          backgroundColor: alpha(IA.forest, 0.6),
+          '&.MuiBackdrop-invisible': { backgroundColor: 'transparent' },
         },
       },
     },
-    // Link Component
-    MuiLink: {
+
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 2,
+          backgroundColor: IA.paper,
+          border: `1px solid ${IA.hairline}`,
+          boxShadow: OVERLAY_SHADOW,
+          maxWidth: 480,
+          width: 'calc(100% - 32px)',
+          margin: 16,
+        },
+      },
+    },
+
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: {
+          fontFamily: SERIF,
+          fontWeight: 400,
+          fontSize: '1.625rem',
+          lineHeight: 1.15,
+          letterSpacing: '-0.02em',
+          color: IA.espresso,
+          padding: '28px 28px 10px',
+        },
+      },
+    },
+
+    MuiDialogContent: {
+      styleOverrides: { root: { padding: '4px 28px 8px' } },
+    },
+
+    MuiDialogContentText: {
+      styleOverrides: {
+        root: { color: IA.ink2, fontSize: '0.9375rem', lineHeight: 1.6 },
+      },
+    },
+
+    MuiDialogActions: {
+      styleOverrides: {
+        root: {
+          padding: '20px 28px 28px',
+          gap: 8,
+          '& > :not(style) ~ :not(style)': { marginLeft: 0 },
+        },
+      },
+    },
+
+    MuiSnackbar: {
+      defaultProps: { autoHideDuration: 3000 },
+    },
+
+    MuiAlert: {
       defaultProps: {
-        underline: 'none',
+        iconMapping: {
+          success: <AdminIcon name="check" size={20} />,
+          error: <AdminIcon name="alert" size={20} />,
+          info: <AdminIcon name="info" size={20} />,
+          warning: <AdminIcon name="alert" size={20} />,
+        },
+        slots: { closeIcon: AlertCloseIcon },
       },
       styleOverrides: {
         root: {
-          color: colors.primary.main,
+          borderRadius: 2,
+          fontFamily: SANS,
+          fontSize: '0.875rem',
           fontWeight: 500,
-          transition: 'color 0.2s ease',
-          '&:hover': {
-            color: colors.primary.light,
-          },
+          lineHeight: 1.5,
+          alignItems: 'center',
+          padding: '8px 12px 8px 16px',
+          minWidth: 280,
+        },
+        icon: { opacity: 1, padding: 0, marginRight: 12 },
+        message: { padding: '6px 0' },
+        action: { paddingTop: 0, marginRight: -4 },
+        filledSuccess: {
+          backgroundColor: IA.forest,
+          color: IA.ivory,
+          '& .MuiAlert-icon': { color: IA.successDark },
+        },
+        filledInfo: {
+          backgroundColor: IA.forest,
+          color: IA.ivory,
+          '& .MuiAlert-icon': { color: IA.terracotta300 },
+        },
+        filledError: {
+          backgroundColor: IA.error,
+          color: IA.ivory,
+          '& .MuiAlert-icon': { color: IA.ivory },
+        },
+        filledWarning: {
+          backgroundColor: IA.forest,
+          color: IA.ivory,
+          '& .MuiAlert-icon': { color: IA.terracotta300 },
         },
       },
     },
-    // Breadcrumbs Component
-    MuiBreadcrumbs: {
-      styleOverrides: {
-        separator: {
-          color: colors.grey[400],
-        },
-      },
-    },
-    // Pagination Component
-    MuiPagination: {
+
+    // ---------- Chips (filter chips) ----------
+    MuiChip: {
+      defaultProps: { deleteIcon: <ChipDeleteIcon /> },
       styleOverrides: {
         root: {
-          '& .MuiPaginationItem-root': {
-            fontWeight: 500,
-            '&.Mui-selected': {
-              backgroundColor: colors.primary.main,
-              color: '#FFFFFF',
-              '&:hover': {
-                backgroundColor: colors.primary.light,
-              },
-            },
-          },
+          height: 30,
+          borderRadius: 2,
+          fontFamily: SANS,
+          fontSize: '0.8125rem',
+          fontWeight: 500,
+          color: IA.espresso,
+          backgroundColor: IA.paper,
+          border: `1px solid ${IA.hairline}`,
+          '&.Mui-focusVisible': { ...ring(), backgroundColor: IA.paper },
+        },
+        label: { paddingLeft: 10, paddingRight: 10 },
+        outlined: {
+          borderColor: IA.border,
+          backgroundColor: 'transparent',
+        },
+        clickable: {
+          '&:hover': { backgroundColor: IA.espresso, color: IA.ivory, borderColor: IA.espresso },
+        },
+        deleteIcon: {
+          color: IA.ink2,
+          margin: '0 8px 0 -2px',
+          '&:hover': { color: IA.terracotta700 },
         },
       },
     },
-    // Table Component
+
+    // ---------- Selection ----------
+    MuiCheckbox: {
+      defaultProps: {
+        disableRipple: true,
+        icon: <CheckboxGlyph />,
+        checkedIcon: <CheckboxGlyph checked />,
+        indeterminateIcon: <CheckboxGlyph indeterminate />,
+      },
+      styleOverrides: {
+        root: {
+          color: IA.border,
+          borderRadius: 2,
+          '&:hover': { backgroundColor: 'transparent', color: IA.espresso },
+          '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: IA.espresso },
+          '&.Mui-focusVisible svg, &:has(:focus-visible) svg': ring(),
+        },
+      },
+    },
+
+    // ---------- Table ----------
     MuiTableCell: {
       styleOverrides: {
         root: {
-          borderColor: colors.grey[200],
-          padding: '16px',
+          fontFamily: SANS,
+          borderBottom: `1px solid ${IA.hairline}`,
+          // A small table zeroes its checkbox's padding (MUI); keep the
+          // checkbox's own 36 px target.
+          '&.MuiTableCell-paddingCheckbox > .MuiCheckbox-root': { padding: 9 },
         },
         head: {
+          fontSize: '0.75rem',
           fontWeight: 600,
-          backgroundColor: colors.grey[100],
-          color: colors.text.primary,
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          lineHeight: 1.4,
+          color: IA.ink2,
+          backgroundColor: IA.paper,
+          whiteSpace: 'nowrap',
+          padding: '14px 12px',
         },
+        body: {
+          fontSize: '0.875rem',
+          color: IA.espresso,
+          padding: '12px',
+        },
+        paddingCheckbox: { padding: '0 4px 0 12px', width: 48 },
       },
     },
+
     MuiTableRow: {
       styleOverrides: {
         root: {
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.04),
-          },
+          transition: `background-color 150ms ${EASE}`,
+          '&:last-of-type > td': { borderBottom: 0 },
         },
       },
     },
-    // List Component
-    MuiListItemButton: {
+
+    MuiTableSortLabel: {
+      defaultProps: { IconComponent: SortArrowIcon },
       styleOverrides: {
         root: {
-          borderRadius: 12,
-          '&.Mui-selected': {
-            backgroundColor: alpha(colors.primary.main, 0.12),
-            '&:hover': {
-              backgroundColor: alpha(colors.primary.main, 0.16),
-            },
-          },
-          '&:hover': {
-            backgroundColor: alpha(colors.primary.main, 0.08),
-          },
+          color: 'inherit',
+          gap: 6,
+          // A 44 px tall target on touch screens; the negative margin keeps
+          // the header row the height of its text.
+          padding: '13px 0',
+          margin: '-13px 0',
+          '&:hover': { color: IA.espresso },
+          '&:hover .MuiTableSortLabel-icon': { opacity: 0.6 },
+          '&.Mui-active': { color: IA.terracotta700 },
+          '&.Mui-active .MuiTableSortLabel-icon': { color: IA.terracotta700, opacity: 1 },
+          '&.Mui-focusVisible': ring(),
         },
+        icon: { margin: 0, color: 'inherit' },
       },
     },
-    MuiListItemIcon: {
+
+    MuiTablePagination: {
+      defaultProps: {
+        slots: { actions: { previousButtonIcon: PreviousPageIcon, nextButtonIcon: NextPageIcon } },
+      },
       styleOverrides: {
         root: {
-          minWidth: 40,
-          color: colors.primary.main,
+          fontFamily: SANS,
+          color: IA.ink2,
+          borderTop: `1px solid ${IA.hairline}`,
+        },
+        toolbar: { minHeight: 56, paddingLeft: 16, paddingRight: 8 },
+        selectLabel: { fontSize: '0.8125rem', fontWeight: 500 },
+        displayedRows: { fontSize: '0.8125rem', fontWeight: 600, color: IA.espresso, fontVariantNumeric: 'tabular-nums' },
+        select: { fontSize: '0.8125rem', fontWeight: 600 },
+        // The compact select reserves 24 px on the right: the chevron sits
+        // inside it, not on the number.
+        selectIcon: { color: IA.espresso, right: 4 },
+        input: {
+          marginRight: 24,
+          border: `1px solid ${IA.border}`,
+          borderRadius: 2,
+          backgroundColor: IA.paper,
+        },
+        actions: {
+          marginLeft: 12,
+          gap: 4,
+          '& .MuiIconButton-root': { border: `1px solid ${IA.hairline}`, color: IA.espresso },
+          '& .MuiIconButton-root:hover': { backgroundColor: IA.espresso, color: IA.ivory, borderColor: IA.espresso },
+          '& .MuiIconButton-root.Mui-disabled': { color: IA.stone, borderColor: IA.hairline },
         },
       },
     },
-    // Bottom Navigation Component (Mobile)
-    MuiBottomNavigation: {
-      styleOverrides: {
-        root: {
-          height: 64,
-          backgroundColor: colors.background.default,
-          borderTop: `1px solid ${colors.grey[200]}`,
-        },
-      },
-    },
-    MuiBottomNavigationAction: {
-      styleOverrides: {
-        root: {
-          minWidth: 'auto',
-          padding: '8px 12px',
-          color: colors.text.secondary,
-          '&.Mui-selected': {
-            color: colors.primary.main,
-          },
-        },
-        label: {
-          fontSize: '0.6875rem',
-          fontWeight: 500,
-          '&.Mui-selected': {
-            fontSize: '0.6875rem',
-          },
-        },
-      },
-    },
-    // Fab Component
-    MuiFab: {
-      styleOverrides: {
-        root: {
-          boxShadow: amberShadow,
-          '&:hover': {
-            boxShadow: amberShadowHover,
-          },
-        },
-        primary: {
-          background: gradients.brand,
-          color: colors.accent.contrastText,
-        },
-      },
-    },
-    // Speed Dial Component
-    MuiSpeedDial: {
-      styleOverrides: {
-        fab: {
-          background: gradients.brand,
-          color: colors.accent.contrastText,
-          boxShadow: amberShadow,
-          '&:hover': {
-            background: gradients.brandReverse,
-            boxShadow: amberShadowHover,
-          },
-        },
-      },
-    },
-    MuiSpeedDialAction: {
-      styleOverrides: {
-        fab: {
-          backgroundColor: colors.background.default,
-          color: colors.primary.main,
-          boxShadow: shadows[4],
-          '&:hover': {
-            backgroundColor: colors.grey[100],
-          },
-        },
-      },
+
+    MuiCircularProgress: {
+      defaultProps: { color: 'secondary', thickness: 2.5 },
     },
   },
 });
 
-// Export theme and colors for use in styled components
-export { colors, gradients, orangeShadow, orangeShadowHover, amberShadow, amberShadowHover };
 export default theme;

@@ -1,390 +1,481 @@
 /* ============================================
-   Lead Management Page Styles — Redesigned
-   Professional responsive data table
+   Lead Management — IN-ARCH
+   Phones first: cards below 768 px, the table from 768 px.
    ============================================ */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
 }
 
-/* ---- Page Header ---- */
-.pageHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.pageTitle {
-  font-family: var(--font-heading);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  color: var(--admin-primary);
-  margin: 0;
-}
-
-.pageSubtitle {
-  font-size: var(--fs-sm);
-  color: var(--admin-text-secondary);
-  margin: 4px 0 0;
-}
-
-.headerActions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Mobile more menu trigger — hidden on desktop */
-.moreMenuBtn {
+.fileInput {
   display: none;
 }
 
-/* Spinning animation for the refresh icon while syncing */
-.refreshSpinning {
-  animation: refreshSpin 0.8s linear infinite;
+/* ---- Header actions: three buttons from 768 px, a menu below ---- */
+.headerActions {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ia-space-3);
 }
 
-@keyframes refreshSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.moreMenuBtn {
+  display: inline-flex;
 }
 
-/* ---- Stats Grid ---- */
+@media (min-width: 769px) {
+  .headerActions {
+    display: flex;
+  }
+
+  .moreMenuBtn {
+    display: none;
+  }
+}
+
+/* ---- Ledger strip ---- */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--ia-hairline);
+  border-left: 1px solid var(--ia-hairline);
+  background: var(--ia-paper);
 }
 
 .statCard {
-  background: var(--admin-card-bg);
-  border: 1px solid var(--admin-border);
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: var(--admin-shadow);
   display: flex;
-  align-items: center;
-  gap: 12px;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.statCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 34px rgba(11, 11, 12, 0.1);
-}
-
-.statIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.statIconBlue {
-  background: rgba(11, 11, 12, 0.09);
-  color: var(--admin-primary);
-}
-
-.statIconGreen {
-  background: var(--admin-accent-tint);
-  color: var(--admin-accent);
-}
-
-.statIconTeal {
-  background: rgba(14, 116, 144, 0.1);
-  color: #0E7490;
-}
-
-.statIconOrange {
-  background: rgba(180, 83, 9, 0.1);
-  color: #B45309;
-}
-
-.statValue {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--admin-primary);
-  margin: 0;
-  line-height: 1.2;
+  flex-direction: column;
+  gap: var(--ia-space-2);
+  min-width: 0;
+  padding: var(--ia-space-4) var(--adm-card-pad);
+  border-right: 1px solid var(--ia-hairline);
+  border-bottom: 1px solid var(--ia-hairline);
 }
 
 .statLabel {
-  font-size: 0.75rem;
-  color: var(--admin-text-secondary);
-  margin: 2px 0 0;
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-/* ---- Card Container ---- */
-.card {
-  background: var(--admin-card-bg);
-  border: 1px solid var(--admin-border);
-  border-radius: 16px;
-  box-shadow: var(--admin-shadow);
+.statValue {
+  margin: 0;
+  color: var(--ia-espresso);
+  font-family: var(--ia-font-serif);
+  font-size: clamp(1.625rem, 1.35rem + 0.9vw, 2.25rem);
+  font-weight: 300;
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* The top source is a key such as "contact-page": set in the UI face. */
+.statText {
   overflow: hidden;
+  font-family: var(--ia-font-sans);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ---- Filters Bar ---- */
+@media (min-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---- The leads card ---- */
+.card {
+  border: 1px solid var(--ia-hairline);
+  background: var(--ia-paper);
+  overflow: clip;
+}
+
+/* ---- Filters: search across, then a 2-column grid; one row from 1024 ---- */
 .filtersBar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 16px;
-  border-bottom: 1px solid var(--admin-border);
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ia-space-3);
+  padding: var(--ia-space-4) var(--adm-card-pad);
+  border-bottom: 1px solid var(--ia-hairline);
 }
 
-/* ---- Filter Chips ---- */
+.search {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.filter {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .filtersBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search {
+    flex: 1 1 280px;
+  }
+
+  .filter {
+    flex: 0 0 auto;
+    width: 152px;
+  }
+
+  .filterWide {
+    width: 196px;
+  }
+}
+
+/* ---- Active-filter chips ---- */
 .filterChips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 16px;
-  background: var(--admin-bg);
-  border-bottom: 1px solid var(--admin-border);
   align-items: center;
+  gap: var(--ia-space-2);
+  padding: var(--ia-space-3) var(--adm-card-pad);
+  border-bottom: 1px solid var(--ia-hairline);
+  background: var(--ia-ivory);
 }
 
-/* ---- Bulk Actions Bar ---- */
+.chipsLabel {
+  margin-right: var(--ia-space-1);
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---- Selection bar: forest, sticky under the top bar ---- */
 .bulkBar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  background: #FDECEE;
-  border-bottom: 1px solid rgba(213, 25, 46, 0.2);
   position: sticky;
-  top: 0;
-  z-index: 10;
+  top: var(--adm-bar);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ia-space-3) var(--ia-space-4);
+  padding: var(--ia-space-3) var(--adm-card-pad);
+  background: var(--ia-forest);
+  color: var(--ia-ivory);
 }
 
-/* ---- Desktop Table ---- */
+.bulkCount {
+  margin: 0;
+  color: var(--ia-ivory);
+  font-size: var(--ia-fs-small);
+  font-weight: 600;
+}
+
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ia-space-2);
+}
+
+.bulkButton.bulkButton {
+  min-height: 40px;
+  border-color: var(--ia-mist-2);
+  color: var(--ia-ivory);
+}
+
+.bulkButton.bulkButton:hover {
+  border-color: var(--ia-ivory);
+  background: var(--ia-ivory);
+  color: var(--ia-forest);
+}
+
+.bulkButton.bulkButton:focus-visible,
+.bulkButton.bulkButton:global(.Mui-focusVisible) {
+  outline-color: var(--ia-terracotta-300);
+}
+
+.bulkDanger.bulkDanger {
+  border-color: var(--ia-error-dark);
+  color: var(--ia-error-dark);
+}
+
+.bulkDanger.bulkDanger:hover {
+  border-color: var(--ia-error-dark);
+  background: var(--ia-error-dark);
+  color: var(--ia-forest);
+}
+
+/* ---- Table (768 px and up) ---- */
+.desktopTable {
+  display: none;
+}
+
 .tableWrap {
   overflow-x: auto;
 }
 
-.desktopTable {
-  display: block;
+.table th:first-child,
+.table td:first-child {
+  padding-left: calc(var(--adm-card-pad) - 10px);
 }
 
-.mobileCards {
-  display: none;
+.table th:last-child,
+.table td:last-child {
+  padding-right: calc(var(--adm-card-pad) - 4px);
 }
 
-/* ---- Mobile Lead Card ---- */
-.leadCard {
-  background: var(--admin-card-bg);
-  border-radius: 12px;
-  border: 1px solid var(--admin-border);
-  padding: 16px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.row {
+  cursor: pointer;
+  background: var(--ia-paper);
+  box-shadow: inset 2px 0 0 transparent;
 }
 
-.leadCardSelected {
-  background: rgba(213, 25, 46, 0.06);
-  border-left: 3px solid var(--admin-accent);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--ia-ivory);
+  }
 }
 
-.leadCardRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.rowSelected,
+.rowSelected:hover {
+  background: rgba(143, 74, 43, 0.06);
+  box-shadow: inset 2px 0 0 var(--ia-terracotta-700);
 }
 
-.leadCardName {
+.cellName {
   font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--admin-text-primary);
-  margin: 0;
+  min-width: 9rem;
 }
 
-.leadCardDate {
-  font-size: 0.75rem;
-  color: var(--admin-text-muted);
+.cellMobile,
+.cellDate {
+  color: var(--ia-ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellEmail {
+  max-width: 13rem;
+  overflow: hidden;
+  color: var(--ia-ink-2);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.cellMuted {
+  max-width: 13rem;
+  color: var(--ia-ink-2);
+}
+
+/* Two lines at most; the full text is in the cell's title. */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.sourceTag {
+  display: inline-block;
+  max-width: 9.5rem;
+  overflow: hidden;
+  padding: 3px 8px;
+  border: 1px solid var(--ia-hairline);
+  border-radius: var(--ia-radius);
+  background: var(--ia-ivory);
+  color: var(--ia-ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* The in-place status control: a quiet box that shows the StatusTag. */
+.statusSelect {
+  min-width: 152px;
+  background: transparent;
+}
+
+.statusSelect :global(.MuiSelect-select) {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 10px;
+}
+
+.statusSelect :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: var(--ia-hairline);
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: var(--ia-space-2);
+}
+
+/* ---- Cards (below 768 px) ---- */
+.mobileCards {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leadCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ia-space-2) var(--ia-space-3);
+  padding: var(--ia-space-4) var(--adm-card-pad);
+  border-bottom: 1px solid var(--ia-hairline);
+  background: var(--ia-paper);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.leadCardSelected {
+  background: rgba(143, 74, 43, 0.06);
+  box-shadow: inset 2px 0 0 var(--ia-terracotta-700);
+}
+
+.leadCardTop {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--ia-space-2);
+  min-width: 0;
+}
+
+.leadCardCheck {
+  margin-left: -9px;
+}
+
+.leadCardName {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ia-espresso);
+  font-size: var(--ia-fs-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.leadCardDate {
+  flex: none;
+  color: var(--ia-ink-3);
+  font-size: var(--ia-fs-caption);
+  white-space: nowrap;
+}
+
+.leadCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ia-space-1);
+  min-width: 0;
+  padding-left: 30px;
+}
+
 .leadCardMobile {
-  font-size: 0.8125rem;
-  color: var(--admin-text-secondary);
-  font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
-  margin: 4px 0 0;
+  color: var(--ia-espresso);
+  font-size: var(--ia-fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.leadCardInterest {
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-small);
+  line-height: 1.5;
 }
 
 .leadCardChips {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--ia-space-2);
+  margin-top: var(--ia-space-2);
 }
 
 .leadCardActions {
   display: flex;
-  gap: 4px;
-  margin-top: 10px;
-  justify-content: flex-end;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--ia-space-2);
 }
 
-/* ---- Empty State ---- */
+/* The table from 769 px; after the card rules, so it wins. */
+@media (min-width: 769px) {
+  .desktopTable {
+    display: block;
+  }
+
+  .mobileCards {
+    display: none;
+  }
+}
+
+/* ---- Empty state ---- */
 .emptyState {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 64px 24px;
-  color: var(--admin-text-secondary);
+  gap: var(--ia-space-2);
+  padding: var(--ia-space-16) var(--ia-space-6);
   text-align: center;
 }
 
 .emptyIcon {
-  color: var(--admin-text-muted);
-  margin-bottom: 16px;
+  display: inline-flex;
+  margin-bottom: var(--ia-space-2);
+  color: var(--ia-terracotta-500);
 }
 
 .emptyText {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0 0 4px;
-  color: var(--admin-text-primary);
+  margin: 0;
+  color: var(--ia-espresso);
+  font-family: var(--ia-font-serif);
+  font-size: var(--ia-fs-display-sm);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 .emptySubtext {
-  font-size: 0.875rem;
-  margin: 0;
-  color: var(--admin-text-secondary);
+  max-width: 26rem;
+  margin: 0 0 var(--ia-space-4);
+  color: var(--ia-ink-2);
+  font-size: var(--ia-fs-small);
+  line-height: 1.6;
 }
 
-/* ---- Responsive: Tablet ---- */
-
-@media (max-width: 1024px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* ---- Responsive: Mobile ---- */
-
-@media (max-width: 768px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .statCard {
-    padding: 12px;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .statValue {
-    font-size: 1.05rem;
-  }
-
-  .filtersBar {
-    flex-direction: column;
-    padding: 12px;
-    gap: 8px;
-  }
-
-  /* Hide desktop header actions, show more menu */
-  .headerActions {
-    display: none;
-  }
-
-  .moreMenuBtn {
-    display: inline-flex;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  /* Switch table/cards */
-  .desktopTable {
-    display: none;
-  }
-
-  .mobileCards {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .bulkBar {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 8px 12px;
-  }
-
-  .emptyState {
-    padding: 48px 16px;
-  }
-
-  .pageHeader {
-    flex-direction: column;
-  }
-
-  .filterChips {
-    padding: 8px 12px;
-  }
-
-  .leadCardActions {
-    gap: 8px;
-  }
-}
-
-@media (max-width: 400px) {
-  .statsGrid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ---- Print Styles ---- */
-
+/* ---- Print ---- */
 @media print {
-  .mobileCards {
+  .mobileCards,
+  .filtersBar,
+  .filterChips,
+  .bulkBar,
+  .headerActions,
+  .moreMenuBtn,
+  .rowActions {
     display: none;
   }
 
-  .filtersBar {
-    display: none;
-  }
-
-  .filterChips {
-    display: none;
-  }
-
-  .bulkBar {
-    display: none;
-  }
-
-  .headerActions {
-    display: none;
-  }
-
-  .moreMenuBtn {
-    display: none;
+  .desktopTable {
+    display: block;
   }
 
   .statsGrid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .statCard:hover {
-    box-shadow: none;
-  }
-
-  .card {
-    box-shadow: none;
-    border: 1px solid #ddd;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

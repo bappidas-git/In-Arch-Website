@@ -1,11 +1,16 @@
 /* ============================================
-   Admin Layout Component
+   Admin Layout — the frame of every signed-in screen
+   --------------------------------------------
+   A skip link, the forest top bar, and one <main> holding the routed page
+   on the ivory canvas: the content column is 1440 px at most, with the
+   admin gutter (16 px on phones, 40 px from 1280). Page chunks load behind
+   the IN-ARCH in-page loader.
    ============================================ */
 
 import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { CircularProgress, Box } from '@mui/material';
 import AdminTopbar from './AdminTopbar';
+import AdminLoader from './AdminLoader';
 import { syncLeadsFromServer } from '../utils/leadService';
 import styles from './AdminLayout.module.css';
 
@@ -14,11 +19,14 @@ const LeadManagement = lazy(() => import('../pages/LeadManagement'));
 const LeadDetail = lazy(() => import('../pages/LeadDetail'));
 const Guideline = lazy(() => import('../pages/Guideline'));
 
-const PageLoader = () => (
-  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
-    <CircularProgress sx={{ color: 'var(--admin-accent)' }} />
-  </Box>
-);
+const MAIN_ID = 'admin-main';
+
+const skipToMain = (event) => {
+  const main = document.getElementById(MAIN_ID);
+  if (!main) return;
+  event.preventDefault();
+  main.focus({ preventScroll: false });
+};
 
 const AdminLayout = () => {
   useEffect(() => {
@@ -37,10 +45,13 @@ const AdminLayout = () => {
 
   return (
     <div className={styles.layout}>
+      <a href={`#${MAIN_ID}`} className={styles.skip} onClick={skipToMain}>
+        Skip to content
+      </a>
       <AdminTopbar />
-      <div className={styles.mainArea}>
-        <main className={styles.content}>
-          <Suspense fallback={<PageLoader />}>
+      <main id={MAIN_ID} className={styles.main} tabIndex={-1}>
+        <div className={styles.content}>
+          <Suspense fallback={<AdminLoader />}>
             <Routes>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
@@ -49,8 +60,8 @@ const AdminLayout = () => {
               <Route path="guideline" element={<Guideline />} />
             </Routes>
           </Suspense>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

@@ -8,8 +8,9 @@
    site, /api/leads.php and the admin share one origin. It seeds 27 leads
    through the public create action (lead_id prefix `qa-walk-`, a fresh
    random block of mobiles every run) and deletes every `qa-walk-` lead at
-   the end, also when a step fails. Requests to the Iconify APIs are blocked
-   (icons are not under test, and blocking them keeps runs deterministic).
+   the end, also when a step fails. Requests to the Iconify APIs are blocked:
+   the admin draws its own IN-ARCH line icons since its redesign and asks
+   them nothing, so the block only guards against a regression.
 
    1. Login: redirects while logged out, wrong credentials refused, "remember
       me" login, /admin/login and /admin redirect to the dashboard, the
@@ -586,7 +587,7 @@ const main = async () => {
       await check('the session persists after a reload and in a new page of the context', afterReload && inOther, `reload → ${page.url().replace(BASE, '')}; new page → ${other.url().replace(BASE, '')}`, page);
       await other.close();
 
-      await page.getByRole('button', { name: /logout/i }).first().click();
+      await page.getByRole('button', { name: /log ?out/i }).first().click();
       const out = await page.waitForURL(/\/admin\/login$/, { timeout: 10000 }).then(() => true, () => false);
       const locked = [];
       for (const route of ['/admin/lms', '/admin/dashboard', `/admin/lms/lead/${seeds[0].lead_id}`]) {

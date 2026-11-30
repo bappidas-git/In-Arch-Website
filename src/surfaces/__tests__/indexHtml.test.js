@@ -15,19 +15,13 @@ describe('public/index.html', () => {
     expect(markupOnly).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
   });
 
-  test('the admin fonts are created by the first inline script, on the admin surface only', () => {
+  // Since the admin's redesign on IN-ARCH, both surfaces use the
+  // self-hosted Fraunces and Manrope: nothing anywhere asks Google Fonts.
+  test('no script opens a connection to Google Fonts, on either surface', () => {
+    scripts.forEach((code) => expect(code).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com|family=/));
     const first = scripts[0];
     expect(first).toMatch(/data-surface/);
-    const guard = first.indexOf('!== "admin") return;');
-    expect(guard).toBeGreaterThan(-1);
-    ['https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'family=Archivo', 'family=Inter'].forEach((needle) => {
-      const at = first.indexOf(needle);
-      expect(at).toBeGreaterThan(guard);
-    });
-    expect(first).toMatch(/rel = "preconnect"/);
-    expect(first).toMatch(/rel = "stylesheet"/);
-    // No other script mentions them.
-    scripts.slice(1).forEach((code) => expect(code).not.toMatch(/fonts\.googleapis\.com/));
+    expect(first).not.toMatch(/createElement/);
   });
 
   test('the public document is ivory from the first paint', () => {
@@ -60,14 +54,30 @@ describe('public/index.html', () => {
     expect(markupOnly).toMatch(/id="ia-initial-loader"/);
   });
 
-  test('the surface script keeps only the admin\'s theme-color and never sets the title', () => {
-    const surface = scripts.find((code) => code.includes('theme-color'));
+  test('the surface script preloads the IN-ARCH faces and the splash mark on every surface', () => {
+    const surface = scripts.find((code) => code.includes('manrope-v1-latin.woff2'));
     expect(surface).toBeDefined();
-    const admin = surface.slice(surface.indexOf('=== "admin"'), surface.indexOf('} else {'));
-    expect(admin).toMatch(/setAttribute\("content", "#0B0B0C"\)/);
-    expect(admin).not.toMatch(/icon|fonts\//);
+    // No surface branch: the admin preloads what the public site does.
+    expect(surface).not.toMatch(/data-surface|=== "admin"|!== "admin"/);
+    expect(surface).toMatch(/"manrope-v1-latin\.woff2", "fraunces-v1-latin\.woff2"/);
+    expect(surface).toMatch(/crossOrigin = "anonymous"/);
+    expect(surface).toMatch(/inarch-mark-on-dark-266\.png/);
+    // The title and the toolbar colour are never rewritten by a script.
     scripts.forEach((code) => expect(code).not.toMatch(/document\.title\s*=/));
-    // The mark is preloaded on both surfaces, outside the branch.
-    expect(surface.lastIndexOf('inarch-mark-on-dark-266.png')).toBeGreaterThan(surface.indexOf('} else {'));
+    scripts.forEach((code) => expect(code).not.toMatch(/theme-color/));
+  });
+
+  test('the toolbar colour is forest on every surface; the admin\'s #0B0B0C is gone', () => {
+    const colours = Array.from(markupOnly.matchAll(/<meta\s+name="theme-color"\s+content="([^"]+)"/g), (m) => m[1]);
+    expect(colours).toEqual(['#161E19', '#161E19']);
+    expect(markupOnly).not.toMatch(/#0B0B0C/i);
+    scripts.forEach((code) => expect(code).not.toMatch(/#0B0B0C/i));
+  });
+
+  test('every surface\'s first paint is IN-ARCH: ivory, espresso, Manrope', () => {
+    expect(html).toMatch(
+      /\n      body \{\s*font-family: "Manrope", "Manrope Fallback", system-ui, sans-serif;[^}]*background-color: #f4efe7;\s*color: #231b15;/
+    );
+    expect(html).not.toMatch(/Archivo|"Inter"/);
   });
 });

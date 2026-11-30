@@ -1,0 +1,134 @@
+/* Fills what its card leaves free (the card is a flex column). */
+.chart {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The SVG is absolutely placed, so the box's height comes from the card
+   alone and the drawing never pushes it taller. */
+.box {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 184px;
+  border-radius: var(--ia-radius);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--ia-terracotta-700);
+  outline-offset: 4px;
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: visible;
+}
+
+/* Recessive chrome: one step off the surface, solid hairlines. */
+.grid {
+  stroke: var(--ia-sand);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.baseline {
+  stroke: var(--ia-hairline);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tick,
+.axis {
+  fill: var(--ia-ink-3);
+  font-family: var(--ia-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  fill: var(--ia-ink-2);
+}
+
+.bar,
+.barActive {
+  shape-rendering: crispEdges;
+  transition: fill var(--ia-dur-1) var(--ia-ease-out);
+}
+
+.bar {
+  fill: var(--ia-terracotta-500);
+}
+
+.barActive {
+  fill: var(--ia-terracotta-700);
+}
+
+.cursor {
+  stroke: var(--ia-espresso);
+  stroke-width: 1;
+  stroke-opacity: 0.12;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+/* Value first, then the day (the reader already knows the series). */
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 112px;
+  padding: 8px 12px;
+  border-radius: var(--ia-radius);
+  background: var(--ia-forest);
+  color: var(--ia-ivory);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  box-shadow: var(--ia-shadow-overlay);
+}
+
+.tipValue {
+  font-family: var(--ia-font-serif);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.tipLabel {
+  color: var(--ia-mist);
+  font-size: var(--ia-fs-caption);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .barActive {
+    transition: none;
+  }
+}
+
+@media print {
+  .tooltip,
+  .cursor {
+    display: none;
+  }
+
+  .bar,
+  .barActive {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

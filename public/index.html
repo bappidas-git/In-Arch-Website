@@ -24,54 +24,15 @@
          re-asserting it rather than fighting it.
 
          The same script fixes the document's surface (public | admin) from
-         the URL, and — on the admin only (prompt 14) — starts the admin's
-         Google Fonts (Archivo, Instrument Serif and the two-glyph Inter
-         subset) exactly as the static tags used to: two preconnects, then
-         each stylesheet preloaded and switched to rel="stylesheet" on load.
-         Appended here, they sit before every other stylesheet in <head>, as
-         the static tags did. The public site opens no connection to
-         fonts.googleapis.com or fonts.gstatic.com.
-
-         'Inter' with `text=.%26` subsets Inter to two glyphs (~2.2 KB);
-         Google emits `unicode-range: U+26, U+2e` on every @font-face, so it
-         replaces Archivo's square full stop and closed ampersand in the
-         admin and nothing else (see --font-primary in variables.css). The
-         `%26` must stay percent-encoded — a bare `&` would end the `text`
-         parameter.
+         the URL. Both surfaces use the self-hosted IN-ARCH faces (Fraunces
+         and Manrope, /fonts/); neither opens a connection to
+         fonts.googleapis.com or fonts.gstatic.com. (Until the admin was
+         redesigned on IN-ARCH, this script also loaded the previous admin's
+         Google Fonts on /admin.)
          ========================================= -->
     <script>
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       document.documentElement.setAttribute("data-surface", /^\/admin(\/|$)/.test(location.pathname) ? "admin" : "public");
-      (function () {
-        if (document.documentElement.getAttribute("data-surface") !== "admin") return;
-        var head = document.head;
-        var origins = [
-          ["https://fonts.googleapis.com", false],
-          ["https://fonts.gstatic.com", true],
-        ];
-        for (var i = 0; i < origins.length; i += 1) {
-          var hint = document.createElement("link");
-          hint.rel = "preconnect";
-          hint.href = origins[i][0];
-          if (origins[i][1]) hint.crossOrigin = "anonymous";
-          head.appendChild(hint);
-        }
-        var sheets = [
-          "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap",
-          "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&text=.%26&display=swap",
-        ];
-        for (var j = 0; j < sheets.length; j += 1) {
-          var sheet = document.createElement("link");
-          sheet.rel = "preload";
-          sheet.as = "style";
-          sheet.href = sheets[j];
-          sheet.onload = function () {
-            this.onload = null;
-            this.rel = "stylesheet";
-          };
-          head.appendChild(sheet);
-        }
-      })();
     </script>
 
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="any" />
@@ -89,8 +50,8 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover"
     />
-    <!-- Forest #161E19 on the public surface. The admin surface is set back
-         to today's #0B0B0C by the surface script at the end of <head>. -->
+    <!-- Forest #161E19 on both surfaces: the public site's toolbar colour and
+         the admin's top bar. -->
     <meta
       name="theme-color"
       content="#161E19"
@@ -109,7 +70,7 @@
     />
     <meta name="apple-mobile-web-app-title" content="IN-ARCH" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="msapplication-TileColor" content="#0B0B0C" />
+    <meta name="msapplication-TileColor" content="#161E19" />
     <meta name="msapplication-tap-highlight" content="no" />
 
     <!-- =========================================
@@ -657,10 +618,10 @@
     <style id="ia-fonts">
       /* IN-ARCH web fonts (SIL OFL; licences in /fonts/). Self-hosted, Latin
          subset, variable. Declared here rather than under src/ because CRA
-         cannot resolve a root-relative url() at build time. Inert until
-         something names these families: nothing on the legacy pages or the
-         admin does, so nothing is downloaded there. The metric-matched
-         fallback faces live in src/styles/inarch/fonts.css. */
+         cannot resolve a root-relative url() at build time. Both surfaces
+         use them — the public site and, since its redesign on IN-ARCH, the
+         admin. The metric-matched fallback faces live in
+         src/styles/inarch/fonts.css. */
       @font-face {
         font-family: "Fraunces";
         font-style: normal;
@@ -706,23 +667,22 @@
         -webkit-tap-highlight-color: transparent;
       }
 
+      /* Every surface's first paint is IN-ARCH: ivory, espresso, Manrope
+         (the admin too, since its redesign on the IN-ARCH system). */
       body {
-        /* 'Inter' here is the two-glyph U+26,U+2e subset loaded above — round
-           full stop and open ampersand over Archivo. See the preload comment
-           in <head>. */
-        font-family: "Inter", "Archivo", system-ui, sans-serif;
+        font-family: "Manrope", "Manrope Fallback", system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
         overflow-x: hidden;
-        background-color: #ffffff;
-        color: #0b0b0c;
+        background-color: #f4efe7;
+        color: #231b15;
         line-height: 1.5;
       }
 
       ::selection {
-        background: #d5192e;
-        color: #fff;
+        background: #8f4a2b;
+        color: #f4efe7;
       }
 
       /* Root element setup */
@@ -738,8 +698,8 @@
         position: absolute;
         top: -40px;
         left: 0;
-        background: #0b0b0c;
-        color: #ffffff;
+        background: #161e19;
+        color: #f4efe7;
         padding: 8px 16px;
         z-index: 10000;
         font-weight: 600;
@@ -940,36 +900,30 @@
          Surface script — runs last in <head>
          --------------------------------------------
          The first inline script sets data-surface before these tags exist,
-         so the per-surface head changes happen here, once they do.
-         - admin: both theme-color metas go back to #0B0B0C, the admin's
-           browser toolbar colour (not part of the logo swap, so it stays).
-           The tab icons, the boot-time title and the splash are IN-ARCH's on
-           every surface since prompt 15 (owner decisions D-01, D-24).
-         - public: preload the two IN-ARCH faces the shell uses on every page
-           (crossorigin, or the font is fetched twice). Never static tags:
-           /admin must not request the new fonts.
+         so the head changes that depend on the document happen here.
+         - both: preload the two IN-ARCH faces every screen uses, Manrope and
+           Fraunces roman (crossorigin, or the font is fetched twice). Never
+           static tags, so the route-specific preloads above stay in charge
+           of anything extra (the italic on / and the case studies).
          - both: preload the splash mark.
+         Nothing here changes the title, the tab icons or the toolbar
+         colour: they are IN-ARCH's on every surface (owner decisions D-01,
+         D-24; the admin's own #0B0B0C toolbar went with its redesign).
          ========================================= -->
     <script>
       (function () {
-        var root = document.documentElement;
         var head = document.head;
         var i;
 
-        if (root.getAttribute("data-surface") === "admin") {
-          var colours = head.querySelectorAll('meta[name="theme-color"]');
-          for (i = 0; i < colours.length; i += 1) colours[i].setAttribute("content", "#0B0B0C");
-        } else {
-          var fonts = ["manrope-v1-latin.woff2", "fraunces-v1-latin.woff2"];
-          for (i = 0; i < fonts.length; i += 1) {
-            var font = document.createElement("link");
-            font.rel = "preload";
-            font.as = "font";
-            font.type = "font/woff2";
-            font.crossOrigin = "anonymous";
-            font.href = "%PUBLIC_URL%/fonts/" + fonts[i];
-            head.appendChild(font);
-          }
+        var fonts = ["manrope-v1-latin.woff2", "fraunces-v1-latin.woff2"];
+        for (i = 0; i < fonts.length; i += 1) {
+          var font = document.createElement("link");
+          font.rel = "preload";
+          font.as = "font";
+          font.type = "font/woff2";
+          font.crossOrigin = "anonymous";
+          font.href = "%PUBLIC_URL%/fonts/" + fonts[i];
+          head.appendChild(font);
         }
 
         var mark = document.createElement("link");
