@@ -46,7 +46,9 @@ describe('Footer', () => {
 
   test('Services links each of the seven to its /expertise deep link', () => {
     renderFooter();
-    const group = screen.getByRole('region', { name: 'Services' });
+    // A named group, not a landmark (prompt 18).
+    expect(screen.queryByRole('region', { name: 'Services' })).toBeNull();
+    const group = screen.getByRole('group', { name: 'Services' });
     services.forEach((service) => {
       expect(within(group).getByRole('link', { name: service.title })).toHaveAttribute('href', `/expertise#${service.id}`);
     });

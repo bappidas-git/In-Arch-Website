@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="utf-8" />
 
@@ -113,16 +113,21 @@
     <meta name="msapplication-tap-highlight" content="no" />
 
     <!-- =========================================
-         SEO Meta Tags — home page (static fallback)
+         SEO — the home page's static fallback (prompt 18)
          --------------------------------------------
-         SEOHead rewrites these per route at run time. Title and description
-         are the client document's (details of in-arch.pdf §12), the same as
-         seoConfig.defaultTitle / defaultDescription in src/config/seo.js.
-         The canonical link, og:url / twitter:url and the static JSON-LD
-         blocks were removed in prompt 04 (they named the previous domain);
-         SEOHead creates them at run time, and prompt 18 restores a static
-         copy once the domain is known (owner decision D-05). Until then the
-         absolute image URLs carry the D-05 placeholder domain.
+         What a crawler that runs no JavaScript sees. It is exactly what
+         SEOHead writes for `/` at run time: the title and description of
+         details of in-arch.pdf §12, the canonical, Open Graph and Twitter
+         tags and the five JSON-LD blocks below — the same tags and element
+         ids SEOHead rewrites in place on every route, so nothing is ever
+         duplicated (src/surfaces/__tests__/staticSeo.test.js checks both).
+
+         The origin is studio.siteUrl, or — until the studio's domain is
+         known (owner decision D-05) — a placeholder on the reserved .invalid
+         top-level domain, which can never resolve to someone else's site.
+         `npm run set-site-url -- https://<domain>` replaces it here, in
+         sitemap.xml, robots.txt and src/data/siteConfig.js. Until then
+         SEOHead uses the origin the site is served from.
          ========================================= -->
     <meta
       name="description"
@@ -135,6 +140,7 @@
     <meta name="author" content="In-Arch Architects &amp; Interior Designer" />
     <meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://SITE-URL-NOT-SET.invalid/" />
 
     <!-- =========================================
          Open Graph / Facebook
@@ -157,6 +163,7 @@
     />
     <meta property="og:site_name" content="In-Arch Architects &amp; Interior Designer" />
     <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://SITE-URL-NOT-SET.invalid/" />
 
     <!-- =========================================
          Twitter Card
@@ -171,6 +178,234 @@
       content="In-Arch Architects &amp; Interior Designer, led by Ar. Mohammad Hassanuddin, offers architectural design, residential planning, interior design, 3D visualisation and project consultancy in Patna, Bihar."
     />
     <meta name="twitter:image" content="https://SITE-URL-NOT-SET.invalid/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="In-Arch Architects &amp; Interior Designer"
+    />
+    <meta name="twitter:url" content="https://SITE-URL-NOT-SET.invalid/" />
+
+    <!-- =========================================
+         Structured data — the home page's five blocks (prompt 18)
+         --------------------------------------------
+         The output of src/utils/seo.js for `/`, with the static origin:
+         the studio (ProfessionalService), the site, the page, its
+         breadcrumb and the seven services. SEOHead replaces each block by
+         its id on every route, and removes the ones a route does not carry.
+         ========================================= -->
+    <script type="application/ld+json" id="schema-organization">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+        "name": "In-Arch Architects & Interior Designer",
+        "legalName": "In-Arch Architects & Interior Designer",
+        "url": "https://SITE-URL-NOT-SET.invalid/",
+        "logo": "https://SITE-URL-NOT-SET.invalid/images/brand/inarch-lockup-on-light-1600.png",
+        "image": "https://SITE-URL-NOT-SET.invalid/og-image.png",
+        "description": "Thoughtful architectural and interior design solutions from Patna, Bihar.",
+        "slogan": "Designing Spaces. Shaping Experiences.",
+        "telephone": "+91-72928-31128",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Boring Road",
+          "addressLocality": "Patna",
+          "addressRegion": "Bihar",
+          "addressCountry": "IN"
+        },
+        "areaServed": "Patna, Bihar",
+        "founder": {
+          "@type": "Person",
+          "name": "Mohammad Hassanuddin",
+          "jobTitle": "Principal Architect"
+        },
+        "knowsAbout": [
+          "Architectural Design & Consultancy",
+          "Interior Design",
+          "Residential Architecture",
+          "Commercial & Institutional Architecture",
+          "3D Visualisation & Architectural Presentation",
+          "Project Management & Site Consultancy",
+          "Renovation & Interior Upgradation"
+        ]
+      }
+    </script>
+    <script type="application/ld+json" id="schema-website">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://SITE-URL-NOT-SET.invalid/#website",
+        "name": "In-Arch Architects & Interior Designer",
+        "url": "https://SITE-URL-NOT-SET.invalid/",
+        "inLanguage": "en-IN",
+        "publisher": {
+          "@type": "ProfessionalService",
+          "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+          "name": "In-Arch Architects & Interior Designer"
+        }
+      }
+    </script>
+    <script type="application/ld+json" id="schema-webpage">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://SITE-URL-NOT-SET.invalid/#webpage",
+        "url": "https://SITE-URL-NOT-SET.invalid/",
+        "name": "In-Arch Architects & Interior Designer | Architects in Patna, Bihar",
+        "description": "In-Arch Architects & Interior Designer, led by Ar. Mohammad Hassanuddin, offers architectural design, residential planning, interior design, 3D visualisation and project consultancy in Patna, Bihar.",
+        "inLanguage": "en-IN",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://SITE-URL-NOT-SET.invalid/#website",
+          "name": "In-Arch Architects & Interior Designer"
+        },
+        "breadcrumb": {
+          "@id": "https://SITE-URL-NOT-SET.invalid/#breadcrumb"
+        }
+      }
+    </script>
+    <script type="application/ld+json" id="schema-breadcrumb">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "@id": "https://SITE-URL-NOT-SET.invalid/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://SITE-URL-NOT-SET.invalid/"
+          }
+        ]
+      }
+    </script>
+    <script type="application/ld+json" id="schema-services">
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Services",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@type": "Service",
+              "name": "Architectural Design & Consultancy",
+              "description": "We provide architectural design solutions that combine creative concepts, functional planning and technical considerations to create buildings that respond to their surroundings and users.",
+              "serviceType": "Architectural Design & Consultancy",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e01",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@type": "Service",
+              "name": "Interior Design",
+              "description": "We design interior environments that reflect individual requirements, combining spatial planning, materials, lighting and furniture to create comfortable and visually cohesive spaces.",
+              "serviceType": "Interior Design",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e02",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "@type": "Service",
+              "name": "Residential Architecture",
+              "description": "We develop residential design solutions that respond to lifestyle, family requirements, site conditions and budget.",
+              "serviceType": "Residential Architecture",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e03",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "Service",
+              "name": "Commercial & Institutional Architecture",
+              "description": "We undertake the design of commercial and institutional spaces with a focus on operational efficiency, architectural identity and user experience.",
+              "serviceType": "Commercial & Institutional Architecture",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e04",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "item": {
+              "@type": "Service",
+              "name": "3D Visualisation & Architectural Presentation",
+              "description": "We translate architectural concepts into realistic visual representations, helping clients understand the proposed design before construction.",
+              "serviceType": "3D Visualisation & Architectural Presentation",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e05",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "item": {
+              "@type": "Service",
+              "name": "Project Management & Site Consultancy",
+              "description": "We provide professional coordination and consultancy during project development to help maintain design intent, technical quality and construction coordination.",
+              "serviceType": "Project Management & Site Consultancy",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e06",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "item": {
+              "@type": "Service",
+              "name": "Renovation & Interior Upgradation",
+              "description": "We help transform existing spaces through thoughtful renovation, improved planning and contemporary design interventions.",
+              "serviceType": "Renovation & Interior Upgradation",
+              "url": "https://SITE-URL-NOT-SET.invalid/expertise#e07",
+              "provider": {
+                "@type": "ProfessionalService",
+                "@id": "https://SITE-URL-NOT-SET.invalid/#organization",
+                "name": "In-Arch Architects & Interior Designer"
+              },
+              "areaServed": "Patna, Bihar"
+            }
+          }
+        ]
+      }
+    </script>
 
     <!-- =========================================
          PWA Manifest & Icons
@@ -212,9 +447,15 @@
          HERO_WIDE_SIZES in src/pages/Home/sections/HeroSection.jsx (the
          sizes are height-aware since prompt 16; a test checks them).
 
-         The italic Fraunces face is preloaded here too, for `/` only: the
-         hero headline's second line is the italic accent, and without it the
-         swap from the fallback face reflows the headline.
+         Fonts (prompt 18): every page preloads the two faces it always uses,
+         Manrope and Fraunces roman (the surface script at the end of <head>;
+         the budget is two files, ≤ 95 KB). Here, and on the case studies
+         below, the italic face is preloaded as well — a deliberate excess
+         over that budget. The hero headline's second line is the italic
+         accent; where the metric-matched fallback cannot apply (no Georgia:
+         Android, Linux) the late swap re-wrapped it, a 0.05 layout shift at
+         390 px (0.09 on a case-study title). /interior-design and /portfolio
+         measured no shift without it, so they preload only the two.
          ========================================= -->
     <script>
       (function () {
@@ -246,6 +487,7 @@
           link.setAttribute("fetchpriority", "high");
           head.appendChild(link);
         }
+        // The italic accent's face (prompt 18): see the note above.
         var italic = document.createElement("link");
         italic.rel = "preload";
         italic.as = "font";
@@ -266,7 +508,7 @@
          must stay identical to HERO_SIZES in
          src/pages/Interiors/sections/InteriorsHero.jsx (so the preload and
          the <img> pick the same candidate), and the set must match the
-         manifest. The italic face is preloaded for the headline's accent.
+         manifest.
          ========================================= -->
     <script>
       (function () {
@@ -286,13 +528,6 @@
         );
         hero.setAttribute("fetchpriority", "high");
         head.appendChild(hero);
-        var italic = document.createElement("link");
-        italic.rel = "preload";
-        italic.as = "font";
-        italic.type = "font/woff2";
-        italic.crossOrigin = "anonymous";
-        italic.href = "%PUBLIC_URL%/fonts/fraunces-v1-latin-italic.woff2";
-        head.appendChild(italic);
       })();
     </script>
 
@@ -309,8 +544,7 @@
 
          Keep `imagesizes` identical to tileSizes(0) in
          src/pages/Portfolio/sections/ProjectGrid.jsx and the sets in step
-         with the manifest; PortfolioPage.test.jsx checks both. The italic
-         face is preloaded for the headline's accent.
+         with the manifest; PortfolioPage.test.jsx checks both.
          ========================================= -->
     <script>
       (function () {
@@ -343,13 +577,6 @@
           link.setAttribute("fetchpriority", "high");
           head.appendChild(link);
         }
-        var italic = document.createElement("link");
-        italic.rel = "preload";
-        italic.as = "font";
-        italic.type = "font/woff2";
-        italic.crossOrigin = "anonymous";
-        italic.href = "%PUBLIC_URL%/fonts/fraunces-v1-latin-italic.woff2";
-        head.appendChild(italic);
       })();
     </script>
 
@@ -364,9 +591,9 @@
          src/pages/Project/sections/ProjectCover.jsx (height-aware since
          prompt 16). An unknown slug gets nothing.
 
-         The italic face is preloaded too: the title's last word is its
-         accent, and without the face the late swap re-wrapped the title by a
-         line (a 0.09 layout shift at 390 px).
+         The italic face is preloaded too (see the note on fonts above): the
+         title's last word is its accent, and without the face the late swap
+         re-wrapped the title by a line (a 0.09 layout shift at 390 px).
 
          `covers` maps each slug to its cover keys' prefix and the AVIF widths
          of the tall and wide crops; ProjectPage.test.jsx checks it against
@@ -411,6 +638,7 @@
           link.setAttribute("fetchpriority", "high");
           head.appendChild(link);
         }
+        // The italic accent's face (prompt 18): see the note above.
         var italic = document.createElement("link");
         italic.rel = "preload";
         italic.as = "font";

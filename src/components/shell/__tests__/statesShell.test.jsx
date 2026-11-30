@@ -36,8 +36,8 @@ describe('ErrorBoundary', () => {
     const alert = screen.getByRole('alert');
     expect(alert).toHaveClass('ia');
     expect(alert).toHaveAttribute('data-tone', 'light');
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(ERROR_TITLE);
-    expect(screen.getByRole('heading', { level: 2 }).className).toMatch(/ia-t-display-md/);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(ERROR_TITLE);
+    expect(screen.getByRole('heading', { level: 1 }).className).toMatch(/ia-t-display-md/);
     expect(screen.getByRole('img').getAttribute('src')).toBe('/images/inarch/illustrations/something-broke.svg');
     expect(screen.getByRole('link', { name: /Back to home/ })).toHaveAttribute('href', '/');
     expect(errorSpy.mock.calls.some((call) => call[0] === 'Section Error:')).toBe(true);

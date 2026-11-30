@@ -131,6 +131,9 @@ const Picture = forwardRef(function Picture(
         loading={priority || loading === 'eager' ? 'eager' : 'lazy'}
         decoding={priority ? undefined : 'async'}
         fetchpriority={priority ? 'high' : undefined}
+        // Element Timing (prompt 18): scripts/qa/perf-check.js reads the
+        // first-screen photograph's render time by this identifier.
+        elementtiming={priority ? 'priority-image' : undefined}
         onLoad={handleLoad}
         onError={handleError}
       />

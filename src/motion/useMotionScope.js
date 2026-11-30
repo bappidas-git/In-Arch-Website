@@ -169,6 +169,23 @@ export default function useMotionScope(options = {}) {
           const { desktop, reduce } = context.conditions;
           if (reduce) return;
 
+          // Read before writing (prompt 18). The first time GSAP moves an
+          // element it parses its computed transform, a read that needs
+          // layout. Parsed tween by tween, each read came right after the
+          // previous element's write and forced a layout of its own (35 on
+          // Home, on a mid-range phone ~100 ms of the first commit). Parsed
+          // here in one pass, before this scope writes anything, the page
+          // lays out once; GSAP keeps the result (`el._gsap`) and every tween
+          // below reuses it. Only reads: nothing changes on screen.
+          const toParse = [...owned('[data-m="rise"]'), ...owned('[data-m="settle"]'), ...owned('[data-m="rule"]')];
+          owned('[data-m="shutter"], [data-m-parallax]').forEach((frame) => {
+            const cover = frame.querySelector('[data-m-cover]');
+            const media = mediaOf(frame);
+            if (cover) toParse.push(cover);
+            if (media) toParse.push(media);
+          });
+          toParse.forEach((el) => gsap.getProperty(el, 'x'));
+
           // A hero (any `data-m-now` motion) starts its intro window the moment
           // its motion starts: now, or as the page curtain lifts.
           const heroHere = owned('[data-m-now]').length > 0;
@@ -307,8 +324,11 @@ export default function useMotionScope(options = {}) {
               // Returning the tween lets SplitText revert it and carry its
               // progress over when it re-splits (fonts loaded, width change),
               // so a finished headline does not replay on resize.
-              onSplit: (self) =>
-                gateNow(
+              onSplit: (self) => {
+                // The new lines, read in one pass before the tween writes
+                // (see "Read before writing" above).
+                self.lines.forEach((line) => gsap.getProperty(line, 'x'));
+                return gateNow(
                   el,
                   gsap.from(self.lines, {
                     yPercent: 110,
@@ -318,7 +338,8 @@ export default function useMotionScope(options = {}) {
                     delay: delayOf(el),
                     scrollTrigger: trigger(el),
                   })
-                ),
+                );
+              },
             });
           });
 

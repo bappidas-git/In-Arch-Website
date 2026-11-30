@@ -86,9 +86,9 @@ describe('StudioPage', () => {
   test('the SEO entry', () => {
     const { about: entry } = seoConfig.pages;
     expect(entry.path).toBe('/about');
-    expect(entry.title).toBe('About In-Arch Architects, Patna | IN-ARCH');
+    expect(entry.title).toBe('About In-Arch Architects, Patna');
     expect(entry.description).toBe(
-      'In-Arch Architects & Interior Designer is an architecture and interior design practice in Patna, Bihar, led by Principal Architect Ar. Mohammad Hassanuddin, a registered architect with the Council of Architecture, India.'
+      'In-Arch Architects & Interior Designer is an architecture and interior design practice in Patna, Bihar, led by Principal Architect Ar. Mohammad Hassanuddin.'
     );
     expect(entry.breadcrumb).toBe('Studio');
     expect(entry.robots).toBe('index, follow');

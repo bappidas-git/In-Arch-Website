@@ -1,5 +1,5 @@
 /* ============================================
-   SEO Utility Functions — Dulcey Lead Services
+   SEO Utility Functions — IN-ARCH
    --------------------------------------------
    The runtime half of the dual-layer SEO system: pure schema generators
    plus the DOM helpers that rewrite the head on client-side navigation.
@@ -12,10 +12,16 @@
      schema-organization · schema-website · schema-webpage
      schema-breadcrumb   · schema-services · schema-faq · schema-project
 
-   (`schema-faq` has no static copy: it exists only on routes whose page
-   shows the questions it lists — /expertise, prompt 09. `schema-project`
-   has none either: it exists only on a case study, /portfolio/<slug>,
-   prompt 12.)
+   public/index.html carries static copies of the home page's five
+   (organization, website, webpage, breadcrumb, services; prompt 18).
+   `schema-faq` has no static copy: it exists only on routes whose page
+   shows the questions it lists — /expertise (prompt 09) and
+   /interior-design (prompt 10). `schema-project` has none either: it
+   exists only on a case study, /portfolio/<slug> (prompt 12).
+
+   The blocks of one page form one graph: the studio, the site, the page
+   and its breadcrumb carry `@id`s (…/#organization, …/#website,
+   <page>#webpage, <page>#breadcrumb) and refer to each other by them.
 
    Generators are pure (config in → plain object out) so they can be unit
    tested without a DOM.
@@ -113,6 +119,7 @@ export function updatePageSEO(pageConfig = {}) {
     description = seoConfig.defaultDescription,
     keywords,
     image = seoConfig.defaultImage,
+    imageMeta = seoConfig.defaultImageMeta,
     url,
     robots = 'index, follow',
     type = 'website',
@@ -133,12 +140,18 @@ export function updatePageSEO(pageConfig = {}) {
   setMeta('property', 'og:title', title);
   setMeta('property', 'og:description', description);
   setMeta('property', 'og:image', image);
+  // The image's own size and alt text (a case study shares its cover, not
+  // the 1200 × 630 card), so no route inherits another's (prompt 18).
+  setOrRemoveMeta('property', 'og:image:width', imageMeta && String(imageMeta.width));
+  setOrRemoveMeta('property', 'og:image:height', imageMeta && String(imageMeta.height));
+  setOrRemoveMeta('property', 'og:image:alt', imageMeta && imageMeta.alt);
 
   // Twitter Card
   setMeta('name', 'twitter:card', 'summary_large_image');
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
   setMeta('name', 'twitter:image', image);
+  setOrRemoveMeta('name', 'twitter:image:alt', imageMeta && imageMeta.alt);
 
   // URL-bearing tags travel together with the canonical.
   setOrRemoveMeta('property', 'og:url', url);
@@ -184,11 +197,21 @@ export function removeSchema(id) {
 // Schema Generators (pure)
 // =========================================
 
+/** A reference to the studio's node (schema-organization) by its `@id`. */
+const organizationRef = () => {
+  const org = seoConfig.organization;
+  return { '@type': org.schemaType || 'Organization', '@id': org.id, name: org.name };
+};
+
+/** The absolute URL of a page entry (Home keeps its slash; nothing else ends in one). */
+export const pageUrl = (page = {}) => `${seoConfig.siteUrl}${!page.path || page.path === '/' ? '/' : page.path}`;
+
 /**
- * Generate Organization schema from seoConfig.
- * No address/geo/hours — see the note in src/config/seo.js.
+ * Generate the studio's schema (a `ProfessionalService`) from seoConfig.
+ * Only what `studio` holds (see src/config/seo.js): empty values — a postal
+ * code, social profiles — are dropped, never invented.
  * @param {Object} [config] - Override seoConfig.organization
- * @returns {Object} JSON-LD Organization schema
+ * @returns {Object} JSON-LD ProfessionalService schema
  */
 export function generateOrganizationSchema(config) {
   const org = config || seoConfig.organization;
@@ -196,20 +219,29 @@ export function generateOrganizationSchema(config) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': org.schemaType || 'Organization',
+    ...(org.id && { '@id': org.id }),
     name: org.name,
     ...(org.legalName && { legalName: org.legalName }),
     url: org.url,
     logo: org.logo,
+    ...(org.image && { image: org.image }),
     description: org.description,
     ...(org.slogan && { slogan: org.slogan }),
+    ...(org.telephone && { telephone: org.telephone }),
   };
 
-  if (org.contactPoint) {
-    schema.contactPoint = {
-      '@type': 'ContactPoint',
-      telephone: org.contactPoint.telephone,
-      contactType: org.contactPoint.contactType,
-      ...(org.contactPoint.email && { email: org.contactPoint.email }),
+  if (org.address) {
+    const address = Object.fromEntries(Object.entries(org.address).filter(([, value]) => Boolean(value)));
+    if (Object.keys(address).length) schema.address = { '@type': 'PostalAddress', ...address };
+  }
+
+  if (org.areaServed) schema.areaServed = org.areaServed;
+
+  if (org.founder && org.founder.name) {
+    schema.founder = {
+      '@type': 'Person',
+      name: org.founder.name,
+      ...(org.founder.jobTitle && { jobTitle: org.founder.jobTitle }),
     };
   }
 
@@ -233,14 +265,11 @@ export function generateWebSiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': seoConfig.websiteId,
     name: seoConfig.siteName,
-    url: seoConfig.siteUrl,
+    url: `${seoConfig.siteUrl}/`,
     inLanguage: seoConfig.language,
-    publisher: {
-      '@type': 'Organization',
-      name: seoConfig.organization.name,
-      url: seoConfig.organization.url,
-    },
+    publisher: organizationRef(),
   };
 }
 
@@ -253,26 +282,17 @@ export function generateWebSiteSchema() {
  * @returns {Object} JSON-LD WebPage schema
  */
 export function generateWebPageSchema(config = {}) {
+  const url = config.url || `${seoConfig.siteUrl}/`;
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
     name: config.name || seoConfig.defaultTitle,
     description: config.description || seoConfig.defaultDescription,
-    url: config.url || `${seoConfig.siteUrl}/`,
     inLanguage: seoConfig.language,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: seoConfig.siteName,
-      url: seoConfig.siteUrl,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: seoConfig.organization.name,
-      logo: {
-        '@type': 'ImageObject',
-        url: seoConfig.organization.logo,
-      },
-    },
+    isPartOf: { '@type': 'WebSite', '@id': seoConfig.websiteId, name: seoConfig.siteName },
+    breadcrumb: { '@id': `${url}#breadcrumb` },
   };
 }
 
@@ -281,10 +301,11 @@ export function generateWebPageSchema(config = {}) {
  * @param {Array<{name: string, url: string}>} items - Crumbs, in order
  * @returns {Object} JSON-LD BreadcrumbList schema
  */
-export function generateBreadcrumbSchema(items = []) {
+export function generateBreadcrumbSchema(items = [], url) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
+    ...(url && { '@id': `${url}#breadcrumb` }),
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
@@ -325,7 +346,6 @@ export function breadcrumbItemsFor(page = {}) {
  */
 export function generateServiceSchema(config) {
   const services = config || seoConfig.services;
-  const org = seoConfig.organization;
 
   return {
     '@context': 'https://schema.org',
@@ -340,11 +360,8 @@ export function generateServiceSchema(config) {
         description: service.description,
         serviceType: service.name,
         ...(service.url && { url: service.url }),
-        provider: {
-          '@type': 'Organization',
-          name: org.name,
-          url: org.url,
-        },
+        provider: organizationRef(),
+        ...(seoConfig.organization.areaServed && { areaServed: seoConfig.organization.areaServed }),
       },
     })),
   };
@@ -381,18 +398,17 @@ export function generateFaqSchema(items = []) {
  * @returns {Object} JSON-LD CreativeWork schema
  */
 export function generateProjectSchema(project) {
-  const org = seoConfig.organization;
+  const url = pageUrl({ path: `/portfolio/${project.slug}` });
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
+    '@id': `${url}#project`,
+    url,
     name: project.title,
     description: project.summary,
     image: projectImageUrl(project),
-    creator: {
-      '@type': 'Organization',
-      name: org.name,
-      url: org.url,
-    },
+    creator: organizationRef(),
+    mainEntityOfPage: { '@id': `${url}#webpage` },
   };
 }
 
@@ -407,7 +423,7 @@ export function generateProjectSchema(project) {
  * @param {Object} page - A seoConfig.pages entry
  */
 export function injectPageSchemas(page = {}) {
-  const url = `${seoConfig.siteUrl}${page.path === '/' ? '/' : page.path}`;
+  const url = pageUrl(page);
 
   injectSchema('schema-organization', generateOrganizationSchema());
   injectSchema('schema-website', generateWebSiteSchema());
@@ -419,7 +435,7 @@ export function injectPageSchemas(page = {}) {
       url,
     }),
   );
-  injectSchema('schema-breadcrumb', generateBreadcrumbSchema(breadcrumbItemsFor(page)));
+  injectSchema('schema-breadcrumb', generateBreadcrumbSchema(breadcrumbItemsFor(page), url));
 
   if (page.services) {
     injectSchema('schema-services', generateServiceSchema());

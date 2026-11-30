@@ -145,6 +145,29 @@ Run it against the production build served by PHP (above). Each run uses two fre
 
 `npm run qa:leads` runs it with its defaults.
 
+## `perf-check.js`: Core Web Vitals and byte budgets (prompt 18)
+
+```bash
+node scripts/qa/perf-check.js
+```
+
+| Option | Default |
+|---|---|
+| `--base` | `http://127.0.0.1:8080` |
+| `--routes` | `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, the first case study, `/contact` |
+| `--runs` | `3` cold loads per route; the table shows medians |
+| `--dpr` | `3` (a 390 × 844 phone) |
+| `--no-gzip` | off: measure PHP's uncompressed responses directly (see below) |
+| `--no-throttle` | off: no network or CPU throttling |
+| `--no-interactions` | off: skip the four timed interactions |
+| `--lighthouse` | off: also run the `lighthouse` CLI's mobile preset, if it is installed (it is not a project dependency) |
+
+Each run is a fresh browser context (cold cache) at 390 × 844 with touch, throttled through a CDP session to Chrome DevTools' "Fast 4G" (165 ms round trip, 8.1 / 1.35 Mbit/s) and 4× CPU. It reports LCP and its element, the first-screen photograph's render time (`elementtiming="priority-image"`, set by `Picture` on a priority image), CLS over a full scroll (web-vitals' session windows), TBT (long tasks between First Contentful Paint and the end of the load), the gzip size of the main bundle, of the largest other chunk and of all CSS the first render requested, the fonts (files, bytes, which were preloaded), the largest first-screen image and any third-party request; then it times the interactions — the index overlay and the lead sheet from the dock on every route, an accordion on `/expertise` and `/interior-design`, a filter chip on `/portfolio` — as the longest Event Timing entry of each (its INP contribution). Exit code 1 when a median is over budget; the budgets are prompt 18's table, at the top of the script. Results also go to `qa-artifacts/perf/perf-check.json`.
+
+**Compression.** PHP's built-in server sends files uncompressed; the Apache host gzips text (`public/.htaccess`). By default the script puts a small gzip front between the browser and the PHP server — every request is forwarded unchanged and text responses are gzipped as mod_deflate would — so transfer times match production. `--no-gzip` measures the PHP server directly. Byte budgets are gzip sizes of the served files either way.
+
+`npm run qa:perf` runs it with its defaults.
+
 ## Unit tests
 
 ```bash

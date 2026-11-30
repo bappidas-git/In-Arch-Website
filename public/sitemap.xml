@@ -1,36 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Dulcey Lead Services — the five indexable routes.
-     Keep in sync with the <Route> table in src/App.jsx and the
-     seoConfig.pages map in src/config/seo.js. -->
+<!-- IN-ARCH — every indexable URL (prompt 18).
+     The list follows the <Route> table in src/App.jsx (the seven case studies
+     from src/data/projects.js); /industries (a redirect), /admin, /api and the
+     404 are left out. src/surfaces/__tests__/sitemap.test.js fails if the two
+     drift apart. The origin is studio.siteUrl, or a placeholder on the
+     reserved .invalid domain until the domain is known (owner decision D-05):
+     `npm run set-site-url -- https://<domain>` replaces it here, in
+     robots.txt, public/index.html and src/data/siteConfig.js. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.dulceyleadservices.com/</loc>
-    <lastmod>2026-08-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://SITE-URL-NOT-SET.invalid/</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
-    <loc>https://www.dulceyleadservices.com/about</loc>
-    <lastmod>2026-08-02</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://SITE-URL-NOT-SET.invalid/about</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
-    <loc>https://www.dulceyleadservices.com/expertise</loc>
-    <lastmod>2026-08-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://SITE-URL-NOT-SET.invalid/expertise</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
-    <loc>https://www.dulceyleadservices.com/industries</loc>
-    <lastmod>2026-08-02</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://SITE-URL-NOT-SET.invalid/interior-design</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
-    <loc>https://www.dulceyleadservices.com/contact</loc>
-    <lastmod>2026-08-02</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/walnut-and-marble-living-hall</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/arched-niche-living-room</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/panelled-living-hall</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/graphite-gloss-kitchen</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/black-and-veined-stone-kitchen</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/ivory-kitchen</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/portfolio/prayer-units</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://SITE-URL-NOT-SET.invalid/contact</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
 </urlset>
