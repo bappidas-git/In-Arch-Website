@@ -102,7 +102,7 @@ The design system is `src/styles/inarch/`: `tokens.css` (every value, as `--ia-*
 
 **Logo files.** The client's files in `logos/` are named for the background they sit on: `in-arch-logo-light-transparent.png` is the espresso lockup for light backgrounds, `in-arch-logo-dark-transparent.png` the ivory lockup for dark ones, and the two `in-arch-favicon-…` files are the "IA" monogram under the same rule. Nothing loads from `logos/` at run time.
 
-- `npm run build:brand` cuts them into `public/images/brand/` — the full lockup (for logos 44 px tall or more), the wordmark without its descriptor line (below 44 px, where the descriptor is illegible), the monogram, and the admin's 1351 × 200 wordmark. The logo is never recoloured, outlined or stretched. Output names carry their width; a re-cut needs a new name (immutable caching) and the new name in `studio.logos`.
+- `npm run build:brand` cuts them into `public/images/brand/` — the full lockup (for logos 44 px tall or more), the wordmark without its descriptor line (below 44 px, where the descriptor is illegible), and the monogram. The logo is never recoloured, outlined or stretched. Output names carry their width; a re-cut needs a new name (immutable caching) and the new name in `studio.logos`.
 - `npm run generate:icons` makes the favicons, the Apple touch icon and the PWA icons (the ivory monogram on an espresso tile).
 - `npm run generate:og` makes `public/og-image.png`, the 1200 × 630 share card (the `og-source` cut of the Home hero's photograph under the forest overlay, with the ivory lockup; the script reads the current file name from the manifest).
 - Vector logos from the client would let every size be cut sharper; replace the PNGs in `logos/` under the same names and re-run the three scripts.
@@ -179,8 +179,6 @@ Shared pieces: `PageHeader` (eyebrow, h1, lede, actions), `StatusTag` (a status 
 | `expertiseTitles` (`src/data/expertiseData.js` → the service titles) | The "Interested In" filter list (§3) |
 | `seoConfig.pages.admin` (`src/config/seo.js`) | The admin's tab title and `noindex` |
 | `getConfig()` (`src/utils/webhookSubmit.js`) | The leads API URL its lead service calls |
-
-`siteConfig.logo` and `LOGO_SIZE` — the 1351 × 200 wordmark the previous admin drew — are no longer read by any screen.
 
 **The Guidelines' text.** The four tabs at `/admin/guideline` are `src/admin/pages/guidelineContent/` — one component per tab, styled by the classes `Guideline.module.css` passes in as `styles`. They document this repository (lead storage, SEO, deployment, the code) and restate facts from README.md, this guide and SEO_GUIDE.md: when one of those changes, change the tab too. They name where secrets live, never a value. `admin-walk.js` needs each tab to keep more than 200 characters of its own text.
 

@@ -3569,3 +3569,29 @@ None. `src/admin/pages/Guideline.jsx` (with the password constant) and `Guidelin
 
 1. The Guidelines password and the admin username still carry the previous brand (owner actions, unchanged).
 2. On phones, an inline code chip inside a narrow table cell may break mid-path (`overflow-wrap: anywhere` on `.guideInlineCode` in `Guideline.module.css`); a styling decision for the redesign, not changed here.
+
+## 2026-11-30 — The previous admin's logo cut retired
+
+**Branch:** `claude/fervent-bohr-5dz8hn`, started on the admin redesign (`claude/adoring-sagan-c1e223` at `d1ed550`) while it was still open; `main` was merged in once the redesign and the Guidelines rewrite above had landed. **Asked for:** remove `siteConfig.logo`, `LOGO_SIZE`, their PNG and its build step — the follow-up the redesign's entry suggests (its first deviation) — without changing anything visible.
+
+**Starting state, confirmed:** on `d1ed550` nothing under `src/` reads `siteConfig.logo` or `LOGO_SIZE`, and nothing spreads or enumerates `siteConfig`. Outside the history (`CHANGELOG.md`, `prompts/`) they were named only in `siteConfig.js`, `content.test.js`, `build-brand-assets.js`, `CUSTOMIZATION_GUIDE.md` and `README.md`. `npm run build:brand` reproduced all nine committed files byte for byte.
+
+### Files
+
+**Deleted** — `public/images/brand/inarch-admin-logo-1351.png`.
+
+**Changed**
+- `src/data/siteConfig.js` — `logo` and `LOGO_SIZE` removed; the comments follow (D-22, which chose the wordmark, is no longer cited beside the names).
+- `scripts/build-brand-assets.js` — its prompt 02 version again (`552f71b`, byte for byte): without prompt 15's `ADMIN_WORDMARK` box and job, or the `band`, `edges` and `artHeight` options that only that job used.
+- `src/data/__tests__/content.test.js` — the admin test keeps `brandName` and `legalName`.
+- Docs: `CUSTOMIZATION_GUIDE.md` §7 and §9, `README.md` (project structure), `CHANGELOG.md` 3.2.2.
+
+### Evidence
+
+- `npm test -- --watchAll=false`: 47 suites, 547 tests. `npm run build`: "Compiled successfully", no warnings. `npm run build:brand`: the eight remaining files all "unchanged", exit 0. All three before and after merging `main`; after it, no file outside the history names the removed values, and the rewritten Guidelines tabs name only `siteConfig.brandName` and `legalName`.
+- **The build against `d1ed550`'s**, both built in the same layout: every chunk, stylesheet, image and font is byte-identical. The main bundle loses one property, `logo:"/images/brand/inarch-admin-logo-1351.png"` (48 bytes); `index.html` and `asset-manifest.json` differ only in that bundle's hash; the PNG is gone. `LOGO_SIZE` had already been tree-shaken.
+- `parity.js --suite admin`, `d1ed550`'s build against this one: **34/34 captures identical** — login, dashboard, leads (with its "Interested In" menu and delete dialog), lead detail, the Guidelines gate and its four tabs at 390, 768 and 1440, and the phone menu; 0 differing pixels and 0 style-digest differences in each.
+
+### Open items
+
+None.

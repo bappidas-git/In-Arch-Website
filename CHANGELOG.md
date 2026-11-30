@@ -4,6 +4,17 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.2] — 2026-11-30 — The previous admin's logo cut retired
+
+Housekeeping after the admin redesign (3.2.0), which draws its wordmark and lockup with the kit's `Logo` from `studio.logos`. Nothing visible changes.
+
+#### Removed
+
+- `siteConfig.logo` and `LOGO_SIZE` (`src/data/siteConfig.js`), which no screen read any more, and the file they described, `public/images/brand/inarch-admin-logo-1351.png` — the 1351 × 200 dark-ink wordmark that prompt 15 cut for the previous admin.
+- Its build step in `scripts/build-brand-assets.js`: the `ADMIN_WORDMARK` box, the job, and the `band`, `edges` and `artHeight` options that only that job used. The script is its prompt 02 version again; `npm run build:brand` re-cuts the eight remaining files byte for byte unchanged.
+- The content test's check of that file and its size. The test keeps `brandName` and `legalName`, which the admin prints.
+- Its mentions in `CUSTOMIZATION_GUIDE.md` (§7, §9) and the README's project structure.
+
 ## [3.2.1] — 2026-11-30 — The admin's Guidelines, rewritten for IN-ARCH
 
 The four tabs at `/admin/guideline` still documented the previous client's site — owner decision D-20 had kept their text through the rebuild: its domain, its red palette and type, stylesheets and animation hooks that no longer exist, ten consulting services and a five-page site. They now document this repository, every fact checked against the code (`public/api/leads.php`, `src/admin/utils/`, `src/styles/inarch/tokens.css`, `src/admin/styles/admin.css`, `src/theme/muiTheme.js`, `public/.htaccess`, `package-lock.json`) and the docs.
