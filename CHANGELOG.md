@@ -4,6 +4,36 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.6] — 2026-11-30 — The admin login says which build it is
+
+The owner was refused again with the right login (`inarchadmin` / `admin@123`), after 3.2.5 had set it. Checked again from a clean install: a build of 3.2.5 compiles exactly that pair into the admin and accepts it in Chromium, so the admin that refused it was built with other values: a site not rebuilt and re-uploaded, an `npm start` started before `.env` changed, or a build machine whose shell or git-ignored `.env.*.local` file overrides `.env`. Nothing on screen or in the build said which, either time. This release makes the build's login visible before and after the upload, and stops the builds that cannot work. The credentials themselves are unchanged.
+
+#### Added
+
+- **The build line on the login.** `/admin/login` shows the date and commit of the build under the copyright line ("Built 30 Nov 2026, 09:38 pm · 5d57bc0", in the viewer's time zone; `src/admin/utils/buildInfo.js`). No line, or an older date, means the site serves an older build — and expects that build's login. Nothing changes on the public pages: the line lives in the login's own chunk.
+- **`npm run build` checks the login it compiles in** (`scripts/build.js`, which then runs `react-scripts build` unchanged, arguments passed through). It resolves `REACT_APP_ADMIN_USERNAME` / `_PASSWORD` with Create React App's own loader and prints the username and where each value comes from, never the password. It stops when either is missing or empty (that admin refuses every login), or when `$` expansion would change one (a literal `$` is `\$`). It warns when the shell, `.env.production.local`, `.env.local` or `.env.production` overrides `.env` with another value. Then it stamps the build (`REACT_APP_BUILD_TIME`, `REACT_APP_BUILD_COMMIT`; the commit is left out outside git).
+
+#### Fixed
+
+- **Spaces around a typed login refused it.** A password pasted with a trailing space, or a username autofilled with one, showed "Invalid username or password". `validateCredentials` now compares the username and password without the spaces, tabs or line breaks around them (a space inside a value still counts, and the username's case still matters), and the session stores the username without them.
+- A configured username or password of spaces only counted as set, so a typed run of spaces matched it. It now counts as empty: no login.
+
+#### Changed
+
+- `package.json`: `build` is `node scripts/build.js`.
+- README (scripts, tree, environment variables, deployment: "Check what is live after every upload"), CUSTOMIZATION_GUIDE.md §8 ("When the right login is refused": three checks), and the admin's Guidelines (Deployment §1 and §6; For Developers: the tree, the variables, the commands) say the same.
+
+#### Unchanged
+
+- `.env`: the login stays `inarchadmin` / `admin@123`; the leads key and the Guidelines tab's password are untouched. As with every change to the admin, the live site takes this one once it is rebuilt and `build/` is uploaded again.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 53 suites, 585 tests (10 new: `adminAuth.test.js`, `buildInfo.test.js`, `src/admin/__tests__/adminLogin.test.jsx`, the first test to render the login screen). Run against 3.2.5's login code (`adminAuth.js`, `AdminAuthContext.jsx`, `AdminLogin.jsx`), four fail: spaces around the login, a configured value of spaces only, signing in through the screen with spaces, and the build line.
+- `scripts/build.js` in a scratch project: the committed `.env` builds; no `.env`, an empty password and a password of spaces stop the build; an override from `.env.local` or the shell is reported, one with the same value is not; an unescaped `$` stops the build and `\$` builds.
+- Against the PHP-served build in Chromium: the build line shows at 1920 and 390 px without overflow; `inarchadmin` / `admin@123` signs in, with spaces around either value too, and the stored username is `inarchadmin`; a wrong password and the previous username are refused; Home, About, Expertise, Portfolio and Contact download no file that holds the password. `admin-walk.js` 62/62.
+- `parity.js --suite admin` will report the login screen as different from an earlier build: the build line is that difference.
+
 ## [3.2.5] — 2026-11-30 — Admin password set to the owner's choice
 
 The owner reported that the admin's credentials were not accepted, and asked for the password `admin@123`. Nothing in the code refuses a correct login: `validateCredentials` compares what is typed, exactly (case and spaces included), with the values compiled in from `.env` at build time, and a build of this commit accepts them. A refused login therefore means the deployed build was compiled with values other than the ones typed — most likely a site not rebuilt and re-uploaded since 3.2.4, which still expects the previous client's `dulecyadmin` login.

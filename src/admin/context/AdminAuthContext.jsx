@@ -13,6 +13,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   AUTH_STORAGE_KEY,
+  cleanCredential,
   getStoredAuth,
   setStoredAuth,
   clearStoredAuth,
@@ -79,7 +80,8 @@ export const AdminAuthProvider = ({ children }) => {
       return { success: false, error: 'Invalid username or password' };
     }
 
-    const authData = setStoredAuth(username, rememberMe);
+    // Stored as accepted: without the spaces around it (the top bar shows it).
+    const authData = setStoredAuth(cleanCredential(username), rememberMe);
     setUser(authData);
     return { success: true };
   }, []);

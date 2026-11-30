@@ -66,7 +66,7 @@ Open `/admin` (it redirects to `/admin/login`). The username and password are `R
 | Script | What it does |
 |---|---|
 | `npm start` | Development server on port 3000 (with the Design Lab at `/__lab`) |
-| `npm run build` | Production build into `build/` |
+| `npm run build` | Production build into `build/` (`scripts/build.js`: first prints the admin login it compiles in and stops if it is missing, then stamps the build's date and commit under the admin login) |
 | `npm test` | Unit tests (Jest via CRA); `npm test -- --watchAll=false` runs them once |
 | `npm run build:images` | Re-cut the photographs from `in-arch images/` and `stock images/` into `public/images/inarch/` and rewrite `src/data/imageManifest.json` |
 | `npm run fetch:stock` | Re-fetch the five licensed (Unsplash) editorial photographs into `stock images/` (network needed; the files are committed) |
@@ -120,6 +120,7 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
 ├── scripts/
 │   ├── build-images.js · image-specs.js     # Photograph pipeline and its crop table
 │   ├── build-brand-assets.js · build-icons.js · recolour-illustrations.js
+│   ├── build.js               # npm run build: checks the admin login, stamps the build, runs react-scripts build
 │   ├── generate-icons.js · generate-og.js · set-site-url.js
 │   ├── dev-router.php         # PHP built-in-server router (never deployed)
 │   └── qa/                    # QA scripts (below)
@@ -163,7 +164,9 @@ Every business fact — name, principal, phone, WhatsApp, address, hours, the ma
 
 ## Environment variables
 
-`.env` is committed (the agency's existing workflow), so treat every value in it as published. CRA compiles them in at build time: a change needs a rebuild. Use a git-ignored `.env.development.local` for local overrides.
+`.env` is committed (the agency's existing workflow), so treat every value in it as published. CRA compiles them in at build time: a change needs a rebuild (and a restart of `npm start`, which reads them only when it starts). Use a git-ignored `.env.development.local` for local overrides.
+
+`npm run build` prints the admin username it compiles in and where each login value comes from (never the password). It stops when either is missing or empty — such an admin refuses every login — or when a `$` in it would be expanded (write a literal `$` as `\$`), and it warns when the shell, `.env.local`, `.env.production` or `.env.production.local` overrides `.env`. Typed logins are compared without the spaces around them.
 
 | Variable | Purpose |
 |---|---|
@@ -171,6 +174,7 @@ Every business fact — name, principal, phone, WhatsApp, address, hours, the ma
 | `REACT_APP_ADMIN_PASSWORD` | Admin login password |
 | `REACT_APP_LEADS_API_URL` | The lead endpoint (`/api/leads.php` in production) |
 | `REACT_APP_LEADS_ADMIN_KEY` | The admin's key for `list` / `update` / `delete`; must equal the server's key |
+| `REACT_APP_BUILD_TIME` · `REACT_APP_BUILD_COMMIT` | Set by `npm run build`, not in `.env`: the build's date and commit, shown under the admin login (`src/admin/utils/buildInfo.js`) |
 
 The server resolves its key in this order: `ADMIN_API_KEY` in `public/api/config.php` → a `LEADS_ADMIN_KEY` / `ADMIN_API_KEY` environment variable → the fallback inside `leads.php`, which matches the committed `.env`. Creating a `config.php` (or setting the variable) overrides the fallback: rebuild the site with the same value, or every admin call returns 401 while public enquiries keep saving. The procedure is in [CUSTOMIZATION_GUIDE.md §8](CUSTOMIZATION_GUIDE.md#8-rotating-the-admin-credentials-and-the-leads-api-key).
 
@@ -197,6 +201,8 @@ The scripts read the admin credentials and key from `.env` at run time and never
 ## Deployment
 
 `npm run build` on a clean checkout, then upload the contents of `build/` to the web root, dotfiles included (`.htaccess`; many FTP clients hide dotfiles). Never upload a local `api/data/` folder: the live store is created on the server, with its own `.htaccess`, by the first enquiry. The host needs PHP 7.4+, `mod_rewrite`, and ideally `mod_headers`, `mod_expires` and `mod_deflate`; a host that ignores `.htaccess` needs the same rules in its virtual-host configuration. Before the first deployment: set the domain (`npm run set-site-url -- https://<domain>`), rotate the credentials, and after it run the checks listed in [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) under "Go-live blockers and owner actions".
+
+**Check what is live after every upload.** Open `/admin/login` and read the line under the copyright: "Built 30 Nov 2026, 09:38 pm · 5d57bc0" — the date and commit of the build the site is running. If it is not the build just made (or there is no such line), the site still serves an older build, and the admin still expects the login that build was made with: upload `build/` again — `index.html` included — and reload the page.
 
 ## Documentation
 
