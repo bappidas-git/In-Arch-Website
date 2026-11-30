@@ -9,7 +9,6 @@ import fs from 'fs';
 import path from 'path';
 
 import siteConfig, {
-  LOGO_SIZE,
   studio,
   studioMailHref,
   studioMapsHref,
@@ -454,14 +453,9 @@ describe('studio facts', () => {
     });
   });
 
-  it('gives the admin IN-ARCH\'s name and logo at the old logo\'s exact size (prompt 15, D-01)', () => {
+  it('gives the admin IN-ARCH\'s short and legal names (prompt 15, D-01)', () => {
     expect(siteConfig.brandName).toBe('IN-ARCH');
     expect(siteConfig.legalName).toBe('In-Arch Architects & Interior Designer');
-    expect(siteConfig.logo).toBe('/images/brand/inarch-admin-logo-1351.png');
-    // LOGO_SIZE is the replaced admin logo's size, so no admin box moves.
-    expect(LOGO_SIZE).toEqual({ width: 1351, height: 200 });
-    expect(exists(siteConfig.logo)).toBe(true);
-    expect(pngSize(siteConfig.logo)).toEqual(LOGO_SIZE);
   });
 
   it('feeds the admin\'s "Interested In" list from the seven services (prompt 15, D-02)', () => {

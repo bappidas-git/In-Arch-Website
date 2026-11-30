@@ -12,7 +12,7 @@
 
    The outputs are committed. Re-run only when a source logo changes; the
    script then verifies every output (size, transparent corners, ink colour,
-   artwork touching the edges it should) and exits non-zero on a failure.
+   artwork touching all four edges) and exits non-zero on a failure.
    A second run with unchanged sources writes nothing.
 
    Rule for every surface: under 44 px tall use the wordmark-only file (the
@@ -38,16 +38,6 @@ const LOCKUP = { left: 226, top: 338, width: 4347, height: 882 };
 const WORDMARK = { left: 226, top: 338, width: 3685, height: 533 };
 const MONOGRAM = { left: 123, top: 161, width: 266, height: 190 };
 
-// The admin's wordmark (prompt 15): the same band with 6 transparent source
-// rows above and below it (y 332–337 and 871–876 are empty), so a 3685 × 545
-// box resamples straight onto the 1351 × 200 canvas of the file it replaces.
-// The wordmark lands 1351 wide and ≈ 195.4 tall, centred with ≈ 2.2 px of
-// transparent band top and bottom; the x and y scales differ by 0.1 %
-// (1351 / 3685 against 200 / 545), a fifth of a pixel over the height.
-// Same intrinsic size as the admin logo it replaced, so `LOGO_SIZE` and every admin
-// logo box stay exactly as they were.
-const ADMIN_WORDMARK = { left: 226, top: 332, width: 3685, height: 545 };
-
 const INK_ON_LIGHT = [0x23, 0x1b, 0x15]; // #231B15 espresso
 const INK_ON_DARK = [0xf4, 0xef, 0xe7]; // #F4EFE7 ivory
 
@@ -65,19 +55,6 @@ const JOBS = [
   { out: 'inarch-wordmark-on-dark-1383.png', src: DARK_LOGO, box: WORDMARK, size: [1383, 200], ink: INK_ON_DARK },
   { out: 'inarch-mark-on-light-266.png', src: LIGHT_MARK, box: MONOGRAM, size: null, ink: INK_ON_LIGHT },
   { out: 'inarch-mark-on-dark-266.png', src: DARK_MARK, box: MONOGRAM, size: null, ink: INK_ON_DARK },
-  // The admin panel's logo (siteConfig.logo): dark ink, because every admin
-  // surface behind it is white. Artwork touches the left and right edges
-  // only; the top and bottom carry the centring band.
-  {
-    out: 'inarch-admin-logo-1351.png',
-    src: LIGHT_LOGO,
-    box: ADMIN_WORDMARK,
-    size: [1351, 200],
-    ink: INK_ON_LIGHT,
-    band: { top: 6, bottom: 6 },
-    edges: ['left', 'right'],
-    artHeight: [194, 197],
-  },
 ];
 
 /**
@@ -91,15 +68,9 @@ const JOBS = [
  * descriptor line, stored one level off (#221B15 / #F4EFE8 at alpha 209),
  * comes out as the exact ink.
  *
- * A file with a centring `band` (transparent source rows above and below the
- * artwork, inside `box`) has the output rows that lie wholly outside the
- * artwork's extent set to alpha 0. Those rows hold only Lanczos ringing
- * (≤ 4 / 255), which a tight crop would have cut off at its edge; the band
- * stays fully transparent, as the canvas it stands for.
- *
  * Native-size files (the monogram) are a plain extract, byte for byte.
  */
-const cut = async ({ src, box, size, ink, band }) => {
+const cut = async ({ src, box, size, ink }) => {
   const png = { compressionLevel: 9, adaptiveFiltering: true, palette: false };
   const base = sharp(path.join(SRC, src)).ensureAlpha().extract(box);
   if (!size) return base.png(png).toBuffer();
@@ -109,13 +80,6 @@ const cut = async ({ src, box, size, ink, band }) => {
     .extractChannel(3)
     .raw()
     .toBuffer();
-  if (band) {
-    const scale = height / box.height;
-    const firstArtRow = Math.floor(band.top * scale);
-    const afterArtRow = Math.ceil((box.height - band.bottom) * scale);
-    alpha.fill(0, 0, firstArtRow * width);
-    alpha.fill(0, afterArtRow * width);
-  }
   return sharp({ create: { width, height, channels: 3, background: { r: ink[0], g: ink[1], b: ink[2] } } })
     .joinChannel(alpha, { raw: { width, height, channels: 1 } })
     .png(png)
@@ -151,29 +115,9 @@ const verify = async (buffer, job) => {
     edge.left = Math.max(edge.left, alphaAt(0, y));
     edge.right = Math.max(edge.right, alphaAt(W - 1, y));
   }
-  const touching = job.edges || ['top', 'bottom', 'left', 'right'];
   Object.entries(edge).forEach(([side, a]) => {
-    if (touching.includes(side) && a === 0) problems.push(`padding on the ${side} edge`);
+    if (a === 0) problems.push(`padding on the ${side} edge`);
   });
-
-  // Rows that carry artwork (alpha > 0): for a file with a centring band,
-  // the artwork's height and its balance between the top and bottom bands.
-  let artTop = -1;
-  let artBottom = -1;
-  for (let y = 0; y < H; y += 1) {
-    let any = false;
-    for (let x = 0; x < W && !any; x += 1) any = alphaAt(x, y) > 0;
-    if (any) {
-      if (artTop < 0) artTop = y;
-      artBottom = y;
-    }
-  }
-  const art = { top: artTop, bottom: artBottom, height: artBottom - artTop + 1 };
-  if (job.artHeight) {
-    const [min, max] = job.artHeight;
-    if (art.height < min || art.height > max) problems.push(`artwork ${art.height} px tall, expected ${min}–${max}`);
-    if (Math.abs(artTop - (H - 1 - artBottom)) > 1) problems.push(`artwork off-centre: ${artTop} px above, ${H - 1 - artBottom} px below`);
-  }
 
   // Ink: every fully opaque pixel is exactly the logo ink. Resized files are
   // flat ink at every alpha; the native monogram keeps the source's own
@@ -207,7 +151,7 @@ const verify = async (buffer, job) => {
   if (exact !== opaque) problems.push(`${opaque - exact} opaque pixels are not the ink colour`);
   if (job.size && fringeDelta !== 0) problems.push(`semi-transparent pixels deviate from the ink by ${fringeDelta}`);
 
-  return { W, H, corners, edge, art, clearShare, opaque, exact, fringeDelta, problems };
+  return { W, H, corners, edge, clearShare, opaque, exact, fringeDelta, problems };
 };
 
 const hex = (rgb) => `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
@@ -226,7 +170,6 @@ const hex = (rgb) => `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join(''
       `${r.problems.length ? 'FAIL' : 'ok  '} ${job.out.padEnd(36)} ${String(r.W).padStart(4)}×${String(r.H).padEnd(4)} ` +
         `${String(buffer.length).padStart(6)} B  ink ${hex(job.ink)} (${r.exact}/${r.opaque} opaque exact, fringe Δ ${r.fringeDelta})  ` +
         `clear ${(r.clearShare * 100).toFixed(1)} %  corners ${r.corners.join('/')}  ` +
-        `${job.artHeight ? `art rows ${r.art.top}–${r.art.bottom}  ` : ''}` +
         `${changed ? 'written' : 'unchanged'}${r.problems.length ? `  → ${r.problems.join('; ')}` : ''}`
     );
   }

@@ -7,11 +7,9 @@
 
    The public site reads `studio` (below). The few other keys on
    `siteConfig` belong to the admin panel: it prints `brandName` and
-   `legalName`. Prompt 15 gave them IN-ARCH's values (owner decisions D-01,
-   D-22). Since the admin was redesigned on IN-ARCH (30 November 2026) it
-   draws its wordmark and lockup with the kit's Logo from `studio.logos`;
-   `logo` and `LOGO_SIZE` (the 1351 × 200 cut prompt 15 made for the old
-   admin) are no longer read by any screen.
+   `legalName`. Prompt 15 gave them IN-ARCH's values (owner decision D-01).
+   Since the admin was redesigned on IN-ARCH (30 November 2026) it draws
+   its wordmark and lockup with the kit's Logo from `studio.logos`.
    ============================================ */
 
 export const siteConfig = {
@@ -22,12 +20,6 @@ export const siteConfig = {
   // guide, and the admin's tab title ("Admin Panel — …",
   // seoConfig.pages.admin in src/config/seo.js).
   brandName: 'IN-ARCH',
-  // No longer read (see above). The dark-ink wordmark without its descriptor
-  // line (owner decision D-22), centred on a transparent 1351 × 200 canvas,
-  // which the previous admin drew in its top bar, menu, login card and
-  // Guidelines gate. Built by scripts/build-brand-assets.js; kept, with
-  // LOGO_SIZE, until that build step is retired with it.
-  logo: '/images/brand/inarch-admin-logo-1351.png',
   // Studio credit rendered in the footer's legal row (owner decision D-15).
   // External site, so the footer opens it in a new tab.
   developer: {
@@ -36,19 +28,12 @@ export const siteConfig = {
   },
 };
 
-/**
- * Intrinsic pixel size of `siteConfig.logo` (no longer read by the admin
- * since its redesign on IN-ARCH). Must match the file exactly while both
- * exist (src/data/__tests__/content.test.js checks it).
- */
-export const LOGO_SIZE = { width: 1351, height: 200 };
-
 /* ============================================
    studio — IN-ARCH's facts (prompt 02)
    --------------------------------------------
    The public site reads every business fact from `studio`, never from the
-   keys above: those feed the admin only (`brandName`, `legalName`, `logo`
-   and `LOGO_SIZE`). Source: `details of in-arch.pdf` §1, §3, §9, read against the
+   keys above: those feed the admin only (`brandName` and `legalName`).
+   Source: `details of in-arch.pdf` §1, §3, §9, read against the
    owner decisions in prompts/00_INDEX.md §12.
 
    Empty string = not supplied by the client. Every surface renders nothing

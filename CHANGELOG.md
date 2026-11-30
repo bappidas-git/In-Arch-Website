@@ -4,6 +4,17 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.1] — 2026-11-30 — The previous admin's logo cut retired
+
+Housekeeping after the admin redesign (3.2.0), which draws its wordmark and lockup with the kit's `Logo` from `studio.logos`. Nothing visible changes.
+
+#### Removed
+
+- `siteConfig.logo` and `LOGO_SIZE` (`src/data/siteConfig.js`), which no screen read any more, and the file they described, `public/images/brand/inarch-admin-logo-1351.png` — the 1351 × 200 dark-ink wordmark that prompt 15 cut for the previous admin.
+- Its build step in `scripts/build-brand-assets.js`: the `ADMIN_WORDMARK` box, the job, and the `band`, `edges` and `artHeight` options that only that job used. The script is its prompt 02 version again; `npm run build:brand` re-cuts the eight remaining files byte for byte unchanged.
+- The content test's check of that file and its size. The test keeps `brandName` and `legalName`, which the admin prints.
+- Its mentions in `CUSTOMIZATION_GUIDE.md` (§7, §9) and the README's project structure.
+
 ## [3.2.0] — 2026-11-30 — The admin panel and its login, on IN-ARCH
 
 The admin at `/admin` was the previous build's admin — Dulcey's black and red, Archivo from Google Fonts, Iconify icons — kept frozen while the public site was rebuilt. It now stands on the IN-ARCH design system, screen by screen. **Behaviour is unchanged:** `scripts/qa/admin-walk.js` passes all 62 checks (login rules, the dashboard's figures against the store, every filter, sort and page size, bulk actions, CSV export and re-import, notes, status changes, the Guidelines gate, cross-tab updates, polling, the phone layout). Before / after screenshots: [`prompts/evidence/admin-redesign/`](prompts/evidence/admin-redesign/).

@@ -112,7 +112,7 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
 ├── public/
 │   ├── api/                   # leads.php (the lead store) + config.example.php
 │   ├── fonts/                 # Fraunces and Manrope WOFF2 + licences
-│   ├── images/brand/          # Logo cuts (incl. the admin's 1351 × 200 wordmark)
+│   ├── images/brand/          # Logo cuts: lockup, wordmark and monogram, for light and dark backgrounds
 │   ├── images/inarch/         # Photograph derivatives (AVIF/WebP/JPEG), icons/, lottie/, illustrations/, CREDITS.md
 │   ├── index.html             # Boot document: surface script, splash, static SEO fallback for /
 │   ├── .htaccess              # Apache: SPA rewrite, /api/ exclusion, caching, compression
