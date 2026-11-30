@@ -71,6 +71,7 @@ const SEOHead = () => {
       robots: page.robots,
       // A case study's own cover; every other page the site's default.
       image: page.image,
+      imageMeta: page.imageMeta,
       // Canonical: absolute, and always the indexable path — never the
       // trailing-slash or hash variant the user may have arrived on.
       url: page.noindex ? undefined : `${seoConfig.siteUrl}${page.path === '/' ? '/' : page.path}`,

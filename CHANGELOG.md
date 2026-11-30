@@ -464,6 +464,48 @@ A device-matrix pass from 320 × 568 to 2560 × 1440. CSS fixes, plus one motion
 
 - 479 tests (+1): the motion scope's `matchMedia` conditions.
 
+### Prompt 18 — Accessibility, performance and SEO (2026-11-30)
+
+An audit against three bars — WCAG 2.2 AA, Core Web Vitals budgets on a throttled phone, and complete metadata — with the fixes it called for. No section, sentence, route, lead key or admin file changed; the admin is untouched (parity identical to the freeze commit).
+
+#### Accessibility
+
+- Every case study's "Next project" band is named by the text it shows (its `aria-label` did not contain the visible label, WCAG 2.5.3).
+- The lead sheet's header is no longer a second `banner` landmark; the footer's four groups are named groups rather than four extra `region` landmarks (one of them shared the name "Services" with the Expertise page's own region).
+- The error state's heading is the page's `h1`.
+- Field errors are `role="alert"`, so an error that appears is announced; required fields also carry the native `required`, so a `<select>` exposes the state.
+- Only the photograph on show in the Interior Design "Room by room" panel is exposed to assistive technology (the two faded layers are hidden).
+- `<html lang="en-IN">`.
+
+#### Performance
+
+- The first render is a React transition, so it is rendered in small slices instead of one long main-thread task: on a 4×-throttled phone Home's Total Blocking Time fell from about 930 to 600 ms and its LCP from 2.55 to 2.1 s (5-run medians, same build otherwise).
+- The motion hook reads every element's transform before it writes any, so the first commit no longer forces a layout per element (about 60 forced style and layout passes fewer on Home).
+- `/interior-design` and `/portfolio` preload only the two fonts every page uses; Home and the case studies keep the italic preload, which prevents a 0.05–0.09 layout shift where the italic fallback cannot apply (Android, Linux).
+- `/fonts/` is served with the same immutable caching as `/static/` and `/images/` (one added line in `public/.htaccess`).
+- The first-screen photograph is reported by Element Timing (`elementtiming="priority-image"`).
+
+#### SEO
+
+- Every page has its prompt-18 title and a 140–160-character description (Home keeps the client document's own); a case study shares its cover with its own size and alt text.
+- Structured data describes the studio as a `ProfessionalService` with only what it has supplied — name, phone, Boring Road / Patna / Bihar / IN, the area it serves, its principal as founder, the seven services — and the blocks of each page refer to one another by `@id`. No rating, review, hours, geo, price range, award or email.
+- `public/index.html` carries the home page's complete static fallback — canonical, Open Graph and Twitter tags and five JSON-LD blocks — under the ids `SEOHead` rewrites, on the placeholder origin `https://SITE-URL-NOT-SET.invalid` until the domain is known (owner decision D-05, a go-live blocker).
+- `public/sitemap.xml` lists the thirteen indexable URLs (the seven case studies included, `/industries` gone); `robots.txt` points to it.
+
+#### Added
+
+- **`scripts/qa/perf-check.js`** (`npm run qa:perf`): cold loads on Fast 4G and 4× CPU at 390 × 844 with LCP and its element, CLS over a full scroll, TBT, gzip bytes, fonts, the first-screen image, third-party requests and four timed interactions, against the prompt's budgets.
+- **`scripts/set-site-url.js`** (`npm run set-site-url -- https://<domain>`): writes the domain into `siteConfig.js`, `index.html`, `sitemap.xml` and `robots.txt` in one step; refuses anything but an absolute `https://` origin.
+
+#### Not met (see the build log)
+
+- Total Blocking Time (about 250–930 ms against 200 ms) and the main bundle (165 KB gzip against 120 KB): React, the router and GSAP's scroll plugins that Home's first screen needs are in the main bundle by design.
+- Two preloaded fonts on Home and the case studies (three, 170 KB) — deliberate, see above. One case-study cover (the black kitchen, 173 KB AVIF) is over the 140 KB first-screen image budget on phones at 2× and above.
+
+#### Tests
+
+- 510 tests (+31): the sitemap against the route table and the projects, the static fallback against the run-time output, `set-site-url.js`, the structured data's facts and absences, the metadata lengths.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

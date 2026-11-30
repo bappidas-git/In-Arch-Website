@@ -26,18 +26,31 @@
      1. runtime  — src/utils/seo.js generators + SEOHead inject JSON-LD by
         element id and rewrite the head on every client-side navigation.
      2. static   — public/index.html carries the home page's title,
-        description and Open Graph / Twitter text. Its static JSON-LD
-        blocks, canonical and og:url / twitter:url were removed in prompt 04
-        (they named the previous domain); SEOHead creates all of them at run
-        time, and prompt 18 restores a static copy once the domain is known.
+        description, canonical, Open Graph / Twitter tags and its five
+        JSON-LD blocks (prompt 18), under the same element ids SEOHead
+        rewrites, so a crawler that runs no JavaScript sees the home page
+        and nothing is ever duplicated.
 
-   Deliberately NOT modelled (no fabricated facts — Google structured-data
-   guidelines): LocalBusiness, PostalAddress, geo coordinates, opening
-   hours and aggregate ratings. FAQPage is emitted only where the page shows
-   the same questions and answers (`faq` on /expertise, prompt 09, and on
-   /interior-design, prompt 10). A case study carries a CreativeWork
-   (`schema-project`, prompt 12) built from what its page shows: the
-   title, the summary, the cover photograph and the studio as creator.
+   Structured data (audited in prompt 18) states only what `studio` and the
+   data modules hold and the pages show. The studio is a
+   `ProfessionalService` with its name, phone, street, city, region and
+   country (a postal code only once `studio` holds one), the area it serves,
+   its founder and the seven services it knows about; `sameAs` lists only
+   the social profiles `studio.social` holds. Never modelled, because the
+   client supplied none of them: geo coordinates, opening-hours
+   specifications (only an opening time is known, D-14), price range,
+   ratings or reviews, awards, an email address (D-03). FAQPage is emitted
+   only where the page shows the same questions and answers (`faq` on
+   /expertise, prompt 09, and on /interior-design, prompt 10). A case study
+   carries a CreativeWork (`schema-project`, prompt 12) built from what its
+   page shows: the title, the summary, the cover photograph and the studio
+   as creator.
+
+   The static copy in public/index.html (prompt 18) is the home page's
+   output of these generators with the static origin — `studio.siteUrl`, or
+   the placeholder https://SITE-URL-NOT-SET.invalid until the domain is
+   known (D-05; scripts/set-site-url.js replaces it).
+   src/surfaces/__tests__/staticSeo.test.js keeps the two equal.
    ============================================ */
 
 import { siteConfig, studio, studioUrl } from '../data/siteConfig';
@@ -68,8 +81,21 @@ const STUDIO_DESCRIPTION =
   'In-Arch Architects & Interior Designer, led by Ar. Mohammad Hassanuddin, offers architectural design, residential planning, interior design, 3D visualisation and project consultancy in Patna, Bihar.';
 const TITLE_TEMPLATE = `%s | ${studio.name}`;
 
-/** A page title through the site template: "Portfolio | IN-ARCH". */
+/** A page title through the site template: "Page Not Found | IN-ARCH". */
 const titled = (title) => TITLE_TEMPLATE.replace('%s', title);
+
+/** A page title that names the studio after a dash (prompt 18's titles). */
+const branded = (title) => `${title} — ${studio.name}`;
+
+/** The default share image (scripts/generate-og.js): size and alt text. */
+const OG_IMAGE = { width: 1200, height: 630, alt: studio.fullName };
+
+/** schema.org ids that tie the JSON-LD blocks of a page into one graph. */
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** The principal's name without the "Ar." title, for schema.org `Person`. */
+const principalName = studio.principal.name.replace(/^Ar\.\s+/, '');
 
 /** §12 "Suggested SEO Keywords", studio-prefixed. */
 const studioKeywords = (...terms) => [studio.fullName, ...terms].join(', ');
@@ -79,16 +105,19 @@ const studioSameAs = Object.values(studio.social).filter(Boolean);
 
 // ---------- Case studies (prompt 12) ----------
 
-/** Meta descriptions are kept to this many characters. */
+/** Meta descriptions are kept to this many characters… */
 export const DESCRIPTION_MAX = 155;
+/** …and, where the text is long enough, to at least this many (prompt 18: 140–160). */
+export const DESCRIPTION_MIN = 140;
 
 /**
  * A summary trimmed to `max` characters at a word boundary. Whole
- * sentences are kept when they fill most of the room (at least 60 %);
- * otherwise the text is cut after the last whole word that fits, with an
- * ellipsis (which counts towards `max`).
+ * sentences are kept when they reach `min` characters (prompt 18; until
+ * then, when they filled 60 % of the room); otherwise the text is cut after
+ * the last whole word that fits, with an ellipsis (which counts towards
+ * `max`). A text that already fits is returned whole, however short.
  */
-export const trimDescription = (text = '', max = DESCRIPTION_MAX) => {
+export const trimDescription = (text = '', max = DESCRIPTION_MAX, min = Math.min(DESCRIPTION_MIN, max)) => {
   const clean = String(text).replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
   let sentences = '';
@@ -98,10 +127,19 @@ export const trimDescription = (text = '', max = DESCRIPTION_MAX) => {
     sentences = joined;
     return false;
   });
-  if (sentences.length >= max * 0.6) return sentences;
+  if (sentences.length >= min) return sentences;
   const cut = clean.slice(0, max); // room for the ellipsis below
   const words = cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '');
   return `${words}…`;
+};
+
+/** The 3:2 cover's JPEG used for link previews: 1080 px, or the largest below it. */
+const projectShareSource = (project) => {
+  const entry = imageEntry(project.cover.wide);
+  if (!entry) return null;
+  const jpgs = entry.sources.jpg;
+  const pick = jpgs.find((s) => s.w === 1080) || jpgs.filter((s) => s.w <= 1080).pop() || jpgs[0];
+  return { entry, pick };
 };
 
 /**
@@ -109,11 +147,20 @@ export const trimDescription = (text = '', max = DESCRIPTION_MAX) => {
  * when its photograph is not sharp to 1080, its largest JPEG), absolute.
  */
 export const projectImageUrl = (project) => {
-  const entry = imageEntry(project.cover.wide);
-  if (!entry) return `${SITE_URL}/og-image.png`;
-  const jpgs = entry.sources.jpg;
-  const pick = jpgs.find((s) => s.w === 1080) || jpgs.filter((s) => s.w <= 1080).pop() || jpgs[0];
-  return `${SITE_URL}${pick.src}`;
+  const share = projectShareSource(project);
+  return share ? `${SITE_URL}${share.pick.src}` : `${SITE_URL}/og-image.png`;
+};
+
+/** og:image:width / height / alt for a project's share image (prompt 18). */
+const projectImageMeta = (project) => {
+  const share = projectShareSource(project);
+  if (!share) return OG_IMAGE;
+  const { entry, pick } = share;
+  return {
+    width: pick.w,
+    height: Math.round((pick.w * entry.height) / entry.width),
+    alt: entry.alt || project.title,
+  };
 };
 
 /** The SEO entry for one case study at /portfolio/<slug>. */
@@ -125,6 +172,7 @@ export const projectPageConfig = (project) => ({
   title: `${project.title} — Interior project by ${studio.name}, ${studio.address.city}`,
   description: trimDescription(project.summary),
   image: projectImageUrl(project),
+  imageMeta: projectImageMeta(project),
   robots: 'index, follow',
   // The page itself is the CreativeWork's subject (schema-project).
   project,
@@ -140,33 +188,47 @@ export const seoConfig = {
   titleTemplate: TITLE_TEMPLATE,
   defaultDescription: STUDIO_DESCRIPTION,
   defaultImage: `${SITE_URL}/og-image.png`,
+  defaultImageMeta: OG_IMAGE,
   locale: 'en_IN',
-  language: 'en',
+  // The document's language (`<html lang>`), and `inLanguage` in JSON-LD.
+  language: 'en-IN',
+  organizationId: ORGANIZATION_ID,
+  websiteId: WEBSITE_ID,
 
   // =========================================
-  // Organization Details — IN-ARCH
+  // Organization Details — IN-ARCH (prompt 18)
   // --------------------------------------------
-  // A plain `Organization` for now: the postal address is incomplete (no
-  // building or PIN code, D-04), no email is published (D-03) and no hours
-  // beyond "from 10:00 AM" are known (D-14), so nothing is claimed that the
-  // client has not supplied. Prompt 18 owns the structured-data audit.
+  // A `ProfessionalService` (an architecture and interior design practice
+  // that people visit) with exactly what `studio` holds: the street, city,
+  // region and country of `studio.address` — a postal code only once it is
+  // supplied (D-04) — the phone, the area it serves, the principal as
+  // founder and the seven services. No email (D-03), no geo, no opening-
+  // hours specification (D-14), no price range, rating, review or award.
   // =========================================
   organization: {
-    schemaType: 'Organization',
+    schemaType: 'ProfessionalService',
+    id: ORGANIZATION_ID,
     name: studio.fullName,
     legalName: studio.fullName,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     // The espresso lockup (light backgrounds), absolute for crawlers.
     logo: `${SITE_URL}${studio.logos.lockupOnLight.src}`,
+    // The share card: the lockup on the studio's own photograph.
+    image: `${SITE_URL}/og-image.png`,
     description: studio.blurb,
     slogan: studio.tagline,
-    contactPoint: {
-      // schema.org prefers a hyphenated E.164-ish string.
-      telephone: studio.phoneDisplay.replace(/\s+/g, '-'),
-      contactType: 'customer service',
-      // Empty until supplied (D-03); the generator drops an empty email.
-      email: studio.email,
+    // schema.org prefers a hyphenated E.164-ish string: +91-72928-31128.
+    telephone: studio.phoneDisplay.replace(/\s+/g, '-'),
+    address: {
+      streetAddress: studio.address.line1,
+      addressLocality: studio.address.city,
+      addressRegion: studio.address.region,
+      addressCountry: studio.address.countryCode,
+      // Empty until supplied (D-04); the generator drops an empty value.
+      postalCode: studio.address.postalCode,
     },
+    areaServed: [studio.address.city, studio.address.region].filter(Boolean).join(', '),
+    founder: { name: principalName, jobTitle: studio.principal.title },
     // Empty arrays are dropped by the generator.
     sameAs: studioSameAs,
     knowsAbout: serviceTitles,
@@ -191,9 +253,11 @@ export const seoConfig = {
   // =========================================
   // Page-specific SEO Settings
   // --------------------------------------------
-  // Titles are the mockup <title> values verbatim. Descriptions are written
-  // from each page's own visible copy and kept to ~150–160 characters.
-  // `path` drives the canonical URL; `breadcrumb` is the nav label.
+  // Titles are prompt 18's table, verbatim (Home: the PDF §12 title).
+  // Descriptions are written from each page's own visible copy and kept to
+  // 140–160 characters — except Home's, which is the PDF §12 description
+  // verbatim, as prompt 18 asks. `path` drives the canonical URL;
+  // `breadcrumb` is the nav label.
   // =========================================
   pages: {
     // IN-ARCH Home (prompt 06): PDF §12's homepage title and description,
@@ -223,45 +287,47 @@ export const seoConfig = {
       // The service list is relevant to the home index and /expertise only.
       services: true,
     },
-    // IN-ARCH Studio (prompt 08): the PDF §12 "About" title through the
-    // site template, a description written from the page's own facts (the
-    // practice, its place, its principal and his registration), and §12
-    // keywords the page supports. The breadcrumb is the nav label, "Studio".
+    // IN-ARCH Studio (prompt 08; title and description prompt 18): the PDF
+    // §12 "About" title — it already names the studio, so no suffix — a
+    // description written from the page's own facts (the practice, its
+    // place, its principal), and §12 keywords the page supports. The
+    // breadcrumb is the nav label, "Studio".
     about: {
       path: '/about',
       breadcrumb: navLabel('/about'),
-      title: titled('About In-Arch Architects, Patna'),
+      title: 'About In-Arch Architects, Patna',
       description:
-        'In-Arch Architects & Interior Designer is an architecture and interior design practice in Patna, Bihar, led by Principal Architect Ar. Mohammad Hassanuddin, a registered architect with the Council of Architecture, India.',
+        'In-Arch Architects & Interior Designer is an architecture and interior design practice in Patna, Bihar, led by Principal Architect Ar. Mohammad Hassanuddin.',
       keywords: studioKeywords('Architects in Patna', 'Architecture firms in Patna', 'Interior designers in Patna'),
       robots: 'index, follow',
     },
-    // IN-ARCH Expertise (prompt 09): the PDF §12 "Architecture" title through
-    // the site template, the prompt's description, keywords from the seven
-    // service titles, the seven-service schema and an FAQPage of the eight
-    // FAQs the page shows (`faq` lists their ids). Breadcrumb "Expertise".
+    // IN-ARCH Expertise (prompt 09; title and description prompt 18): the
+    // PDF §12 "Architecture" title with " — IN-ARCH", a description naming
+    // the services the page shows, keywords from the seven service titles,
+    // the seven-service schema and an FAQPage of the eight FAQs the page
+    // shows (`faq` lists their ids). Breadcrumb "Expertise".
     expertise: {
       path: '/expertise',
       breadcrumb: navLabel('/expertise'),
-      title: titled('Architectural Design Services in Patna'),
+      title: branded('Architectural Design Services in Patna'),
       description:
-        'Architectural design, residential and commercial planning, interior design, 3D visualisation, renovation and project consultancy from In-Arch Architects & Interior Designer, Patna.',
+        'Architectural design, residential and commercial planning, interior design, 3D visualisation, renovation and project consultancy from IN-ARCH in Patna, Bihar.',
       keywords: studioKeywords(...serviceTitles),
       robots: 'index, follow',
       services: true,
       faq: faqs.map((faq) => faq.id),
     },
-    // IN-ARCH Contact (prompt 13): the prompt's title through the site
-    // template (as About's), a description built from `studio` (the name,
-    // the street and city, the phone number) so it cannot drift from the
-    // page, §12 keywords the page supports, breadcrumb "Contact". No
-    // LocalBusiness or PostalAddress schema: the building and PIN code are
-    // not supplied (D-04).
+    // IN-ARCH Contact (prompt 13; title and description prompt 18): the
+    // title names the studio, so no suffix; a description built from
+    // `studio` (the name, the street and city, the phone number) so it
+    // cannot drift from the page, §12 keywords the page supports,
+    // breadcrumb "Contact". The address the page shows is in the site-wide
+    // ProfessionalService (schema-organization).
     contact: {
       path: '/contact',
       breadcrumb: navLabel('/contact'),
-      title: titled('Contact In-Arch Architects, Patna'),
-      description: `Contact ${studio.fullName}, ${studio.address.line1}, ${studio.address.city}. Call or WhatsApp ${studio.phoneDisplay}, or send a project enquiry to arrange an initial consultation.`,
+      title: 'Contact In-Arch Architects, Patna',
+      description: `Contact ${studio.fullName}, ${studio.address.line1}, ${studio.address.city}. Call or WhatsApp ${studio.phoneDisplay}, or send a project enquiry to arrange a consultation.`,
       keywords: studioKeywords('Architects in Patna', 'Architecture firms in Patna', 'Interior designers in Patna'),
       robots: 'index, follow',
     },
@@ -271,16 +337,17 @@ export const seoConfig = {
     // SEO titles"). The interim page and its noindex `pending` entry are
     // gone (prompt 12): every IN-ARCH route now has its own page.
     //
-    // IN-ARCH Interior Design (prompt 10): the PDF §12 interiors title through
-    // the site template, the prompt's description, three §12 keywords the
-    // page supports, breadcrumb "Interior Design", and an FAQPage of the five
-    // FAQs the page shows (the same list as `interiorFaqIds`).
+    // IN-ARCH Interior Design (prompt 10; title and description prompt 18):
+    // the PDF §12 interiors title with " — IN-ARCH", a description from the
+    // page's own scope, three §12 keywords the page supports, breadcrumb
+    // "Interior Design", and an FAQPage of the five FAQs the page shows (the
+    // same list as `interiorFaqIds`).
     interiors: {
       path: '/interior-design',
       breadcrumb: navLabel('/interior-design'),
-      title: titled('Interior Designers in Patna, Bihar'),
+      title: branded('Interior Designers in Patna, Bihar'),
       description:
-        'Residential and commercial interior design in Patna by In-Arch Architects & Interior Designer: living spaces, modular kitchens, lighting, panelling, furniture and detailed interior drawings.',
+        'Interior design in Patna by In-Arch Architects & Interior Designer: living spaces, modular kitchens, lighting, panelling, furniture and interior drawings.',
       keywords: studioKeywords(
         'Interior designers in Patna',
         'Interior design consultancy in Patna',
@@ -289,16 +356,17 @@ export const seoConfig = {
       robots: 'index, follow',
       faq: ['q3', 'q4', 'q6', 'q7', 'q8'],
     },
-    // IN-ARCH Portfolio (prompt 11): the PDF §12 portfolio title through the
-    // site template, the prompt's description, §12 keywords the page
-    // supports, breadcrumb "Portfolio". The `?category=` filter is not part
-    // of the canonical: every filter state canonicalises to /portfolio.
+    // IN-ARCH Portfolio (prompt 11; title and description prompt 18): the
+    // PDF §12 portfolio title with " — IN-ARCH", a description of what the
+    // grid shows, §12 keywords the page supports, breadcrumb "Portfolio".
+    // The `?category=` filter is not part of the canonical: every filter
+    // state canonicalises to /portfolio.
     portfolio: {
       path: '/portfolio',
       breadcrumb: navLabel('/portfolio'),
-      title: titled('Architecture & Interior Design Portfolio'),
+      title: branded('Architecture & Interior Design Portfolio'),
       description:
-        'Selected interior projects by In-Arch Architects & Interior Designer, Patna: living spaces, modular kitchens and made-to-measure details.',
+        'Selected interior projects by In-Arch Architects & Interior Designer, Patna, Bihar: living spaces, modular kitchens and made-to-measure details.',
       keywords: studioKeywords(
         'Architecture firms in Patna',
         'Interior designers in Patna',
@@ -308,9 +376,10 @@ export const seoConfig = {
     },
     // IN-ARCH case studies (prompt 12): one entry per project at
     // /portfolio/<slug>, keyed by slug — "{title} — Interior project by
-    // IN-ARCH, Patna", the summary trimmed to 155 characters, the cover as
-    // the Open Graph image, the breadcrumb Home → Portfolio → {title} and a
-    // CreativeWork. An unknown slug resolves to `notFound` (SEOHead).
+    // IN-ARCH, Patna", the summary trimmed to 140–155 characters, the cover
+    // as the Open Graph image (with its own size and alt text), the
+    // breadcrumb Home → Portfolio → {title} and a CreativeWork. An unknown
+    // slug resolves to `notFound` (SEOHead).
     projects: Object.fromEntries(projects.map((project) => [project.slug, projectPageConfig(project)])),
 
     // ---- Non-indexable routes ----

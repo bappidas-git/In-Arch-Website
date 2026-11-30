@@ -164,7 +164,8 @@ describe('ProjectPage', () => {
     projects.forEach((project, i) => {
       const next = projects[(i + 1) % projects.length];
       const { unmount } = renderAt(project.slug);
-      const link = screen.getByRole('link', { name: `Next project: ${next.title}` });
+      // Named by its visible text (prompt 18, WCAG 2.5.3).
+      const link = screen.getByRole('link', { name: `Next project ${next.title}` });
       expect(link).toHaveAttribute('href', `/portfolio/${next.slug}`);
       unmount();
     });

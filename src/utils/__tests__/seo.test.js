@@ -41,9 +41,10 @@ describe('pages.expertise', () => {
     const page = pages.expertise;
     expect(resolvePage('/expertise')).toBe(page);
     expect(page.path).toBe('/expertise');
-    expect(page.title).toBe('Architectural Design Services in Patna | IN-ARCH');
+    // Prompt 18's title and a 140–160 character description.
+    expect(page.title).toBe('Architectural Design Services in Patna — IN-ARCH');
     expect(page.description).toBe(
-      'Architectural design, residential and commercial planning, interior design, 3D visualisation, renovation and project consultancy from In-Arch Architects & Interior Designer, Patna.'
+      'Architectural design, residential and commercial planning, interior design, 3D visualisation, renovation and project consultancy from IN-ARCH in Patna, Bihar.'
     );
     expect(page.breadcrumb).toBe('Expertise');
     services.forEach((s) => expect(page.keywords).toContain(s.title));
@@ -94,7 +95,7 @@ describe('injectPageSchemas', () => {
 
 describe('case studies', () => {
   const { projects } = require('../../data/projects');
-  const { trimDescription, projectImageUrl, DESCRIPTION_MAX } = require('../../config/seo');
+  const { trimDescription, projectImageUrl, DESCRIPTION_MAX, DESCRIPTION_MIN } = require('../../config/seo');
   const { generateProjectSchema, breadcrumbItemsFor } = require('../seo');
 
   test('each project has its own entry: title, trimmed description, path, image, breadcrumb', () => {
@@ -106,12 +107,18 @@ describe('case studies', () => {
       expect(page.robots).toBe('index, follow');
       expect(page.noindex).toBeFalsy();
       expect(page.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      // Prompt 18: 140–160 characters (every summary is long enough).
+      expect(page.description.length).toBeGreaterThanOrEqual(DESCRIPTION_MIN);
       // Every word of the description comes from the summary, in order.
       expect(project.summary.startsWith(page.description.replace(/…$/, ''))).toBe(true);
       expect(page.image).toMatch(new RegExp(`^https?://[^/]+/images/inarch/${project.cover.wide}-\\d+\\.jpg$`));
       // Every wide cover has a 1080 px JPEG since prompt 16 (the graphite one
       // stopped at 960 before).
       expect(page.image).toMatch(/-1080\.jpg$/);
+      // Its own size and alt text for og:image:width / height / alt (prompt 18).
+      expect(page.imageMeta.width).toBe(1080);
+      expect(page.imageMeta.height).toBe(720);
+      expect(page.imageMeta.alt).toBeTruthy();
       const crumbs = breadcrumbItemsFor(page);
       expect(crumbs.map((c) => c.name)).toEqual(['Home', 'Portfolio', project.title]);
       expect(crumbs[1].url).toMatch(/\/portfolio$/);
@@ -119,14 +126,21 @@ describe('case studies', () => {
     });
   });
 
-  test('trimDescription keeps whole sentences that fill most of the room, else cuts at a word', () => {
+  test('trimDescription keeps whole sentences that reach 140 characters, else cuts at a word', () => {
     expect(trimDescription('Short.')).toBe('Short.');
     const long = `${'word '.repeat(40).trim()}.`;
     const cut = trimDescription(long);
     expect(cut.length).toBeLessThanOrEqual(155);
     expect(cut.endsWith('word…')).toBe(true);
-    const twoSentences = `${'a'.repeat(120)}. ${'b'.repeat(60)}.`;
-    expect(trimDescription(twoSentences)).toBe(`${'a'.repeat(120)}.`);
+    // Whole sentences when they reach the floor…
+    const twoSentences = `${'a'.repeat(145)}. ${'b'.repeat(60)}.`;
+    expect(trimDescription(twoSentences)).toBe(`${'a'.repeat(145)}.`);
+    // …otherwise as many words as fit, so the description is not too short.
+    const shortFirst = `${'word '.repeat(20).trim()}. ${'more '.repeat(30).trim()}.`;
+    const filled = trimDescription(shortFirst);
+    expect(filled.length).toBeGreaterThanOrEqual(140);
+    expect(filled.length).toBeLessThanOrEqual(155);
+    expect(filled.endsWith('…')).toBe(true);
     expect(trimDescription('One two, three four.', 12)).toBe('One two…');
   });
 
@@ -137,7 +151,13 @@ describe('case studies', () => {
     expect(out.name).toBe(project.title);
     expect(out.description).toBe(project.summary);
     expect(out.image).toBe(projectImageUrl(project));
-    expect(out.creator).toEqual({ '@type': 'Organization', name: seoConfig.organization.name, url: seoConfig.organization.url });
+    // The studio by reference to its node in schema-organization (prompt 18).
+    expect(out.creator).toEqual({
+      '@type': 'ProfessionalService',
+      '@id': seoConfig.organization.id,
+      name: seoConfig.organization.name,
+    });
+    expect(out.url).toMatch(new RegExp(`/portfolio/${project.slug}$`));
     ['dateCreated', 'locationCreated', 'contentLocation', 'author'].forEach((k) => expect(out[k]).toBeUndefined());
   });
 

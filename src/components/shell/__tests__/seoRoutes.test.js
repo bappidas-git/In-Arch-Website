@@ -31,6 +31,7 @@ describe('resolvePage', () => {
     expect(pages.interiors.robots).toBe('index, follow');
     expect(pages.interiors.breadcrumb).toBe('Interior Design');
     expect(pages.interiors.faq).toEqual(['q3', 'q4', 'q6', 'q7', 'q8']);
+    expect(pages.interiors.title).toBe('Interior Designers in Patna, Bihar — IN-ARCH');
   });
 
   test('/portfolio resolves to its own indexable entry (prompt 11)', () => {
@@ -40,9 +41,10 @@ describe('resolvePage', () => {
     expect(pages.portfolio.noindex).toBeFalsy();
     expect(pages.portfolio.robots).toBe('index, follow');
     expect(pages.portfolio.breadcrumb).toBe('Portfolio');
-    expect(pages.portfolio.title).toBe('Architecture & Interior Design Portfolio | IN-ARCH');
+    // Prompt 18's title and a 140–160 character description.
+    expect(pages.portfolio.title).toBe('Architecture & Interior Design Portfolio — IN-ARCH');
     expect(pages.portfolio.description).toBe(
-      'Selected interior projects by In-Arch Architects & Interior Designer, Patna: living spaces, modular kitchens and made-to-measure details.'
+      'Selected interior projects by In-Arch Architects & Interior Designer, Patna, Bihar: living spaces, modular kitchens and made-to-measure details.'
     );
   });
 
@@ -64,6 +66,21 @@ describe('resolvePage', () => {
     expect(seoConfig.organization.name).toBe('In-Arch Architects & Interior Designer');
     // The admin's entry prints siteConfig.brandName (prompt 15, owner decision D-01).
     expect(pages.admin.title).toBe('Admin Panel — IN-ARCH');
+  });
+
+  test('prompt 18: every indexable title and description is within its length (Home keeps the PDF’s description)', () => {
+    const indexable = [pages.home, pages.about, pages.expertise, pages.interiors, pages.portfolio, pages.contact, ...Object.values(pages.projects)];
+    indexable.forEach((page) => {
+      expect(page.robots).toBe('index, follow');
+      if (page !== pages.home) {
+        expect([page.path, page.description.length >= 140 && page.description.length <= 160]).toEqual([page.path, true]);
+      }
+    });
+    expect(pages.about.title).toBe('About In-Arch Architects, Patna');
+    expect(pages.contact.title).toBe('Contact In-Arch Architects, Patna');
+    // Unchanged: the 404 and the admin.
+    expect(pages.notFound.title).toBe('Page Not Found | IN-ARCH');
+    expect(pages.notFound.noindex).toBe(true);
   });
 
   test('the new entries exist', () => {

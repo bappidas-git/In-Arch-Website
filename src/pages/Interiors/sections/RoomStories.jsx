@@ -158,6 +158,9 @@ const RoomStories = () => {
                     className={styles.layer}
                     imgClassName={focusClass(story.images[0])}
                     data-current={i === current ? '' : undefined}
+                    // Only the photograph on show is announced (prompt 18):
+                    // the other two layers sit at opacity 0 behind it.
+                    aria-hidden={i === current ? undefined : true}
                   />
                 ))}
               </Frame>

@@ -52,13 +52,17 @@ const backToTop = () => {
   if (home) home.focus({ preventScroll: true });
 };
 
+// A named group, not a landmark (prompt 18): as `<section>`s the four
+// groups were four extra `region` landmarks inside the footer, and the
+// "Services" one shared its name with the Expertise page's own Services
+// region. Their headings still list them for screen-reader users.
 const Group = ({ id, title, children, ...rest }) => (
-  <section className={styles.group} aria-labelledby={id} {...rest}>
+  <div role="group" className={styles.group} aria-labelledby={id} {...rest}>
     <h2 id={id} className={`ia-t-label ${styles.heading}`}>
       {title}
     </h2>
     {children}
-  </section>
+  </div>
 );
 
 const Footer = () => {

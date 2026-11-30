@@ -166,7 +166,9 @@ const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', 
           aria-modal="true"
           aria-labelledby={headingId}
         >
-          <header className={styles.header}>
+          {/* A <div>, not <header> (prompt 18): inside the dialog a <header>
+              is a second `banner` landmark beside the masthead's. */}
+          <div className={styles.header}>
             <div className={styles.titles}>
               <Eyebrow className={styles.eyebrow}>Start a project</Eyebrow>
               <Heading as="h2" size="sm" id={headingId} ref={headingRef} tabIndex={-1} className={styles.heading}>
@@ -181,7 +183,7 @@ const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', 
               )}
             </div>
             <IconButton icon="close" label="Close" onClick={onClose} className={styles.close} />
-          </header>
+          </div>
 
           <div className={styles.body}>
             <UnifiedLeadForm

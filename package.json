@@ -41,7 +41,9 @@
     "build:icons": "node scripts/build-icons.js",
     "qa:public": "node scripts/qa/public-check.js",
     "qa:parity": "node scripts/qa/parity.js",
-    "qa:leads": "node scripts/qa/lead-flow.js"
+    "qa:leads": "node scripts/qa/lead-flow.js",
+    "qa:perf": "node scripts/qa/perf-check.js",
+    "set-site-url": "node scripts/set-site-url.js"
   },
   "eslintConfig": {
     "extends": [

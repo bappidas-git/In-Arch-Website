@@ -6,7 +6,9 @@
    the italic accent) and an arrow. The last project leads to the first, so
    following it visits all seven and returns.
 
-   - The whole band is one link, named "Next project: {title}". It is the
+   - The whole band is one link, named by its own text, "Next project
+     {title}" (prompt 18: an aria-label "Next project: {title}" did not
+     contain the visible text as shown, WCAG 2.5.3). It is the
      kit's link component, so it runs the page curtain and warms the route
      chunk on pointer-enter, focus and touch.
    - Hover (fine pointers) and focus-visible: the photograph scales to 1.04
@@ -34,9 +36,6 @@ import styles from './NextProject.module.css';
 
 export const NEXT_LABEL = 'Next project';
 
-/** The link's accessible name. */
-export const nextLabel = (project) => `${NEXT_LABEL}: ${project.title}`;
-
 const NextProject = ({ project }) => {
   const scope = useMotionScope();
   const Link = useLinkComponent();
@@ -49,7 +48,6 @@ const NextProject = ({ project }) => {
       <Link
         to={`/portfolio/${project.slug}`}
         className={styles.link}
-        aria-label={nextLabel(project)}
         data-ia-swap=""
         onPointerEnter={warmUp}
         onFocus={warmUp}

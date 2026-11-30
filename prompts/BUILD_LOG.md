@@ -2988,3 +2988,193 @@ Found by the matrix (`public-check --matrix full`), its new checks, the overlay,
 4. **Prompt 18:** the room stories' stacked alt texts (prompt 16 open item 4) and a real screen-reader pass remain.
 5. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
 6. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-30 — Prompt 18: Accessibility, performance and SEO
+
+**Branch:** `claude/zealous-feynman-40rzjj`, from `794f8a9` (prompt 17 merged). **Admin freeze commit:** `199b761c5ac3c2873250af5bb76d58dbdeb64919` (prompt 15's record), built in the worktree `../inarch-freeze` (its `node_modules` hard-linked from this checkout; the lockfile has no diff) and served on port 8081 for the admin parity proof; removed afterwards. **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`.
+
+**Starting state, confirmed:**
+- Prompts 01–17 are done, as their entries record; nothing was unfinished, so nothing had to be stopped for. The admin freeze commit is recorded (prompt 15) and the surface split was kept (prompt 14).
+- Owner decisions read from `00_INDEX.md` §12. D-05 (the domain) is still open, so the static files carry the placeholder origin `https://SITE-URL-NOT-SET.invalid` and the run-time layer keeps the serving origin — **a go-live blocker** (below). D-03 (no email), D-04 (Boring Road, Patna, Bihar, India; no PIN code), D-12 (no social profiles) and D-14 ("From 10:00 AM" only) decide what the structured data may say. Nothing in `src/data/` disagreed with the index; the one data change is an additive `studio.address.countryCode: 'IN'` for schema.org.
+- The open items earlier prompts left for this one were collected first; the table at the end of this entry answers each.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| QA | `scripts/qa/perf-check.js` (`npm run qa:perf`) |
+| Domain | `scripts/set-site-url.js` (`npm run set-site-url -- https://<domain>`) |
+| Tests | `src/surfaces/__tests__/sitemap.test.js`, `staticSeo.test.js`, `setSiteUrl.test.js` |
+
+**Changed**
+
+- **SEO:** `src/config/seo.js` (titles, descriptions, the `ProfessionalService`, `@id`s, share-image size and alt, `trimDescription`'s 140-character floor), `src/utils/seo.js` (the generators, `pageUrl`, og:image width / height / alt, twitter:image:alt), `src/components/common/SEO/SEOHead.jsx` (passes `imageMeta`), `src/data/siteConfig.js` (`studio.address.countryCode`, additive), `public/index.html` (`lang="en-IN"`, the static fallback, the font preloads), `public/sitemap.xml`, `public/robots.txt`, `public/manifest.json` (`lang`).
+- **Accessibility:** `src/pages/Project/sections/NextProject.jsx`, `src/components/common/LeadModal/LeadModal.jsx`, `src/components/shell/Footer/Footer.jsx`, `src/components/shell/ErrorBoundary.jsx`, `src/components/ui/Field/Field.jsx`, `src/pages/Interiors/sections/RoomStories.jsx`.
+- **Performance:** `src/index.js` (the first render as a transition), `src/motion/useMotionScope.js` (read before writing), `src/components/ui/Picture/Picture.jsx` (`elementtiming`), `public/.htaccess` (the one `^fonts/` line).
+- **Other:** `package.json` (two scripts), `scripts/qa/README.md` (the perf-check section), `CHANGELOG.md`.
+- **Tests updated** (they asserted the old values): `src/utils/__tests__/seo.test.js`, `src/components/shell/__tests__/seoRoutes.test.js`, `Footer.test.jsx`, `statesShell.test.jsx`, `src/pages/Contact/__tests__/ContactPage.test.jsx`, `src/pages/Studio/__tests__/StudioPage.test.jsx`, `src/pages/Project/__tests__/ProjectPage.test.jsx`.
+
+**Deleted:** the export `nextLabel` (`NextProject.jsx`), which nothing used once the band is named by its text. **No dependency removed:** a search of `src/` (admin included) finds every runtime package imported — `@emotion/react` and `@emotion/styled` only as `@mui/material`'s required peers, which the prompt keeps with the admin; `lottie-web` by `LottieIcon`'s dynamic import; `web-vitals` by `reportWebVitals`.
+
+**Not edited:** anything under `src/admin/`, the admin-frozen files, `public/api/**`, `.env`, `.env.example`, any copy (other than metadata and accessible names), any route, the lead contract or the lead form's logic.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing; the same paths plus `src/surfaces/AdminSurface.jsx` and `src/data/expertiseData.js` against `199b761` print nothing. The admin-bound values (`brandName`, `legalName`, `logo`, `LOGO_SIZE`, `expertiseTitles`, `seoConfig.pages.admin`, `getConfig()`) are unchanged. **`git diff cc2fc52… -- public/.htaccess` is exactly one added line**, `RewriteRule ^fonts/ - [E=LONG_CACHE:1]`, directly after the `^images/` rule; `^api/` still precedes the SPA fallback.
+
+### Decisions
+
+1. **The first render is a React transition** (`React.startTransition(() => root.render(…))` in `src/index.js`). React then renders the tree in ~5 ms slices and yields between them, instead of one main-thread task of 400–900 ms on a 4×-throttled phone; the commit, and everything it shows, is the same. Measured back to back, 5 cold loads each, the same build with and without it (Fast 4G, 4× CPU, 390 × 844): Home LCP 2,548 → 2,080 ms and TBT 927 → 599 ms; `/about` TBT 650 → 536; `/contact` 549 → 312; `/portfolio` 431 → 260. It applies to the admin's first render too; the admin parity proof below is identical, and the pre-existing dashboard race (prompt 03, open item 1) occurs at the same rate on the freeze build (4 of 8 logins showed the seeded leads) and on this branch (5 of 8).
+2. **Read before writing in the motion hook.** A trace showed the first commit forcing ~35 layouts and ~150 style recalculations on Home: the first time GSAP moves an element it parses its computed transform, a read that needs layout, and each element's read came right after the previous element's write. `useMotionScope` now parses every element it will transform in one pass before the scope writes anything (`gsap.getProperty(el, 'x')`, which fills GSAP's own cache — GSAP checks `"x" in cache` and never re-parses), and the new lines of a split headline likewise before their tween. Only reads; nothing on screen changes. Measured: the per-element forced layouts and recalcs are gone (about 60 fewer on Home); 5-run TBT `/about` 562 → 427 ms, `/interior-design` 869 → 725, Home 599 → 578, `/contact` within noise. GSAP's other forced layouts (SplitText measuring lines; each ScrollTrigger refreshing itself as it is created) are inside GSAP, which has no public way to batch them.
+3. **Fonts: two preloaded where it costs nothing, three where it prevents a shift.** Every route preloads Manrope and Fraunces roman (90.3 KB) from the surface script. The italic face was preloaded on four routes; without it the late swap re-wraps the italic accent wherever the metric-matched fallback cannot apply — it uses `local("Georgia")`, absent on Android and Linux (and in this container) — measured CLS 0.051 on Home (the hero headline) and 0.089 on the walnut case study (the title), but 0.000 on `/interior-design` and `/portfolio`. The italic preload is therefore removed from those two and kept on Home and the case studies: CLS stays within budget everywhere, and the "two preloaded, ≤ 95 KB" budget is missed there by one file (170 KB). See "Budgets not met".
+4. **The lead sheet's refresh on lock stays.** Opening the sheet costs one `ScrollTrigger.refresh()` before its first frame (`useScrollLock` → `scheduleRefresh`), which is most of the 150–210 ms the interaction takes. It is what keeps scrubbed animations behind the translucent sheet from jumping when the body is fixed, so it was not deferred.
+5. **Titles and descriptions.** Titles are the prompt's table verbatim: About and Contact already name the studio and carry no suffix; Expertise, Interior Design and Portfolio end " — IN-ARCH"; case studies "{title} — Interior project by IN-ARCH, Patna" (66–76 characters: the prescribed pattern cannot be ≤ 60 with these titles); Home the PDF's title (67). The 404 and the admin are unchanged ("Page Not Found | IN-ARCH", "Admin Panel — IN-ARCH"). Descriptions are 144–158 characters, written from each page's own copy; Home keeps the PDF's 198-character description, as the table asks. A case study's description is its summary cut to ≤ 155 characters, whole sentences only when they reach 140 (`DESCRIPTION_MIN`), else words with an ellipsis — every one is 149–155.
+6. **Structured data, one graph per page.** `schema-organization` is a `ProfessionalService` (`@id` `…/#organization`) with name, legalName, url, logo, image (the share card), description (the footer line), slogan (the tagline Home shows), telephone `+91-72928-31128`, a `PostalAddress` of Boring Road / Patna / Bihar / IN (a postal code only once `studio` holds one), areaServed "Patna, Bihar", founder `Person` "Mohammad Hassanuddin", "Principal Architect" (the "Ar." title dropped from the name), knowsAbout the seven services, and `sameAs` only for profiles `studio.social` holds (none). `WebSite` (`…/#website`), `WebPage` (`<page>#webpage`, part of the site, pointing to its breadcrumb), `BreadcrumbList` (`<page>#breadcrumb`), the `Service` list and the `CreativeWork` (`<page>#project`, `mainEntityOfPage` the page) refer to the studio by `@id`. The `contactPoint` the organisation used to carry is replaced by the plain `telephone` the prompt names. Never: `aggregateRating`, `review`, `openingHoursSpecification`, `geo`, `priceRange`, an award or an email — a test asserts their absence.
+7. **The share image's own size.** `og:image:width` / `height` / `alt` (and `twitter:image:alt`) are now set per route: a case study shares its 1080 × 720 cover with the cover's alt text, every other page the 1200 × 630 card. Before, the static 1200 × 630 stayed on a case study.
+8. **The static fallback is generated, not hand-written.** The five JSON-LD blocks in `index.html` were produced by the run-time generators for `/` (a throwaway Jest file, deleted) with the placeholder origin; `staticSeo.test.js` compares every static tag and block with the run-time output (origin swapped), checks there is exactly one of each, and that `SEOHead` over the static head still leaves one of each. Comments in the static files describe the placeholder without spelling it, so `set-site-url.js` never rewrites explanatory text.
+9. **`set-site-url.js`** reads the previous origin from `studio.siteUrl` and replaces it and the placeholder wherever a whole origin appears (followed by a path, quote, `<` or line end), sets `siteUrl` in `siteConfig.js`, then re-reads all four files and fails if either old origin remains. It refuses anything but `https://` with a full domain name and no path, query, fragment, credentials or port, and reserved names (`.invalid`, `.test`, `.example`, `localhost`, IP addresses). `--dry-run` reports only; `--root` points it at a copy (the test runs it for real against a temporary copy).
+10. **Accessibility fixes, each a semantic change with no visual one:**
+    - "Next project" (every case study) had `aria-label="Next project: {title}"`, which did not contain the visible label as shown (axe `label-content-name-mismatch`, serious; WCAG 2.5.3). It is now named by its own text, "Next project {title}".
+    - The lead sheet's header was a `<header>`, i.e. a second `banner` landmark beside the masthead's; it is a `<div>`.
+    - The footer's four groups were `<section aria-labelledby>`, i.e. four `region` landmarks inside `contentinfo`, one of them named "Services" like the Expertise page's own Services region (axe `landmark-unique`). They are `role="group"` with the same heading; the box is the same.
+    - The error state's heading is the page's `h1` (it was an `h2` with no `h1` on the page, as the failed route's own never rendered).
+    - Field errors are `role="alert"` (hidden while valid), so an error that appears on blur or submit is announced; required controls also get the native `required` (both forms built on `Field` set `noValidate`, so no browser bubble), which Chromium needs to expose a `<select>`'s required state.
+    - The Room Stories panel's two faded layers are `aria-hidden`: only the photograph on show is announced (prompt 16, open item 4).
+    - `<html lang="en-IN">` (and the manifest's `lang`).
+11. **Kept as they are, on purpose:** the Expertise ledger's header names include the tagline ("01 Architectural Design & Consultancy Concept, planning and technical design, considered together.") — it is visible text inside the control, so 2.5.3 holds, and it tells a listener what opens (prompt 09, open item 5). The primary button's focus ring is measured against its surround (terracotta-700 on ivory 5.77:1, on sand 5.17:1, terracotta-300 on forest 7.74:1); a 3 px gap separates it from the button's own fill, so ring and fill never touch (prompt 03, open item 3).
+
+### Deviations from the prompt
+
+1. **Budgets not met** — stated, not hidden:
+
+   | Budget | Measured (medians, 3 cold loads) | By how much | Why |
+   |---|---|---|---|
+   | TBT ≤ 200 ms | 248–933 ms (Home 664; case studies 248–413) | 2–4.5× | Two tasks remain on every route: evaluating the 520 KB main bundle (~250 ms at 4× CPU, of which ~90 ms is compile and ~20 ms SplitText's `Intl.Segmenter` set-up) and the commit with the motion set-up (~400 ms on Home: the first full style recalc and layout of ~1,400 elements, SplitText measuring each headline's lines, each ScrollTrigger refreshing itself as it is created). Run-to-run variance on this shared container is ±150 ms on the same build. |
+   | Main JS ≤ 120 KB gzip | 168,279 B (164.3 KiB) | +44 KiB | React DOM ~41 KB, GSAP ~47 KB (core, CSSPlugin, ScrollTrigger, Observer and SplitText — all needed by Home's first screen), the router ~15 KB, the image manifest and content ~20 KB. Home is eager because its hero is the LCP; a lazy Home would move the same bytes behind a second round trip on `/` and save the other routes only Home's own ~6 KB. |
+   | ≤ 2 preloaded fonts, ≤ 95 KB | 3 files, 170 KB on Home and the case studies | +1 file | Decision 3: without the italic preload CLS is 0.051 / 0.089. |
+   | INP ≤ 200 ms | lead sheet from the dock 152–208 ms; `/expertise` 208 | one 8 ms Event Timing step | Decision 4. |
+   | First-screen image ≤ 140 KB | the black kitchen's 4:5 cover at 1440 px, 173.2 KB AVIF (every other first-screen image ≤ 100.5 KB) | +33 KB | On any phone at ≥ 1.84× the cover's `sizes` (70vh) asks for the 1440 file; the photograph's veined stone is busy for AVIF. A lighter re-encode is the image pipeline's work (prompt 02), not this prompt's. |
+
+2. **`perf-check.js` puts a gzip front before the PHP server by default.** PHP's built-in server sends files uncompressed; the Apache host gzips text (`.htaccess`, mod_deflate). The front forwards every request unchanged and gzips text responses the way mod_deflate would, so the timings match production; `--no-gzip` measures PHP directly. The byte budgets are gzip sizes of the served files in either mode.
+3. **"Fast 4G"** is Chrome DevTools' preset: 165 ms round trip (60 ms × 2.75), 8.1 Mbit/s down and 1.35 Mbit/s up (9 / 1.5 × 0.9). The measuring phone is 390 × 844 at DPR 3 with touch.
+4. **Lighthouse** is not installed in this session (it is optional and not a project dependency); `perf-check --lighthouse` reports that and skips it.
+5. **The italic preload stays on two route groups** (Decision 3), against the font budget.
+6. **Three small kit components are duplicated across public route chunks** (Accordion in Expertise and Interior Design, Chip in Expertise and Portfolio, Text in four): CRA's fixed `splitChunks` minimum size keeps modules this small in each async chunk that uses them, and hoisting them would grow the over-budget main bundle. No other module is duplicated on the public side. The lazy `lottie-web` chunk (47 KB gzip) is not a route chunk: `LottieIcon` loads it only when an animated icon comes into view.
+7. **The audits, probes and the admin walk were driven with Playwright** from the session scratchpad, as in prompts 01–17; only `perf-check.js` is committed.
+8. **`scripts/qa/README.md`, `public/manifest.json`** (its `lang`) and **`CHANGELOG.md`** were edited beyond the file list; seven test files were updated because they asserted the old titles, descriptions, landmark roles or names.
+
+### Evidence
+
+- **`npm ci`** (lockfile unchanged); **`npm test -- --watchAll=false`: 43 suites, 510 tests, all passing** (479 before; +31: the sitemap against the route table and the projects, the static fallback against the run-time output and the structured data's facts and absences, `set-site-url.js` run for real, the metadata lengths, the share image's size, the description floor); **`npm run build`: "Compiled successfully.", no warnings.**
+- **Bundle** (`gzip -c`; 29 JS files, as before):
+
+  | File | Raw | Gzip | Loaded by |
+  |---|---|---|---|
+  | `main.*.js` | 520,405 B | 168,279 B | every route |
+  | `main.*.css` | 69,646 B | 13,950 B | every route |
+  | `729` (+ CSS 4,193) | 25,974 B | 8,713 B | `/interior-design` |
+  | `22` | 24,552 B | 9,336 B | `/portfolio` (GSAP Flip) |
+  | `194` (+ CSS 3,994) | 21,996 B | 7,602 B | `/expertise` |
+  | `663` (+ CSS 3,857) | 20,257 B | 7,370 B | `/portfolio/:slug` |
+  | `832` (+ CSS 2,076) | 13,663 B | 5,428 B | `/portfolio` |
+  | `826` (+ CSS 2,967) | 15,073 B | 4,588 B | `/about` |
+  | `883` (+ CSS 1,770) | 8,050 B | 3,054 B | `/contact` |
+  | `488` | 7,357 B | 2,708 B | every route (web-vitals, after load) |
+  | `999` (+ CSS 722) | 2,910 B | 1,358 B | the 404 |
+  | `485` | 169,288 B | 46,994 B | `LottieIcon`, on demand |
+
+  Every chunk a public route requests contains no `@mui`, `@emotion`, `sweetalert2`, `src/admin` or `src/lab` module (checked through the source maps); MUI, Emotion and the admin live only in the admin's chunks.
+- **`perf-check.js`** (final build, 3 cold loads per route, medians; Fast 4G, 4× CPU, 390 × 844 @3×, gzip front):
+
+  | Route | LCP | LCP element | Photo (Element Timing) | CLS | TBT | Main / largest chunk / CSS (KB gzip) | Fonts / preloaded | First-screen image | 3rd party |
+  |---|---|---|---|---|---|---|---|---|---|
+  | `/` | 2,116 | the hero lede (text) | 1,860 | 0.000 | 664 | 165.0 / 2.6 / 13.6 | 3 · 170 KB / 3 · 170 KB | 100.5 KB | 0 |
+  | `/about` | 2,152 | the band photograph | 2,152 | 0.000 | 568 | 165.0 / 4.5 / 16.4 | 3 · 170 / 2 · 90.3 | 52.7 | 0 |
+  | `/expertise` | 2,136 | the lede (text) | – | 0.002 | 549 | 165.0 / 7.4 / 17.5 | 3 · 170 / 2 · 90.3 | 23.7 | 0 |
+  | `/interior-design` | 2,068 | the hero photograph | 2,068 | 0.000 | 933 | 165.0 / 8.5 / 17.6 | 3 · 170 / 2 · 90.3 | 46.6 | 0 |
+  | `/portfolio` | 1,896 | the first tile's photograph | 1,896 | 0.000 | 515 | 165.0 / 9.1 / 15.6 | 3 · 170 / 2 · 90.3 | 62.8 | 0 |
+  | `/portfolio/walnut-and-marble-living-hall` | 1,860 | the cover photograph | 1,860 | 0.000 | 413 | 165.0 / 7.2 / 17.3 | 3 · 170 / 3 · 170 | 100.5 | 0 |
+  | `/contact` | 2,148 | the lede (text) | – | 0.000 | 500 | 165.0 / 3.0 / 15.3 | 3 · 170 / 2 · 90.3 | 23.7 | 0 |
+
+  Interactions (INP, ms): overlay 120 / 136 / 120 / 168 / 128 / 128 / 168; lead sheet 168 / 152 / 208 / 176 / 184 / 176 / – (the dock on `/contact` scrolls to the form); accordion 80 (`/expertise`), 88 (`/interior-design`); filter 48. On Home the LCP is the lede because Chrome leaves out an image that fills the viewport; the photograph itself paints at 1,860 ms. The other six case studies (3 loads each, no interactions, final build): LCP 1,540–1,692 ms (the cover), CLS 0.000, TBT 248–313 ms, first-screen image 50.7–94.5 KB except the black kitchen's 173.2 KB. **Before this prompt** (one load per route, same conditions): Home LCP 2,804 / TBT 1,143, `/about` 2,008 / 578, `/expertise` 2,088 / 675, `/interior-design` 2,000 / 709, `/portfolio` 1,664 / 406, the case study 1,768 / 505, `/contact` 2,008 / 450 — and the lead sheet 208–224 ms on three routes; the 5-run comparisons in Decisions 1 and 2 are the controlled ones.
+- **Caching:** the PHP dev server ignores `.htaccess`; confirm on the Apache host after deployment that `/static/**`, `/images/**` and `/fonts/**` answer `Cache-Control: public, max-age=31536000, immutable` and `index.html` answers `no-cache, must-revalidate`.
+
+#### Accessibility
+
+- **axe-core 4.14** (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, **every impact**; best-practice rules run alongside for information), production build, at 390 × 844 (touch) and 1440 × 900, each page scrolled through so every reveal has played: `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, `/portfolio?category=modular-kitchens` (filtered), `/portfolio?category=residential-architecture` (empty), three case studies (one, three photographs; the walnut), `/contact`, a nonsense URL, an unknown slug; and the states — the index overlay open, the lead sheet idle / invalid / success / duplicate / failure (API answers mocked, nothing stored), an accordion open on `/expertise` and `/interior-design`, the lightbox open, the error state (`/about` with its route chunks aborted). **First pass: 8 of 45 audits with AA violations** — `label-content-name-mismatch` on every case study's "Next project" band (serious), and one `color-contrast` on `/expertise` that was a process numeral caught mid-fade (`#965639`, terracotta-700 at ~93 % opacity on sand; settled it is 5.17:1); best-practice: a second `banner` in the sheet, two "Services" regions, no `h1` in the error state. **After the fixes: 0 AA violations of any impact and 0 best-practice findings** in every re-audited route and state, the settled `/expertise` FAQ included.
+- **Keyboard, by script and by reading the stops** (50 / 50 checks, 390 and 1440): on all eight route types the skip link is the first stop and Enter moves focus to `<main>`; one `h1`, the first heading, no skipped level; one `banner`, one `main`, one `contentinfo`, navs "Primary", "Footer", "Site index" (plus "On this page" and "Services index" on Expertise); `aria-current="page"` on the dock's (and the overlay's) link for the page. A dock link at 1440 moves focus to `<main>` and the live region announces the new title. The overlay opens with focus on "01 Home", keeps 25 Tabs inside, and Escape returns focus to Menu (`aria-expanded` false). The sheet keeps 30 Tabs inside; Escape returns focus to "Start a project"; an empty submit focuses "Your name", `aria-invalid`, described by "Please enter your name", `required`; a typed name survives closing and reopening (3.3.7); autocomplete `name`, `tel-national`, `email`. The ledger: Enter and Space toggle `aria-expanded`, ArrowDown moves to the next header. A portfolio chip: Enter presses it (`aria-pressed`), the URL gets `?category=interior-design`, the status says "Showing 4 projects in Interior Design". The lightbox: Enter opens it, → steps "1 / 3" → "2 / 3", 10 Tabs stay inside, Escape returns focus to the photograph. The map facade: Enter shows the map (titled "Map showing IN-ARCH on Boring Road, Patna") and focus follows to it. The Interior Design stepper: a group named "Process steps — use the arrow keys to move one step", "Previous step" / "Next step", and a polite counter "Step 2 of 7" after Next.
+- **`public-check --matrix full`** (11 routes × 16 viewports + reduced motion = 198 runs, production build on PHP): **198 / 198 clean** — no console error or failed request, no overflow or element past the viewport's sides, zero serious or critical axe violations, no text under 12 px, no clipped label, every touch target ≥ 44 × 44 with ≥ 8 px to its neighbours, no text under the dock at the end of the page.
+- **Screen reader:** no VoiceOver or NVDA in this session; the accessibility tree (Playwright `ariaSnapshot`) was read instead. Home: regions named by their headings ("Designing spaces. Shaping experiences." with the `h1`, "Spaces we have designed.", "From concept to completion.", …), every photograph with its manifest alt, the work tiles as links "02 Interior Design Living Room with Arched Niches" with an `h3`, "Previous project" disabled at the start. The sheet: dialog "Tell us about your space."; textboxes "Your name required", "Phone (+91) required", combobox "What do you need? required" with its eight options, "Tell us about your project optional"; errors read as descriptions and, now, announced as alerts. The Expertise ledger: region "Services", seven `h3` buttons with number, title and tagline. The portfolio filter: group "Filter projects by category" with toggle buttons "All 7", "Interior Design 4" [pressed], "Modular Kitchens 3", and the status "Showing 4 projects in Interior Design". The lightbox: dialog "Made-to-Measure Prayer Units: photographs", "Close photographs", a group "Photographs — use the arrow keys to move" holding the figure with its alt, "Previous photograph", "Photograph 2 of 3", "Next photograph".
+- **Text on photographs, at the worst pixel** (the text hidden, every pixel under each glyph box sampled; reduced motion; 390 × 844, 768 × 1024, 1440 × 900, 1920 × 1080, 844 × 390; 336 measurements):
+
+  | Placement | Text | Lowest ratio (where) | Needs |
+  |---|---|---|---|
+  | Home hero | eyebrow, lede, facts, labels (12–19 px, ivory / mist) | 6.17:1 ("Ar. Mohammad Hassanuddin", 1440) | 4.5 |
+  | Home hero | "Shaping experiences." (terracotta-300, 47–136 px) | 4.27:1 (390) | 3 |
+  | Home hero | "Designing spaces." (ivory) | 7.45:1 (1920) | 3 |
+  | Case-study covers (7) | the project number and category (12 px) | 4.77:1 (walnut, "01", 390) | 4.5 |
+  | Case-study covers (7) | title and its accent (33–96 px) | 5.17:1 (graphite accent, 844 × 390) | 3 |
+  | "Next project" bands (7) | "Next project" (12 px) | 6.26:1 | 4.5 |
+  | "Next project" bands (7) | title and its accent (33–67 px) | 4.63:1 (844 × 390) | 3 |
+
+  One sample read 1:1 — the Home lede at 844 × 390, whose second line sits behind the floating dock's ivory button on that first screen; measured with the dock hidden it is 9.3:1.
+- **Reduced motion:** the matrix's reduced-motion runs (390 × 844, 1440 × 900, every route) are clean; the contrast table above was taken with reduced motion, every element visible and still.
+
+#### SEO
+
+- **Every route, after a direct load and after client-side navigation** (dock and in-page links, and a history push into the 404 and back; 22 captures, 0 problems):
+
+  | Route | Title | Description | Canonical | Robots | Schema ids |
+  |---|---|---|---|---|---|
+  | `/` | In-Arch Architects & Interior Designer \| Architects in Patna, Bihar | 198 (PDF) | `/` | index, follow | organization, website, webpage, breadcrumb, services |
+  | `/about` | About In-Arch Architects, Patna | 156 | `/about` | index, follow | organization, website, webpage, breadcrumb |
+  | `/expertise` | Architectural Design Services in Patna — IN-ARCH | 158 | `/expertise` | index, follow | … + services, faq |
+  | `/interior-design` | Interior Designers in Patna, Bihar — IN-ARCH | 154 | `/interior-design` | index, follow | … + faq (five) |
+  | `/portfolio` and `?category=…` | Architecture & Interior Design Portfolio — IN-ARCH | 144 | `/portfolio` (both) | index, follow | organization, website, webpage, breadcrumb |
+  | `/portfolio/<slug>` (7) | {title} — Interior project by IN-ARCH, Patna | 149–155 | `/portfolio/<slug>` | index, follow | … + project; breadcrumb of three; og:image the cover, 1080 × 720 |
+  | `/contact` | Contact In-Arch Architects, Patna | 154 | `/contact` | index, follow | organization, website, webpage, breadcrumb |
+  | 404, unknown slug | Page Not Found \| IN-ARCH | — | none | noindex, nofollow | none |
+  | `/admin/*` | Admin Panel — IN-ARCH | — | none | noindex, nofollow | none |
+
+  On every indexable route `og:url` and `twitter:url` equal the canonical; `og:image` is absolute; each JSON-LD block parses and carries its type's required properties (checked per type) and none of the forbidden ones. `/industries` lands on `/portfolio` with its values.
+- **Static fallback:** `staticSeo.test.js` passes — `index.html` holds exactly the run-time `/` values (title, description, keywords, robots, canonical, Open Graph and Twitter, the five blocks) with the placeholder origin, one of each, under the ids SEOHead rewrites. View-source of `/` on the PHP-served build shows them.
+- **Sitemap and robots:** `sitemap.test.js` passes (the 13 URLs derived from the route table and `projects.js`; no `/industries`, `/admin`, `/api`); `/robots.txt` answers `text/plain; charset=UTF-8` and `/sitemap.xml` `application/xml` from the PHP-served build; `/manifest.json` `application/json`; `/api/leads.php?action=health` `application/json`.
+- **`set-site-url.js`:** `setSiteUrl.test.js` runs it for real against a copy of the four files (placeholder → a domain → another domain, idempotent; a refused value changes nothing; `--dry-run` changes nothing).
+- **No URL contains `dulceyleadservices`** in `src/` (outside the admin), `public/`, `scripts/` or any public chunk; the only occurrences are the admin's frozen Guidelines text (D-20) and its admin-only chunk.
+
+#### Regression pass
+
+- **`node scripts/qa/lead-flow.js`: 37/37 at 390 and 37/37 at 1440** — real enquiries through the sheet and `/contact`, the 21 frozen keys, success, the duplicate path with the same mobile, a forced failure and "Try again"; test leads deleted.
+- **Admin, 26 / 26** (production build on PHP, 11 leads seeded through the API, credentials read from `.env` and never printed): `/admin` → login; the title "Admin Panel — IN-ARCH", `noindex, nofollow`, no public schema and no canonical; login; the dashboard heading and the newest seed in the recent table; 29 Iconify icons; search by mobile (one row); Interested In "Interior Design" (3 rows), Source "home-hero" (3), the Status and Date Range options, Clear All; sorting by Name both ways; pagination (1–10 → 11–11 of 11); inline status (stored `contacted`); select all → "Delete Selected" → Cancel (all 11 kept); CSV export (11 rows) and import ("Imported 0 leads (11 duplicates skipped)"); row delete (Cancel keeps, Delete removes); the detail page (name, mobile, email, interested-in, message, source, page URL), a note and a status change stored (`consultation_booked`), the not-found state; the Guidelines gate and its four tabs; logout; no page errors; seeds deleted. Two earlier runs each missed one check that the next passed: the dashboard race (prompt 03, open item 1) and Iconify's icons still arriving from `api.iconify.design` when counted (the walk now waits for them).
+- **Admin parity** (`parity.js --suite admin`, the freeze commit `199b761` on 8081 against this branch on 8080): calibration (`199b761` against itself) **34/34 identical**; comparison, three full runs: **33/34 identical each time**, the one difference always `dashboard-390`, where one side never showed the seeded leads — the freeze build in runs 1 and 2, this branch in run 3, as the harness's own note says — the pre-existing dashboard race (prompt 03, open item 1). A fourth run at 390 px with `--save`: **12/12 identical**, `dashboard-390` included (241 elements, 0 digest differences), and the freeze build's run-3 capture with data equals this branch's run-4 capture pixel for pixel (0 channels beyond ±2). Every one of the 34 captures is therefore shown identical, 0 pixels and 0 digest differences; no `/fonts/` request on the admin.
+- Every test lead and the parity seeds were deleted: both stores ended empty; `public/api/data/` was never created.
+
+### Earlier open items addressed to prompt 18
+
+| From | Item | Outcome |
+|---|---|---|
+| 03 #3 | The primary button's focus ring ≥ 3:1 | Measured against its surround (5.77 / 5.17 / 7.74:1); a 3 px gap separates it from the fill (Decision 11) |
+| 04 #7 | Static JSON-LD, canonical, og:url / twitter:url; placeholder image URLs | Restored as the home page's generated fallback on the placeholder origin; `set-site-url.js` replaces it (D-05) |
+| 05 #6 | A screen-reader pass; native `required`; lazy-load the sheet's body | Tree read (above); `required` added; the sheet stays in main — lazy-loading it would put a network fetch between "Start a project" and the dialog the focus trap needs in its first commit, and main stays over budget either way |
+| 06 #2 | Home's LCP; measure the hero photograph | LCP 2,116 ms (the lede); the photograph by Element Timing, 1,860 ms |
+| 08 #4 | `/about`'s LCP; the stacked table and hidden headings | 2,152 ms, the band photograph; the experience table reads as a `table` named "Experience" with Organisation / Role / Period column headers, the credentials as a `dl`, the headings h1 → h2 → h3 in order with the visually hidden h2 "Visit and talk" |
+| 09 #5 | Validate FAQ / services schema; `/expertise` LCP; the ledger's names; a screen-reader pass | Generated from the visible FAQs and services (tests); Rich Results validation needs the domain (open); LCP 2,136 ms; names kept (Decision 11) |
+| 10 #4 | Validate the FAQ; the preload's sizes; the stepper | The FAQ schema mirrors the five visible questions (tests); the preload test still passes; the stepper's group, buttons and live counter read correctly |
+| 11 #4 | The sitemap's `/industries`; `?category=` canonical; a filtered link's LCP; `.htaccess` comment | Sitemap rewritten; every filter state canonicalises to `/portfolio` (captured); filtered portfolio clean in the matrix; the `.htaccess` comment that names `/industries` stays (one added line only) |
+| 12 #4 | Case-study URLs in the sitemap; validate `schema-project` and the breadcrumb | Seven URLs listed; both generated from the page's data with `@id`s; Rich Results validation needs the domain (open) |
+| 13 #5 | `/contact`'s description length; LocalBusiness / PostalAddress; its LCP | 154 characters; the studio is a `ProfessionalService` with the PostalAddress the client supplied (no PIN); LCP 2,148 ms (the lede) |
+| 14 #3 | `/expertise`'s 0.027 shift at 1440; Home's LCP after the split | At 390 × 844 its CLS is 0.002 (budget conditions); the 1440 shift was not re-measured; Home's LCP 2,116 ms |
+| 16 #4 / 17 #4 | Home's LCP after the larger hero file; Room Stories' stacked alt texts; a screen-reader pass | LCP within budget; the faded layers are `aria-hidden`; tree read |
+| 17 #3 | The printed URL comes from the canonical | Unchanged: the canonical is the serving origin at run time, the domain once D-05 is set |
+
+### Open items
+
+1. **Go-live blocker — the domain (D-05).** Until the owner gives it, `index.html`, `sitemap.xml` and `robots.txt` name `https://SITE-URL-NOT-SET.invalid` (a reserved domain that can never resolve), and run-time tags use the serving origin. Run `npm run set-site-url -- https://<domain>`, rebuild, deploy; then validate `/`, `/expertise`, `/interior-design` and one case study in Google's Rich Results Test and submit the sitemap in Search Console.
+2. **Budgets not met** (Deviation 1): TBT, the main bundle, the font preloads on Home and the case studies, the sheet's INP on `/expertise` by 8 ms, and the black kitchen's cover at ≥ 1.84×. The levers left are structural: a smaller first-screen motion set-up (fewer split headlines and scroll triggers created at mount), a per-route image manifest, or a lighter re-encode of `pr-black-cover-tall-1440` under a new name (the pipeline's `rev`).
+3. **On the Apache host after deployment:** confirm the caching headers (`/fonts/**` immutable) and compression; the PHP dev server reads no `.htaccess`.
+4. **Real devices and assistive technology:** a VoiceOver / NVDA pass of Home, the sheet, the ledger, the filter and the lightbox; the italic swap's shift on Android without the preload (Decision 3 measured it here, where Georgia is also absent).
+5. **Owner data:** a PIN code (and building) would complete the PostalAddress (`studio.address.postalCode`); social or Google Business links would fill `sameAs` (`studio.social`) — both appear in the schema by themselves once set.
+6. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
+7. `npm audit` advisories in CRA 5's tree are unchanged.

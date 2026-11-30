@@ -16,8 +16,10 @@
      never carried by colour alone.
    - `required`: a terracotta asterisk for sighted users and the word
      "required" for assistive technology; the control gets
-     aria-required="true" (not the native attribute, so no browser bubble
-     competes with the form's own validation). `optional` prints "optional".
+     aria-required="true" and, since prompt 18, the native `required` (so a
+     <select> exposes the state too) — the form must set `noValidate`, so no
+     browser bubble competes with the form's own validation. `optional`
+     prints "optional".
      Both words can be replaced (`requiredText`, `optionalText`).
    - `group` renders <fieldset> + <legend> for a set of radios / chips; the
      description and invalid state then sit on the fieldset.
@@ -52,6 +54,10 @@ export const useFieldControl = ({ id, 'aria-describedby': describedBy, 'aria-inv
     'aria-describedby': merged,
     'aria-invalid': invalid !== undefined ? invalid : field.invalid ? 'true' : undefined,
     'aria-required': field.required ? 'true' : undefined,
+    // The native attribute too (prompt 18): Chromium exposes a <select>'s
+    // required state only through it. Every form built on Field sets
+    // `noValidate`, so no browser bubble appears.
+    required: field.required ? true : undefined,
     ...rest,
   };
 };
@@ -114,7 +120,10 @@ const Field = forwardRef(function Field(
       <FieldContext.Provider value={{ id, describedBy, invalid, required, group, labelId: `${id}-label` }}>
         {children}
       </FieldContext.Provider>
-      <p id={errorId} className={styles.error} hidden={!invalid}>
+      {/* role="alert" (prompt 18): an error that appears — on blur, or on
+          submit beside the focused first invalid field — is announced, not
+          only read when the field is next focused. Hidden while valid. */}
+      <p id={errorId} className={styles.error} hidden={!invalid} role="alert">
         {invalid && (
           <>
             <Icon name="alert" size={16} className={styles.errorIcon} />

@@ -123,9 +123,9 @@ describe('ContactPage', () => {
     expect(resolvePage('/contact')).toBe(entry);
     expect(resolvePage('/contact/')).toBe(entry);
     expect(entry.path).toBe('/contact');
-    expect(entry.title).toBe('Contact In-Arch Architects, Patna | IN-ARCH');
+    expect(entry.title).toBe('Contact In-Arch Architects, Patna');
     expect(entry.description).toBe(
-      'Contact In-Arch Architects & Interior Designer, Boring Road, Patna. Call or WhatsApp +91 72928 31128, or send a project enquiry to arrange an initial consultation.'
+      'Contact In-Arch Architects & Interior Designer, Boring Road, Patna. Call or WhatsApp +91 72928 31128, or send a project enquiry to arrange a consultation.'
     );
     expect(entry.description).toContain(studio.phoneDisplay);
     expect(entry.breadcrumb).toBe('Contact');

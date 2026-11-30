@@ -81,12 +81,17 @@ const rootElement = document.getElementById('root');
 // Create React 18 root with concurrent features
 const root = ReactDOM.createRoot(rootElement);
 
-// Render application
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// Render application. The first render is a transition (prompt 18): React
+// renders the tree in ~5 ms slices and yields to the browser between them,
+// instead of one main-thread task of several hundred milliseconds on a
+// mid-range phone. The commit, and everything it shows, is unchanged.
+React.startTransition(() => {
+  root.render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+});
 
 // ===========================================
 // Web Vitals Monitoring

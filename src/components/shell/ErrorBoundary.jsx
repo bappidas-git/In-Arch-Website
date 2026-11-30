@@ -11,7 +11,7 @@
    React.lazy alone would rethrow the old failure.
 
    In the IN-ARCH design and without MUI: a light band inside the shell,
-   the `something-broke` drawing at 160 px, an h2 "Something went wrong
+   the `something-broke` drawing at 160 px, an h1 (prompt 18; an h2 until then) "Something went wrong
    loading this page.", "Try again" (secondary) and "Back to home". The
    block is `role="alert"`, so it is announced when it appears.
 
@@ -39,7 +39,9 @@ export const ErrorState = ({ onRetry }) => (
         {/* Aligned with the 404's words: from column 2 on desktop. */}
         <Col span="full" md={{ start: 1, span: 7 }} lg={{ start: 2, span: 7 }}>
           <Illustration name="something-broke" title={ERROR_ART_TITLE} className={styles.art} loading="eager" />
-          <Heading as="h2" size="md" className={styles.title}>
+          {/* h1 (prompt 18): the failed page's own h1 never rendered, so
+              this is the only heading in <main>. */}
+          <Heading as="h1" size="md" className={styles.title}>
             {ERROR_TITLE}
           </Heading>
           <div className={styles.actions}>

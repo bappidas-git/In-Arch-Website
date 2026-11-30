@@ -70,6 +70,7 @@ Options -Indexes
   # silently lose its immutable caching.
   RewriteRule ^static/ - [E=LONG_CACHE:1]
   RewriteRule ^images/ - [E=LONG_CACHE:1]
+  RewriteRule ^fonts/ - [E=LONG_CACHE:1]
 
   # --- 2d. Serve anything that really exists ----------------------------------
   # Real files (bundles, images, robots.txt, sitemap.xml) and real directories

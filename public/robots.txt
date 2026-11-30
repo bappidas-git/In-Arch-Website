@@ -1,8 +1,11 @@
-# Dulcey Lead Services — https://www.dulceyleadservices.com
-# Everything public is crawlable; only the admin panel is off-limits.
+# IN-ARCH — In-Arch Architects & Interior Designer
+# Everything public may be crawled; the admin panel may not.
+# The sitemap's origin is a placeholder on the reserved .invalid domain until
+# the domain is known (owner decision D-05):
+# `npm run set-site-url -- https://<domain>` replaces it.
 
 User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.dulceyleadservices.com/sitemap.xml
+Sitemap: https://SITE-URL-NOT-SET.invalid/sitemap.xml

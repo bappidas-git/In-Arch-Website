@@ -81,7 +81,8 @@ export const studio = {
   // Not supplied (D-03). The address on the dummy site is unconfirmed and not used.
   email: '',
   // The PDF's address as it stands (D-04); building, floor and PIN code still needed.
-  address: { line1: 'Boring Road', city: 'Patna', region: 'Bihar', country: 'India', postalCode: '' },
+  // `countryCode` is ISO 3166-1 alpha-2, for structured data (prompt 18).
+  address: { line1: 'Boring Road', city: 'Patna', region: 'Bihar', country: 'India', countryCode: 'IN', postalCode: '' },
   // "10:00 AM onwards" (PDF §9); days and closing time not supplied (D-14).
   hours: { opensAt: '10:00 AM', note: '' },
   // Not supplied (D-05): run-time URLs use the current origin until it is.
