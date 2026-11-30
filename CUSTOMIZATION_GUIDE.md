@@ -96,7 +96,7 @@ The design system is `src/styles/inarch/`: `tokens.css` (every value, as `--ia-*
 - Components take their colours from the **tone variables** (`--ia-bg`, `--ia-fg`, `--ia-fg-2`, `--ia-fg-3`, `--ia-accent`, `--ia-accent-display`, `--ia-line`, `--ia-line-strong`, `--ia-focus`), which flip with `data-tone="light | sand | paper | dark"` on a section. Never use a raw colour in a component.
 - `src/styles/inarch/__tests__/tokens.test.js` holds the design contract (every colour, type step, spacing value, duration and ease) and fails if a token drifts from it; change the test and the token together, deliberately. It also fails if a selector in `src/styles/inarch/` could match outside `.ia`.
 - Motion goes through `src/motion/` (`useMotionScope`, `data-m` attributes); GSAP is registered once in `src/motion/gsapSetup.js`. Transform and opacity only; under reduced motion everything is shown at once.
-- The legacy tokens and classes (`--ink`, `--red`, `.btn`, `.container`, …) in `src/styles/*.css` belong to the admin. Never use them in public code.
+- The admin uses the same system (§9): its root is an `.ia` scope, its own global layer is `src/admin/styles/admin.css`, and MUI takes its IN-ARCH look from `src/theme/muiTheme.js`. MUI needs real colours for its colour maths, so that file repeats the token hexes (`IA`): change a colour token there too. The admin's status colours are in `src/admin/utils/leadStatus.js` (§9).
 
 ## 7. Logos, icons and the domain
 
@@ -146,26 +146,43 @@ To move to a private pair:
 
 `public/api/config.php` and `public/api/data/` are git-ignored — never commit a real key. The admin sends its key in the `list` request's query string, so it can appear in server and proxy logs; another reason to rotate it.
 
-**Guidelines tab password.** A constant at the top of `src/admin/pages/Guideline.jsx`. Changing it is an edit to the admin's code, which this build deliberately left untouched (§9); it is listed as an owner action in `prompts/FINAL_REPORT.md`.
+**Guidelines tab password.** A constant at the top of `src/admin/pages/Guideline.jsx` (`scripts/qa/admin-walk.js` reads it from there at run time). Changing it is an edit to the admin's code; it is listed as an owner action in `prompts/FINAL_REPORT.md`.
 
-## 9. The admin and its bound values
+## 9. The admin panel
 
-The admin panel at `/admin` is the previous build's admin, kept working exactly as it was: only its logo and the brand name beside it changed (owner decisions D-01, D-02, D-24). To protect that, these files are **frozen** — no change since the baseline commit `cc2fc52` except what the admin logo swap recorded — and the QA parity proof (`scripts/qa/parity.js --suite admin`) compares the admin pixel by pixel against the "admin freeze commit" recorded in `prompts/BUILD_LOG.md`:
+The admin at `/admin` stands on the IN-ARCH design system, like the public site. Until 30 November 2026 it was the previous build's admin — Dulcey's black and red, Archivo from Google Fonts, Iconify icons — kept frozen except for its logo and brand name (owner decisions D-01, D-02, D-24). It was then redesigned on IN-ARCH; **its behaviour did not change**, and `scripts/qa/admin-walk.js` proves it end to end (login rules, the dashboard's figures against the store, every filter, sort and page size, bulk actions, CSV export and re-import, notes, status changes, the Guidelines gate, cross-tab updates, polling, the phone layout).
 
-`src/admin/**`, `src/theme/muiTheme.js`, `src/styles/variables.css`, `global.css`, `animations.css`, `responsive.css`, `dulcey.css`, `src/App.css`, `src/hooks/useMediaQuery.js`, `src/surfaces/AdminSurface.jsx`, `public/api/**`, `.env`, `.env.example`.
+**What it looks like, and where that lives**
 
-The admin also reads a few **admin-bound values** from shared files. Changing one changes the admin — its text, its logo box or its filter list — so treat each as an admin change:
+| Screen | Design | Files |
+|---|---|---|
+| Login | Forest brand panel (the "arches" project photograph under a forest veil, the ivory lockup, "Every enquiry, *in one place.*") beside an ivory form: the kit's Field / TextInput, a show-password toggle, the primary "wipe & swap" button, the kit's error Notice | `src/admin/components/AdminLogin.*` |
+| Top bar | A sticky forest bar: ivory wordmark, label-style links with the dock's terracotta dot under the current one, the user and "Log out". Below 1024 px a "Menu" button opens a full-screen forest index (numbered rows, focus trap, Escape, scroll lock) | `AdminTopbar.*`, `AdminLayout.*` |
+| Dashboard | Date eyebrow, a greeting with one italic terracotta word, a ledger strip of four figures (Fraunces), the 14-day trend chart, the status breakdown, recent enquiries | `src/admin/pages/Dashboard.*`, `components/TrendChart.*` |
+| Leads | The same opening, a ledger strip, one paper card with the filters (two columns on phones), active-filter chips, a forest selection bar, the table (cards below 768 px), pagination | `pages/LeadManagement.*` |
+| Lead detail | "Back to leads", the name in Fraunces, the status control; label / value cards, notes, the activity timeline; Delete in a footer bar on phones | `pages/LeadDetail.*` |
+| Guidelines | A password dialog on a forest veil, then the four guides as real tabs over one paper panel | `pages/Guideline.*` |
+
+Shared pieces: `PageHeader` (eyebrow, h1, lede, actions), `StatusTag` (a status as swatch + label), `ToolButton` (the kit's round icon control for the admin's glyphs), `AdminIcon` (the admin's line glyphs, drawn like the kit's — no icon is fetched), `AdminLoader`, and `src/surfaces/AdminBootFallback.jsx` (the splash drawn again while the admin's code loads). The admin's root is `div.ia.ia-admin` on the light tone, so every kit component works inside it; `src/admin/styles/admin.css` holds the admin-wide layer (document ground, `--adm-*` layout tokens). MUI components (tables, selects, menus, dialogs, snackbars, tooltips, checkboxes) take their look from `src/theme/muiTheme.js`; style a MUI component there rather than with `sx`.
+
+**Status colours.** Each status has one mark colour in `src/admin/utils/leadStatus.js` — the swatch beside its label, its segment in the breakdown bar, its dot on the timeline; labels stay in the ink colours, so a status is never read by colour alone. The four pipeline stages are one ordinal ramp of the brand terracotta (New is terracotta-700; each later stage is lighter), Converted is green and Not Interested a warm grey. The set was checked with the dataviz palette validator on the paper card (`#FAF7F2`): the ramp's steps are at least 0.06 apart in OKLCH lightness and its lightest clears 2:1; green and grey stay apart under colour-blindness simulation. `src/admin/__tests__/adminRedesign.test.jsx` guards the order and the lightness steps — change a colour only by re-running those checks.
+
+**Frozen, still.** The status keys stored with each lead (`new, contacted, consultation_booked, procedure_scheduled, completed, not_interested`) are never renamed; their labels ("Proposal Sent", "Follow-Up", "Converted", …) are the previous build's wording, unchanged. The lead API (`public/api/**`), the lead record, the credentials (`.env`, `.env.example`) and the admin's ids and accessible names that `admin-walk.js` relies on (`#username`, `#password`, `#remember`, the CSS Module class names it queries) are unchanged; `final-check.js` diffs the API and credential files against the baseline commit.
+
+**Admin-bound values** in shared files — changing one changes the admin:
 
 | Value | What the admin does with it |
 |---|---|
-| `siteConfig.brandName` ("IN-ARCH") | Login title, dashboard heading, mobile-menu footer, Guidelines subtitle, logo alt text, tab title |
+| `siteConfig.brandName` ("IN-ARCH") | The top bar wordmark's alt text, the Guidelines lede, one sentence of the SEO Setup guide, the tab title |
 | `siteConfig.legalName` | The dashboard's footer line |
-| `siteConfig.logo`, `LOGO_SIZE` | The logo it draws, and the box (1351 × 200) it reserves for it; a new file must keep that size |
+| `studio.logos` (`src/data/siteConfig.js`) | The ivory wordmark in the top bar and the index, the ivory lockup on the login |
 | `expertiseTitles` (`src/data/expertiseData.js` → the service titles) | The "Interested In" filter list (§3) |
 | `seoConfig.pages.admin` (`src/config/seo.js`) | The admin's tab title and `noindex` |
 | `getConfig()` (`src/utils/webhookSubmit.js`) | The leads API URL its lead service calls |
 
-The status keys stored with each lead (`new, contacted, consultation_booked, procedure_scheduled, completed, not_interested`) are never renamed; their labels in the admin ("Proposal Sent", "Follow-Up", "Converted", …) come from `src/admin/utils/leadStatus.js` and are the previous build's wording, left as they were.
+`siteConfig.logo` and `LOGO_SIZE` — the 1351 × 200 wordmark the previous admin drew — are no longer read by any screen.
+
+**Checking a change.** `npm test -- --watchAll=false`, then `node scripts/qa/admin-walk.js` against a PHP-served build (README, "Run it"). To prove a change left the admin's look alone, compare two builds with `node scripts/qa/parity.js --suite admin` (scripts/qa/README.md), using a build of the redesign's commit or later as the reference.
 
 ## 10. Adding a page
 

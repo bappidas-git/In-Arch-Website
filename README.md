@@ -12,7 +12,7 @@ Built and maintained by **Assam Digital**.
 - **GSAP 3.15** with ScrollTrigger and SplitText (`@gsap/react`), driven through `src/motion/`. Under `prefers-reduced-motion: reduce` nothing moves.
 - **Self-hosted fonts:** Fraunces (display) and Manrope (text), three WOFF2 files in `public/fonts/` with their SIL OFL licences.
 - **PHP** lead store: `public/api/leads.php` (any PHP 7.4+).
-- **Admin panel:** Material UI 5 + Emotion, Iconify icons. It is a separate *surface*: its legacy stylesheets, Google Fonts and MUI load only on `/admin` URLs (`src/surfaces/AdminSurface.jsx`).
+- **Admin panel:** built on the same IN-ARCH design system as the public site (redesigned 30 November 2026): the `--ia-*` tokens, Fraunces and Manrope, the component kit and its line icons, with Material UI 5 + Emotion — themed in IN-ARCH (`src/theme/muiTheme.js`) — for its tables, selects, menus, dialogs and snackbars. It is a separate *surface*: its stylesheet (`src/admin/styles/admin.css`) and MUI load only on `/admin` URLs (`src/surfaces/AdminSurface.jsx`). It requests no third-party font or icon.
 - **Hosting:** Apache. `public/.htaccess` carries the SPA rewrite (with the `/api/` exclusion), caching and compression.
 
 ## Run it
@@ -59,7 +59,7 @@ npm start
 
 ### The admin
 
-Open `/admin` (it redirects to `/admin/login`). The username and password are `REACT_APP_ADMIN_USERNAME` / `REACT_APP_ADMIN_PASSWORD` in `.env`; a session lasts 24 hours in `localStorage`. The Guidelines tab (`/admin/guideline`) has its own password, a constant in `src/admin/pages/Guideline.jsx`.
+Open `/admin` (it redirects to `/admin/login`). The username and password are `REACT_APP_ADMIN_USERNAME` / `REACT_APP_ADMIN_PASSWORD` in `.env`; a session lasts 24 hours in `localStorage`. The Guidelines tab (`/admin/guideline`) has its own password, a constant in `src/admin/pages/Guideline.jsx`. Its design — login, top bar, dashboard, leads, lead detail, Guidelines — is described in [CUSTOMIZATION_GUIDE.md §9](CUSTOMIZATION_GUIDE.md#9-the-admin-panel).
 
 ### Scripts
 
@@ -126,21 +126,21 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
 └── src/
     ├── App.jsx                # Route table, lazy routes, ScrollManager, the two surfaces
     ├── index.js               # Entry: IN-ARCH styles, first render, web-vitals
-    ├── admin/                 # Admin panel (frozen: see CUSTOMIZATION_GUIDE.md §9)
+    ├── admin/                 # Admin panel on IN-ARCH: components, pages, utils, styles/admin.css (CUSTOMIZATION_GUIDE.md §9)
     ├── components/
     │   ├── common/            # LeadModal, UnifiedLeadForm, SEO/SEOHead
     │   ├── layout/            # PublicLayout (the public shell)
     │   ├── shell/             # Masthead, Dock, IndexOverlay, Footer, Curtain, transitions, states
     │   └── ui/                # The component kit (Button, Picture, Frame, Accordion, …)
     ├── config/seo.js          # Every page's title, description and schema inputs
-    ├── context/               # ModalContext (the lead sheet), ThemeContext (admin)
+    ├── context/               # ModalContext (the lead sheet)
     ├── data/                  # siteConfig (studio facts), services, projects, process, faqs, …
     ├── hooks/                 # useFocusTrap, useScrollLock, useMediaQuery (admin)
     ├── lab/                   # The Design Lab (development only)
     ├── motion/                # GSAP setup, useMotionScope, motion tokens, reduced motion
     ├── pages/                 # Home, Studio, Expertise, Interiors, Portfolio, Project, Contact, NotFound
-    ├── styles/inarch/         # Tokens, fonts, base, type, layout (the public design system)
-    ├── styles/*.css, App.css, theme/   # The admin's legacy stylesheets and MUI theme (frozen)
+    ├── styles/inarch/         # Tokens, fonts, base, type, layout (the design system of both surfaces)
+    ├── theme/muiTheme.js      # MUI dressed in IN-ARCH (admin only)
     ├── surfaces/              # SurfaceManager, AdminSurface (loads the admin's CSS and MUI)
     └── utils/                 # webhookSubmit, leadPayload, validators, seo, hashScroll, track, …
 ```
@@ -189,7 +189,7 @@ The QA scripts use the Playwright already installed in the session (`require('pl
 | `node scripts/qa/lead-flow.js` | A real enquiry through the sheet and `/contact`, the 21 frozen keys, duplicate, failure, then the admin |
 | `node scripts/qa/admin-walk.js` | The admin, screen by screen: login rules, dashboard, filters, sorting, bulk actions, CSV, detail, Guidelines, cross-tab, polling |
 | `node scripts/qa/perf-check.js` | Core Web Vitals and byte budgets on a throttled phone |
-| `node scripts/qa/parity.js` | Pixel and computed-style comparison of two builds (the admin's proof of no change) |
+| `node scripts/qa/parity.js` | Pixel and computed-style comparison of two builds |
 
 The scripts read the admin credentials and key from `.env` at run time and never print them, and every lead they create is deleted. `parity.js` resets the store of both servers it compares and accepts only local servers.
 

@@ -4,6 +4,34 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.0] — 2026-11-30 — The admin panel and its login, on IN-ARCH
+
+The admin at `/admin` was the previous build's admin — Dulcey's black and red, Archivo from Google Fonts, Iconify icons — kept frozen while the public site was rebuilt. It now stands on the IN-ARCH design system, screen by screen. **Behaviour is unchanged:** `scripts/qa/admin-walk.js` passes all 62 checks (login rules, the dashboard's figures against the store, every filter, sort and page size, bulk actions, CSV export and re-import, notes, status changes, the Guidelines gate, cross-tab updates, polling, the phone layout). Before / after screenshots: [`prompts/evidence/admin-redesign/`](prompts/evidence/admin-redesign/).
+
+#### Changed
+
+- **Login.** A forest brand panel — the studio's "arches" photograph under a forest veil, the ivory lockup, "Every enquiry, *in one place.*" — beside an ivory form built from the public enquiry form's own fields and "wipe & swap" button, with a show-password toggle and the kit's error notice. Every text box on the photograph meets WCAG AA on its lightest pixel at five widths.
+- **Navigation.** A sticky forest top bar: the ivory wordmark, label-style links with the dock's terracotta "current page" dot, the user and "Log out". Below 1024 px a "Menu" button opens a full-screen forest index (numbered rows, focus trap, Escape, scroll lock), echoing the public site's index overlay. A skip link leads to the content.
+- **Dashboard.** A dated eyebrow and a greeting in Fraunces; the key figures as one ledger strip; the 14-day trend as square terracotta bars with hairline gridlines, a hover / keyboard tooltip and a table twin for screen readers; the status breakdown as a segmented bar with a labelled legend (count and share); recent enquiries as a table or, on phones, cards that open the lead.
+- **Leads, lead detail, Guidelines** in the same language: paper cards on ivory, hairlines, 2 px radii, uppercase labels, Fraunces headings; a forest selection bar; statuses as a swatch plus label; the Guidelines gate is now a real dialog and its four guides real tabs (arrow keys).
+- **Status colours** (`src/admin/utils/leadStatus.js`): the four pipeline stages are one ordinal ramp of the brand terracotta, Converted green, Not Interested a warm grey — validated for contrast and colour-blind separation on the card surface. Keys and labels are unchanged.
+- **MUI is dressed in IN-ARCH** (`src/theme/muiTheme.js`, rewritten): fields, selects, menus, chips, checkboxes, the table, pagination, dialogs, tooltips and snackbars; MUI's own icons are swapped for the IN-ARCH line glyphs.
+- **Fonts and icons.** The admin uses the self-hosted Fraunces and Manrope (preloaded like the public site's) and draws its own line icons: it no longer contacts Google Fonts or the Iconify API. `@iconify/react` is no longer a dependency. The admin's first paint, toolbar colour (`#161E19`) and boot screen (the IN-ARCH splash, drawn again while its code loads) are IN-ARCH's.
+
+#### Fixed
+
+- **The dashboard and the leads list no longer open on "0 leads" right after login.** The layout and the page each synced the store on mount, and whichever finished second saw no change of its own and never re-rendered. A sync that changes the cache now tells every view in the tab (`src/admin/utils/leadService.js`). The walk's "known race" has not been seen since.
+- **Phones: the leads filters.** The search field's flex basis became a 240 px blank gap in the column layout and the selects were not full width; they are now a two-column grid.
+- **Accessibility**: the four filter selects have accessible names; the table's checkboxes keep a 36 px target; the sort labels a 44 px one; no admin text is set below 12 px; code blocks and wide tables that scroll sideways can be reached by keyboard. An audit of every admin screen at eight viewports and under reduced motion finds no horizontal overflow, no serious or critical axe violation and no page error.
+
+#### Removed
+
+- The previous admin's six legacy stylesheets (`src/styles/variables.css`, `global.css`, `animations.css`, `responsive.css`, `dulcey.css`, `src/App.css`) and the unused `ThemeContext`. The admin's own layer is `src/admin/styles/admin.css`.
+
+#### QA
+
+- `final-check.js`'s frozen-file guard now covers the lead API and the credentials only; the admin's UI is proven by `admin-walk.js`. `parity.js` compares font requests between two builds instead of failing on any (both surfaces use the IN-ARCH faces) and finds either admin's menu. New tests: the status palette, `StatusTag`, the trend chart, the sync notification (`src/admin/__tests__/adminRedesign.test.jsx`); the boot-screen, surface and `index.html` tests follow the redesign. 547 unit tests.
+
 ## [3.1.0] — 2026-11-30 — Website audit: images, data safety, polish
 
 A full audit of every page, route and interaction at ten widths (320–2560 px), with the fixes below. The evidence and the reasoning are in [`audit/`](audit/01_WEBSITE_AUDIT.md) (audit, fixes, testing report, production readiness, before/after screenshots).
