@@ -171,7 +171,21 @@ Sources of evidence: `public-walk.js` (134 checks), `lead-flow.js` (37 checks at
 | Admin surface (legacy CSS chunk; MUI and admin JS load only on `/admin`) | 8.6 KB CSS + admin chunks |
 | `build/` on disk | 43 MB, almost all photograph derivatives (AVIF / WebP / JPEG at up to six widths) |
 
-⟨PERF⟩
+**`node scripts/qa/perf-check.js`** — a 390 × 844 phone at 3×, Chrome's "Fast 4G" (165 ms, 8.1 / 1.35 Mbit/s) and 4× CPU, a gzip front like Apache's, three cold loads per route, medians (the regression loop's run):
+
+| Route | LCP (ms) | LCP element | First photo (ms) | CLS | TBT (ms) | Main JS (KB gz) | Route chunk | CSS | Fonts preloaded | First-screen image (KB) | Third-party |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | 1,952 | the hero's lede | 1,608 | 0.000 | **487** | **166.3** | 2.6 | 13.6 | **3 / 170 KB** | 100.5 | 0 |
+| `/about` | 1,840 | the band photograph | 1,840 | 0.000 | **276** | **166.3** | 4.5 | 16.5 | 2 / 90.3 | 52.7 | 0 |
+| `/expertise` | 1,904 | the hero's lede | – | 0.002 | **374** | **166.3** | 7.4 | 17.5 | 2 / 90.3 | 23.7 | 0 |
+| `/interior-design` | 1,540 | the arch photograph | 1,540 | 0.000 | **380** | **166.3** | 8.5 | 17.7 | 2 / 90.3 | 46.6 | 0 |
+| `/portfolio` | 1,360 | the first tile | 1,360 | 0.000 | 173 | **166.3** | 9.1 | 15.6 | 2 / 90.3 | 62.8 | 0 |
+| `/portfolio/walnut-and-marble-living-hall` | 1,464 | the cover | 1,464 | 0.000 | 185 | **166.3** | 7.3 | 17.4 | **3 / 170 KB** | 100.5 | 0 |
+| `/contact` | 1,864 | the lede | – | 0.000 | 183 | **166.3** | 3.0 | 15.4 | 2 / 90.3 | 23.7 | 0 |
+
+Budgets (prompt 18): LCP ≤ 2,500 ms, CLS ≤ 0.05, TBT ≤ 200 ms, main JS ≤ 120 KB gzip, route chunk ≤ 30 KB, CSS ≤ 25 KB, ≤ 2 preloaded fonts / 95 KB, first-screen image ≤ 140 KB, no third-party request. Interactions (longest Event Timing entry, INP budget 200 ms): the index overlay 88–120 ms, the lead sheet 112–152 ms, an accordion 64–80 ms, a filter chip 40 ms — all within budget.
+
+**Met:** LCP, CLS, interactions, route chunks, CSS, first-screen images and no third-party request on every route. **Missed, as prompt 18 recorded** (in bold above): Total Blocking Time on four routes (276–487 ms; prompt 18 measured 248–933), the main bundle (166.3 KB: React DOM, GSAP with ScrollTrigger and SplitText, the router, the image manifest and content), and a third preloaded font on Home and the case studies (the italic face, kept because without it the headline re-wraps: CLS 0.051 / 0.089). The levers left are structural — fewer split headlines and scroll triggers created at mount, a per-route image manifest — and are a design decision, not a fix.
 
 ## 6. Accessibility
 

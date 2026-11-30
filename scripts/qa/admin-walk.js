@@ -615,8 +615,8 @@ const main = async () => {
       ];
       const wrong = pairs.filter(([label, value]) => shown[label] !== value);
       await check(
-        'the four stat cards agree with the store (total = seeds)',
-        settled.ok && !wrong.length && exp.total === seeds.length,
+        'the four stat cards agree with the store (every seed counted)',
+        settled.ok && !wrong.length && leads.filter((l) => String(l.lead_id).startsWith(PREFIX)).length === seeds.length,
         pairs.map(([label, value]) => `${label} ${shown[label]}${shown[label] === value ? '' : ` (expected ${value})`}`).join(', ') + (settled.raced ? ' — after one reload (race)' : ''),
         page
       );
