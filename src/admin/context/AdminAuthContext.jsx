@@ -1,9 +1,25 @@
 /* ============================================
    Admin Authentication Context
+   --------------------------------------------
+   The session is read from storage on mount, and kept honest while the
+   admin stays open (website check, 30 November 2026):
+   - it ends when it expires — checked every minute and whenever the tab is
+     shown again — not only on the next reload;
+   - signing out in one tab signs out the others of this browser, and
+     signing in on one tab's login screen lets the others in (the `storage`
+     event).
    ============================================ */
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getStoredAuth, setStoredAuth, clearStoredAuth, validateCredentials } from '../utils/adminAuth';
+import {
+  AUTH_STORAGE_KEY,
+  getStoredAuth,
+  setStoredAuth,
+  clearStoredAuth,
+  validateCredentials,
+} from '../utils/adminAuth';
+
+const CHECK_EVERY_MS = 60 * 1000;
 
 const AdminAuthContext = createContext(null);
 
@@ -26,6 +42,36 @@ export const AdminAuthProvider = ({ children }) => {
       setUser(storedAuth);
     }
     setIsLoading(false);
+  }, []);
+
+  // Follow the stored session while the admin is open: expiry, and sign-in /
+  // sign-out in another tab. getStoredAuth() clears an expired session.
+  useEffect(() => {
+    const check = () => {
+      const stored = getStoredAuth();
+      setUser((current) => {
+        // A session the browser would not store lives in this page only.
+        if (current && current.persisted === false) {
+          return Date.now() > current.expiresAt ? null : current;
+        }
+        if (!stored) return current ? null : current;
+        return current && current.token === stored.token ? current : stored;
+      });
+    };
+    const onStorage = (event) => {
+      if (event.key === null || event.key === AUTH_STORAGE_KEY) check();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    const timer = window.setInterval(check, CHECK_EVERY_MS);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   const login = useCallback((username, password, rememberMe = false) => {

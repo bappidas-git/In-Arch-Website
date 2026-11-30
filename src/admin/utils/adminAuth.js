@@ -1,9 +1,19 @@
 /* ============================================
    Admin Auth Helper Functions
+   --------------------------------------------
+   A session is stored in localStorage under `admin_auth`, so every tab of
+   the browser shares it. It lasts 24 hours, or 30 days when "Remember me"
+   is ticked (website check, 30 November 2026: the box was stored and then
+   ignored — every session lasted 24 hours either way).
+
+   A browser that refuses localStorage (a private window, a full quota) no
+   longer breaks the sign-in: the session then lives in the page only
+   (`persisted: false`) and ends when it is closed or reloaded.
    ============================================ */
 
-const AUTH_STORAGE_KEY = 'admin_auth';
-const SESSION_TIMEOUT = 24 * 60 * 60 * 1000; // 24 hours
+export const AUTH_STORAGE_KEY = 'admin_auth';
+export const SESSION_TIMEOUT = 24 * 60 * 60 * 1000; // 24 hours
+export const REMEMBER_TIMEOUT = 30 * 24 * 60 * 60 * 1000; // 30 days, with "Remember me"
 
 /**
  * Get stored auth data from localStorage
@@ -30,17 +40,23 @@ export const getStoredAuth = () => {
 };
 
 /**
- * Store auth data in localStorage
+ * Store auth data in localStorage: 24 hours, or 30 days with "Remember me".
  */
 export const setStoredAuth = (username, rememberMe = false) => {
+  const now = Date.now();
   const data = {
     username,
     token: generateToken(),
-    loginTime: Date.now(),
-    expiresAt: Date.now() + SESSION_TIMEOUT,
-    rememberMe,
+    loginTime: now,
+    expiresAt: now + (rememberMe ? REMEMBER_TIMEOUT : SESSION_TIMEOUT),
+    rememberMe: Boolean(rememberMe),
   };
-  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Storage refused: signed in for this page only.
+    return { ...data, persisted: false };
+  }
   return data;
 };
 
@@ -48,7 +64,11 @@ export const setStoredAuth = (username, rememberMe = false) => {
  * Clear auth data from localStorage
  */
 export const clearStoredAuth = () => {
-  localStorage.removeItem(AUTH_STORAGE_KEY);
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    /* storage unavailable: nothing was stored */
+  }
 };
 
 /**

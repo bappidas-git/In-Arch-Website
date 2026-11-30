@@ -60,7 +60,7 @@ import {
   getNameErrorMessage,
   getOptionalEmailErrorMessage,
   getRequiredMobileErrorMessage,
-  normalizeMobile,
+  normalizeMobileInput,
 } from '../../../utils/validators';
 import {
   EMPTY_VALUES,
@@ -112,7 +112,7 @@ const readDraft = () => {
     Object.keys(EMPTY_VALUES).forEach((key) => {
       if (typeof data[key] === 'string') draft[key] = data[key];
     });
-    if (draft.mobile) draft.mobile = normalizeMobile(draft.mobile);
+    if (draft.mobile) draft.mobile = normalizeMobileInput(draft.mobile);
     if (draft.service_interest && !isServiceOption(draft.service_interest)) delete draft.service_interest;
     if (draft.budget_range && !budgetRanges.includes(draft.budget_range)) delete draft.budget_range;
     return draft;
@@ -285,9 +285,12 @@ const UnifiedLeadForm = ({
     setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
   }, []);
 
+  // The phone keeps digits only. A number typed with its "+91" is kept whole
+  // until it is complete, then shortened to its 10 digits
+  // (normalizeMobileInput); buildLeadPayload stores those 10 digits.
   const onChange = (field) => (event) => {
     const raw = event.target.value;
-    setField(field, field === 'mobile' ? normalizeMobile(raw) : raw);
+    setField(field, field === 'mobile' ? normalizeMobileInput(raw) : raw);
   };
 
   const validateField = useCallback((field) => {

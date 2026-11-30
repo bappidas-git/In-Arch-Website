@@ -92,7 +92,10 @@ const LeadStorageGuide = ({ styles }) => {
                 timeline are <em>merged</em>, never replaced, so two devices cannot erase each
                 other's entries; for the status, the last change wins. Other admin tabs in the{' '}
                 <em>same</em> browser update at once over a BroadcastChannel, without waiting for
-                the next refresh.
+                the next refresh. A change the server refuses (or never receives) is reported on
+                screen and the lead is read back from the server, so nothing looks saved that is
+                not; and while the list is loading, or cannot be read, the Admin Panel says so
+                rather than showing an empty inbox.
               </td>
             </tr>
           </tbody>
@@ -402,8 +405,9 @@ const LeadStorageGuide = ({ styles }) => {
           downloads the selected rows, or the current filtered list when none is selected. The file
           (<code className={styles.guideInlineCode}>leads_export_YYYY-MM-DD.csv</code>) has one row
           per lead with Lead ID, Name, Mobile, Email, Organization, Interested In, Source, Status
-          (the stored key, as in the table above), Submitted At, Page URL, the five UTM columns and
-          the notes joined with “ | ”. A cell that begins with{' '}
+          (the stored key, as in the table above), Submitted At, Page URL, the five UTM columns,
+          the notes joined with “ | ” and, last, the Message. It starts with a UTF-8 byte-order
+          mark, so Excel shows a name in any script (and “₹”) correctly. A cell that begins with{' '}
           <code className={styles.guideInlineCode}>=</code>,{' '}
           <code className={styles.guideInlineCode}>+</code>,{' '}
           <code className={styles.guideInlineCode}>-</code> or{' '}
@@ -412,12 +416,16 @@ const LeadStorageGuide = ({ styles }) => {
           apostrophe again.
         </p>
         <p className={styles.guideParagraph}>
-          <strong>Import</strong> (Leads page) reads that same file back, including older exports
-          with a “Service Interest” or “State” column; it is not a general spreadsheet importer. A
-          row whose mobile number (or, when it has none, email) is already in the Admin Panel is
-          skipped as a duplicate; every other row is sent to the server as a new enquiry, and the
-          result reads “Imported N leads (M duplicates skipped)”. An imported lead's timeline starts
-          with “Imported from CSV”: the Notes column is not turned back into notes.
+          <strong>Import</strong> (Leads page) reads that same file back — quoted cells with
+          commas, quotes and line breaks included — and older exports with a “Service Interest”
+          or “State” column; a file needs at least a Name, Mobile or Email column. A row whose
+          lead ID or mobile number (or, when it has none, email) is already in the Admin Panel is
+          skipped as a duplicate, and so is one the server answers as a duplicate; every other
+          row is sent to the server as a new enquiry, and the result reads “Imported N leads (M
+          duplicates skipped)”, plus how many the server did not save, if any. A mobile number is
+          stored as its 10 digits, the Status column may hold the key or the label (anything else
+          becomes New), and the Notes column becomes notes again. An imported lead's timeline
+          starts with “Imported from CSV”.
         </p>
       </div>
     </div>

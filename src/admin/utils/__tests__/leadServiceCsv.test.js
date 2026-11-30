@@ -93,7 +93,10 @@ describe('importLeadsCSV', () => {
     );
     const result = await importLeadsCSV(csv);
     expect(result.imported).toBe(2);
-    const bodies = global.fetch.mock.calls.map(([, init]) => JSON.parse(init.body).lead);
+    // The create requests only: the import re-reads the store afterwards.
+    const bodies = global.fetch.mock.calls
+      .filter(([url]) => /action=create/.test(String(url)))
+      .map(([, init]) => JSON.parse(init.body).lead);
     const byMobile = Object.fromEntries(bodies.map((l) => [l.mobile, l]));
     expect(byMobile['9123456780'].name).toBe('=Formula Person');
     expect(byMobile['9123456780'].source).toBe('+campaign');

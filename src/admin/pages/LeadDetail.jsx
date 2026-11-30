@@ -18,6 +18,17 @@
    id shows "Lead not found". Added for display only: the page the visitor
    sent the enquiry from (`context_label`), when the form stored one, and
    the message keeps the visitor's own line breaks.
+
+   Website check, 30 November 2026:
+   - "Lead not found" is decided only once the store has loaded. On a direct
+     load or a refresh it used to show while the first sync was still out
+     ("doesn't exist or has been deleted"), then flip to the lead; until
+     then the page shows the loader, or the load error with "Try again".
+   - A status change or note the server refuses is reported (the snackbar
+     used to say "updated" either way); the lead is then re-read from the
+     server.
+   - "Lead deleted" is shown on the leads list the page returns to (it was
+     set on this page as it unmounted, so it never appeared).
    ============================================ */
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -41,7 +52,9 @@ import {
   deleteLead,
   syncLeadsFromServer,
   onLeadsChanged,
+  onLeadWriteFailed,
 } from "../utils/leadService";
+import useLeadSyncState from "../utils/useLeadSyncState";
 import {
   STATUS_OPTIONS,
   getStatusConfig,
@@ -52,6 +65,8 @@ import TextArea from "../../components/ui/TextArea/TextArea";
 import PageHeader from "../components/PageHeader";
 import StatusTag from "../components/StatusTag";
 import AdminIcon from "../components/AdminIcon";
+import AdminLoader from "../components/AdminLoader";
+import SyncNotice from "../components/SyncNotice";
 import styles from "./LeadDetail.module.css";
 
 const formatDate = (dateStr) => {
@@ -120,8 +135,8 @@ const NotesSection = ({ leadId, notes, onNoteAdded }) => {
         {(!notes || notes.length === 0) ? (
           <p className={styles.emptyNotes}>No notes yet.</p>
         ) : (
-          [...notes].reverse().map((note) => (
-            <div key={note.id} className={styles.noteItem}>
+          [...notes].reverse().map((note, i) => (
+            <div key={note.id || `${note.timestamp}-${i}`} className={styles.noteItem}>
               <p className={styles.noteText}>{note.text}</p>
               <span className={styles.noteTime}>{formatDate(note.timestamp)}</span>
             </div>
@@ -143,6 +158,8 @@ const LeadDetail = () => {
   const [notFound, setNotFound] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
+  const [retrying, setRetrying] = useState(false);
+  const { loaded, error: syncError } = useLeadSyncState();
 
   const loadLead = useCallback(() => {
     const data = getLeadById(leadId);
@@ -230,6 +247,31 @@ const LeadDetail = () => {
     setSnackbar({ open: true, message, severity });
   };
 
+  // A change the server did not store: say so, instead of the success shown
+  // a moment ago. The lead service re-reads the store, and the page follows.
+  useEffect(
+    () =>
+      onLeadWriteFailed(({ error }) => {
+        setSnackbar({
+          open: true,
+          message: `Couldn’t save the change${error ? ` (${error})` : ""}. The lead has been reloaded from the server.`,
+          severity: "error",
+        });
+      }),
+    []
+  );
+
+  const retryLoad = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const result = await syncLeadsFromServer();
+      if (!result.error) loadLead();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
   const handleStatusChange = (newStatus) => {
     updateLeadStatus(leadId, newStatus);
     loadLead();
@@ -243,8 +285,9 @@ const LeadDetail = () => {
 
   const handleDelete = () => {
     deleteLead(leadId);
-    showSnackbar("Lead deleted");
-    navigate("/admin/lms");
+    setDeleteDialogOpen(false);
+    // The list shows the confirmation: this page is gone once it navigates.
+    navigate("/admin/lms", { state: { flash: "Lead deleted" } });
   };
 
   const backLink = (
@@ -253,6 +296,18 @@ const LeadDetail = () => {
       Back to Leads
     </Link>
   );
+
+  // Not in the store — known only once the store has loaded. Until then:
+  // the loader, or why the store could not be read.
+  if (notFound && !loaded) {
+    if (!syncError) return <AdminLoader label="Loading enquiry" />;
+    return (
+      <div className={styles.page}>
+        <PageHeader before={backLink} eyebrow="Enquiry" title="Enquiry unavailable" />
+        <SyncNotice error={syncError} loaded={false} onRetry={retryLoad} retrying={retrying} />
+      </div>
+    );
+  }
 
   // Not found state
   if (notFound) {
@@ -307,6 +362,8 @@ const LeadDetail = () => {
           </div>
         }
       />
+
+      <SyncNotice error={syncError} loaded={loaded} onRetry={retryLoad} retrying={retrying} />
 
       {/* Two-Column Layout */}
       <div className={styles.columns}>

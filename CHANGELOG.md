@@ -4,6 +4,32 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.3] — 2026-11-30 — Website and admin, function by function
+
+A check of every function and form on the public site and in the admin, by hand in a browser against the PHP-served build and with the QA suites. Each defect below was reproduced first, then fixed with a test that fails on the previous code.
+
+#### Fixed — public site
+
+- **A phone number typed with its country code was stored wrong.** The phone field caps its value at 10 digits on every keystroke, so "+91 98765 43210" (or "919876543210") typed key by key became `9198765432` — 10 digits starting with 9, so it passed validation and was stored. Pasted and autofilled numbers were fine. While a number that begins with 91 is typed, an eleventh digit is now kept and the prefix dropped at the twelfth (`normalizeMobileInput`, `src/utils/validators.js`); a stray eleventh digit stays visible and is flagged instead of being cut silently.
+
+#### Fixed — admin
+
+- **CSV import.** Each line was split on every comma, so one value with a comma — a name like "Sharma, Rakesh", an organisation, a note — shifted every later column (the mobile became the name, the status an interest); doubled quotes stayed doubled and a quoted line break split the row. The import now parses CSV properly (`parseCSV`), turns the exported notes back into notes (they were stored as a string), accepts a status key or label, stores a mobile as its 10 digits, refuses a file with no Name / Mobile / Email column, and counts what the server answered: a row it already holds is a duplicate and one it refuses is reported, where every row used to count as imported.
+- **CSV export** starts with a UTF-8 byte-order mark (Excel showed a Devanagari name or "₹" as mojibake) and carries the **Message** — the dashboard's export is the store's backup, and it lost every enquiry's message. The column is last, so the others keep their places.
+- **Leads list — selection.** The header checkbox compared counts, so after selecting page 1, page 2 read "all selected" and unticking it dropped page 1's selection; it now reflects the leads on the page. A lead that a filter or search hides leaves the selection — "Delete selected" could delete leads that were not on screen.
+- **Leads list — paging.** Deleting the last lead of the last page left an empty table ("21–20 of 20"); the page stays in range, without an empty frame.
+- **Custom date range.** "YYYY-MM-DD" was read as UTC midnight — 05:30 in India — so leads from the first few hours of the start day were left out (and west of UTC the range ended a day early). It is read as local calendar days; the two dates bound each other and the chip names them.
+- **Loading and failures.** Until the first sync answered, the dashboard read "0" and "No enquiries yet", and a lead's page read "Lead not found — doesn't exist or has been deleted" (on a slow connection, for seconds); when the sync failed (a server error, a key mismatch) they stayed that way with no word of the error. The admin now shows a loader until the store has loaded and the reason, with "Try again", when it cannot be read (`useLeadSyncState`, `SyncNotice`).
+- **A save the server refused looked saved.** A status change, note or delete answered with an HTTP error was reported as done and silently reverted on the next poll. Every write's answer is now checked: a failure is reported and the lead is read back from the server (`onLeadWriteFailed`).
+- **A poll could undo a fresh change.** A list answer that left before a status change arrived after it and put the old status back for up to 15 seconds. A list answer overtaken by a write is set aside, and the cache is re-read once the last write settles — which `callLeadsApi`'s own comment already promised.
+- **"Lead deleted"** from a lead's page never appeared (it was set as the page unmounted); the leads list shows it. The delete dialog no longer flashes "Delete 0 leads?" while it closes.
+- **"Remember me" did nothing** (stored, then ignored). It now keeps the session for 30 days; without it a session lasts 24 hours, as before. A session also ends when it expires while the panel is open, signing out in one tab signs out the others, and a browser that refuses local storage can still sign in.
+
+#### QA
+
+- `scripts/qa/lead-flow.js` still filled the admin login by placeholders the redesign removed and stopped at the admin step (32/33); it uses the fields' ids. `admin-walk.js` expects the export's byte-order mark and Message column, and mirrors the local-day date range.
+- `npm test -- --watchAll=false`: 50 suites, 572 tests (25 new). Against the PHP-served build: `api-check.js` 14/14, `lead-flow.js` 37/37, `admin-walk.js` 62/62, `public-walk.js` 134/134.
+
 ## [3.2.2] — 2026-11-30 — The previous admin's logo cut retired
 
 Housekeeping after the admin redesign (3.2.0), which draws its wordmark and lockup with the kit's `Logo` from `studio.logos`. Nothing visible changes.

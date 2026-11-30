@@ -128,7 +128,7 @@ REACT_APP_ADMIN_USERNAME="..."
 REACT_APP_ADMIN_PASSWORD="..."   # 16+ characters, unique
 ```
 
-Rebuild, redeploy, and log in again. Existing sessions live in `localStorage` for 24 hours and are not ended by the change. The username is shown in the admin's top bar and mobile menu.
+Rebuild, redeploy, and log in again. Existing sessions live in `localStorage` for 24 hours (30 days if "Remember me" was ticked) and are not ended by the change: to end them at once, clear the `admin_auth` entry of the site's local storage in each browser, or sign out there. The username is shown in the admin's top bar and mobile menu.
 
 **Leads API key.** `REACT_APP_LEADS_ADMIN_KEY` (the admin) must equal the key the server resolves. The server checks, in order:
 

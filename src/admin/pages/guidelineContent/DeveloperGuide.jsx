@@ -534,8 +534,9 @@ const DeveloperGuide = ({ styles }) => {
                 <code className={styles.guideInlineCode}>AdminAuthContext</code> +{' '}
                 <code className={styles.guideInlineCode}>ProtectedRoute</code>; the username and
                 password come from <code className={styles.guideInlineCode}>.env</code>; a session
-                lasts 24 hours in local storage (“remember me” does not change that). The
-                Guidelines page has a second password of its own.
+                lasts 24 hours in local storage, or 30 days with “remember me”. It ends when it
+                expires even while the panel is open, and signing out in one tab signs out the
+                others. The Guidelines page has a second password of its own.
               </td>
             </tr>
             <tr>
