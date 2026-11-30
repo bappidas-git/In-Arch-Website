@@ -128,7 +128,13 @@ REACT_APP_ADMIN_USERNAME="..."
 REACT_APP_ADMIN_PASSWORD="..."   # 16+ characters, unique
 ```
 
-Rebuild, redeploy, and log in again. Existing sessions live in `localStorage` for 24 hours (30 days if "Remember me" was ticked) and are not ended by the change: to end them at once, clear the `admin_auth` entry of the site's local storage in each browser, or sign out there. The username is shown in the admin's top bar and mobile menu. Both values are required: a build made without either one (or with it empty) accepts no login — there is no built-in default.
+Rebuild, redeploy, and log in again. Existing sessions live in `localStorage` for 24 hours (30 days if "Remember me" was ticked) and are not ended by the change: to end them at once, clear the `admin_auth` entry of the site's local storage in each browser, or sign out there. The username is shown in the admin's top bar and mobile menu. Both values are required: a build made without either one (or with it empty) accepts no login — there is no built-in default. Spaces typed around either one are ignored; a literal `$` in either is written `\$` (Create React App expands `$` as a variable).
+
+**When the right login is refused**, the admin being tested was built with another one — nothing else refuses a login. Three checks, in order:
+
+1. **Which build is it?** `/admin/login` shows the build's date and commit under the copyright line ("Built 30 Nov 2026, 09:38 pm · 5d57bc0"). No such line, or an older date, means the site still serves an older build: run `npm run build` and upload `build/` again (`index.html` included), then reload the page. A dev server (`npm start`) reads `.env` only when it starts: stop and restart it.
+2. **What did the build compile in?** `npm run build` prints the username and where each value came from. It stops when either is missing or empty, or when a `$` would be expanded, and warns when the shell environment, `.env.production.local`, `.env.local` or `.env.production` overrides `.env` — the shell and the two `.local` files exist only on the machine that builds (the files are git-ignored), so their values win without showing in the repository.
+3. **A tab opened before the upload** keeps the old code until it is reloaded.
 
 **Leads API key.** `REACT_APP_LEADS_ADMIN_KEY` (the admin) must equal the key the server resolves. The server checks, in order:
 

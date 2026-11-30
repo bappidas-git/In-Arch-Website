@@ -28,6 +28,20 @@ npm run build                   # empties build/, then writes the site into it`}
           <code className={styles.guideInlineCode}>.env.development.local</code>.
         </div>
         <div className={styles.guideNote}>
+          <strong>The build checks the login it compiles in.</strong>{' '}
+          <code className={styles.guideInlineCode}>npm run build</code> first prints the admin
+          username and where each login value comes from (never the password). It stops when either
+          is missing or empty — that Admin Panel would refuse every login — or when a{' '}
+          <code className={styles.guideInlineCode}>$</code> in one would be read as a variable (write
+          a literal <code className={styles.guideInlineCode}>$</code> as{' '}
+          <code className={styles.guideInlineCode}>\$</code>), and it warns when the shell,{' '}
+          <code className={styles.guideInlineCode}>.env.local</code>,{' '}
+          <code className={styles.guideInlineCode}>.env.production</code> or{' '}
+          <code className={styles.guideInlineCode}>.env.production.local</code> overrides{' '}
+          <code className={styles.guideInlineCode}>.env</code>. It then stamps the build with its
+          date and commit, which the Admin Panel login shows under the copyright line.
+        </div>
+        <div className={styles.guideNote}>
           <strong>Before the first deployment, set the domain.</strong> It is not known yet (owner
           decision D-05). Once it is, run{' '}
           <code className={styles.guideInlineCode}>npm run set-site-url -- https://&lt;domain&gt;</code>{' '}
@@ -413,6 +427,15 @@ REACT_APP_LEADS_ADMIN_KEY="<the same long random string>"`}
             Old bundle files in <code className={styles.guideInlineCode}>static/</code> can stay; the
             new <code className={styles.guideInlineCode}>index.html</code> no longer names them. An
             Admin Panel tab that was already open keeps running the old code until it is reloaded.
+          </li>
+          <li className={styles.guideStepItem}>
+            <strong>Check what is live.</strong> Open{' '}
+            <code className={styles.guideInlineCode}>/admin/login</code>: the line under the
+            copyright gives the date and commit of the build the site runs (“Built 30 Nov 2026,
+            09:38 pm · 5d57bc0”). An older date, or no such line, means the site still serves
+            an older build — and the Admin Panel still expects the login that build was made with.
+            Upload <code className={styles.guideInlineCode}>build/</code> again,{' '}
+            <code className={styles.guideInlineCode}>index.html</code> included, and reload.
           </li>
         </ol>
       </div>

@@ -16,12 +16,17 @@
    AdminAuthContext against the .env values; the button stays unavailable
    until both fields hold something; a signed-in visitor is sent to the
    dashboard. The ids (#username, #password, #remember) are unchanged.
+
+   Under the copyright line, the build's date and commit ("Built 30 Nov
+   2026, 02:45 pm · 5d57bc0", src/admin/utils/buildInfo.js): the login is
+   compiled in at build time, so this line says which login the site holds.
    ============================================ */
 
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import Checkbox from '@mui/material/Checkbox';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import { describeBuild } from '../utils/buildInfo';
 import { studio } from '../../data/siteConfig';
 import Button from '../../components/ui/Button/Button';
 import Eyebrow from '../../components/ui/Eyebrow/Eyebrow';
@@ -43,6 +48,7 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const build = describeBuild();
 
   if (isAuthenticated) {
     return <Navigate to="/admin/dashboard" replace />;
@@ -183,6 +189,7 @@ const AdminLogin = () => {
 
         <p className={styles.legal}>
           © {new Date().getFullYear()} {studio.fullName}
+          {build && <span className={styles.build}>{build}</span>}
         </p>
       </main>
     </div>

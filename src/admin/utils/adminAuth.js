@@ -71,6 +71,9 @@ export const clearStoredAuth = () => {
   }
 };
 
+/** A credential without the spaces, tabs or line breaks around it. */
+export const cleanCredential = (value) => (typeof value === 'string' ? value.trim() : '');
+
 /**
  * Validate credentials against REACT_APP_ADMIN_USERNAME / _PASSWORD
  */
@@ -78,10 +81,15 @@ export const validateCredentials = (username, password) => {
   // Credentials come from .env, compiled in at build time. A build made
   // without either value (or with it empty) accepts no login: there is no
   // built-in default to fall back on — the old one was public in the repo.
-  const validUsername = process.env.REACT_APP_ADMIN_USERNAME;
-  const validPassword = process.env.REACT_APP_ADMIN_PASSWORD;
+  // `npm run build` (scripts/build.js) refuses to make such a build.
+  const validUsername = cleanCredential(process.env.REACT_APP_ADMIN_USERNAME);
+  const validPassword = cleanCredential(process.env.REACT_APP_ADMIN_PASSWORD);
   if (!validUsername || !validPassword) return false;
-  return username === validUsername && password === validPassword;
+  // Spaces around what is typed are ignored (admin login fix, 30 November
+  // 2026): a password pasted with a trailing space, or a username autofilled
+  // with one, was refused as "Invalid username or password" although it was
+  // right. A space inside a value still counts.
+  return cleanCredential(username) === validUsername && cleanCredential(password) === validPassword;
 };
 
 /**

@@ -259,3 +259,11 @@
   color: var(--ia-ink-3);
   font-size: var(--ia-fs-caption);
 }
+
+/* Which build this site runs (scripts/build.js, src/admin/utils/buildInfo.js):
+   the copyright line's colour and size, on a line of its own. */
+.build {
+  display: block;
+  margin-top: var(--ia-space-1);
+  font-variant-numeric: tabular-nums;
+}

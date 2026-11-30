@@ -118,6 +118,7 @@ const DeveloperGuide = ({ styles }) => {
 │   ├── .htaccess              # Apache: rewrites, /api/ exclusion, caching, headers
 │   └── manifest.json · robots.txt · sitemap.xml · og-image.png · favicons
 ├── scripts/                   # Image, brand, icon, OG and set-site-url scripts;
+│   ├── build.js               #   npm run build: checks the admin login, stamps the build
 │   ├── dev-router.php         #   the PHP test-server router (never deployed)
 │   └── qa/                    #   the QA scripts and their README
 └── src/
@@ -636,6 +637,18 @@ const DeveloperGuide = ({ styles }) => {
                 the Deployment tab.
               </td>
             </tr>
+            <tr>
+              <td className={styles.guideTableCell}>
+                <code className={styles.guideInlineCode}>REACT_APP_BUILD_TIME</code>{' '}
+                <code className={styles.guideInlineCode}>REACT_APP_BUILD_COMMIT</code>
+              </td>
+              <td className={styles.guideTableCell}>No</td>
+              <td className={styles.guideTableCell}>
+                Set by <code className={styles.guideInlineCode}>npm run build</code>, never in{' '}
+                <code className={styles.guideInlineCode}>.env</code>: the build's date and commit,
+                shown under the Admin Panel login (<code className={styles.guideInlineCode}>src/admin/utils/buildInfo.js</code>)
+              </td>
+            </tr>
           </tbody>
         </table>
         <div className={styles.guideNoteWarning}>
@@ -731,7 +744,7 @@ const DeveloperGuide = ({ styles }) => {
 {`npm ci                                   # install exactly what the lockfile pins
 npm start                                # dev server on :3000 (Design Lab at /__lab)
 npm test -- --watchAll=false             # unit tests, once
-npm run build                            # production build → build/
+npm run build                            # production build → build/ (checks the admin login first)
 
 # The build with the API and the Admin Panel on one origin, as in production
 php -S 127.0.0.1:8080 -t build scripts/dev-router.php
