@@ -10,13 +10,17 @@
 
 export { default as useMotionScope } from './useMotionScope';
 export { useReducedMotion, prefersReducedMotion } from './reducedMotion';
-export { holdReveal, releaseReveal, isRevealHeld, onReveal } from './revealGate';
+export { holdReveal, releaseReveal, isRevealHeld, onReveal, markIntro, introWait } from './revealGate';
 export {
   DUR,
   DUR_NAMED,
   EASE,
   RISE,
   STAGGER,
+  GROUP,
+  staggerFor,
+  HERO,
+  delayAttr,
   START,
   PARALLAX,
   SETTLE,

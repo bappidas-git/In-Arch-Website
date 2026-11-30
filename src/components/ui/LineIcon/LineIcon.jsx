@@ -9,14 +9,18 @@
    is fetched once per name, cached for the session, and written into the
    span. Each is our own generated SVG on the same origin
    (scripts/build-icons.js); anything that is not an <svg> is ignored.
+   The fetch waits until the icon comes within 400 px of the viewport
+   (prompt 16), so a page with many icons asks for them as they near, not
+   all at load; the span keeps its size meanwhile, so nothing moves.
 
    Decorative by default; pass `title` when the icon carries meaning on its
    own. Also the static fallback inside LottieIcon. The kit's UI glyphs
    (arrows, close, phone …) are `Icon`, not this.
    ============================================ */
 
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import cx from '../_shared/cx';
+import { useMergedRef } from '../_shared/refs';
 import styles from './LineIcon.module.css';
 
 const requests = new Map();
@@ -48,7 +52,12 @@ const loadIcon = (name) => {
   return requests.get(url);
 };
 
-const LineIcon = forwardRef(function LineIcon({ name, size = 48, title, className, style, ...rest }, ref) {
+/** How far ahead of the viewport an icon starts to load. */
+const NEAR = '400px 0px';
+
+const LineIcon = forwardRef(function LineIcon({ name, size = 48, title, className, style, ...rest }, forwardedRef) {
+  const own = useRef(null);
+  const ref = useMergedRef(forwardedRef, own);
   const [svg, setSvg] = useState(() => texts.get(lineIconUrl(name)) || '');
 
   useEffect(() => {
@@ -59,9 +68,26 @@ const LineIcon = forwardRef(function LineIcon({ name, size = 48, title, classNam
     }
     if (typeof fetch !== 'function') return undefined;
     let live = true;
-    loadIcon(name).then((text) => live && setSvg(text));
+    const load = () => loadIcon(name).then((text) => live && setSvg(text));
+    const el = own.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      load();
+      return () => {
+        live = false;
+      };
+    }
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry || !entry.isIntersecting) return;
+        near.disconnect();
+        load();
+      },
+      { rootMargin: NEAR }
+    );
+    near.observe(el);
     return () => {
       live = false;
+      near.disconnect();
     };
   }, [name]);
 

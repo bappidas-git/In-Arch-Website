@@ -73,11 +73,13 @@
   min-height: 64px;
   padding-block: var(--ia-space-3);
   color: inherit;
-  transition: opacity var(--ia-dur-1) var(--ia-ease-out);
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
+/* Press: the CTA family's 0.98 (prompt 16; it dimmed to 70 % before). */
 .row:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 .num {
@@ -167,11 +169,13 @@
   border-radius: var(--ia-radius);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: opacity var(--ia-dur-1) var(--ia-ease-out);
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
+/* Press: the CTA family's 0.98 (prompt 16; it dimmed to 70 % before). */
 .close:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 .bar .cta {
@@ -195,5 +199,15 @@
 @media (prefers-reduced-motion: reduce) {
   .overlay {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row:active {
+    scale: none;
+  }
+
+  .close:active {
+    scale: none;
   }
 }

@@ -61,7 +61,8 @@ import { gsap, useGSAP, scheduleRefresh } from '../../../motion/gsapSetup';
 import { getCategory, projects as allProjects } from '../../../data/projects';
 import ProjectTile from '../../../components/ui/ProjectTile/ProjectTile';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
-import { EASE } from '../../../motion/tokens';
+import { DUR_NAMED, EASE, HERO, STAGGER, delayAttr } from '../../../motion/tokens';
+import { FILTER_DELAY } from './FilterBar';
 import InviteTile from './InviteTile';
 import styles from './ProjectGrid.module.css';
 
@@ -70,7 +71,7 @@ if (typeof window !== 'undefined') {
 }
 
 /** The re-flow's own duration (the index's named "portfolio re-flow"). */
-export const REFLOW = { duration: 0.6, ease: EASE.mask };
+export const REFLOW = { duration: DUR_NAMED.reflow, ease: EASE.mask };
 
 export const MEDIA = { tablet: '(min-width: 768px)', desktop: '(min-width: 1024px)' };
 
@@ -180,6 +181,15 @@ const glideTarget = (wrap, bar) => {
  * whose visibility or slot changes (the first of the two commits changes
  * none), which keeps the click's own frame short.
  */
+/**
+ * The second tile shares the first screen only where two tiles share a row
+ * (from 768 px); on phones it is below the fold, so it stays lazy there
+ * (prompt 16: only first-screen images load eagerly). Read once, as a load
+ * hint.
+ */
+const twoUp = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches;
+
 const GridCell = memo(function GridCell({ project, dataIndex, i, visible }) {
   const layout = tileLayout(project, i);
   const category = getCategory(project.category);
@@ -204,7 +214,7 @@ const GridCell = memo(function GridCell({ project, dataIndex, i, visible }) {
         category={category ? category.title : ''}
         title={project.title}
         priority={visible && i === 0}
-        loading={visible && i === 1 ? 'eager' : undefined}
+        loading={visible && i === 1 && twoUp() ? 'eager' : undefined}
         reveal={visible}
         rise={visible}
       />
@@ -238,9 +248,16 @@ const ProjectGrid = ({ projects, filterKey, barRef }) => {
     let n = 0;
     Array.from(grid.children).forEach((cell) => {
       if (cell.hidden || cell.getBoundingClientRect().top >= fold) return;
+      // The grid is this page's picture (prompt 16): each tile's shutter
+      // opens from HERO.image, one STAGGER.items after the tile before; its
+      // caption rises with the header's text, after the filter (the hook
+      // staggers those in reading order).
       cell.querySelectorAll('[data-m]').forEach((el) => {
         el.setAttribute('data-m-now', '');
-        el.setAttribute('data-m-delay', String(0.35 + n * 0.12));
+        el.setAttribute(
+          'data-m-delay',
+          el.getAttribute('data-m') === 'shutter' ? delayAttr(HERO.image + n * STAGGER.items) : FILTER_DELAY
+        );
       });
       n += 1;
     });

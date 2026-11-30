@@ -22,7 +22,7 @@ const HALL_WIDE =
   'Living hall with a backlit veined panel set into a fluted timber-tone wall above a floating white console, beside lit open shelving';
 const HALL_FEATURE = 'Backlit veined panel set into a fluted timber-tone wall above a floating white console';
 const HALL_LOW =
-  'Wide view of a living hall with two lit tray ceilings, a fluted timber-tone feature wall with a backlit veined panel, open shelving and a glossy veined floor';
+  'Wide view of a living hall under two lit tray ceilings, a fluted timber-tone wall with a backlit veined panel and open shelving';
 const MOULDING_CORNER =
   'Corner of a room with framed wall mouldings under a tray ceiling outlined in light and a timber-tone ceiling fan';
 const MOULDING_ROOM = 'Room with framed wall mouldings under a tray ceiling outlined in light and a timber-tone ceiling fan';

@@ -3,8 +3,12 @@
    --------------------------------------------
    public/og-image.png, 1200 × 630: the `og-source` photograph (the client's
    own ph08, cut by scripts/build-images.js) under a forest overlay
-   rgba(22, 30, 25, 0.62), with the ivory lockup centred-left at 520 px
-   wide. No other text: the build machine's fonts are not the brand's.
+   rgba(22, 30, 25, 0.62), with the ivory lockup centred at 520 px wide.
+   No other text: the build machine's fonts are not the brand's.
+
+   Centred (prompt 16): several messengers crop a link preview to a centre
+   square (630 × 630, x 285–915); the lockup (x 340–860) stays whole in it,
+   as in the full 1.91 : 1 card.
 
    Inputs (both already in public/, produced by earlier prompts):
      public/images/inarch/og-source-1200.jpg       (npm run build:images)
@@ -27,9 +31,8 @@ const W = 1200;
 const H = 630;
 const OVERLAY = { r: 22, g: 30, b: 25, alpha: 0.62 }; // forest #161E19 at 62 %
 const LOCKUP_WIDTH = 520;
-// Left edge of the lockup: the page gutter at 1440 (57 px) scaled up to read
-// as a deliberate margin on a share card.
-const LEFT = 96;
+// Centred, so a centre-square crop keeps the whole lockup.
+const LEFT = Math.round((W - LOCKUP_WIDTH) / 2);
 
 async function main() {
   for (const file of [PHOTO, LOCKUP]) {

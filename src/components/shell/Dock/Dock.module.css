@@ -82,11 +82,13 @@
   border-radius: var(--ia-radius);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: opacity var(--ia-dur-1) var(--ia-ease-out);
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
+/* Press: the CTA family's 0.98 (prompt 16; it dimmed to 70 % before). */
 .menu:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 /* The CTA takes the flexible middle zone and never truncates: the label
@@ -181,11 +183,13 @@
   text-transform: uppercase;
   white-space: nowrap;
   border-radius: var(--ia-radius);
-  transition: opacity var(--ia-dur-1) var(--ia-ease-out);
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
+/* Press: the CTA family's 0.98 (prompt 16; it dimmed to 70 % before). */
 .link:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 .linkText {
@@ -266,5 +270,15 @@
 @media print {
   .dock {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu:active {
+    scale: none;
+  }
+
+  .link:active {
+    scale: none;
   }
 }

@@ -31,7 +31,7 @@ import Heading from '../../../components/ui/Heading/Heading';
 import Lede from '../../../components/ui/Lede/Lede';
 import TextLink from '../../../components/ui/TextLink/TextLink';
 import cx from '../../../components/ui/_shared/cx';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, GROUP, staggerFor, delayAttr } from '../../../motion';
 import styles from './ExpertiseHero.module.css';
 
 export const HERO_TITLE_ID = 'expertise-hero-title';
@@ -85,11 +85,11 @@ export const lineStyle = (line) =>
     ? { left: pct(line.x, BOX.w), top: pct(line.y, BOX.h), width: pct(line.len, BOX.w) }
     : { left: pct(line.x, BOX.w), top: pct(line.y, BOX.h), height: pct(line.len, BOX.h) };
 
-// The drawing starts after the lede has begun to rise; each line follows the
-// one before by 0.07 s, and the accent waits for the walls.
-const DRAW_START = 0.5;
-const DRAW_STEP = 0.07;
-const ACCENT_PAUSE = 0.25;
+// The drawing is this hero's picture, so it starts first (HERO.image), the
+// headline's lines follow and the text after them (prompt 16). Its fourteen
+// lines draw in order — walls, partitions, the dimension line, the accent
+// last — spread over at most GROUP.max (0.046 s apart).
+const DRAW_STEP = staggerFor(PLAN.length, GROUP.max);
 
 const PlanDrawing = () => (
   <div className={styles.plan} aria-hidden="true">
@@ -102,7 +102,7 @@ const PlanDrawing = () => (
         data-m="rule"
         data-m-origin={line.from}
         data-m-now=""
-        data-m-delay={(DRAW_START + i * DRAW_STEP + (line.accent ? ACCENT_PAUSE : 0)).toFixed(2)}
+        data-m-delay={delayAttr(HERO.image + i * DRAW_STEP)}
       />
     ))}
   </div>
@@ -116,7 +116,7 @@ const ExpertiseHero = () => {
       <Container>
         <Grid className={styles.grid}>
           <Col span="full" md={{ span: 7 }} lg={{ start: 1, span: 7 }} className={styles.copy}>
-            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               Expertise
             </Eyebrow>
             <Heading
@@ -126,15 +126,15 @@ const ExpertiseHero = () => {
               id={HERO_TITLE_ID}
               className={styles.title}
               data-m-now=""
-              data-m-delay="0.1"
+              data-m-delay={delayAttr(HERO.lines)}
             >
               Seven services. <br />
               <em>One considered process.</em>
             </Heading>
-            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay="0.45">
+            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               {heroLede()}
             </Lede>
-            <nav aria-label="On this page" className={styles.jump} data-m="rise" data-m-now="" data-m-delay="0.55">
+            <nav aria-label="On this page" className={styles.jump} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               <ul className={styles.jumpList}>
                 {JUMP_LINKS.map((link) => (
                   <li key={link.id}>

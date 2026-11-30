@@ -10,13 +10,18 @@
      (public/images/inarch/lottie/<name>.json) only when the icon comes
      within 200 px of the viewport.
    - Plays once when at least half of it is visible, then stays on its last
-     frame; the static SVG is swapped out at that moment, so the icon is
-     never blank.
+     frame. If the player is ready while the icon is still off-screen, it
+     waits on its blank first frame (armed), so the icon draws itself on
+     arrival like any reveal; if the icon is already in view, the static
+     drawing fades out (400 ms) while the line draws over it — never a jump
+     from the finished icon to an empty frame (prompt 16).
+   - Every line is 1.5 CSS px at every size, like the static set
+     (vector-effect: non-scaling-stroke on the player's paths).
    - Keeps the static SVG on error, under reduced motion (the player is
      never requested) and where IntersectionObserver does not exist.
 
-   The animations are drawn with a 1.5 px stroke at 48 px; at other sizes the
-   stroke scales with the box (2 px at 64), so prefer 48.
+   The animations are drawn on a 48 px canvas; the CSS keeps their stroke at
+   1.5 px at any size (32, 48, 96 …).
    ============================================ */
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
@@ -33,7 +38,9 @@ const LottieIcon = forwardRef(function LottieIcon({ name, icon, size = 48, title
   const host = useRef(null);
   const ref = useMergedRef(forwardedRef, root);
   const reduced = useReducedMotion();
-  const [playing, setPlaying] = useState(false);
+  // 'still' (the static drawing) · 'armed' (off-screen, the player waits on
+  // its blank first frame) · 'playing'
+  const [phase, setPhase] = useState('still');
 
   useEffect(() => {
     const el = root.current;
@@ -55,24 +62,29 @@ const LottieIcon = forwardRef(function LottieIcon({ name, icon, size = 48, title
             rendererSettings: { progressiveLoad: true },
           });
           anim.addEventListener('data_failed', () => {
-            if (!cancelled) setPlaying(false);
+            if (!cancelled) setPhase('still');
           });
           anim.addEventListener('DOMLoaded', () => {
             if (cancelled) return;
             half = new IntersectionObserver(
               ([entry]) => {
-                if (!entry || entry.intersectionRatio < 0.5) return;
-                half.disconnect();
-                setPlaying(true);
-                anim.goToAndPlay(0, true);
+                if (!entry) return;
+                if (entry.intersectionRatio >= 0.5) {
+                  half.disconnect();
+                  setPhase('playing');
+                  anim.goToAndPlay(0, true);
+                } else if (!entry.isIntersecting) {
+                  // Nobody sees the swap: wait on the blank first frame.
+                  setPhase((p) => (p === 'still' ? 'armed' : p));
+                }
               },
-              { threshold: [0.5] }
+              { threshold: [0, 0.5] }
             );
             half.observe(el);
           });
         })
         .catch(() => {
-          if (!cancelled) setPlaying(false);
+          if (!cancelled) setPhase('still');
         });
 
     const near = new IntersectionObserver(
@@ -90,11 +102,11 @@ const LottieIcon = forwardRef(function LottieIcon({ name, icon, size = 48, title
       near.disconnect();
       if (half) half.disconnect();
       if (anim) anim.destroy();
-      setPlaying(false);
+      setPhase('still');
     };
   }, [name, reduced]);
 
-  const showLottie = playing && !reduced;
+  const active = reduced ? 'still' : phase;
 
   return (
     <span
@@ -105,7 +117,7 @@ const LottieIcon = forwardRef(function LottieIcon({ name, icon, size = 48, title
       aria-label={title || undefined}
       aria-hidden={title ? undefined : true}
       data-lottie={name}
-      data-playing={showLottie ? '' : undefined}
+      data-phase={active}
       {...rest}
     >
       <LineIcon name={icon || name} size={size} className={styles.still} />

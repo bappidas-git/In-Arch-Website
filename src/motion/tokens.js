@@ -25,6 +25,7 @@ export const DUR_NAMED = {
   overlayOut: 0.35, // … and leaving
   curtainLift: 0.55, // the page curtain leaving upward (it covers in DUR.ui)
   heroSettle: 1.6, // the Home hero photograph settling on load
+  reflow: 0.6, // the portfolio grid re-flowing after a filter change
 };
 
 /** `data-m="settle"`: the photograph eases in from this scale to 1. */
@@ -48,6 +49,38 @@ export const EASE = {
 export const RISE = { sm: 24, lg: 40 };
 
 export const STAGGER = { lines: 0.08, items: 0.08 };
+
+/**
+ * The most a group's stagger may add up to (s). A hero's group: 0.6. Below
+ * the hero a group must have finished within 1.2 s of entering, so: 0.5 for
+ * rises (0.7 s each), 0.3 for rules (0.9 s), 0.2 for headline lines (1.0 s).
+ * The image settling inside a shutter (1.4 s) is the contract's named
+ * exception.
+ */
+export const GROUP = { max: 0.6, rise: 0.5, rule: 0.3, lines: 0.2 };
+
+/**
+ * The step between `count` items: `step` (STAGGER.items), closer when the
+ * group would otherwise add up to more than `max`.
+ */
+export const staggerFor = (count, max = GROUP.max, step = STAGGER.items) =>
+  count > 1 ? Math.min(step, max / (count - 1)) : 0;
+
+/**
+ * The one hero choreography (prompt 16), every page:
+ *   image    — the photograph (or drawing) settles from 0;
+ *   lines    — the headline's lines start at 0.15 s (1.0 s, expo.out);
+ *   after    — the supporting text and actions rise from 0.65 s, once the
+ *              first line has landed (expo.out covers 97 % of its travel in
+ *              half its time), STAGGER.items apart in reading order.
+ * Nothing else moves while the headline is arriving: a scroll reveal that
+ * fires before `after` (content already in view on a tall screen) waits for
+ * it (revealGate.introWait).
+ */
+export const HERO = { image: 0, lines: 0.15, after: 0.65 };
+
+/** A delay token as the string `data-m-delay` takes. */
+export const delayAttr = (seconds) => String(Number(seconds.toFixed(3)));
 
 /** ScrollTrigger start for every reveal; reveals play once. */
 export const START = 'top 85%';

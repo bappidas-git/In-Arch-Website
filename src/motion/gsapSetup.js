@@ -9,7 +9,7 @@
    - Claims `history.scrollRestoration = 'manual'` in ScrollTrigger's own
      memory (see below).
    - scheduleRefresh(): one coalesced ScrollTrigger.refresh() per frame,
-     plus one on window `load`.
+     plus one on window `load` and one after the web fonts have loaded.
    - prefersReducedMotion(): the reduced-motion test src/motion uses.
    - In development only, `window.gsap` / `window.ScrollTrigger` for
      checking that no trigger outlives its page.
@@ -89,11 +89,24 @@ export const scheduleRefresh = () => {
 // Refresh once more on window `load`, when images have settled and stopped
 // moving the triggers below them. Registered here (not per hook) so it
 // happens exactly once per document.
+//
+// And after the web fonts (prompt 16): a face that arrives after the first
+// layout re-wraps text — SplitText re-splits its headlines — and every
+// trigger below moves. `document.fonts.ready` covers the first set; a face
+// first used later (a page with an italic accent) fires `loadingdone`.
+// Photographs never move anything when they arrive: every one reserves its
+// box (an aspect-ratio frame, or width and height on the <img>).
 if (typeof window !== 'undefined') {
   if (document.readyState === 'complete') {
     scheduleRefresh();
   } else {
     window.addEventListener('load', scheduleRefresh, { once: true });
+  }
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(scheduleRefresh, () => {});
+    if (typeof document.fonts.addEventListener === 'function') {
+      document.fonts.addEventListener('loadingdone', scheduleRefresh);
+    }
   }
 
   // Dev-only handle: `ScrollTrigger.getAll().length` before / after a

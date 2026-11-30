@@ -13,8 +13,10 @@
      and the arrow swaps. The focus ring is drawn inside the band (it is
      full-bleed, so an outer ring would be cut by the screen's edges).
    - The photograph is the next page's own first screen: the same Picture —
-     the 4:5 cover below 768 px, the 3:2 cover from 768, sizes 100vw — so
-     the browser picks exactly the file the next cover will ask for. It is
+     the 4:5 cover below 768 px, the 3:2 cover from 768, with the cover's
+     own `sizes` — so the browser picks exactly the file the next cover will
+     ask for (on a portrait screen that file is up to 1.45 × wider than the
+     band draws it: the band is shorter than the cover). It is
      lazy, and pointer-enter / focus / touch switch it to eager, which
      preloads that file; the next page's cover then comes from the cache.
    ============================================ */
@@ -27,7 +29,7 @@ import Picture from '../../../components/ui/Picture/Picture';
 import ArrowSwap from '../../../components/ui/_shared/ArrowSwap';
 import { useLinkComponent } from '../../../components/ui/LinkProvider/LinkProvider';
 import { useMotionScope } from '../../../motion';
-import { COVER_SIZES, coverArt, titleParts } from './ProjectCover';
+import { COVER_WIDE_SIZES, coverArt, titleParts } from './ProjectCover';
 import styles from './NextProject.module.css';
 
 export const NEXT_LABEL = 'Next project';
@@ -57,7 +59,7 @@ const NextProject = ({ project }) => {
           <Picture
             image={project.cover.wide}
             art={coverArt(project)}
-            sizes={COVER_SIZES}
+            sizes={COVER_WIDE_SIZES}
             alt=""
             loading={warm ? 'eager' : undefined}
             className={styles.picture}

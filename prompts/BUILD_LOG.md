@@ -2627,3 +2627,214 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 5. No VoiceOver or NVDA in this session: the logo's alt text and the headings were checked through the DOM and accessibility tree. `npm audit` advisories in CRA 5's tree are unchanged.
 
 Admin freeze commit: 199b761c5ac3c2873250af5bb76d58dbdeb64919
+
+---
+
+## 2026-11-30 — Prompt 16: Imagery, illustration, icon and motion polish
+
+**Branch:** `claude/eager-sagan-o7kpzt`, from `4c58f79` (prompt 15 merged). **Admin freeze commit:** `199b761c5ac3c2873250af5bb76d58dbdeb64919` (prompt 15's record), built in the worktree `../inarch-freeze` and served on port 8081 for the admin parity proof (removed afterwards). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`.
+
+**Starting state, confirmed:**
+- Prompts 01–15 are done, as their entries record: every public page is rebuilt inside the `ia` scope, the legacy site is retired (prompt 14), the admin carries the IN-ARCH logo and the freeze commit is recorded (prompt 15). Nothing was missing or broken, so nothing had to be stopped for.
+- Owner decisions read from `00_INDEX.md` §12. Applied here: D-13 (no Icons8 licence: no credit link is owed while no Icons8 asset ships — see Decision 12), D-07 / D-11 / D-21 (no image is presented as anything but the client's own interiors). Nothing in `src/data/` disagreed with the index, so nothing needed reconciling; the admin-bound values were not touched.
+
+### Files
+
+**Created**
+
+| Area | Files |
+|---|---|
+| Image derivatives | 147 new files in `public/images/inarch/` — new **widths** of existing crops only (no crop changed, so no key needed a `-v2`): see the table under Evidence |
+| Tests | `src/motion/__tests__/tokens.test.js` (3 tests); 1 test added to `revealGate.test.js`, 2 to `HomeOpening.test.jsx` (the hero preload), 1 to `PortfolioPage.test.jsx` |
+| Evidence | `prompts/evidence/prompt-16/lab-photographs-light.jpg`, `lab-photographs-dark.jpg`, `lab-icons-24-32-48-four-tones.png` |
+
+**Deleted:** `public/images/inarch/pr-graphite-cover-tall-960.*` and `pr-graphite-cover-wide-960.*` (6 files, 325 KB) — the script removed them as orphans when the graphite covers moved to the standard width ladder (1080 / 1440 replace 960).
+
+**Changed** — imagery
+
+- `scripts/image-specs.js`: widths only (Decision 3). `npm run build:images` regenerated `src/data/imageManifest.json` and `src/lab/imageReport.json`; **no existing file changed bytes** (the script refuses that without `--recut`, and was never given it).
+- `src/data/images.js`: one alt text shortened (`HALL_LOW`, 157 → 127 characters).
+- `sizes` made to match the drawn width (Decision 2): `HeroSection.jsx` (`HERO_TALL_SIZES`, `HERO_WIDE_SIZES`), `ManifestoSection.jsx`, `StudioHero.jsx`, `PhilosophySection.jsx`, `InteriorsHero.jsx` (inset), `InteriorProjects.jsx`, `RoomStories.jsx` (per photograph: `panelSizes`, `singleSizes`, `pairSizes`), `ProjectCover.jsx` (`COVER_TALL_SIZES`, `COVER_WIDE_SIZES`; `NextProject.jsx` reuses them), `ProjectGallery.jsx` (`slotSizes` bounded by the viewport's height).
+- `PhilosophySection.module.css`: `object-position: 14% 50%` on `studio-detail` (Decision 4).
+- `ProjectGrid.jsx`: the second tile loads eagerly only from 768 px (Decision 5).
+- `public/index.html`: the three image preloads (Home hero, `/portfolio`'s first tile, the case-study covers) carry the new srcsets and the new height-aware `imagesizes` — only those strings and their comments (Deviation 1).
+- `scripts/generate-og.js` and `public/og-image.png`: the lockup centred (Decision 11).
+- Content icons on the 24 / 32 / 48 / 96 ladder: `ServicesIndexSection.jsx` + `.module.css` (preview 160 → 96 px), `HowWeWorkSection.jsx` (40 → 48 px).
+
+**Changed** — motion
+
+- `src/motion/tokens.js`: `DUR_NAMED.reflow` (0.6 s), `GROUP`, `staggerFor()`, `HERO`, `delayAttr()`. `src/motion/index.js`: their exports and `markIntro` / `introWait`.
+- `src/motion/revealGate.js`: the intro window (`markIntro`, `introWait`).
+- `src/motion/useMotionScope.js`: scroll reveals honour the gate and the intro window (Decision 7); group staggers capped (Decision 8); a finished rise hands its element back to the stylesheet (Decision 9).
+- `src/motion/gsapSetup.js`: `scheduleRefresh()` after the web fonts load.
+- The eight first screens on `HERO` (Decision 6): `HeroSection.jsx`, `StudioHero.jsx`, `ExpertiseHero.jsx`, `InteriorsHero.jsx` (the inset now opens with a shutter), `PortfolioHeader.jsx`, `FilterBar.jsx`, `ProjectGrid.jsx`, `ProjectCover.jsx`, `ContactHeader.jsx`, `EnquirySection.jsx`, `NotFoundPage.jsx`. `InteriorProcess.jsx`: its rule stagger from `GROUP.rule`.
+- The CTA family, one press and one zoom (Decision 10): `Accordion.module.css`, `IconButton.module.css`, `ProjectTile.module.css`, `TextLink.module.css`, `Dock.module.css`, `IndexOverlay.module.css`, `ProjectGallery.module.css`, `ServicesIndexSection.module.css`; `src/styles/inarch/tokens.css` gains `--ia-rise: 24px`.
+- `LottieIcon.jsx` + `.module.css` (the stroke and the start, Decision 13), `LineIcon.jsx` (lazy fetch), `ProcessSection.module.css` (its stroke rule moved into `LottieIcon`).
+- `Lightbox.jsx` + `.module.css` (instant under reduced motion), `Curtain.module.css` (no standing `will-change`), `IndexOverlay.jsx` (the rows' delay from tokens).
+
+**Tests updated** (they asserted the old values): `HomeOpening.test.jsx`, `StudioPage.test.jsx`, `InteriorsPage.test.jsx`, `ProjectPage.test.jsx`, `PortfolioPage.test.jsx`, `src/utils/__tests__/seo.test.js` (the graphite share image is now the 1080 px JPEG like the others).
+
+**Not edited:** anything under `src/admin/`, the admin-frozen files, `public/api/**`, `.env`, `.env.example`, `logos/`, `in-arch images/`, the PDF, any copy or data field other than the one alt text, any route, the lead form's logic.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing; the same paths plus `src/surfaces/AdminSurface.jsx` against `199b761` print nothing.
+
+### Decisions
+
+1. **The reuse rule already held.** The audit (Evidence) found every photograph in exactly one editorial placement, so nothing was replaced. The prompt's expected list omits ph14 and ph10, which the image plan (index §10) gives one placement each on the Interior Design page (living-spaces story; the hero inset); both are used there and nowhere else editorially. The Interior Design material board and the case studies' "Details" show square swatches cut from ph04, ph06, ph08, ph09 and ph14 — the plan's swatch allowance ("plus its own project's cover, gallery and square detail swatches"), and on the Interior Design page its own design (index §10: "Six swatches … are cut for the Interior Design material board"); they are close-up textures, not recognisable rooms.
+2. **`sizes` now says how wide each photograph is drawn, not how wide its box is.** Most frames are cover-fit, and many are narrower than their crop (16:9 and 3:2 crops in portrait arches, full-screen heroes and covers on phones, parallax layers 14–17 % taller than their frames), so the HEIGHT sets the drawn width. Before this prompt 92 of 768 measured cases (route × image × width × DPR) were upscaled because `sizes` under-stated the drawn width — the Home hero at 768 × 1024 fetched the 768 px file for 1,872 drawn pixels, the Interior Design kitchens 480 px files for 830. The new values are measured formulas (`vh` where the height rules, the cover factor where a crop is wider than its frame) — see the comments beside each. Chromium's `sizes` accepts `min()`; it is used once (the gallery's height bound) as an entry that a browser without it skips, falling back to the old plain list.
+3. **New widths, never a new crop.** Where the browser had no right-sized file, a width was added to the existing crop, never above the source's "sharp to" limit or the crop's own pixels: 320 px for the 4:5 covers (small tiles at 1×), 1440 for the 4:5 covers and `home-hero-tall` (full-screen phones at 2×), 1920 for the 3:2 covers and the kitchens (the full-bleed cover at 1440 × 2), 1080 / 1440 for the graphite covers (prompt 12's open item: they stopped at 960, under ph03's 1440 limit), 160 / 240 / 480 for the swatches and the inset, 240 / 320 / 240 for `expertise-interiors`, `contact-nook`, `interiors-detail-a`. Encoders are deterministic, so re-encoding the existing widths wrote nothing.
+4. **The Studio detail keeps its crop.** Its 1.46 : 1 cut shows 55 % of its width in the 4:5 frame; centred, the frame cut the fan at its hub (prompt 08's open item). `object-position: 14% 50%` frames the whole fan (blade tip to blade tip, window 6–61 %) — "object-position first, a new crop second". A dedicated 4:5 cut would hold exactly the same source pixels.
+5. **Only first-screen images are eager.** The audit found the portfolio's second tile eager at 360 and 390, where it is below the fold; it is now eager only from 768 px. First-screen images that stay lazy (the Interior Design inset at ≥ 1024, the Contact photograph at 1920) are small and load at once anyway; the prompt restricts eager loading, it does not require it.
+6. **One hero choreography, as tokens: `HERO = { image: 0, lines: 0.15, after: 0.65 }`.** Every first screen now runs image → headline lines → supporting text and actions, the last STAGGER.items apart in reading order. Before, each hero had its own delays (0.05–0.65 s) and several moved an eyebrow, lede or filter while the headline was still arriving. `after` is "once the first line has landed": `expo.out` covers 97 % of a line's travel in half its 1.0 s. Pages without a photograph start with their picture: the Expertise plan drawing (its 14 rules spread over `GROUP.max`, the old accent pause dropped — it is still drawn last) and the portfolio grid (each tile's shutter one step after the last; captions with the text). The Interior Design inset now opens with a shutter like every other photograph, instead of rising — "images use the shutter; rules draw; text rises — no fourth idea".
+7. **Scroll reveals never play unseen and never move beside an arriving headline.** Prompt 08 (and 13) logged that a reveal already in view at mount played under the page curtain. The hook now gives every scroll-triggered reveal an `onEnter` that, while the gate is held, rewinds the animation (ScrollTrigger has just played it, in the same update — verified in its source, so no frame is drawn) and restarts it as the curtain lifts; and that, during the intro window (`HERO.after` after a hero starts — `markIntro()`), delays it until then. Batches of rises do the same. Measured: nothing moves under the curtain on any page (Evidence).
+8. **A group's stagger is capped** (`GROUP`, `staggerFor()`): 0.6 s in a hero; below it, so a group has finished within 1.2 s of entering, 0.5 s for rises (0.7 s each), 0.3 s for rules (0.9 s) and 0.2 s for headline lines (1.0 s). A small group keeps the 0.08 s step. The shutter's 1.4 s image settle is the contract's named exception. The Interior Design process rules (7 × 0.08 s, still drawing 1.38 s in) now step 0.05 s.
+9. **A finished rise hands its element back to its CSS** (`clearProps`). GSAP writes `scale: none` (and the other individual transforms) inline while it moves a transform; left there, it cancelled the 0.98 press of any control that had risen — the probe caught it on the case study's back link. The end state is the natural one, so nothing jumps.
+10. **One press, one zoom.** The audit of every interactive state found one-off values: tiles pressed to 0.99, icon buttons to 0.94, the gallery to 0.99; text links, the dock's Menu and links, the overlay's rows and Close dimmed to 70 %; accordion headers had no press; the gallery zoomed its photograph to 1.02; Home's service rows slid their title 8 px. All now use the family: press `scale: 0.98` over 150 ms (none under reduced motion), tiles and image buttons zoom to 1.04 over 700 ms, and the service rows behave as tiles without an image (the arrow swaps and turns terracotta). An opened FAQ answer rises the shared 24 px (`--ia-rise`) instead of 12. Colour state changes stay at 240 ms (`--ia-dur-2`, the contract's "colour" duration), the wipe's label colour at 400 ms with its fill.
+11. **The share card is centred.** Several messengers crop a link preview to a centre square; with the lockup at the left, that square cut "IN-". Centred, the 520 px lockup (x 340–860) sits inside both the 1.91 : 1 card and the 630 px centre square (x 285–915). 192 KB.
+12. **Icons8 and the open-licence photographs stay pending.** Tried again this session: `icons8.com/license` and every Icons8 SVG still answer 403 (PNGs answer, but a PNG cannot follow the tone, and the licence still cannot be read); Unsplash serves a bot challenge (not worked around), Pexels a 403. The in-house icons and the typographic Expertise page stay, listed under pending assets. Because no Icons8 asset ships, the footer shows no "Icons by Icons8" link: crediting an asset that is not shipped would break "list … nothing that is not shipped". `ICONS8_CREDIT` is ready if Icons8 icons ever replace the set (D-13).
+13. **Animated icons: one stroke, no jump.** Their 1.5 px line at every size moved from the Expertise section's CSS into `LottieIcon` (`vector-effect: non-scaling-stroke` on the player's paths: measured 1.5 px at 32 and 96). The start no longer jumps from the finished static drawing to an empty frame (prompt 09's open item): if the player is ready while the icon is off-screen it waits on its blank first frame and draws on arrival; if the icon is already in view, the static drawing fades out (400 ms) while the line draws over it.
+14. **`LineIcon` loads its SVG within 400 px of the viewport**, not on mount (prompts 03, 07, 10). The span keeps its size, so nothing moves.
+15. **The grade stays.** On the contact sheet the 50 derivatives read as one set: neutral rooms share a slightly warm white point (blue − red −7 to −13 in their brightest tenth), exposure is consistent, and the warm outliers (ph09, ph12b) are warm because of their LED lighting, which a uniform grade must not erase. Saturation stays at 0.94 (inside 0.90–0.96), with no curve; nothing was re-encoded for grade.
+16. **The "Next project" band asks for the next cover's own file on purpose** (prompt 12: hovering or focusing it warms the next page's cover). It now asks with the cover's new height-aware `sizes`; the band is shorter than the cover, so on a portrait phone it draws that file at up to 2.1 × its width at 1× (the 768 px file for a 360 px band) — the one intended exception to the 1.6 × ceiling, paid back by the next page's cover coming from the cache.
+17. **Reduced motion: overlays are instant.** The lightbox still faded over 120 ms (a stray literal); it now appears and leaves at once. The curtain lost its standing `will-change: transform` (it held a compositor layer while hidden); GSAP promotes it only while it moves.
+
+### Deviations from the prompt
+
+1. **`public/index.html` was edited** (not in the file list): its three image preloads must carry exactly the srcset and `sizes` the `<picture>` will use, or the browser downloads the hero twice. Only those strings and their comments changed; `HomeOpening.test.jsx` and `ProjectPage.test.jsx` now check them against the components and the manifest.
+2. **`src/styles/inarch/tokens.css` gains one token** (`--ia-rise: 24px`), so the accordion's CSS rise uses the contract's distance rather than a literal.
+3. **Measuring sharpness with `naturalWidth` is not possible with `srcset`**: the browser reports a density-corrected width (the resolved `sizes` value, in CSS px). The audit therefore reads the chosen file's real width from its name and compares it with the DRAWN width × DPR — for a cover-fit image, `max(box width, box height × image ratio)`, not the box width. (`naturalWidth` turned out useful anyway: it is exactly the resolved `sizes`, which is how every `sizes` was checked against the drawn width.)
+4. **"Never upscaled" cannot hold where the source is the limit.** 74 of 780 measured cases (all at 2×, or 1× above 1440 px) draw a photograph wider than its largest derivative, which is already at the source's "sharp to" width — the prompt forbids going above it. They are listed as `capped`, not as wrong picks.
+5. **The intro window outranks the 1.2 s rule on the first screen.** Content already in view below the hero (a tall desktop screen) waits until `HERO.after` so that nothing moves beside the arriving headline; it is then still moving up to about 1.5 s after the page appeared. Everything that enters by scrolling is finished within 1.2 s of its trigger (bar the named 1.4 s shutter settle).
+6. **The admin regression pass, the audits and the probes were driven with Playwright** (as in prompts 01–15); their scripts stayed in the session scratchpad.
+
+### Evidence
+
+- **`npm ci`** (lockfile unchanged), **`npm test -- --watchAll=false`: 39 suites, 478 tests, all passing** (471 before; +7: the token, intro-window, hero-preload and phone-tile tests). **`npm run build`: "Compiled successfully.", no warnings.** Main JS 518,426 B / 167,351 B gzip against 507,976 / 165,854 after prompt 15 (+1.5 KB gzip: the image manifest lists the new widths); 29 JS files, as before.
+- **`node scripts/qa/public-check.js`** (production build on PHP, 10 routes × 7 widths + reduced motion at 390 and 1440): **90/90 clean** — no console errors, no failed requests, no overflow, zero serious or critical axe violations (contrast included), every target ≥ 44 × 44 at ≤ 768 px.
+- **`node scripts/qa/lead-flow.js`: 37/37 at 390 and 37/37 at 1440.**
+- **Admin parity, `parity.js --suite admin`, the freeze commit `199b761` (port 8081) against this branch:** calibration (`199b761` against itself) **34/34 identical**; comparison **34/34 identical, 0 pixels and 0 digest differences**, in two of three runs. The third run's one difference was `dashboard-390`, where this branch's capture rendered before the three seeded leads had synced (0 everywhere, "No enquiries yet") — the pre-existing dashboard race of prompt 03, Open item 1, in admin code this prompt cannot touch.
+- **Admin-frozen check** against `cc2fc52` and against `199b761` (plus `src/surfaces/AdminSurface.jsx`): prints nothing. `siteConfig.js`, `expertiseData.js` and `seo.js` have no diff against `199b761`; `logos/`, `in-arch images/` and the PDF are untouched.
+
+#### Imagery
+
+- **Reuse:** see the table below — one editorial placement per photograph, nothing replaced (Decision 1).
+- **Sharpness** (script: every rendered photograph on `/`, `/about`, `/expertise#e02`, `/interior-design`, `/portfolio`, all seven case studies, `/contact` and the 404, at 360, 390, 768, 1024, 1440 and 1920 px, DPR 1 and 2 — 168 page loads, 780 image cases; file width ÷ (drawn width × DPR), Deviation 3):
+
+  | | before | after |
+  |---|---|---|
+  | within 1.0–1.6 × | 418 | **622** |
+  | upscaled because `sizes` under-stated the drawn width | 92 | **0** |
+  | larger than 1.6 × although a smaller file existed | 13 | **0** |
+  | larger than 1.6 × because no smaller file existed | 60 | **0** |
+  | capped: the largest derivative, at the source's "sharp to" limit | 101 | 74 (Deviation 4) |
+  | the "Next project" band asking for the next cover's file (Decision 16) | 84 | 84 |
+
+  ph10 is never drawn wider than 480 CSS px (`g-ph10` 480 at every width from 768; the inset 118–188).
+- **`sizes` against the drawn width**, read back through `naturalWidth` (Deviation 3): every placement now resolves to 1.00–1.06 × its drawn width (the room-story frames 1.03 by design), except the band above.
+- **Crops**, captured at 360, 390, 768, 1024, 1440 and 1920 for every placement on every route and looked at as contact sheets: subjects in frame, no person, reflection, loose cable, clutter or carton; the one fix was the Studio detail's fan (Decision 4). The residuals prompt 02 accepted are unchanged: the small ph04 carton in the 3:2 ivory cover (`pr-ivory-cover-wide`: the case study from 768 px, its Portfolio tile and the Black Kitchen's next band; the Room Stories frame shows only the right of that kitchen, clear of it) and the next room's mirror lead seen through the ph14 shelving.
+- **Grade:** contact sheet of all 50 keys (`prompts/evidence/prompt-16/lab-photographs-light.jpg`, `-dark.jpg`, the Lab's "Photographs" block on each tone); white-point and chroma per source measured (Decision 15). No re-encode for grade.
+- **Loading:** every photograph has `width` / `height` and sits in an aspect-ratio frame (CLS from images 0); its placeholder is the photograph's own blurred thumbnail; it fades in over 400 ms once decoded; only first-screen images are eager (none below the fold at any width after Decision 5).
+- **Alt text:** read in page order on every route; every one specific and observational, none with "image of", a brand, place, client or material species; all under 140 characters after `HALL_LOW` (157 → 127); decorative photographs (tiles, gallery, the band, swatches in the case studies) `alt=""`.
+- **Files regenerated:** 501 → 642 derivative files, 25.2 → 33.3 MB on disk; 147 added (8.4 MB), 6 removed (325 KB), **0 changed**. Per key (AVIF sizes):
+
+  | Key | Widths added | AVIF |
+  |---|---|---|
+  | `pr-*-cover-tall` (7) | 320, 1440 (graphite also 1080) | 320: 5.3–11.6 KB; 1440: 50.5–173.1 KB |
+  | `pr-*-cover-wide` (5) | 1920 | 56.0–166.9 KB |
+  | `pr-graphite-cover-wide` / `pr-pooja-cover-wide` | 1080, 1440 / 1440 | 41.1, 60.5 / 65.6 KB |
+  | `home-hero-tall` | 1440 | 100.4 KB |
+  | `studio-detail` | 1440 | 48.3 KB |
+  | `interiors-living`, `interiors-kitchen`, `interiors-detail-c` | 1920 | 74.7, 166.9, 65.2 KB |
+  | `interiors-detail-a`, `contact-nook`, `expertise-interiors` | 240; 320; 240 + 320 | 8.0; 8.2; 5.0 + 7.7 KB |
+  | `interiors-inset` | 160, 240 | 2.7, 4.9 KB |
+  | the six swatches | 160, 240 (and 480 where missing) | 0.7–7.9 KB |
+  | `og-image.png` (regenerated) | — | 197,911 → 192,270 B |
+
+- **Icons and illustrations:** the Lab's icon sheet at 24 / 32 / 48 px on all four tones (`prompts/evidence/prompt-16/lab-icons-24-32-48-four-tones.png`): one family, one 1.5 px stroke, `currentColor` and the accent only. Content icons now on the 24 / 32 / 48 / 96 ladder. The animated icons measure 1.5 px at 32 and 96 px. The four unDraw illustrations are each used for one purpose: 404, enquiry sent (the form, in the sheet and on Contact), empty result, error.
+- **Open Graph and favicon:** 1200 × 630, 192 KB, the whole lockup inside the 1.91 : 1 card and a centre square, legible at a 300 px thumbnail; the 16 px favicon reads "IA" on a light (#DEE1E6) and a dark (#202124) tab strip.
+- **Licences:** `credits.js` and `CREDITS.md` list exactly what ships (the client's photographs and marks, the in-house icons, four unDraw illustrations, two OFL fonts) and the still-pending Icons8 and open-licence photographs; no open-licence photograph ships (Decision 12).
+
+#### Motion
+
+- **Choreography, measured frame by frame after a curtain navigation** on all seven page types at 390 × 844 and 1440 × 900 (times from the curtain's lift): nothing moves while the curtain covers; the image (or drawing, or the grid's shutters) starts at 0, the headline's lines at 150 ms, the supporting text and actions from 650 ms, 80 ms apart in reading order; nothing on the first screen still moves after 2.2 s. (Before: eyebrows, ledes, the portfolio filter and the Contact enquiry panel rose at 0–450 ms, beside the arriving headline.)
+- **Transitions, 40 navigations** (20 at 1440, 20 at 390 through the dock and the index overlay; random order, back / forward, three rapid activations within 120 ms): **0 failures** — the curtain always ended hidden, every forward navigation landed at the top, the URL was the last target, back / forward showed no curtain. A jump link on `/expertise` and a portfolio filter change showed no curtain. No page errors.
+- **Performance at 4× CPU, scrolling each page top to bottom (12 px per frame, DPR 2):** at 390 px 59.3–60 fps, median and p95 frame 16.7 ms on every page; one 88 ms long task on `/` in the first run that did not recur in six further runs, three of them traced (no long task); at 1440 px 59.6–60 fps. No forced-reflow violation from our code. No element carries `will-change` at rest.
+- **Parallax**, maximum drift over a full scroll: ≤ 4.01 % of the layer below 1024 px, ≤ 7.02 % above, on every page; the sticky sequences are CSS sticky (nothing pins).
+- **ScrollTrigger leaks** (development server, `window.ScrollTrigger`): after five curtain navigations, each page's count equals its fresh-load count at 1440 and 390 (`/about` 1 = 1, `/interior-design` 7 = 7, the rest 0 = 0, once-triggers retired after a full scroll).
+- **Reduced motion**, every route at 390 and 1440: no inline transform, no element left hidden, no SplitText, no Lottie, no CSS animation running, the curtain `display: none`, the lightbox instant; every control works (public-check's reduced-motion runs: clean).
+- **Inventory:** see the table below; every movement is `transform`, `scale` or `opacity` with a token duration and ease.
+
+#### Regression pass (production build on PHP, Playwright; **48/48**)
+
+- `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, a case study, `/industries` (→ `/portfolio`), `/contact` and a nonsense URL at 390 and 1440: status 200, one `h1`, `main` / `nav` / `footer`, no overflow, IN-ARCH titles, `noindex` on the 404; `/sitemap.xml`, `/robots.txt`, `/manifest.json`, `?action=health` answer 200.
+- The lead sheet from three CTAs (Home's hero at 1440, the dock on `/about` at 390, the 404's "Start a project" at 1440): opens, locks the page, keeps focus inside over 14 Tabs, closes on Escape, returns focus to the opener.
+- The real enquiries: `lead-flow.js` (modal and `/contact`, success, duplicate, failure and retry; the 21 frozen keys).
+- Admin with 11 leads seeded through the API: `/admin` → login; login; the dashboard (heading, counts, recent table); search (one row); each filter (Interested In — exactly the stored matches — Source, Status, Date Range) and Clear All; sorting by name both ways; pagination; inline status (stored `contacted`); select all → "Delete Selected" → Cancel (all kept); CSV export (contains the leads) and import ("Imported 0 leads (n duplicates skipped)"); row delete (Cancel keeps, Delete removes); the detail page (name, mobile, email, interested-in, message, source, page URL), a note and a status change (both stored); the Guidelines gate and its four tabs; logout. No page or console errors.
+- **Keyboard and sizes** (every route at 390 × 844, 1440 × 900 and 844 × 390): a visible ring on every Tab stop (the portfolio's invite tile draws its ring round the whole tile, by design since prompt 11), no focused control under the visible dock, no Tab into a closed dialog; at 360, 390, 768, 1024, 1280, 1440, 1920 and 844 × 390 no element past the viewport and no text below 12 px.
+- Every test lead and the parity seeds were deleted: both stores ended empty; `public/api/data/` was never created.
+
+#### Image reuse — every source photograph, where it renders (audit of every route at six widths)
+
+One editorial placement each (hero, feature, story or band); everything else is the photograph's own project (its covers wherever that project is shown, its gallery, its swatches).
+
+| Photograph | The one editorial placement | Its own project's placements |
+|---|---|---|
+| ph08 | Home hero (`home-hero-wide`, `-tall`) | Living Hall with a Backlit Feature Wall: covers (Interior Design tile, Portfolio, case study, Prayer Units' "Next project"), gallery `g-ph08`, swatch `sw-stone`; also `og-source` (the share card, not a page) |
+| ph06 | Home statement (`home-intro`) | Panelled Living Hall: covers (Interior Design tile, Portfolio, case study, Arched Niches' next), gallery `g-ph06`, swatch `sw-moulding` |
+| ph07 | Studio band (`studio-band-wide`, `-tall`) | Living Hall …: gallery `g-ph07` |
+| ph05 | Studio philosophy (`studio-detail`) | Panelled Living Hall: gallery `g-ph05` |
+| ph03 | Expertise — Interior Design service (`expertise-interiors`) | Graphite Gloss Kitchen: covers (Interior Design tile, Portfolio, case study, Panelled's next), gallery `g-ph03` |
+| ph01 | Interior Design hero (`interiors-hero-tall`) | Living Room with Arched Niches: gallery `g-ph01` |
+| ph10 | Interior Design hero inset (`interiors-inset`, ≤ 188 CSS px) | Graphite Gloss Kitchen: gallery `g-ph10` (≤ 480 CSS px) |
+| ph14 | Interior Design — living spaces (`interiors-living`) | Arched Niches: covers (Home tile, Portfolio, case study, Living Hall's next), gallery `g-ph14`, swatches `sw-fluted`, `sw-tufting` |
+| ph02 | Interior Design — kitchens (`interiors-kitchen`) | Black Kitchen: covers (Home tile, Portfolio, case study, Graphite's next), gallery `g-ph02` |
+| ph04 | Interior Design — kitchens (`interiors-detail-c`) | Ivory Kitchen: covers (Portfolio, case study, Black Kitchen's next), gallery `g-ph04`, swatch `sw-gloss` |
+| ph12a | Interior Design — made to measure (`interiors-detail-a`) | Prayer Units: gallery `g-ph12a` |
+| ph09 | Interior Design — made to measure (`interiors-detail-b`) | Prayer Units: covers (Home tile, Portfolio, case study, Ivory's next), gallery `g-ph09`, swatch `sw-lattice` |
+| ph11 | Contact (`contact-nook`) | Arched Niches: gallery `g-ph11` |
+| ph12b | — | Prayer Units: gallery `g-ph12b` |
+
+No editorial key renders on a second route; no page shows two placements of one photograph except a case study (its cover and its own gallery, as the plan has it) and the Interior Design material board (the swatch allowance, Decision 1).
+
+#### Motion inventory — every animation on the public site
+
+Durations and eases are tokens: `DUR` 0.15 / 0.24 / 0.4 / 0.7 / 1.0 s and `DUR_NAMED` in `src/motion/tokens.js`; `--ia-dur-1…5` and `--ia-ease-*` in `tokens.css`. "out" = `power3.out` / `--ia-ease-out`, "in-out" = `power3.inOut` / `--ia-ease-in-out`, "expo" = `expo.out` / `--ia-ease-expo`.
+
+| Element | Trigger | Properties | Duration | Easing |
+|---|---|---|---|---|
+| `data-m="rise"` (text, captions, actions) | scroll `top 85%` once (batched), or `data-m-now` in a hero | opacity, y 24 / 40 px | `DUR.reveal` 0.7 s; stagger 0.08 s, capped by `GROUP` | out |
+| `data-m="lines"` (headings) | scroll once / hero (`HERO.lines`) | yPercent 110 → 0 in SplitText masks | `DUR.hero` 1.0 s; stagger 0.08 s, capped | expo |
+| `data-m="shutter"` (every photograph frame) | scroll once / hero (`HERO.image`) | cover yPercent 0 → −101; image scale 1.12 → 1 | 1.0 s; `DUR_NAMED.shutterImage` 1.4 s | in-out; out |
+| `data-m="settle"` (Home hero, case-study cover) | hero | scale 1.08 → 1 | `DUR_NAMED.heroSettle` 1.6 s | out |
+| `data-m="rule"` (rules, the Expertise plan) | scroll once / hero | scaleX or scaleY 0 → 1 | `DUR_NAMED.rule` 0.9 s; capped stagger | in-out |
+| `data-m="fade"` (FAQ list, ledger media, the closing arch) | scroll once | opacity | 0.7 s | out |
+| `data-m="words"` (the Home statement) | scrubbed `top 80%` → `top 35%`, once | opacity 0.25 → 1 per word | scroll-linked | `none` |
+| `data-m-parallax` | scrubbed while the frame crosses the viewport | yPercent ≤ 4 (< 1024 px), ≤ 7 | `PARALLAX.scrub` 0.6 s smoothing | `none` |
+| Page curtain | a link through `TransitionProvider` | yPercent 100 → 0 → −100 | `DUR.ui` 0.4 s cover; `DUR_NAMED.curtainLift` 0.55 s | in-out |
+| Back / forward | POP navigation | `<main>` opacity 0 → 1 | `DUR.hover` 0.24 s | out |
+| Index overlay | Menu / Close | panel yPercent 100 ↔ 0; rows opacity + y 24 | `overlayIn` 0.5 / `overlayOut` 0.35 s; rows 0.7 s, 0.08 s apart, from `overlayIn − DUR.hover` | in-out; out |
+| Lead sheet | `openLeadModal` / close | sheet x- or yPercent 100 ↔ 0; backdrop opacity | 0.5 / 0.35 s; backdrop 0.24 / 0.35 s | in-out; out |
+| Portfolio re-flow | a filter change | Flip of the tiles' position; entering / leaving tiles opacity | `DUR_NAMED.reflow` 0.6 s | in-out |
+| Lightbox | open / close | backdrop and bars opacity; photograph opacity + scale 0.96 → 1; leave opacity | 0.24 s; 0.4 s; 0.24 s (instant under reduced motion) | out; expo; out |
+| Button, IconButton (wipe & swap) | hover (fine pointers) / focus-visible; press | fill scaleY 0 → 1; arrow translate out and in; label colour; press scale 0.98; magnet translate | 0.4 s; 0.4 s; 0.4 s; 0.15 s; 0.15 / 0.4 s | expo; expo; expo; out; expo |
+| TextLink | hover / focus-visible; press | underline scaleX 0 → 1 from the left; arrow nudge; press scale 0.98 | 0.4 s; 0.4 s; 0.15 s | expo; expo; out |
+| ProjectTile, gallery photograph, Next project band | hover / focus-visible; press | image scale 1 → 1.04; title underline scaleX; press scale 0.98 | 0.7 s; 0.4 s; 0.15 s | out; expo; out |
+| Chip, ChoiceChips | hover / focus; press | border and fill colour; press scale 0.98 | 0.24 s; 0.15 s | out |
+| Accordion header | hover / focus; press; toggle | title colour, ring colour; press scale 0.98; plus rotate 45°; answer opacity + translateY 24 px | 0.24 s; 0.15 s; 0.4 s; 0.4 s | out; out; expo; out |
+| Home service rows | hover / focus; press | arrow swap and colour; press scale 0.98 | 0.4 s; 0.15 s | expo; out |
+| Dock | scroll / tone / overlay / modal | translateY 140 % out and back; tone colours; CTA yield colours; Menu and links press scale 0.98 | 0.4 s; 0.24 s; 0.24 s; 0.15 s | out |
+| Sticky sequences (Studio philosophy, Expertise process, Interior Design stories; Home ledger preview) | the current item crossing mid-screen | opacity cross-fade (switch under reduced motion) | 0.4 s (preview 0.24 s) | in-out (preview out) |
+| `Picture` | a photograph decoded | opacity 0 → 1 over its placeholder | 0.4 s | out |
+| Form "Add project details" | toggle | opacity | 0.4 s | out |
+| `LottieIcon` (the 8 animated icons, in-house) | ≥ 50 % visible, once | the documented exception: Lottie draw-on (~1.1 s); the static drawing fades out under it | 0.4 s fade | out |
+
+Colour transitions (`color`, `background-color`, `border-color`) are the contract's "240 ms colour" state changes, not movement; every movement is `transform`, `scale` or `opacity`. `ScrollMarquee` exists in the kit but is used on no page.
+
+### Open items
+
+1. **Owner:** better originals of the photographs would lift the "capped" cases (Deviation 4) — full-bleed covers and the Home hero at 2× on large screens, ph03 / ph09 above 1440 px, ph10 above 480 CSS px. The retakes prompt 02 listed (`.jpg2` reflection, `.jpg4` carton) stand.
+2. **Pending third-party assets** (unchanged): Icons8 (14 static, 8 animated) and the two optional open-licence photographs for Expertise; both hosts still refuse this environment (Decision 12).
+3. **Prompt 17:** the hero intro was measured at 390 × 844 and 1440 × 900; check it on short landscape phones (844 × 390), where more of the page is "first screen" and joins the supporting wave. The press scale now applies to full-width rows (Home's services, FAQ headers, overlay rows): check it reads well on real touch devices.
+4. **Prompt 18:** Home's LCP may move: phones at 2–3× now fetch the 1440 px hero (100 KB AVIF) instead of 1080 (64 KB), and desktops the 1920 px wide crop where they took 1440 — the files the screen actually needs. Re-measure with `perf-check`. The stacked Room Stories panel exposes three alt texts at once to assistive technology (two layers are at opacity 0); decide in the accessibility audit whether the hidden layers should be `aria-hidden`.
+5. **Prompt 06 / 16 open item, still open:** the Home hero photograph reads dark on desktop — the copy covers most of its height and the scrim is held for the accent line's contrast. Lighter needs a darker crop or less copy over the panel (owner / prompt 19).
+6. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

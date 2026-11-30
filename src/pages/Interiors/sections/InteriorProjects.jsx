@@ -31,9 +31,9 @@ import styles from './InteriorProjects.module.css';
 
 export const PROJECTS_TITLE_ID = 'interiors-projects-title';
 
-// The content column on phones; a third of it from 768 px (433 px at the
-// 1680 px cap).
-const TILE_SIZES = '(min-width: 1920px) 433px, (min-width: 768px) 30vw, calc(100vw - 40px)';
+// The content column on phones; a third of it from 768 px (485 px at the
+// 1680 px cap — measured; it was given as 433).
+const TILE_SIZES = '(min-width: 1920px) 485px, (min-width: 768px) 30vw, calc(100vw - 40px)';
 
 /** The tiles: each listed project that exists, with its portfolio number. */
 export const interiorTiles = (slugs = interiorProjectSlugs) =>

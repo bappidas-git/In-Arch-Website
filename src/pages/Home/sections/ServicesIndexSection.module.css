@@ -43,6 +43,8 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
 /* The label sits on the title's first line. */
@@ -62,7 +64,6 @@
   margin: 0;
   color: var(--ia-fg);
   text-wrap: balance;
-  transition: transform var(--ia-dur-3) var(--ia-ease-expo);
 }
 
 .tagline {
@@ -76,26 +77,21 @@
   transition: color var(--ia-dur-2) var(--ia-ease-out);
 }
 
-.row:focus-visible .title {
-  transform: translateX(8px);
-}
-
+/* The CTA family (prompt 16): like a tile, the row swaps its arrow (and
+   turns it terracotta) on hover and focus, and presses to 0.98. The title
+   no longer slides: that was the one effect no other control had. */
 .row:focus-visible .arrow {
   color: var(--ia-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .row:hover .title {
-    transform: translateX(8px);
-  }
-
   .row:hover .arrow {
     color: var(--ia-accent);
   }
 }
 
 .row:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 /* The preview slot exists from 1024 px only. */
@@ -164,9 +160,9 @@
 
   .slot {
     position: sticky;
-    top: calc(50svh - 80px);
-    width: 160px;
-    height: 160px;
+    top: calc(50svh - 48px);
+    width: 96px;
+    height: 96px;
     margin-inline: auto;
     color: var(--ia-fg);
   }
@@ -219,19 +215,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledger .title,
-  .row:focus-visible .title {
-    transform: none;
+  .row {
     transition: none;
+  }
+
+  .row:active {
+    scale: none;
   }
 
   .preview {
     transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
-  .row:hover .title {
-    transform: none;
   }
 }

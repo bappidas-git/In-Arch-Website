@@ -48,9 +48,13 @@ import Frame from '../../../components/ui/Frame/Frame';
 import Picture from '../../../components/ui/Picture/Picture';
 import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden';
 import cx from '../../../components/ui/_shared/cx';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, STAGGER, delayAttr } from '../../../motion';
 import QuickContact from './QuickContact';
 import styles from './EnquirySection.module.css';
+
+// The first screen's own rises follow the header's lede (HERO.after) by one
+// step; the hook staggers them in reading order (prompt 16).
+const WAVE = delayAttr(HERO.after + STAGGER.items);
 
 export const ENQUIRY_ID = 'enquiry';
 export const ENQUIRY_TITLE_ID = 'contact-enquiry-title';
@@ -113,11 +117,11 @@ const EnquirySection = () => {
       <Container>
         <Grid className={styles.layout}>
           <Col span="full" className={styles.quickPhone}>
-            <QuickContact layout="row" data-m="rise" data-m-now="" data-m-delay="0.45" />
+            <QuickContact layout="row" data-m="rise" data-m-now="" data-m-delay={WAVE} />
           </Col>
 
           <Col span="full" lg={{ start: 1, span: 7 }} className={styles.main}>
-            <div className={styles.panel} data-tone="paper" data-m="rise" data-m-now="" data-m-delay="0.5">
+            <div className={styles.panel} data-tone="paper" data-m="rise" data-m-now="" data-m-delay={WAVE}>
               <div className={styles.panelHead}>
                 <Heading as="h2" size="sm" id={ENQUIRY_TITLE_ID}>
                   Tell us about your project
@@ -138,7 +142,7 @@ const EnquirySection = () => {
 
           <Col ref={sideRef} span="full" lg={{ start: 9, span: 4 }} className={styles.sideCol}>
             <div className={styles.side}>
-              <QuickContact layout="stack" className={styles.quickDesk} data-m="rise" data-m-now="" data-m-delay="0.55" />
+              <QuickContact layout="stack" className={styles.quickDesk} data-m="rise" data-m-now="" data-m-delay={WAVE} />
               <div className={styles.details} data-m="rise">
                 <VisuallyHidden as="h3" id={DETAILS_TITLE_ID}>
                   The studio

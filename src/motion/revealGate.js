@@ -14,10 +14,34 @@
 
    Outside a transition (first load, back / forward, reduced motion) the
    gate is open and `onReveal` runs its callback immediately.
+
+   Scroll-triggered reveals use the gate too (prompt 16): one that fires
+   under the curtain — content already in view when the page mounts —
+   waits for it like the hero, instead of playing unseen.
+
+   The intro window: when a hero's motion starts, `markIntro()` records the
+   moment, and for the next HERO.after seconds `introWait()` tells any other
+   reveal how long to wait, so nothing moves while the headline is arriving.
    ============================================ */
+
+import { HERO } from './tokens';
 
 let held = false;
 const waiting = new Set();
+let introStart = -Infinity;
+
+const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+
+/** A hero's motion starts now (its image settles, its headline follows). */
+export const markIntro = () => {
+  introStart = now();
+};
+
+/**
+ * Seconds a reveal starting now should wait so that it never moves while a
+ * hero's headline is arriving: until HERO.after after `markIntro()`, else 0.
+ */
+export const introWait = () => Math.max(0, (introStart + HERO.after * 1000 - now()) / 1000);
 
 /** Close the gate: `data-m-now` motion created from now on waits. */
 export const holdReveal = () => {

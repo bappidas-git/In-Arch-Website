@@ -28,7 +28,7 @@ import Text from '../../components/ui/Text/Text';
 import Button from '../../components/ui/Button/Button';
 import TextLink from '../../components/ui/TextLink/TextLink';
 import Illustration from '../../components/ui/Illustration/Illustration';
-import { useMotionScope } from '../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../motion';
 import styles from './NotFoundPage.module.css';
 
 export const NOT_FOUND_TITLE_ID = 'not-found-title';
@@ -64,11 +64,12 @@ const NotFoundPage = () => {
                 loading="eager"
                 data-m="rise"
                 data-m-now=""
+                data-m-delay={delayAttr(HERO.image)}
               />
             </Col>
 
             <Col span="full" md={{ start: 1, span: 7 }} lg={{ start: 2, span: 6 }} className={styles.copyCol}>
-              <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+              <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
                 404
               </Eyebrow>
               <Heading
@@ -78,15 +79,15 @@ const NotFoundPage = () => {
                 id={NOT_FOUND_TITLE_ID}
                 className={styles.title}
                 data-m-now=""
-                data-m-delay="0.05"
+                data-m-delay={delayAttr(HERO.lines)}
               >
                 Page not <em>found.</em>
               </Heading>
-              <Text size="lg" className={styles.text} data-m="rise" data-m-now="" data-m-delay="0.3">
+              <Text size="lg" className={styles.text} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
                 {NOT_FOUND_TEXT}
               </Text>
 
-              <div className={styles.actions} data-m="rise" data-m-now="" data-m-delay="0.4">
+              <div className={styles.actions} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
                 <Button to="/" data-primary-cta="">
                   Back to home
                 </Button>

@@ -98,7 +98,8 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
           duration: DUR.reveal,
           ease: EASE.out,
           stagger: STAGGER.items,
-          delay: DUR_NAMED.overlayIn * 0.55,
+          // The rows land with the panel's last 240 ms.
+          delay: DUR_NAMED.overlayIn - DUR.hover,
         }
       );
     } else {

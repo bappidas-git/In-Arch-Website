@@ -218,16 +218,14 @@
   }
 }
 
-/* Reduced motion: no zoom — a plain fade under 150 ms, in and out. */
+/* Reduced motion: no zoom and no fade — it is simply there, and simply
+   gone (prompt 16). */
 @media (prefers-reduced-motion: reduce) {
   .lightbox[data-state='open'] .backdrop,
   .lightbox[data-state='open'] .top,
   .lightbox[data-state='open'] .bottom,
-  .lightbox[data-state='open'] .track {
-    animation: lb-fade 120ms linear both;
-  }
-
+  .lightbox[data-state='open'] .track,
   .lightbox[data-state='leaving'] {
-    animation: lb-out 120ms linear forwards;
+    animation: none;
   }
 }

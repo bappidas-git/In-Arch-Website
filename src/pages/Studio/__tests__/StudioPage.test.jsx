@@ -118,7 +118,8 @@ describe('StudioHero', () => {
     expect(img.getAttribute('src')).toMatch(/studio-band-wide-/);
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('fetchpriority', 'high');
-    expect(img).toHaveAttribute('sizes', '100vw');
+    // Full-bleed in a parallax layer 14 % taller than the band (prompt 16).
+    expect(img).toHaveAttribute('sizes', '114vw');
     expect(img.getAttribute('alt')).toBeTruthy();
     const tall = container.querySelector('source[media="(max-width: 767px)"]');
     expect(tall.getAttribute('srcset')).toMatch(/studio-band-tall-/);

@@ -32,3 +32,21 @@ test('a cancelled waiter never runs', () => {
   releaseReveal();
   expect(fn).not.toHaveBeenCalled();
 });
+
+/* ---- the intro window (prompt 16) ---- */
+describe('introWait', () => {
+  const { markIntro, introWait } = require('../revealGate');
+  const { HERO } = require('../tokens');
+
+  test('is HERO.after right after a hero starts, and falls to 0 once it has landed', () => {
+    const now = jest.spyOn(performance, 'now');
+    now.mockReturnValue(10000);
+    markIntro();
+    expect(introWait()).toBeCloseTo(HERO.after, 5);
+    now.mockReturnValue(10000 + 400);
+    expect(introWait()).toBeCloseTo(HERO.after - 0.4, 5);
+    now.mockReturnValue(10000 + HERO.after * 1000 + 1);
+    expect(introWait()).toBe(0);
+    now.mockRestore();
+  });
+});

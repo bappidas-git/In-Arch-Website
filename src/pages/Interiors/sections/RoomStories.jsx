@@ -30,6 +30,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { roomStories } from '../../../data/interiors';
 import { getProject } from '../../../data/projects';
+import { image as imageEntry } from '../../../data/images';
 import Section from '../../../components/ui/Section/Section';
 import Container from '../../../components/ui/Container/Container';
 import Grid, { Col } from '../../../components/ui/Grid/Grid';
@@ -45,15 +46,47 @@ import styles from './RoomStories.module.css';
 
 export const STORIES_TITLE_ID = 'interiors-stories-title';
 
+/*
+ * `sizes` (prompt 16). The frames are portrait (4:5, or 3:4 in a pair) and
+ * most of these crops are landscape, so object-fit: cover fills a frame by
+ * its HEIGHT: a 3:2 crop is drawn 1.875 × a 4:5 frame's width, a 16:9 crop
+ * 2.37 × a 3:4 frame's. Each photograph's `sizes` is therefore its frame's
+ * width times that factor (`coverFactor`), from the manifest's ratio.
+ */
+const FRAME_RATIO = { '4/5': 4 / 5, '3/4': 3 / 4 };
+
+// The arch frames measure a little taller than their nominal ratio (their
+// ring and rounding): 3 % of headroom keeps the pick from landing just under.
+const HEADROOM = 1.03;
+
+/** How many frame-widths wide a crop of `key` is drawn in a frame of `frame`. */
+export const coverFactor = (key, frame) => {
+  const entry = imageEntry(key);
+  if (!entry) return 1;
+  return Math.max(1, entry.width / entry.height / FRAME_RATIO[frame]) * HEADROOM;
+};
+
+const n = (value) => Number(value.toFixed(1));
+
 // The sticky frame (desktop only): at most 6 of 12 columns, usually limited
-// by the viewport's height (≈ 547 px at 1440 × 900, 691 at 1920 × 1080).
-const PANEL_SIZES = '(min-width: 1920px) 700px, 40vw';
-// A story shown alone: the content column on phones, 4 of 8 columns on
-// tablets. (From 1024 px it is the frame's layer instead.)
-const SINGLE_SIZES = '(min-width: 1024px) 40vw, (min-width: 768px) 44vw, calc(100vw - 40px)';
-// One of a pair: half the column on phones, 4 of 8 on tablets, two thirds
-// of the text column (columns 8–12) on desktop.
-const PAIR_SIZES = '(min-width: 1920px) 410px, (min-width: 1024px) 24vw, (min-width: 768px) 44vw, calc(50vw - 28px)';
+// by the viewport's height — 80vh − 173 px (441 px at 1024 × 768, 547 at
+// 1440 × 900, 691 at 1920 × 1080); on a portrait screen by the column (40vw).
+export const panelSizes = (key) => {
+  const f = coverFactor(key, '4/5');
+  return `(max-aspect-ratio: 1/1) ${n(40 * f)}vw, calc(${n(80 * f)}vh - ${Math.round(173 * f)}px)`;
+};
+// A story shown alone (4:5): the content column on phones, 4 of 8 columns
+// on tablets. (From 1024 px it is the frame's layer instead.)
+export const singleSizes = (key) => {
+  const f = coverFactor(key, '4/5');
+  return `(min-width: 1024px) ${n(40 * f)}vw, (min-width: 768px) ${n(44 * f)}vw, calc(${n(100 * f)}vw - ${Math.round(40 * f)}px)`;
+};
+// One of a pair (3:4): half the column on phones, 4 of 8 on tablets, two
+// thirds of the text column (columns 8–12) on desktop.
+export const pairSizes = (key) => {
+  const f = coverFactor(key, '3/4');
+  return `(min-width: 1920px) ${Math.round(410 * f)}px, (min-width: 1024px) ${n(24 * f)}vw, (min-width: 768px) ${n(44 * f)}vw, calc(${n(50 * f)}vw - ${Math.round(28 * f)}px)`;
+};
 
 /** Where each photograph's crop sits inside a taller frame (object-position class). */
 const FOCUS = {
@@ -121,7 +154,7 @@ const RoomStories = () => {
                   <Picture
                     key={story.id}
                     image={story.images[0]}
-                    sizes={PANEL_SIZES}
+                    sizes={panelSizes(story.images[0])}
                     className={styles.layer}
                     imgClassName={focusClass(story.images[0])}
                     data-current={i === current ? '' : undefined}
@@ -143,7 +176,7 @@ const RoomStories = () => {
                           <Frame ratio={pair ? '3/4' : '4/5'} arch reveal>
                             <Picture
                               image={key}
-                              sizes={pair ? PAIR_SIZES : SINGLE_SIZES}
+                              sizes={pair ? pairSizes(key) : singleSizes(key)}
                               imgClassName={focusClass(key)}
                             />
                           </Frame>

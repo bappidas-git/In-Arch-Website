@@ -20,7 +20,7 @@ import Eyebrow from '../../../components/ui/Eyebrow/Eyebrow';
 import Heading from '../../../components/ui/Heading/Heading';
 import Lede from '../../../components/ui/Lede/Lede';
 import { padIndex } from '../../../components/ui/Eyebrow/Eyebrow';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../../motion';
 import styles from './PortfolioHeader.module.css';
 
 export const HEADER_TITLE_ID = 'portfolio-title';
@@ -35,17 +35,17 @@ const PortfolioHeader = () => {
     <Section ref={scope} tone="light" rhythm="none" className={styles.header} aria-labelledby={HEADER_TITLE_ID}>
       <Container className={styles.inner}>
         <div className={styles.copy}>
-          <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+          <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
             Portfolio
           </Eyebrow>
-          <Heading as="h1" size="xl" lines id={HEADER_TITLE_ID} data-m-now="" data-m-delay="0.05">
+          <Heading as="h1" size="xl" lines id={HEADER_TITLE_ID} data-m-now="" data-m-delay={delayAttr(HERO.lines)}>
             Selected <em>work.</em>
           </Heading>
-          <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay="0.35">
+          <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
             Interiors designed by the studio, shown as photographed.
           </Lede>
         </div>
-        <p className={`ia-t-label ${styles.count}`} data-m="rise" data-m-now="" data-m-delay="0.45">
+        <p className={`ia-t-label ${styles.count}`} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
           {projectCount()}
         </p>
       </Container>

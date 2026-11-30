@@ -32,7 +32,7 @@
     "placeholderBytes": 199
   },
   "home-hero-tall": {
-    "hash": "81e0b7370ca507ec",
+    "hash": "1a486f68d63a3e70",
     "source": "ph08",
     "file": ".jpg8.jpg",
     "crop": {
@@ -56,7 +56,10 @@
       "home-hero-tall-768.jpg": 77932,
       "home-hero-tall-1080.avif": 64165,
       "home-hero-tall-1080.webp": 98242,
-      "home-hero-tall-1080.jpg": 139764
+      "home-hero-tall-1080.jpg": 139764,
+      "home-hero-tall-1440.avif": 102786,
+      "home-hero-tall-1440.webp": 140708,
+      "home-hero-tall-1440.jpg": 227022
     },
     "placeholderBytes": 291
   },
@@ -151,7 +154,7 @@
     "placeholderBytes": 227
   },
   "studio-detail": {
-    "hash": "037b3eced18230ca",
+    "hash": "eba13300d679f9b0",
     "source": "ph05",
     "file": ".jpg5.jpg",
     "crop": {
@@ -175,12 +178,15 @@
       "studio-detail-768.jpg": 38978,
       "studio-detail-1080.avif": 30640,
       "studio-detail-1080.webp": 55506,
-      "studio-detail-1080.jpg": 72417
+      "studio-detail-1080.jpg": 72417,
+      "studio-detail-1440.avif": 49478,
+      "studio-detail-1440.webp": 83602,
+      "studio-detail-1440.jpg": 117587
     },
     "placeholderBytes": 167
   },
   "expertise-interiors": {
-    "hash": "2cf4514ab33fc4ab",
+    "hash": "716951c1c4d09795",
     "source": "ph03",
     "file": ".jpg3.jpg",
     "crop": {
@@ -196,6 +202,12 @@
       100
     ],
     "files": {
+      "expertise-interiors-240.avif": 5108,
+      "expertise-interiors-240.webp": 7658,
+      "expertise-interiors-240.jpg": 10584,
+      "expertise-interiors-320.avif": 7854,
+      "expertise-interiors-320.webp": 11926,
+      "expertise-interiors-320.jpg": 17047,
       "expertise-interiors-480.avif": 14387,
       "expertise-interiors-480.webp": 20788,
       "expertise-interiors-480.jpg": 31436,
@@ -238,7 +250,7 @@
     "placeholderBytes": 303
   },
   "interiors-living": {
-    "hash": "d92027e6cea9a6f0",
+    "hash": "4b1512d386885641",
     "source": "ph14",
     "file": ".jpg14.jpg",
     "crop": {
@@ -262,12 +274,15 @@
       "interiors-living-1080.jpg": 78432,
       "interiors-living-1440.avif": 48288,
       "interiors-living-1440.webp": 72688,
-      "interiors-living-1440.jpg": 123199
+      "interiors-living-1440.jpg": 123199,
+      "interiors-living-1920.avif": 76519,
+      "interiors-living-1920.webp": 116424,
+      "interiors-living-1920.jpg": 195876
     },
     "placeholderBytes": 227
   },
   "interiors-inset": {
-    "hash": "7d21cad084dd7a32",
+    "hash": "9ab174a5782735d8",
     "source": "ph10",
     "file": ".jpg10.jpg",
     "crop": {
@@ -283,6 +298,12 @@
       100
     ],
     "files": {
+      "interiors-inset-160.avif": 2778,
+      "interiors-inset-160.webp": 4574,
+      "interiors-inset-160.jpg": 5893,
+      "interiors-inset-240.avif": 4975,
+      "interiors-inset-240.webp": 8606,
+      "interiors-inset-240.jpg": 11051,
       "interiors-inset-320.avif": 7883,
       "interiors-inset-320.webp": 13606,
       "interiors-inset-320.jpg": 17258,
@@ -296,7 +317,7 @@
     "placeholderBytes": 287
   },
   "interiors-kitchen": {
-    "hash": "fbcf466418d9bd6b",
+    "hash": "317c94374bbc30d0",
     "source": "ph02",
     "file": ".jpg2.jpg",
     "crop": {
@@ -323,12 +344,15 @@
       "interiors-kitchen-1080.jpg": 77715,
       "interiors-kitchen-1440.avif": 90720,
       "interiors-kitchen-1440.webp": 144804,
-      "interiors-kitchen-1440.jpg": 147426
+      "interiors-kitchen-1440.jpg": 147426,
+      "interiors-kitchen-1920.avif": 170919,
+      "interiors-kitchen-1920.webp": 236282,
+      "interiors-kitchen-1920.jpg": 272517
     },
     "placeholderBytes": 183
   },
   "interiors-detail-a": {
-    "hash": "dd75d0cd82f3f27b",
+    "hash": "9067130359f2f7ec",
     "source": "ph12a",
     "file": ".jpg12.jpg",
     "crop": {
@@ -344,6 +368,9 @@
       100
     ],
     "files": {
+      "interiors-detail-a-240.avif": 8222,
+      "interiors-detail-a-240.webp": 12834,
+      "interiors-detail-a-240.jpg": 14434,
       "interiors-detail-a-480.avif": 25647,
       "interiors-detail-a-480.webp": 40144,
       "interiors-detail-a-480.jpg": 47901,
@@ -389,7 +416,7 @@
     "placeholderBytes": 179
   },
   "interiors-detail-c": {
-    "hash": "d333431ea7dcc674",
+    "hash": "bc445b3c9ec53deb",
     "source": "ph04",
     "file": ".jpg4.jpg",
     "crop": {
@@ -416,12 +443,15 @@
       "interiors-detail-c-1080.jpg": 62546,
       "interiors-detail-c-1440.avif": 41694,
       "interiors-detail-c-1440.webp": 61950,
-      "interiors-detail-c-1440.jpg": 101607
+      "interiors-detail-c-1440.jpg": 101607,
+      "interiors-detail-c-1920.avif": 66742,
+      "interiors-detail-c-1920.webp": 99952,
+      "interiors-detail-c-1920.jpg": 162934
     },
     "placeholderBytes": 183
   },
   "contact-nook": {
-    "hash": "516cbdcf55bb5150",
+    "hash": "3d0e63065e28e9d2",
     "source": "ph11",
     "file": ".jpg11.jpg",
     "crop": {
@@ -437,6 +467,9 @@
       100
     ],
     "files": {
+      "contact-nook-320.avif": 8445,
+      "contact-nook-320.webp": 13454,
+      "contact-nook-320.jpg": 16907,
       "contact-nook-480.avif": 16105,
       "contact-nook-480.webp": 24660,
       "contact-nook-480.jpg": 32724,
@@ -447,7 +480,7 @@
     "placeholderBytes": 263
   },
   "pr-walnut-cover-tall": {
-    "hash": "6ab0bb5ba114558e",
+    "hash": "119ad4e094a37304",
     "source": "ph08",
     "file": ".jpg8.jpg",
     "crop": {
@@ -463,6 +496,9 @@
       100
     ],
     "files": {
+      "pr-walnut-cover-tall-320.avif": 8477,
+      "pr-walnut-cover-tall-320.webp": 13776,
+      "pr-walnut-cover-tall-320.jpg": 17489,
       "pr-walnut-cover-tall-480.avif": 16857,
       "pr-walnut-cover-tall-480.webp": 27720,
       "pr-walnut-cover-tall-480.jpg": 35352,
@@ -471,12 +507,15 @@
       "pr-walnut-cover-tall-768.jpg": 77932,
       "pr-walnut-cover-tall-1080.avif": 64165,
       "pr-walnut-cover-tall-1080.webp": 98242,
-      "pr-walnut-cover-tall-1080.jpg": 139764
+      "pr-walnut-cover-tall-1080.jpg": 139764,
+      "pr-walnut-cover-tall-1440.avif": 102786,
+      "pr-walnut-cover-tall-1440.webp": 140708,
+      "pr-walnut-cover-tall-1440.jpg": 227022
     },
     "placeholderBytes": 291
   },
   "pr-walnut-cover-wide": {
-    "hash": "eeecd3d96cace62d",
+    "hash": "4e394b4554c028cf",
     "source": "ph08",
     "file": ".jpg8.jpg",
     "crop": {
@@ -503,12 +542,15 @@
       "pr-walnut-cover-wide-1080.jpg": 77844,
       "pr-walnut-cover-wide-1440.avif": 55306,
       "pr-walnut-cover-wide-1440.webp": 91178,
-      "pr-walnut-cover-wide-1440.jpg": 126307
+      "pr-walnut-cover-wide-1440.jpg": 126307,
+      "pr-walnut-cover-wide-1920.avif": 91988,
+      "pr-walnut-cover-wide-1920.webp": 137344,
+      "pr-walnut-cover-wide-1920.jpg": 208720
     },
     "placeholderBytes": 219
   },
   "pr-arches-cover-tall": {
-    "hash": "be1025f0aae54ddd",
+    "hash": "2d43a2601ebe5e3e",
     "source": "ph14",
     "file": ".jpg14.jpg",
     "crop": {
@@ -524,6 +566,9 @@
       100
     ],
     "files": {
+      "pr-arches-cover-tall-320.avif": 6428,
+      "pr-arches-cover-tall-320.webp": 9272,
+      "pr-arches-cover-tall-320.jpg": 15953,
       "pr-arches-cover-tall-480.avif": 11791,
       "pr-arches-cover-tall-480.webp": 17216,
       "pr-arches-cover-tall-480.jpg": 30467,
@@ -532,12 +577,15 @@
       "pr-arches-cover-tall-768.jpg": 63363,
       "pr-arches-cover-tall-1080.avif": 44693,
       "pr-arches-cover-tall-1080.webp": 66558,
-      "pr-arches-cover-tall-1080.jpg": 111309
+      "pr-arches-cover-tall-1080.jpg": 111309,
+      "pr-arches-cover-tall-1440.avif": 72751,
+      "pr-arches-cover-tall-1440.webp": 103884,
+      "pr-arches-cover-tall-1440.jpg": 177220
     },
     "placeholderBytes": 287
   },
   "pr-arches-cover-wide": {
-    "hash": "d35d845f28869554",
+    "hash": "cc99ed1ffd52846b",
     "source": "ph14",
     "file": ".jpg14.jpg",
     "crop": {
@@ -564,12 +612,15 @@
       "pr-arches-cover-wide-1080.jpg": 78432,
       "pr-arches-cover-wide-1440.avif": 48288,
       "pr-arches-cover-wide-1440.webp": 72688,
-      "pr-arches-cover-wide-1440.jpg": 123199
+      "pr-arches-cover-wide-1440.jpg": 123199,
+      "pr-arches-cover-wide-1920.avif": 76519,
+      "pr-arches-cover-wide-1920.webp": 116424,
+      "pr-arches-cover-wide-1920.jpg": 195876
     },
     "placeholderBytes": 227
   },
   "pr-panelled-cover-tall": {
-    "hash": "a74956abacace3b1",
+    "hash": "b8c845e26e13b791",
     "source": "ph06",
     "file": ".jpg6.jpg",
     "crop": {
@@ -585,6 +636,9 @@
       100
     ],
     "files": {
+      "pr-panelled-cover-tall-320.avif": 5430,
+      "pr-panelled-cover-tall-320.webp": 8332,
+      "pr-panelled-cover-tall-320.jpg": 12742,
       "pr-panelled-cover-tall-480.avif": 10356,
       "pr-panelled-cover-tall-480.webp": 16116,
       "pr-panelled-cover-tall-480.jpg": 24440,
@@ -593,12 +647,15 @@
       "pr-panelled-cover-tall-768.jpg": 52507,
       "pr-panelled-cover-tall-1080.avif": 40558,
       "pr-panelled-cover-tall-1080.webp": 59256,
-      "pr-panelled-cover-tall-1080.jpg": 92679
+      "pr-panelled-cover-tall-1080.jpg": 92679,
+      "pr-panelled-cover-tall-1440.avif": 65529,
+      "pr-panelled-cover-tall-1440.webp": 89626,
+      "pr-panelled-cover-tall-1440.jpg": 147824
     },
     "placeholderBytes": 211
   },
   "pr-panelled-cover-wide": {
-    "hash": "af97bb7a39868d0b",
+    "hash": "66005a32233b4851",
     "source": "ph06",
     "file": ".jpg6.jpg",
     "crop": {
@@ -625,12 +682,15 @@
       "pr-panelled-cover-wide-1080.jpg": 56037,
       "pr-panelled-cover-wide-1440.avif": 36097,
       "pr-panelled-cover-wide-1440.webp": 54994,
-      "pr-panelled-cover-wide-1440.jpg": 88598
+      "pr-panelled-cover-wide-1440.jpg": 88598,
+      "pr-panelled-cover-wide-1920.avif": 57382,
+      "pr-panelled-cover-wide-1920.webp": 84334,
+      "pr-panelled-cover-wide-1920.jpg": 140253
     },
     "placeholderBytes": 163
   },
   "pr-graphite-cover-tall": {
-    "hash": "a8421c1545a36963",
+    "hash": "12239d3bf89b0fa9",
     "source": "ph03",
     "file": ".jpg3.jpg",
     "crop": {
@@ -646,20 +706,26 @@
       100
     ],
     "files": {
+      "pr-graphite-cover-tall-320.avif": 7854,
+      "pr-graphite-cover-tall-320.webp": 11926,
+      "pr-graphite-cover-tall-320.jpg": 17047,
       "pr-graphite-cover-tall-480.avif": 14387,
       "pr-graphite-cover-tall-480.webp": 20788,
       "pr-graphite-cover-tall-480.jpg": 31436,
       "pr-graphite-cover-tall-768.avif": 26536,
       "pr-graphite-cover-tall-768.webp": 33812,
       "pr-graphite-cover-tall-768.jpg": 60850,
-      "pr-graphite-cover-tall-960.avif": 33652,
-      "pr-graphite-cover-tall-960.webp": 42460,
-      "pr-graphite-cover-tall-960.jpg": 81745
+      "pr-graphite-cover-tall-1080.avif": 38743,
+      "pr-graphite-cover-tall-1080.webp": 49058,
+      "pr-graphite-cover-tall-1080.jpg": 95371,
+      "pr-graphite-cover-tall-1440.avif": 51729,
+      "pr-graphite-cover-tall-1440.webp": 67798,
+      "pr-graphite-cover-tall-1440.jpg": 137726
     },
     "placeholderBytes": 279
   },
   "pr-graphite-cover-wide": {
-    "hash": "db29fb59a9895361",
+    "hash": "50deea965a84349f",
     "source": "ph03",
     "file": ".jpg3.jpg",
     "crop": {
@@ -681,14 +747,17 @@
       "pr-graphite-cover-wide-768.avif": 24879,
       "pr-graphite-cover-wide-768.webp": 43958,
       "pr-graphite-cover-wide-768.jpg": 54983,
-      "pr-graphite-cover-wide-960.avif": 35522,
-      "pr-graphite-cover-wide-960.webp": 60396,
-      "pr-graphite-cover-wide-960.jpg": 79275
+      "pr-graphite-cover-wide-1080.avif": 42108,
+      "pr-graphite-cover-wide-1080.webp": 70212,
+      "pr-graphite-cover-wide-1080.jpg": 94898,
+      "pr-graphite-cover-wide-1440.avif": 61989,
+      "pr-graphite-cover-wide-1440.webp": 94034,
+      "pr-graphite-cover-wide-1440.jpg": 143302
     },
     "placeholderBytes": 215
   },
   "pr-black-cover-tall": {
-    "hash": "073f50f746533a42",
+    "hash": "1ecddbd719f22962",
     "source": "ph02",
     "file": ".jpg2.jpg",
     "crop": {
@@ -704,6 +773,9 @@
       100
     ],
     "files": {
+      "pr-black-cover-tall-320.avif": 8190,
+      "pr-black-cover-tall-320.webp": 11514,
+      "pr-black-cover-tall-320.jpg": 15142,
       "pr-black-cover-tall-480.avif": 16220,
       "pr-black-cover-tall-480.webp": 24002,
       "pr-black-cover-tall-480.jpg": 30366,
@@ -712,12 +784,15 @@
       "pr-black-cover-tall-768.jpg": 73016,
       "pr-black-cover-tall-1080.avif": 91135,
       "pr-black-cover-tall-1080.webp": 147288,
-      "pr-black-cover-tall-1080.jpg": 151805
+      "pr-black-cover-tall-1080.jpg": 151805,
+      "pr-black-cover-tall-1440.avif": 177242,
+      "pr-black-cover-tall-1440.webp": 248382,
+      "pr-black-cover-tall-1440.jpg": 280360
     },
     "placeholderBytes": 267
   },
   "pr-black-cover-wide": {
-    "hash": "b1a8724990b5d5b7",
+    "hash": "8b8d35c8028434d9",
     "source": "ph02",
     "file": ".jpg2.jpg",
     "crop": {
@@ -744,12 +819,15 @@
       "pr-black-cover-wide-1080.jpg": 77715,
       "pr-black-cover-wide-1440.avif": 90720,
       "pr-black-cover-wide-1440.webp": 144804,
-      "pr-black-cover-wide-1440.jpg": 147426
+      "pr-black-cover-wide-1440.jpg": 147426,
+      "pr-black-cover-wide-1920.avif": 170919,
+      "pr-black-cover-wide-1920.webp": 236282,
+      "pr-black-cover-wide-1920.jpg": 272517
     },
     "placeholderBytes": 183
   },
   "pr-ivory-cover-tall": {
-    "hash": "df73c7e9e248d626",
+    "hash": "f0b1a501c7216fed",
     "source": "ph04",
     "file": ".jpg4.jpg",
     "crop": {
@@ -765,6 +843,9 @@
       100
     ],
     "files": {
+      "pr-ivory-cover-tall-320.avif": 6318,
+      "pr-ivory-cover-tall-320.webp": 9014,
+      "pr-ivory-cover-tall-320.jpg": 14358,
       "pr-ivory-cover-tall-480.avif": 11681,
       "pr-ivory-cover-tall-480.webp": 16688,
       "pr-ivory-cover-tall-480.jpg": 27797,
@@ -773,12 +854,15 @@
       "pr-ivory-cover-tall-768.jpg": 57464,
       "pr-ivory-cover-tall-1080.avif": 40878,
       "pr-ivory-cover-tall-1080.webp": 58232,
-      "pr-ivory-cover-tall-1080.jpg": 100384
+      "pr-ivory-cover-tall-1080.jpg": 100384,
+      "pr-ivory-cover-tall-1440.avif": 63939,
+      "pr-ivory-cover-tall-1440.webp": 84958,
+      "pr-ivory-cover-tall-1440.jpg": 159392
     },
     "placeholderBytes": 223
   },
   "pr-ivory-cover-wide": {
-    "hash": "1df4f5c559655edf",
+    "hash": "959d8f02386cc3c8",
     "source": "ph04",
     "file": ".jpg4.jpg",
     "crop": {
@@ -805,12 +889,15 @@
       "pr-ivory-cover-wide-1080.jpg": 71187,
       "pr-ivory-cover-wide-1440.avif": 46352,
       "pr-ivory-cover-wide-1440.webp": 69912,
-      "pr-ivory-cover-wide-1440.jpg": 115226
+      "pr-ivory-cover-wide-1440.jpg": 115226,
+      "pr-ivory-cover-wide-1920.avif": 75107,
+      "pr-ivory-cover-wide-1920.webp": 113074,
+      "pr-ivory-cover-wide-1920.jpg": 185307
     },
     "placeholderBytes": 195
   },
   "pr-pooja-cover-tall": {
-    "hash": "d57e09f0fe1e2166",
+    "hash": "0a0e686e22b05635",
     "source": "ph09",
     "file": ".jpg9.jpg",
     "crop": {
@@ -826,6 +913,9 @@
       83.48
     ],
     "files": {
+      "pr-pooja-cover-tall-320.avif": 11859,
+      "pr-pooja-cover-tall-320.webp": 20732,
+      "pr-pooja-cover-tall-320.jpg": 24429,
       "pr-pooja-cover-tall-480.avif": 25005,
       "pr-pooja-cover-tall-480.webp": 41160,
       "pr-pooja-cover-tall-480.jpg": 50503,
@@ -834,12 +924,15 @@
       "pr-pooja-cover-tall-768.jpg": 104149,
       "pr-pooja-cover-tall-1080.avif": 69558,
       "pr-pooja-cover-tall-1080.webp": 96546,
-      "pr-pooja-cover-tall-1080.jpg": 165114
+      "pr-pooja-cover-tall-1080.jpg": 165114,
+      "pr-pooja-cover-tall-1440.avif": 96658,
+      "pr-pooja-cover-tall-1440.webp": 130632,
+      "pr-pooja-cover-tall-1440.jpg": 242890
     },
     "placeholderBytes": 275
   },
   "pr-pooja-cover-wide": {
-    "hash": "49897c9ea28ca36c",
+    "hash": "0717e476828a8ea4",
     "source": "ph09",
     "file": ".jpg9.jpg",
     "crop": {
@@ -863,7 +956,10 @@
       "pr-pooja-cover-wide-768.jpg": 62535,
       "pr-pooja-cover-wide-1080.avif": 46850,
       "pr-pooja-cover-wide-1080.webp": 76574,
-      "pr-pooja-cover-wide-1080.jpg": 108914
+      "pr-pooja-cover-wide-1080.jpg": 108914,
+      "pr-pooja-cover-wide-1440.avif": 67148,
+      "pr-pooja-cover-wide-1440.webp": 101796,
+      "pr-pooja-cover-wide-1440.jpg": 163217
     },
     "placeholderBytes": 187
   },
@@ -1322,7 +1418,7 @@
     "placeholderBytes": 215
   },
   "sw-fluted": {
-    "hash": "b76d4f0eaf5ad919",
+    "hash": "31174e37c54636f9",
     "source": "ph14",
     "file": ".jpg14.jpg",
     "crop": {
@@ -1338,9 +1434,18 @@
       32.87
     ],
     "files": {
+      "sw-fluted-160.avif": 1320,
+      "sw-fluted-160.webp": 1792,
+      "sw-fluted-160.jpg": 3667,
+      "sw-fluted-240.avif": 2159,
+      "sw-fluted-240.webp": 3472,
+      "sw-fluted-240.jpg": 6896,
       "sw-fluted-320.avif": 3326,
       "sw-fluted-320.webp": 5744,
       "sw-fluted-320.jpg": 10915,
+      "sw-fluted-480.avif": 8107,
+      "sw-fluted-480.webp": 13202,
+      "sw-fluted-480.jpg": 22275,
       "sw-fluted-640.avif": 14828,
       "sw-fluted-640.webp": 21120,
       "sw-fluted-640.jpg": 36932
@@ -1348,7 +1453,7 @@
     "placeholderBytes": 179
   },
   "sw-stone": {
-    "hash": "4b30dac240089c02",
+    "hash": "87fb8fb932360189",
     "source": "ph08",
     "file": ".jpg8.jpg",
     "crop": {
@@ -1364,6 +1469,12 @@
       23.1
     ],
     "files": {
+      "sw-stone-160.avif": 2795,
+      "sw-stone-160.webp": 3600,
+      "sw-stone-160.jpg": 4196,
+      "sw-stone-240.avif": 4497,
+      "sw-stone-240.webp": 6124,
+      "sw-stone-240.jpg": 7615,
       "sw-stone-320.avif": 6544,
       "sw-stone-320.webp": 8432,
       "sw-stone-320.jpg": 11601,
@@ -1374,7 +1485,7 @@
     "placeholderBytes": 175
   },
   "sw-lattice": {
-    "hash": "ab2d1cfc426971fb",
+    "hash": "adaa60638297df15",
     "source": "ph09",
     "file": ".jpg9.jpg",
     "crop": {
@@ -1390,6 +1501,12 @@
       22.4
     ],
     "files": {
+      "sw-lattice-160.avif": 3976,
+      "sw-lattice-160.webp": 5824,
+      "sw-lattice-160.jpg": 6785,
+      "sw-lattice-240.avif": 6003,
+      "sw-lattice-240.webp": 8572,
+      "sw-lattice-240.jpg": 11878,
       "sw-lattice-320.avif": 7751,
       "sw-lattice-320.webp": 10344,
       "sw-lattice-320.jpg": 16711,
@@ -1400,7 +1517,7 @@
     "placeholderBytes": 195
   },
   "sw-gloss": {
-    "hash": "03a0f5322056ad50",
+    "hash": "693f5f73dfd0a0c6",
     "source": "ph04",
     "file": ".jpg4.jpg",
     "crop": {
@@ -1416,9 +1533,18 @@
       29.68
     ],
     "files": {
+      "sw-gloss-160.avif": 993,
+      "sw-gloss-160.webp": 870,
+      "sw-gloss-160.jpg": 2148,
+      "sw-gloss-240.avif": 1494,
+      "sw-gloss-240.webp": 1578,
+      "sw-gloss-240.jpg": 3464,
       "sw-gloss-320.avif": 1951,
       "sw-gloss-320.webp": 2348,
       "sw-gloss-320.jpg": 5278,
+      "sw-gloss-480.avif": 3158,
+      "sw-gloss-480.webp": 4078,
+      "sw-gloss-480.jpg": 9230,
       "sw-gloss-640.avif": 4647,
       "sw-gloss-640.webp": 5990,
       "sw-gloss-640.jpg": 14884
@@ -1426,7 +1552,7 @@
     "placeholderBytes": 159
   },
   "sw-moulding": {
-    "hash": "0738d75190199f0e",
+    "hash": "21e20c7bcc778576",
     "source": "ph06",
     "file": ".jpg6.jpg",
     "crop": {
@@ -1442,9 +1568,18 @@
       35.56
     ],
     "files": {
+      "sw-moulding-160.avif": 745,
+      "sw-moulding-160.webp": 628,
+      "sw-moulding-160.jpg": 1421,
+      "sw-moulding-240.avif": 1100,
+      "sw-moulding-240.webp": 1092,
+      "sw-moulding-240.jpg": 2437,
       "sw-moulding-320.avif": 1549,
       "sw-moulding-320.webp": 1608,
       "sw-moulding-320.jpg": 3676,
+      "sw-moulding-480.avif": 2555,
+      "sw-moulding-480.webp": 2766,
+      "sw-moulding-480.jpg": 6635,
       "sw-moulding-640.avif": 3687,
       "sw-moulding-640.webp": 4238,
       "sw-moulding-640.jpg": 10362
@@ -1452,7 +1587,7 @@
     "placeholderBytes": 143
   },
   "sw-tufting": {
-    "hash": "2c0df45c50bd4793",
+    "hash": "e3d36607984c7f62",
     "source": "ph14",
     "file": ".jpg14.jpg",
     "crop": {
@@ -1468,6 +1603,12 @@
       23.98
     ],
     "files": {
+      "sw-tufting-160.avif": 1489,
+      "sw-tufting-160.webp": 1508,
+      "sw-tufting-160.jpg": 2410,
+      "sw-tufting-240.avif": 2726,
+      "sw-tufting-240.webp": 2762,
+      "sw-tufting-240.jpg": 4445,
       "sw-tufting-320.avif": 4104,
       "sw-tufting-320.webp": 4250,
       "sw-tufting-320.jpg": 7037,

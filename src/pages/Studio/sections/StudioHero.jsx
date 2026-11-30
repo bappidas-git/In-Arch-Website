@@ -32,13 +32,19 @@ import Lede from '../../../components/ui/Lede/Lede';
 import Frame from '../../../components/ui/Frame/Frame';
 import Picture from '../../../components/ui/Picture/Picture';
 import { useIsoLayoutEffect } from '../../../components/ui/_shared/refs';
-import { useMotionScope } from '../../../motion';
+import { useMotionScope, HERO, delayAttr } from '../../../motion';
 import styles from './StudioHero.module.css';
 
 export const HERO_TITLE_ID = 'studio-hero-title';
 
 /** The 4:3 crop below 768 px; the 21:9 crop from there up. */
 const ART = [{ media: '(max-width: 767px)', image: 'studio-band-tall' }];
+
+/**
+ * Full-bleed, inside a parallax layer 14 % taller than the band: both crops
+ * cover it by height, so each is drawn 1.14 × the viewport's width.
+ */
+const BAND_SIZES = '114vw';
 
 /** "Patna, Bihar" — the place the lede names, from `studio.address`. */
 export const studioPlace = () => [studio.address.city, studio.address.region].filter(Boolean).join(', ');
@@ -66,7 +72,7 @@ const StudioHero = () => {
       <Container>
         <Grid className={styles.grid}>
           <Col span="full" md={{ span: 7 }} lg={{ start: 1, span: 8 }} className={styles.titleCol}>
-            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="">
+            <Eyebrow className={styles.eyebrow} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               The studio
             </Eyebrow>
             <Heading
@@ -76,7 +82,7 @@ const StudioHero = () => {
               id={HERO_TITLE_ID}
               className={styles.title}
               data-m-now=""
-              data-m-delay="0.1"
+              data-m-delay={delayAttr(HERO.lines)}
             >
               Design with <br />
               <em>purpose.</em>
@@ -84,7 +90,7 @@ const StudioHero = () => {
           </Col>
 
           <Col span="full" md={{ span: 6 }} lg={{ start: 8, span: 5 }} align="end" className={styles.ledeCol}>
-            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay="0.45">
+            <Lede className={styles.lede} data-m="rise" data-m-now="" data-m-delay={delayAttr(HERO.after)}>
               {heroLede()}
             </Lede>
           </Col>
@@ -98,9 +104,9 @@ const StudioHero = () => {
         reveal
         parallax
         className={styles.band}
-        data-m-delay="0.55"
+        data-m-delay={delayAttr(HERO.image)}
       >
-        <Picture image="studio-band-wide" art={ART} sizes="100vw" priority />
+        <Picture image="studio-band-wide" art={ART} sizes={BAND_SIZES} priority />
       </Frame>
     </Section>
   );

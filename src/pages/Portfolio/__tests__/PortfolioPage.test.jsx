@@ -177,17 +177,31 @@ describe('PortfolioPage', () => {
     expect(mockOpen).toHaveBeenCalledWith('portfolio-invite', { context: { label: 'Portfolio' } });
   });
 
-  test('only the first tile has priority; the second loads eagerly; the rest are lazy', () => {
-    const { container } = renderAt();
-    const imgs = visibleCells(container)
+  const tileImages = (container) =>
+    visibleCells(container)
       .map((li) => li.querySelector('img'))
       .filter(Boolean);
-    expect(imgs).toHaveLength(7);
-    expect(imgs[0]).toHaveAttribute('fetchpriority', 'high');
+
+  test('only the first tile has priority; from 768 px the second loads eagerly; the rest are lazy', () => {
+    const original = window.matchMedia;
+    window.matchMedia = (query) => ({ ...original(query), matches: query === '(min-width: 768px)' });
+    try {
+      const imgs = tileImages(renderAt().container);
+      expect(imgs).toHaveLength(7);
+      expect(imgs[0]).toHaveAttribute('fetchpriority', 'high');
+      expect(imgs[0]).toHaveAttribute('loading', 'eager');
+      expect(imgs[1]).toHaveAttribute('loading', 'eager');
+      expect(imgs[1]).not.toHaveAttribute('fetchpriority');
+      imgs.slice(2).forEach((img) => expect(img).toHaveAttribute('loading', 'lazy'));
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  test('on phones the second tile is below the fold: lazy', () => {
+    const imgs = tileImages(renderAt().container);
     expect(imgs[0]).toHaveAttribute('loading', 'eager');
-    expect(imgs[1]).toHaveAttribute('loading', 'eager');
-    expect(imgs[1]).not.toHaveAttribute('fetchpriority');
-    imgs.slice(2).forEach((img) => expect(img).toHaveAttribute('loading', 'lazy'));
+    imgs.slice(1).forEach((img) => expect(img).toHaveAttribute('loading', 'lazy'));
   });
 });
 

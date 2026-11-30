@@ -418,6 +418,30 @@ The one change the admin panel receives in this redesign: it now wears the IN-AR
 - The previous client's splash (markup, CSS, preload and its three hide branches), the admin's icon repoint and boot-time title restore.
 - `public/legacy-icons/` and `public/images/logo/` (`dulcey-wordmark-1351.png`, `dls-mark-860.png`), and `homeTaglineFor`, which nothing imported.
 
+### Prompt 16 — Imagery, illustration, icon and motion polish (2026-11-30)
+
+A site-wide pass with two lenses — the photographs and the movement — so the site reads as the work of one hand. No section, sentence, route, data field or form behaviour changed; the admin is untouched (34/34 identical to the freeze commit).
+
+#### Imagery
+
+- **Every photograph now fetches the file its screen needs.** `sizes` used to describe the frame's box, but most photographs are cover-fit inside frames narrower than the crop (portrait arches, full-screen heroes and covers, parallax layers 14–17 % taller), so their *height* sets the drawn width. The values are now measured formulas (`vh` where the height rules, a cover factor where a crop is wider than its frame). Measured over 780 cases (every route, six widths, 1× and 2×): wrong picks 92 → 0, oversized files 73 → 0; the rest is either within 1.0–1.6 × or already the largest file the photograph's sharpness allows.
+- **147 new derivative files, all new widths of existing crops** (no crop changed, no file's bytes changed): 320 and 1440 px for the 4:5 covers, 1920 for the 3:2 covers and the kitchen stories, 1080 / 1440 for the graphite covers (replacing 960), small widths for swatches, the inset and the small panels. The three image preloads in `public/index.html` carry the same sets and `sizes`.
+- The Studio detail is framed on the whole ceiling fan (`object-position`), the portfolio's second tile loads eagerly only where it is on the first screen, one alt text is shortened under 140 characters, content icons sit on the 24 / 32 / 48 / 96 px ladder, and the share image centres its lockup so a square crop keeps it whole.
+- Re-checked and kept: one editorial placement per photograph, the grade (saturation 0.94), the in-house icons (Icons8 still refuses its licence and its SVGs), no "Icons by Icons8" credit (no Icons8 asset ships).
+
+#### Motion
+
+- **One hero choreography, as tokens** (`HERO` in `src/motion/tokens.js`): the image settles from 0, the headline's lines start at 0.15 s, the supporting text and actions rise from 0.65 s, 0.08 s apart — on all eight first screens. The Interior Design inset now opens with a shutter like every photograph.
+- **Nothing plays unseen, nothing moves beside an arriving headline:** scroll reveals that fire under the page curtain wait for it; ones that fire while a hero's headline is arriving wait until it has landed (`revealGate.introWait`).
+- **Group staggers are capped** (`GROUP`, `staggerFor()`), so a group below the hero has finished within 1.2 s of entering; the portfolio re-flow has its named token (`DUR_NAMED.reflow`, 0.6 s); every stray delay literal is gone.
+- **One press, one zoom:** every control presses to 0.98 over 150 ms (tiles, icon buttons, text links, the dock, the overlay, accordion headers and Home's service rows used 0.99, 0.94, a 70 % dim or nothing), tiles and image buttons zoom to 1.04, and Home's service rows no longer slide their titles.
+- Animated icons keep a 1.5 px line at every size and no longer jump from the finished drawing to an empty frame; line icons load as they near the viewport; the lightbox is instant under reduced motion; the curtain holds no compositor layer at rest; ScrollTrigger refreshes once the web fonts have loaded; a finished rise hands its element back to the stylesheet, so its own press works.
+- Measured: 59–60 fps scrolling every page at 4× CPU throttling, no long tasks, no ScrollTrigger leaks, 40 navigations without a stranded curtain, parallax within 4 % / 7 %, nothing moving under reduced motion.
+
+#### Tests
+
+- 478 tests (+7): the motion tokens, the intro window, the hero preload against the manifest and the component, the phone-width second tile.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

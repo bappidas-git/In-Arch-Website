@@ -64,8 +64,8 @@
   },
   "home-hero-tall": {
     "key": "home-hero-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
@@ -80,6 +80,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/home-hero-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/home-hero-tall-1440.avif"
         }
       ],
       "webp": [
@@ -94,6 +98,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/home-hero-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/home-hero-tall-1440.webp"
         }
       ],
       "jpg": [
@@ -108,6 +116,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/home-hero-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/home-hero-tall-1440.jpg"
         }
       ]
     },
@@ -280,9 +292,9 @@
   },
   "studio-detail": {
     "key": "studio-detail",
-    "width": 1080,
-    "height": 739,
-    "ratio": 1.4614,
+    "width": 1440,
+    "height": 986,
+    "ratio": 1.4604,
     "sources": {
       "avif": [
         {
@@ -296,6 +308,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/studio-detail-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/studio-detail-1440.avif"
         }
       ],
       "webp": [
@@ -310,6 +326,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/studio-detail-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/studio-detail-1440.webp"
         }
       ],
       "jpg": [
@@ -324,6 +344,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/studio-detail-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/studio-detail-1440.jpg"
         }
       ]
     },
@@ -336,6 +360,14 @@
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 240,
+          "src": "/images/inarch/expertise-interiors-240.avif"
+        },
+        {
+          "w": 320,
+          "src": "/images/inarch/expertise-interiors-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/expertise-interiors-480.avif"
@@ -351,6 +383,14 @@
       ],
       "webp": [
         {
+          "w": 240,
+          "src": "/images/inarch/expertise-interiors-240.webp"
+        },
+        {
+          "w": 320,
+          "src": "/images/inarch/expertise-interiors-320.webp"
+        },
+        {
           "w": 480,
           "src": "/images/inarch/expertise-interiors-480.webp"
         },
@@ -364,6 +404,14 @@
         }
       ],
       "jpg": [
+        {
+          "w": 240,
+          "src": "/images/inarch/expertise-interiors-240.jpg"
+        },
+        {
+          "w": 320,
+          "src": "/images/inarch/expertise-interiors-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/expertise-interiors-480.jpg"
@@ -433,8 +481,8 @@
   },
   "interiors-living": {
     "key": "interiors-living",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -449,6 +497,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-living-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-living-1920.avif"
         }
       ],
       "webp": [
@@ -463,6 +515,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-living-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-living-1920.webp"
         }
       ],
       "jpg": [
@@ -477,6 +533,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-living-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-living-1920.jpg"
         }
       ]
     },
@@ -489,6 +549,14 @@
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 160,
+          "src": "/images/inarch/interiors-inset-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/interiors-inset-240.avif"
+        },
         {
           "w": 320,
           "src": "/images/inarch/interiors-inset-320.avif"
@@ -504,6 +572,14 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/interiors-inset-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/interiors-inset-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/interiors-inset-320.webp"
         },
@@ -517,6 +593,14 @@
         }
       ],
       "jpg": [
+        {
+          "w": 160,
+          "src": "/images/inarch/interiors-inset-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/interiors-inset-240.jpg"
+        },
         {
           "w": 320,
           "src": "/images/inarch/interiors-inset-320.jpg"
@@ -535,8 +619,8 @@
   },
   "interiors-kitchen": {
     "key": "interiors-kitchen",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -555,6 +639,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-kitchen-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-kitchen-1920.avif"
         }
       ],
       "webp": [
@@ -573,6 +661,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-kitchen-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-kitchen-1920.webp"
         }
       ],
       "jpg": [
@@ -591,6 +683,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-kitchen-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-kitchen-1920.jpg"
         }
       ]
     },
@@ -603,6 +699,10 @@
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 240,
+          "src": "/images/inarch/interiors-detail-a-240.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/interiors-detail-a-480.avif"
@@ -618,6 +718,10 @@
       ],
       "webp": [
         {
+          "w": 240,
+          "src": "/images/inarch/interiors-detail-a-240.webp"
+        },
+        {
           "w": 480,
           "src": "/images/inarch/interiors-detail-a-480.webp"
         },
@@ -631,6 +735,10 @@
         }
       ],
       "jpg": [
+        {
+          "w": 240,
+          "src": "/images/inarch/interiors-detail-a-240.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/interiors-detail-a-480.jpg"
@@ -712,8 +820,8 @@
   },
   "interiors-detail-c": {
     "key": "interiors-detail-c",
-    "width": 1440,
-    "height": 810,
+    "width": 1920,
+    "height": 1080,
     "ratio": 1.7778,
     "sources": {
       "avif": [
@@ -732,6 +840,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-detail-c-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-detail-c-1920.avif"
         }
       ],
       "webp": [
@@ -750,6 +862,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-detail-c-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-detail-c-1920.webp"
         }
       ],
       "jpg": [
@@ -768,6 +884,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/interiors-detail-c-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/interiors-detail-c-1920.jpg"
         }
       ]
     },
@@ -781,6 +901,10 @@
     "sources": {
       "avif": [
         {
+          "w": 320,
+          "src": "/images/inarch/contact-nook-320.avif"
+        },
+        {
           "w": 480,
           "src": "/images/inarch/contact-nook-480.avif"
         },
@@ -791,6 +915,10 @@
       ],
       "webp": [
         {
+          "w": 320,
+          "src": "/images/inarch/contact-nook-320.webp"
+        },
+        {
           "w": 480,
           "src": "/images/inarch/contact-nook-480.webp"
         },
@@ -800,6 +928,10 @@
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/contact-nook-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/contact-nook-480.jpg"
@@ -814,11 +946,15 @@
   },
   "pr-walnut-cover-tall": {
     "key": "pr-walnut-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-walnut-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-walnut-cover-tall-480.avif"
@@ -830,9 +966,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-walnut-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-walnut-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-walnut-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-walnut-cover-tall-480.webp"
@@ -844,9 +988,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-walnut-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-walnut-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-walnut-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-walnut-cover-tall-480.jpg"
@@ -858,6 +1010,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-walnut-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-walnut-cover-tall-1440.jpg"
         }
       ]
     },
@@ -865,8 +1021,8 @@
   },
   "pr-walnut-cover-wide": {
     "key": "pr-walnut-cover-wide",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -885,6 +1041,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-walnut-cover-wide-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-walnut-cover-wide-1920.avif"
         }
       ],
       "webp": [
@@ -903,6 +1063,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-walnut-cover-wide-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-walnut-cover-wide-1920.webp"
         }
       ],
       "jpg": [
@@ -921,6 +1085,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-walnut-cover-wide-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-walnut-cover-wide-1920.jpg"
         }
       ]
     },
@@ -928,11 +1096,15 @@
   },
   "pr-arches-cover-tall": {
     "key": "pr-arches-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-arches-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-arches-cover-tall-480.avif"
@@ -944,9 +1116,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-arches-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-arches-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-arches-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-arches-cover-tall-480.webp"
@@ -958,9 +1138,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-arches-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-arches-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-arches-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-arches-cover-tall-480.jpg"
@@ -972,6 +1160,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-arches-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-arches-cover-tall-1440.jpg"
         }
       ]
     },
@@ -979,8 +1171,8 @@
   },
   "pr-arches-cover-wide": {
     "key": "pr-arches-cover-wide",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -999,6 +1191,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-arches-cover-wide-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-arches-cover-wide-1920.avif"
         }
       ],
       "webp": [
@@ -1017,6 +1213,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-arches-cover-wide-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-arches-cover-wide-1920.webp"
         }
       ],
       "jpg": [
@@ -1035,6 +1235,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-arches-cover-wide-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-arches-cover-wide-1920.jpg"
         }
       ]
     },
@@ -1042,11 +1246,15 @@
   },
   "pr-panelled-cover-tall": {
     "key": "pr-panelled-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-panelled-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-panelled-cover-tall-480.avif"
@@ -1058,9 +1266,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-panelled-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-panelled-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-panelled-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-panelled-cover-tall-480.webp"
@@ -1072,9 +1288,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-panelled-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-panelled-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-panelled-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-panelled-cover-tall-480.jpg"
@@ -1086,6 +1310,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-panelled-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-panelled-cover-tall-1440.jpg"
         }
       ]
     },
@@ -1093,8 +1321,8 @@
   },
   "pr-panelled-cover-wide": {
     "key": "pr-panelled-cover-wide",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -1113,6 +1341,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-panelled-cover-wide-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-panelled-cover-wide-1920.avif"
         }
       ],
       "webp": [
@@ -1131,6 +1363,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-panelled-cover-wide-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-panelled-cover-wide-1920.webp"
         }
       ],
       "jpg": [
@@ -1149,6 +1385,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-panelled-cover-wide-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-panelled-cover-wide-1920.jpg"
         }
       ]
     },
@@ -1156,11 +1396,15 @@
   },
   "pr-graphite-cover-tall": {
     "key": "pr-graphite-cover-tall",
-    "width": 960,
-    "height": 1200,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-graphite-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-graphite-cover-tall-480.avif"
@@ -1170,11 +1414,19 @@
           "src": "/images/inarch/pr-graphite-cover-tall-768.avif"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-tall-960.avif"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-graphite-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-graphite-cover-tall-480.webp"
@@ -1184,11 +1436,19 @@
           "src": "/images/inarch/pr-graphite-cover-tall-768.webp"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-tall-960.webp"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-graphite-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-graphite-cover-tall-480.jpg"
@@ -1198,8 +1458,12 @@
           "src": "/images/inarch/pr-graphite-cover-tall-768.jpg"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-tall-960.jpg"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-tall-1440.jpg"
         }
       ]
     },
@@ -1207,8 +1471,8 @@
   },
   "pr-graphite-cover-wide": {
     "key": "pr-graphite-cover-wide",
-    "width": 960,
-    "height": 640,
+    "width": 1440,
+    "height": 960,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -1221,8 +1485,12 @@
           "src": "/images/inarch/pr-graphite-cover-wide-768.avif"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-wide-960.avif"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-wide-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-wide-1440.avif"
         }
       ],
       "webp": [
@@ -1235,8 +1503,12 @@
           "src": "/images/inarch/pr-graphite-cover-wide-768.webp"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-wide-960.webp"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-wide-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-wide-1440.webp"
         }
       ],
       "jpg": [
@@ -1249,8 +1521,12 @@
           "src": "/images/inarch/pr-graphite-cover-wide-768.jpg"
         },
         {
-          "w": 960,
-          "src": "/images/inarch/pr-graphite-cover-wide-960.jpg"
+          "w": 1080,
+          "src": "/images/inarch/pr-graphite-cover-wide-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-graphite-cover-wide-1440.jpg"
         }
       ]
     },
@@ -1258,11 +1534,15 @@
   },
   "pr-black-cover-tall": {
     "key": "pr-black-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-black-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-black-cover-tall-480.avif"
@@ -1274,9 +1554,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-black-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-black-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-black-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-black-cover-tall-480.webp"
@@ -1288,9 +1576,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-black-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-black-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-black-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-black-cover-tall-480.jpg"
@@ -1302,6 +1598,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-black-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-black-cover-tall-1440.jpg"
         }
       ]
     },
@@ -1309,8 +1609,8 @@
   },
   "pr-black-cover-wide": {
     "key": "pr-black-cover-wide",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -1329,6 +1629,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-black-cover-wide-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-black-cover-wide-1920.avif"
         }
       ],
       "webp": [
@@ -1347,6 +1651,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-black-cover-wide-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-black-cover-wide-1920.webp"
         }
       ],
       "jpg": [
@@ -1365,6 +1673,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-black-cover-wide-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-black-cover-wide-1920.jpg"
         }
       ]
     },
@@ -1372,11 +1684,15 @@
   },
   "pr-ivory-cover-tall": {
     "key": "pr-ivory-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-ivory-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-ivory-cover-tall-480.avif"
@@ -1388,9 +1704,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-ivory-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-ivory-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-ivory-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-ivory-cover-tall-480.webp"
@@ -1402,9 +1726,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-ivory-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-ivory-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-ivory-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-ivory-cover-tall-480.jpg"
@@ -1416,6 +1748,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-ivory-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-ivory-cover-tall-1440.jpg"
         }
       ]
     },
@@ -1423,8 +1759,8 @@
   },
   "pr-ivory-cover-wide": {
     "key": "pr-ivory-cover-wide",
-    "width": 1440,
-    "height": 960,
+    "width": 1920,
+    "height": 1280,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -1443,6 +1779,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-ivory-cover-wide-1440.avif"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-ivory-cover-wide-1920.avif"
         }
       ],
       "webp": [
@@ -1461,6 +1801,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-ivory-cover-wide-1440.webp"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-ivory-cover-wide-1920.webp"
         }
       ],
       "jpg": [
@@ -1479,6 +1823,10 @@
         {
           "w": 1440,
           "src": "/images/inarch/pr-ivory-cover-wide-1440.jpg"
+        },
+        {
+          "w": 1920,
+          "src": "/images/inarch/pr-ivory-cover-wide-1920.jpg"
         }
       ]
     },
@@ -1486,11 +1834,15 @@
   },
   "pr-pooja-cover-tall": {
     "key": "pr-pooja-cover-tall",
-    "width": 1080,
-    "height": 1350,
+    "width": 1440,
+    "height": 1800,
     "ratio": 0.8,
     "sources": {
       "avif": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-pooja-cover-tall-320.avif"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-pooja-cover-tall-480.avif"
@@ -1502,9 +1854,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-tall-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-tall-1440.avif"
         }
       ],
       "webp": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-pooja-cover-tall-320.webp"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-pooja-cover-tall-480.webp"
@@ -1516,9 +1876,17 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-tall-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-tall-1440.webp"
         }
       ],
       "jpg": [
+        {
+          "w": 320,
+          "src": "/images/inarch/pr-pooja-cover-tall-320.jpg"
+        },
         {
           "w": 480,
           "src": "/images/inarch/pr-pooja-cover-tall-480.jpg"
@@ -1530,6 +1898,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-tall-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-tall-1440.jpg"
         }
       ]
     },
@@ -1537,8 +1909,8 @@
   },
   "pr-pooja-cover-wide": {
     "key": "pr-pooja-cover-wide",
-    "width": 1080,
-    "height": 720,
+    "width": 1440,
+    "height": 960,
     "ratio": 1.5,
     "sources": {
       "avif": [
@@ -1553,6 +1925,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-wide-1080.avif"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-wide-1440.avif"
         }
       ],
       "webp": [
@@ -1567,6 +1943,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-wide-1080.webp"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-wide-1440.webp"
         }
       ],
       "jpg": [
@@ -1581,6 +1961,10 @@
         {
           "w": 1080,
           "src": "/images/inarch/pr-pooja-cover-wide-1080.jpg"
+        },
+        {
+          "w": 1440,
+          "src": "/images/inarch/pr-pooja-cover-wide-1440.jpg"
         }
       ]
     },
@@ -2500,8 +2884,20 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-fluted-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-fluted-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-fluted-320.avif"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-fluted-480.avif"
         },
         {
           "w": 640,
@@ -2510,8 +2906,20 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-fluted-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-fluted-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-fluted-320.webp"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-fluted-480.webp"
         },
         {
           "w": 640,
@@ -2520,8 +2928,20 @@
       ],
       "jpg": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-fluted-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-fluted-240.jpg"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-fluted-320.jpg"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-fluted-480.jpg"
         },
         {
           "w": 640,
@@ -2539,6 +2959,14 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-stone-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-stone-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-stone-320.avif"
         },
@@ -2549,6 +2977,14 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-stone-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-stone-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-stone-320.webp"
         },
@@ -2558,6 +2994,14 @@
         }
       ],
       "jpg": [
+        {
+          "w": 160,
+          "src": "/images/inarch/sw-stone-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-stone-240.jpg"
+        },
         {
           "w": 320,
           "src": "/images/inarch/sw-stone-320.jpg"
@@ -2578,6 +3022,14 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-lattice-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-lattice-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-lattice-320.avif"
         },
@@ -2588,6 +3040,14 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-lattice-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-lattice-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-lattice-320.webp"
         },
@@ -2597,6 +3057,14 @@
         }
       ],
       "jpg": [
+        {
+          "w": 160,
+          "src": "/images/inarch/sw-lattice-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-lattice-240.jpg"
+        },
         {
           "w": 320,
           "src": "/images/inarch/sw-lattice-320.jpg"
@@ -2617,8 +3085,20 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-gloss-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-gloss-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-gloss-320.avif"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-gloss-480.avif"
         },
         {
           "w": 640,
@@ -2627,8 +3107,20 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-gloss-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-gloss-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-gloss-320.webp"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-gloss-480.webp"
         },
         {
           "w": 640,
@@ -2637,8 +3129,20 @@
       ],
       "jpg": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-gloss-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-gloss-240.jpg"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-gloss-320.jpg"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-gloss-480.jpg"
         },
         {
           "w": 640,
@@ -2656,8 +3160,20 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-moulding-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-moulding-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-moulding-320.avif"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-moulding-480.avif"
         },
         {
           "w": 640,
@@ -2666,8 +3182,20 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-moulding-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-moulding-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-moulding-320.webp"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-moulding-480.webp"
         },
         {
           "w": 640,
@@ -2676,8 +3204,20 @@
       ],
       "jpg": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-moulding-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-moulding-240.jpg"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-moulding-320.jpg"
+        },
+        {
+          "w": 480,
+          "src": "/images/inarch/sw-moulding-480.jpg"
         },
         {
           "w": 640,
@@ -2695,6 +3235,14 @@
     "sources": {
       "avif": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-tufting-160.avif"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-tufting-240.avif"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-tufting-320.avif"
         },
@@ -2705,6 +3253,14 @@
       ],
       "webp": [
         {
+          "w": 160,
+          "src": "/images/inarch/sw-tufting-160.webp"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-tufting-240.webp"
+        },
+        {
           "w": 320,
           "src": "/images/inarch/sw-tufting-320.webp"
         },
@@ -2714,6 +3270,14 @@
         }
       ],
       "jpg": [
+        {
+          "w": 160,
+          "src": "/images/inarch/sw-tufting-160.jpg"
+        },
+        {
+          "w": 240,
+          "src": "/images/inarch/sw-tufting-240.jpg"
+        },
         {
           "w": 320,
           "src": "/images/inarch/sw-tufting-320.jpg"

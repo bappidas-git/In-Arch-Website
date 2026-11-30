@@ -11,7 +11,8 @@
   place-items: center;
   background: var(--ia-forest);
   visibility: hidden;
-  will-change: transform;
+  /* No standing will-change (prompt 16): GSAP promotes the layer only while
+     it tweens (force3D "auto"), so at rest it holds no compositor layer. */
   contain: strict;
 }
 

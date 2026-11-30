@@ -30,9 +30,11 @@ import Picture from '../../../components/ui/Picture/Picture';
 import { useMotionScope } from '../../../motion';
 import styles from './ManifestoSection.module.css';
 
-// Rendered width per breakpoint: the frame plus the right gutter on phones;
-// columns 5–8 of 8 from 768; 9–12 of 12 from 1024 (485 px at the 1680 cap).
-const INTRO_SIZES = '(min-width: 1920px) 485px, (min-width: 1024px) 30vw, (min-width: 768px) 46vw, 95vw';
+// Drawn width per breakpoint: the frame plus the right gutter on phones;
+// columns 5–8 of 8 from 768; 9–12 of 12 from 1024 (485 px at the 1680 cap)
+// — each × 1.14, because the parallax layer is 14 % taller than the frame and
+// the 4:5 photograph covers it by height (prompt 16).
+const INTRO_SIZES = '(min-width: 1920px) 553px, (min-width: 1024px) 33vw, (min-width: 768px) 52vw, 108vw';
 
 const ManifestoSection = () => {
   const scope = useMotionScope();

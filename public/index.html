@@ -208,8 +208,9 @@
          falls back to WebP / JPEG on its own.
 
          Keep the sets in sync with `home-hero-tall` / `home-hero-wide` in
-         src/data/imageManifest.json and with `ART` and `sizes` in
-         src/pages/Home/sections/HeroSection.jsx.
+         src/data/imageManifest.json and with `ART`, HERO_TALL_SIZES and
+         HERO_WIDE_SIZES in src/pages/Home/sections/HeroSection.jsx (the
+         sizes are height-aware since prompt 16; a test checks them).
 
          The italic Fraunces face is preloaded here too, for `/` only: the
          hero headline's second line is the italic accent, and without it the
@@ -223,12 +224,15 @@
           {
             media: "(max-width: 767px)",
             srcset:
-              "/images/inarch/home-hero-tall-480.avif 480w, /images/inarch/home-hero-tall-768.avif 768w, /images/inarch/home-hero-tall-1080.avif 1080w",
+              "/images/inarch/home-hero-tall-480.avif 480w, /images/inarch/home-hero-tall-768.avif 768w, /images/inarch/home-hero-tall-1080.avif 1080w, /images/inarch/home-hero-tall-1440.avif 1440w",
+            sizes: "(min-aspect-ratio: 936/1000) 100vw, (max-height: 620px) 581px, (min-height: 920px) 862px, 94vh",
           },
           {
             media: "(min-width: 768px)",
             srcset:
               "/images/inarch/home-hero-wide-768.avif 768w, /images/inarch/home-hero-wide-1080.avif 1080w, /images/inarch/home-hero-wide-1440.avif 1440w, /images/inarch/home-hero-wide-1920.avif 1920w",
+            sizes:
+              "(min-aspect-ratio: 208/100) 100vw, (min-width: 1024px) and (max-height: 679px) 1415px, (min-width: 1024px) 208vh, (min-height: 900px) 1872px, 208vh",
           },
         ];
         for (var i = 0; i < heroes.length; i += 1) {
@@ -238,7 +242,7 @@
           link.type = "image/avif";
           link.media = heroes[i].media;
           link.setAttribute("imagesrcset", heroes[i].srcset);
-          link.setAttribute("imagesizes", "100vw");
+          link.setAttribute("imagesizes", heroes[i].sizes);
           link.setAttribute("fetchpriority", "high");
           head.appendChild(link);
         }
@@ -320,12 +324,12 @@
           {
             media: "(max-width: 1023px)",
             srcset:
-              "/images/inarch/pr-walnut-cover-tall-480.avif 480w, /images/inarch/pr-walnut-cover-tall-768.avif 768w, /images/inarch/pr-walnut-cover-tall-1080.avif 1080w",
+              "/images/inarch/pr-walnut-cover-tall-320.avif 320w, /images/inarch/pr-walnut-cover-tall-480.avif 480w, /images/inarch/pr-walnut-cover-tall-768.avif 768w, /images/inarch/pr-walnut-cover-tall-1080.avif 1080w, /images/inarch/pr-walnut-cover-tall-1440.avif 1440w",
           },
           {
             media: "(min-width: 1024px)",
             srcset:
-              "/images/inarch/pr-walnut-cover-wide-480.avif 480w, /images/inarch/pr-walnut-cover-wide-768.avif 768w, /images/inarch/pr-walnut-cover-wide-1080.avif 1080w, /images/inarch/pr-walnut-cover-wide-1440.avif 1440w",
+              "/images/inarch/pr-walnut-cover-wide-480.avif 480w, /images/inarch/pr-walnut-cover-wide-768.avif 768w, /images/inarch/pr-walnut-cover-wide-1080.avif 1080w, /images/inarch/pr-walnut-cover-wide-1440.avif 1440w, /images/inarch/pr-walnut-cover-wide-1920.avif 1920w",
           },
         ];
         for (var i = 0; i < covers.length; i += 1) {
@@ -355,10 +359,10 @@
          The cover photograph is the case study's LCP element, and without a
          preload it is only discovered after the main bundle and the page's
          chunk have run. Each project's cover is art-directed like the page:
-         its 4:5 crop below 768 px, its 3:2 crop from 768, both full-bleed
-         (`imagesizes` 100vw, COVER_SIZES in
-         src/pages/Project/sections/ProjectCover.jsx). An unknown slug gets
-         nothing.
+         its 4:5 crop below 768 px, its 3:2 crop from 768, both full-bleed,
+         with `imagesizes` identical to COVER_TALL_SIZES / COVER_WIDE_SIZES in
+         src/pages/Project/sections/ProjectCover.jsx (height-aware since
+         prompt 16). An unknown slug gets nothing.
 
          The italic face is preloaded too: the title's last word is its
          accent, and without the face the late swap re-wrapped the title by a
@@ -372,7 +376,7 @@
       (function () {
         var match = /^\/portfolio\/([^/]+)\/?$/.exec(window.location.pathname);
         if (!match) return;
-        var covers = {"walnut-and-marble-living-hall":["pr-walnut-cover",[480,768,1080],[480,768,1080,1440]],"arched-niche-living-room":["pr-arches-cover",[480,768,1080],[480,768,1080,1440]],"panelled-living-hall":["pr-panelled-cover",[480,768,1080],[480,768,1080,1440]],"graphite-gloss-kitchen":["pr-graphite-cover",[480,768,960],[480,768,960]],"black-and-veined-stone-kitchen":["pr-black-cover",[480,768,1080],[480,768,1080,1440]],"ivory-kitchen":["pr-ivory-cover",[480,768,1080],[480,768,1080,1440]],"prayer-units":["pr-pooja-cover",[480,768,1080],[480,768,1080]]};
+        var covers = {"walnut-and-marble-living-hall":["pr-walnut-cover",[320,480,768,1080,1440],[480,768,1080,1440,1920]],"arched-niche-living-room":["pr-arches-cover",[320,480,768,1080,1440],[480,768,1080,1440,1920]],"panelled-living-hall":["pr-panelled-cover",[320,480,768,1080,1440],[480,768,1080,1440,1920]],"graphite-gloss-kitchen":["pr-graphite-cover",[320,480,768,1080,1440],[480,768,1080,1440]],"black-and-veined-stone-kitchen":["pr-black-cover",[320,480,768,1080,1440],[480,768,1080,1440,1920]],"ivory-kitchen":["pr-ivory-cover",[320,480,768,1080,1440],[480,768,1080,1440,1920]],"prayer-units":["pr-pooja-cover",[320,480,768,1080,1440],[480,768,1080,1440]]};
         var cover = Object.prototype.hasOwnProperty.call(covers, match[1]) ? covers[match[1]] : null;
         if (!cover) return;
         var head = document.head;
@@ -384,8 +388,17 @@
           return parts.join(", ");
         };
         var crops = [
-          { media: "(max-width: 767px)", srcset: set(cover[0] + "-tall", cover[1]) },
-          { media: "(min-width: 768px)", srcset: set(cover[0] + "-wide", cover[2]) },
+          {
+            media: "(max-width: 767px)",
+            srcset: set(cover[0] + "-tall", cover[1]),
+            sizes: "(min-aspect-ratio: 693/1000) 100vw, (max-height: 631px) 438px, 70vh",
+          },
+          {
+            media: "(min-width: 768px)",
+            srcset: set(cover[0] + "-wide", cover[2]),
+            sizes:
+              "(min-width: 1024px) and (min-aspect-ratio: 1505/1000) 100vw, (min-width: 1024px) 151vh, (min-aspect-ratio: 1231/1000) 100vw, (max-height: 777px) 958px, 124vh",
+          },
         ];
         for (var j = 0; j < crops.length; j += 1) {
           var link = document.createElement("link");
@@ -394,7 +407,7 @@
           link.type = "image/avif";
           link.media = crops[j].media;
           link.setAttribute("imagesrcset", crops[j].srcset);
-          link.setAttribute("imagesizes", "100vw");
+          link.setAttribute("imagesizes", crops[j].sizes);
           link.setAttribute("fetchpriority", "high");
           head.appendChild(link);
         }

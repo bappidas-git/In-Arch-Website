@@ -99,6 +99,7 @@
   --ia-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ia-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ia-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ia-rise: 24px; /* the reveal's rise on phones (RISE.sm in src/motion/tokens.js) */
 
   /* ---------- Elevation / layers ---------- */
   --ia-shadow-overlay: 0 24px 60px rgba(22, 30, 25, 0.18); /* overlays only */

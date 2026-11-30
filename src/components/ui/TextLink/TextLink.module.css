@@ -13,7 +13,8 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: opacity var(--ia-dur-1) var(--ia-ease-out);
+  scale: 1;
+  transition: scale var(--ia-dur-1) var(--ia-ease-out);
 }
 
 .accent {
@@ -75,8 +76,9 @@
   }
 }
 
+/* Press: the CTA family's 0.98 (prompt 16; it dimmed to 70 % before). */
 .enabled:active {
-  opacity: 0.7;
+  scale: 0.98;
 }
 
 .inactive {
@@ -111,5 +113,11 @@
 
   .enabled:hover .arrow {
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enabled:active {
+    scale: none;
   }
 }
