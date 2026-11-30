@@ -4,6 +4,28 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.4] — 2026-11-30 — Admin login rotated for IN-ARCH
+
+The admin still signed in with the previous client's credentials (`dulecyadmin`). They are replaced. As with every `.env` change, the live admin takes them only once the site is rebuilt and redeployed.
+
+#### Changed
+
+- **Admin username and password** (`.env`): `REACT_APP_ADMIN_USERNAME` is `inarchadmin` (it shows in the admin's top bar and menu) and `REACT_APP_ADMIN_PASSWORD` a new 24-character random value. `.env.example` suggests the same username. The repository is public, so, like every value in `.env`, the new password can be read there (README, "Know before going live").
+- Browsers signed in before the redeploy stay signed in until their session expires (24 hours, or 30 days with "Remember me"). To end them now, sign out there or clear the site's `admin_auth` local-storage entry (CUSTOMIZATION_GUIDE.md §8).
+
+#### Removed
+
+- **The built-in fallback login** `dulecyadmin` / `Dulecy@Admin2026` in `validateCredentials` (`src/admin/utils/adminAuth.js`). It was public in this repository and took over whenever a build lacked either variable or had it empty — `.env.example` ships the password empty. Such a build now accepts no login; CUSTOMIZATION_GUIDE.md §8 says both values are required.
+
+#### Unchanged
+
+- `REACT_APP_LEADS_ADMIN_KEY` (rotating it needs the same key on the server in the same deploy, CUSTOMIZATION_GUIDE.md §8) and the Guidelines tab's own password.
+
+#### QA
+
+- `src/admin/utils/__tests__/adminAuth.test.js` (new) fails on the previous code. `npm test -- --watchAll=false`: 51 suites, 575 tests (3 new).
+- Against the PHP-served build: `admin-walk.js` 62/62. The new login signs in and the top bar reads `inarchadmin`; the previous login, the old fallback and both mixed pairs are refused and store no session; no file under `build/` holds an old value, and the public home page downloads no file that holds the new password.
+
 ## [3.2.3] — 2026-11-30 — Website and admin, function by function
 
 A check of every function and form on the public site and in the admin, by hand in a browser against the PHP-served build and with the QA suites. Each defect below was reproduced first, then fixed with a test that fails on the previous code.
