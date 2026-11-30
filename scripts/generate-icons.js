@@ -25,9 +25,9 @@
      maskable-192.png, maskable-512.png   purpose "maskable": opaque, the mark
                                           inside the central 80 % safe circle
 
-   Today's (Dulcey) favicon.ico, favicon.png and apple-touch-icon.png were
-   copied byte for byte to public/legacy-icons/ before this first ran; the
-   admin surface points at those until prompt 15 (public/index.html).
+   These icons serve every surface, the admin included: prompt 15 retired
+   the previous client's copies the admin used until then (owner decision
+   D-24).
 
    Usage:  node scripts/generate-icons.js   (npm run generate:icons)
    Requires dev deps: sharp, png-to-ico

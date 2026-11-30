@@ -186,21 +186,6 @@
          api.iconify.design is intentionally NOT preconnected: Iconify is only
          imported by the lazy-loaded /admin bundle. -->
 
-    <!-- Splash mark preload. The initial loader draws this on every route's
-         first paint, and it sits in <body> markup the parser only reaches
-         after all of <head>, so preloading here starts the fetch earlier.
-         Same-origin and immutably cached (see public/.htaccess), so it costs
-         one request on a first visit and nothing afterwards. Keep in sync with
-         the <img> in the initial loader below and `logoMark` in
-         src/data/siteConfig.js. -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/png"
-      href="%PUBLIC_URL%/images/logo/dls-mark-860.png"
-      fetchpriority="high"
-    />
-
     <!-- =========================================
          LCP image preload — home route only
          --------------------------------------------
@@ -526,170 +511,6 @@
         top: 0;
       }
 
-      /* ============================================
-         Initial Loader — Branded Splash Screen
-         Shown until React mounts, then fades out
-         ============================================ */
-      .initial-loader {
-        position: fixed;
-        inset: 0;
-        z-index: 999999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #0b0b0c;
-        transition:
-          opacity 0.4s ease,
-          visibility 0.4s ease;
-      }
-
-      .initial-loader.hidden {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
-
-      /* Wrapper */
-      .loader-wrapper {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 28px;
-        padding: 24px;
-        max-width: 280px;
-        width: 100%;
-      }
-
-      /* Brand Block */
-      .loader-brand {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .loader-logo-img {
-        /* The "DLS" mark is 860x460 (1.87:1), not the square "D" this splash
-           used to draw — `aspect-ratio` reserves the right box before the PNG
-           decodes so the wrapper never reflows on any device. `max-width`
-           keeps it inside .loader-wrapper's 232px content box on the
-           narrowest phones. Widened from the 180px the square "D" used: at
-           1.87:1 the same width would draw a 96px-tall block where a 180px
-           one stood, so the brand read as an afterthought above the 232px
-           progress bar. */
-        width: 200px;
-        max-width: 100%;
-        height: auto;
-        aspect-ratio: 860 / 460;
-        object-fit: contain;
-        animation: loaderFadeIn 0.6s ease both;
-      }
-
-      .loader-tagline {
-        margin: 0;
-        font-family: "Inter", "Archivo", system-ui, sans-serif;
-        font-size: 13px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.72);
-        letter-spacing: 0.04em;
-        text-align: center;
-        animation: loaderFadeIn 0.6s 0.2s ease both;
-      }
-
-      /* Progress Bar Track */
-      .loader-bar-track {
-        width: 100%;
-        height: 3px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 3px;
-        overflow: hidden;
-        animation: loaderFadeIn 0.4s 0.3s ease both;
-      }
-
-      .loader-bar-fill {
-        height: 100%;
-        width: 0%;
-        border-radius: 3px;
-        background: linear-gradient(90deg, #e8293e, #f0293e, #a80e1e);
-        background-size: 200% 100%;
-        animation:
-          loaderProgress 2s 0.4s ease-in-out forwards,
-          loaderShimmer 1.5s 0.4s ease-in-out infinite;
-      }
-
-      /* Loading Status Text */
-      .loader-status {
-        margin: 0;
-        font-family: "Inter", "Archivo", system-ui, sans-serif;
-        font-size: 12px;
-        font-weight: 400;
-        color: rgba(255, 255, 255, 0.5);
-        letter-spacing: 0.02em;
-        animation: loaderFadeIn 0.4s 0.4s ease both;
-      }
-
-      /* Animated dots "Loading..." */
-      .loader-dots::after {
-        content: "";
-        animation: loaderDots 1.4s steps(4, end) infinite;
-      }
-
-      /* ============================================
-         Loader Keyframes
-         ============================================ */
-      @keyframes loaderFadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(8px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes loaderProgress {
-        0% {
-          width: 0%;
-        }
-        30% {
-          width: 40%;
-        }
-        60% {
-          width: 70%;
-        }
-        100% {
-          width: 92%;
-        }
-      }
-
-      @keyframes loaderShimmer {
-        0% {
-          background-position: 200% 0;
-        }
-        100% {
-          background-position: -200% 0;
-        }
-      }
-
-      @keyframes loaderDots {
-        0% {
-          content: "";
-        }
-        25% {
-          content: ".";
-        }
-        50% {
-          content: "..";
-        }
-        75% {
-          content: "...";
-        }
-        100% {
-          content: "";
-        }
-      }
-
       /* Safe area for notched devices (iPhone X+) */
       @supports (padding-bottom: env(safe-area-inset-bottom)) {
         body {
@@ -703,18 +524,6 @@
          Reduced Motion — Respect user preference
          ============================================ */
       @media (prefers-reduced-motion: reduce) {
-        .loader-logo-img,
-        .loader-tagline,
-        .loader-bar-track,
-        .loader-status {
-          animation: none;
-          opacity: 1;
-          transform: none;
-        }
-        .loader-bar-fill {
-          animation: loaderProgress 2s ease-in-out forwards;
-        }
-
         *,
         *::before,
         *::after {
@@ -728,24 +537,6 @@
         }
       }
 
-      /* ============================================
-         Dark mode support (if user's OS is dark)
-         ============================================ */
-      @media (prefers-color-scheme: dark) {
-        .initial-loader {
-          background: #0b0b0c;
-        }
-        .loader-tagline {
-          color: rgba(255, 255, 255, 0.6);
-        }
-        .loader-bar-track {
-          background: rgba(255, 255, 255, 0.1);
-        }
-        .loader-status {
-          color: rgba(255, 255, 255, 0.4);
-        }
-      }
-
       /* High contrast mode support */
       @media (prefers-contrast: high) {
         body {
@@ -754,25 +545,12 @@
         }
       }
 
-      /* Print styles */
-      @media print {
-        .initial-loader {
-          display: none !important;
-        }
-      }
-
       /* ============================================
          Public surface (IN-ARCH, prompt 04)
          --------------------------------------------
          Scoped to html[data-surface="public"], set by the first inline
-         script, so the admin keeps today's splash and nothing above changes
-         for it. The IN-ARCH splash shows only on the public surface: hidden
-         on the admin, and hidden when JavaScript is off (no surface
-         attribute), where the legacy rules above still apply.
+         script, so nothing above changes for the admin.
          ============================================ */
-      html[data-surface="public"] .initial-loader {
-        display: none;
-      }
 
       /* The public document's own ground (prompt 14): ivory from the first
          paint, so no route — and no route-loading state — ever flashes
@@ -784,11 +562,19 @@
         font-family: "Manrope", "Manrope Fallback", system-ui, sans-serif;
       }
 
+      /* ============================================
+         IN-ARCH splash — every surface (prompt 15)
+         --------------------------------------------
+         Shown until React mounts, then faded out (src/App.jsx and the
+         script after #root). Since prompt 15 it is the boot screen of the
+         admin too (owner decision D-24); the previous client's splash is
+         gone. Hidden without JavaScript by the <noscript> style below.
+         ============================================ */
       .ia-initial-loader {
         position: fixed;
         inset: 0;
         z-index: 999999;
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -797,14 +583,6 @@
         transition:
           opacity 0.4s ease,
           visibility 0.4s ease;
-      }
-
-      html[data-surface="public"] .ia-initial-loader {
-        display: flex;
-      }
-
-      html[data-surface="admin"] .ia-initial-loader {
-        display: none;
       }
 
       .ia-initial-loader.hidden {
@@ -864,12 +642,11 @@
       }
     </style>
 
-    <!-- No JavaScript (prompt 14): neither splash is ever hidden without the
-         scripts, so they step aside for the message in <body>, which is set
+    <!-- No JavaScript (prompt 14): the splash is never hidden without the
+         scripts, so it steps aside for the message in <body>, which is set
          in forest and ivory with the studio's phone number. -->
     <noscript>
       <style>
-        .initial-loader,
         .ia-initial-loader {
           display: none !important;
         }
@@ -923,13 +700,14 @@
          --------------------------------------------
          The first inline script sets data-surface before these tags exist,
          so the per-surface head changes happen here, once they do.
-         - admin: the tab icons go back to today's files (public/legacy-icons/,
-           byte copies of the Dulcey icons), both theme-color metas back to
-           #0B0B0C, and the boot-time title back to today's — the admin's
-           document chrome is unchanged until prompt 15.
+         - admin: both theme-color metas go back to #0B0B0C, the admin's
+           browser toolbar colour (not part of the logo swap, so it stays).
+           The tab icons, the boot-time title and the splash are IN-ARCH's on
+           every surface since prompt 15 (owner decisions D-01, D-24).
          - public: preload the two IN-ARCH faces the shell uses on every page
-           (crossorigin, or the font is fetched twice) and the splash mark.
-           Never static tags: /admin must not request the new fonts.
+           (crossorigin, or the font is fetched twice). Never static tags:
+           /admin must not request the new fonts.
+         - both: preload the splash mark.
          ========================================= -->
     <script>
       (function () {
@@ -938,30 +716,19 @@
         var i;
 
         if (root.getAttribute("data-surface") === "admin") {
-          var icons = head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
-          for (i = 0; i < icons.length; i += 1) {
-            icons[i].setAttribute(
-              "href",
-              icons[i]
-                .getAttribute("href")
-                .replace(/\/(favicon\.ico|favicon\.png|apple-touch-icon\.png)$/, "/legacy-icons/$1"),
-            );
-          }
           var colours = head.querySelectorAll('meta[name="theme-color"]');
           for (i = 0; i < colours.length; i += 1) colours[i].setAttribute("content", "#0B0B0C");
-          document.title = "Dulcey Lead Services — Beyond Business Support";
-          return;
-        }
-
-        var fonts = ["manrope-v1-latin.woff2", "fraunces-v1-latin.woff2"];
-        for (i = 0; i < fonts.length; i += 1) {
-          var font = document.createElement("link");
-          font.rel = "preload";
-          font.as = "font";
-          font.type = "font/woff2";
-          font.crossOrigin = "anonymous";
-          font.href = "%PUBLIC_URL%/fonts/" + fonts[i];
-          head.appendChild(font);
+        } else {
+          var fonts = ["manrope-v1-latin.woff2", "fraunces-v1-latin.woff2"];
+          for (i = 0; i < fonts.length; i += 1) {
+            var font = document.createElement("link");
+            font.rel = "preload";
+            font.as = "font";
+            font.type = "font/woff2";
+            font.crossOrigin = "anonymous";
+            font.href = "%PUBLIC_URL%/fonts/" + fonts[i];
+            head.appendChild(font);
+          }
         }
 
         var mark = document.createElement("link");
@@ -992,46 +759,9 @@
       </div>
     </noscript>
 
-    <!-- Initial Loader — Professional Branded Splash Screen -->
-    <div
-      class="initial-loader"
-      id="initial-loader"
-      role="progressbar"
-      aria-label="Loading Dulcey Lead Services"
-    >
-      <div class="loader-wrapper">
-        <!-- Logo + Brand -->
-        <div class="loader-brand">
-          <!-- The self-hosted "DLS" mark — the same artwork as the favicon
-               and the PWA icon set. Drawn 180px wide from an 860px master, so
-               it stays sharp to 3× with no CDN resize on the first-paint
-               path. Mirrors `logoMark` / MARK_SIZE in src/data/siteConfig.js;
-               preloaded in <head>. -->
-          <img
-            src="%PUBLIC_URL%/images/logo/dls-mark-860.png"
-            alt="Dulcey Lead Services"
-            class="loader-logo-img"
-            width="860"
-            height="460"
-            decoding="async"
-            fetchpriority="high"
-          />
-          <p class="loader-tagline">Beyond Business Support</p>
-        </div>
-
-        <!-- Animated Progress Bar -->
-        <div class="loader-bar-track">
-          <div class="loader-bar-fill"></div>
-        </div>
-
-        <!-- Loading text -->
-        <p class="loader-status">Loading<span class="loader-dots"></span></p>
-      </div>
-    </div>
-
-    <!-- IN-ARCH splash (public surface only; see the critical CSS). The mark
-         is lazy so a hidden splash — on the admin — never requests it; on the
-         public surface the surface script preloads it. -->
+    <!-- IN-ARCH splash, every surface (see the critical CSS). The surface
+         script preloads the mark; it stays lazy so the splash hidden without
+         JavaScript (by the <noscript> style) never requests it. -->
     <div
       class="ia-initial-loader"
       id="ia-initial-loader"
@@ -1055,7 +785,7 @@
     <!-- React Root -->
     <div id="root"></div>
 
-    <!-- Hide initial loader when React is ready -->
+    <!-- Hide the splash when the page is ready -->
     <script>
       (function () {
         // Performance mark for load timing
@@ -1063,19 +793,17 @@
           window.performance.mark("loader-start");
         }
 
-        // Hide loader on window load
+        // Hide the splash on window load
         window.addEventListener("load", function () {
           // Give React time to mount
           setTimeout(function () {
-            var loader = document.getElementById("initial-loader");
-            if (loader) {
-              loader.classList.add("hidden");
+            var iaLoader = document.getElementById("ia-initial-loader");
+            if (iaLoader) {
+              iaLoader.classList.add("hidden");
 
-              // Remove from DOM after transition
+              // Take it out of rendering after the fade
               setTimeout(function () {
-                if (loader && loader.parentNode) {
-                  loader.style.display = "none";
-                }
+                iaLoader.style.display = "none";
 
                 // Performance mark for load complete
                 if (window.performance && window.performance.mark) {
@@ -1088,29 +816,11 @@
                 }
               }, 400);
             }
-
-            // The IN-ARCH splash, the same way.
-            var iaLoader = document.getElementById("ia-initial-loader");
-            if (iaLoader) {
-              iaLoader.classList.add("hidden");
-              setTimeout(function () {
-                iaLoader.style.display = "none";
-              }, 400);
-            }
           }, 200);
         });
 
-        // Fallback: Hide loader after max timeout
+        // Fallback: hide the splash after a maximum wait
         setTimeout(function () {
-          var loader = document.getElementById("initial-loader");
-          if (loader && !loader.classList.contains("hidden")) {
-            loader.classList.add("hidden");
-            setTimeout(function () {
-              loader.style.display = "none";
-            }, 400);
-          }
-
-          // The IN-ARCH splash, the same way.
           var iaLoader = document.getElementById("ia-initial-loader");
           if (iaLoader && !iaLoader.classList.contains("hidden")) {
             iaLoader.classList.add("hidden");

@@ -16,8 +16,9 @@
      visualisation and site work are carried by type and icons — never by
      borrowed buildings.
 
-   The admin's "Interested In" filter still reads `expertiseTitles` from
-   expertiseData.js until prompt 15 (owner decision D-02).
+   The admin's "Interested In" filter reads these titles too, as
+   `expertiseTitles` through the adapter in expertiseData.js (prompt 15,
+   owner decision D-02).
    ============================================ */
 
 export const services = [

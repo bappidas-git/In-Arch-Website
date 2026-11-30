@@ -5,23 +5,32 @@
    here. Components MUST import from this file rather than hard-coding
    phone numbers, emails, addresses or logo URLs.
 
-   The public site reads `studio` (below). The few legacy keys left on
-   `siteConfig` are read by the admin panel, which prints or draws them, so
-   they keep their values until prompt 15 changes them (owner decisions
-   D-01, D-24). The rest of the old Dulcey keys and helpers were removed in
-   prompt 14, once nothing read them any more.
+   The public site reads `studio` (below). The few other keys on
+   `siteConfig` are read by the admin panel, which prints or draws them:
+   `brandName`, `legalName`, `logo` and `LOGO_SIZE`. Prompt 15 gave them
+   IN-ARCH's values (owner decisions D-01, D-22) without editing a file
+   under src/admin/; the commit it recorded in prompts/BUILD_LOG.md as the
+   "admin freeze commit" is what later work compares the admin against.
    ============================================ */
 
 export const siteConfig = {
-  // Admin-bound (prompt 15): the admin's login title, dashboard heading and
-  // footer, mobile-menu footer, Guidelines subtitle, tab title and logo alt.
-  legalName: 'Dulcey Lead Services',
-  brandName: 'Dulcey Lead Services',
-  // Admin-bound (prompt 15): the wordmark the admin draws in its top bar,
-  // mobile menu, login and Guidelines gate. 1351 × 200 (LOGO_SIZE), with a
-  // real alpha channel. `/images/**` is served immutable, so a re-cut needs a
-  // new file name.
-  logo: '/images/logo/dulcey-wordmark-1351.png',
+  // Admin-bound. The admin's dashboard footer line ("… · Admin Panel").
+  legalName: 'In-Arch Architects & Interior Designer',
+  // Admin-bound. The short name the admin prints: the login title, the
+  // dashboard heading ("… — Lead Management"), the mobile-menu footer, the
+  // Guidelines subtitle and one sentence of its SEO Setup guide, the alt text
+  // of all four logo images, and the admin's tab title ("Admin Panel — …",
+  // seoConfig.pages.admin in src/config/seo.js). Short on purpose: no admin
+  // heading wraps where the previous name did not.
+  brandName: 'IN-ARCH',
+  // Admin-bound. The wordmark the admin draws in its top bar (32 px tall,
+  // 24 px on narrow screens), mobile menu (28 px), login card (40 px) and
+  // Guidelines password gate (40 px): the dark-ink wordmark without its
+  // descriptor line (owner decision D-22), centred on a transparent
+  // 1351 × 200 canvas — LOGO_SIZE, the size of the file it replaced — so no
+  // admin box moves. Built by scripts/build-brand-assets.js. `/images/**` is
+  // served immutable, so a re-cut needs a new file name.
+  logo: '/images/brand/inarch-admin-logo-1351.png',
   // Studio credit rendered in the footer's legal row (owner decision D-15).
   // External site, so the footer opens it in a new tab.
   developer: {
@@ -31,11 +40,13 @@ export const siteConfig = {
 };
 
 /**
- * Intrinsic pixel size of the admin's wordmark PNG (admin-bound, prompt 15).
+ * Intrinsic pixel size of the admin's logo PNG (admin-bound).
  *
- * Every `<img>` that draws it sets these as its `width` / `height`
+ * Read by the admin's top bar, login card and Guidelines gate: every `<img>`
+ * that draws `siteConfig.logo` sets these as its `width` / `height`
  * attributes so the browser reserves the right 6.76:1 box before the file
- * lands. CSS then sets the rendered height and leaves `width: auto`.
+ * lands. CSS then sets the rendered height and leaves `width: auto`. Must
+ * match the file exactly (src/data/__tests__/content.test.js checks it).
  */
 export const LOGO_SIZE = { width: 1351, height: 200 };
 
@@ -43,8 +54,8 @@ export const LOGO_SIZE = { width: 1351, height: 200 };
    studio — IN-ARCH's facts (prompt 02)
    --------------------------------------------
    The public site reads every business fact from `studio`, never from the
-   legacy keys above: those feed the admin only (`brandName`, `legalName`,
-   `logo` and `LOGO_SIZE` stay as they are until prompt 15). Source: `details of in-arch.pdf` §1, §3, §9, read against the
+   keys above: those feed the admin only (`brandName`, `legalName`, `logo`
+   and `LOGO_SIZE`). Source: `details of in-arch.pdf` §1, §3, §9, read against the
    owner decisions in prompts/00_INDEX.md §12.
 
    Empty string = not supplied by the client. Every surface renders nothing

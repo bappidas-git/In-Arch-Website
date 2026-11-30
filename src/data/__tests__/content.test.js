@@ -20,6 +20,8 @@ import siteConfig, {
   studioHoursLabel,
 } from '../siteConfig';
 import { services, serviceTitles, SOMETHING_ELSE, getService } from '../services';
+import * as expertiseModule from '../expertiseData';
+import expertiseDefault, { expertiseAreas, expertiseTitles } from '../expertiseData';
 import { processSteps, phases, statusIcons } from '../process';
 import { faqs, FAQ_TOPICS } from '../faqs';
 import studioContent from '../studioContent';
@@ -409,11 +411,22 @@ describe('studio facts', () => {
     });
   });
 
-  it('keeps the admin-bound values at their baseline', () => {
-    expect(siteConfig.brandName).toBe('Dulcey Lead Services');
-    expect(siteConfig.legalName).toBe('Dulcey Lead Services');
-    expect(siteConfig.logo).toBe('/images/logo/dulcey-wordmark-1351.png');
+  it('gives the admin IN-ARCH\'s name and logo at the old logo\'s exact size (prompt 15, D-01)', () => {
+    expect(siteConfig.brandName).toBe('IN-ARCH');
+    expect(siteConfig.legalName).toBe('In-Arch Architects & Interior Designer');
+    expect(siteConfig.logo).toBe('/images/brand/inarch-admin-logo-1351.png');
+    // LOGO_SIZE is the replaced Dulcey file's size, so no admin box moves.
     expect(LOGO_SIZE).toEqual({ width: 1351, height: 200 });
+    expect(exists(siteConfig.logo)).toBe(true);
+    expect(pngSize(siteConfig.logo)).toEqual(LOGO_SIZE);
+  });
+
+  it('feeds the admin\'s "Interested In" list from the seven services (prompt 15, D-02)', () => {
+    expect(expertiseTitles).toEqual(serviceTitles);
+    expect(expertiseTitles).toHaveLength(7);
+    expect(expertiseAreas).toBe(services);
+    expect(expertiseDefault).toBe(services);
+    expect(Object.keys(expertiseModule).sort()).toEqual(['default', 'expertiseAreas', 'expertiseTitles']);
   });
 });
 
