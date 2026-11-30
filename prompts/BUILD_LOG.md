@@ -2445,3 +2445,183 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 6. **The MUI spinner inside the admin surface rarely mounts** (Decision 6): React's fallback throttle usually keeps the boot replica on screen until the admin route has loaded. Same pixels either way.
 7. **The dashboard race** (prompt 03, Open item 1) did not show in this session's admin runs.
 8. No VoiceOver or NVDA in this session: the accessibility tree, axe and the live regions were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-30 — Prompt 15: Admin logo swap
+
+**Branch:** `claude/kind-gates-2ko4li`, from `5714847` (prompt 14 merged). **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3` (reachable in this clone). **Reference build for the proof:** `5714847`, built in the worktree `../inarch-pre15` (its `node_modules` hard-linked from this checkout; the lockfile is unchanged) and served on port 8081; this branch on 8080. The worktree was removed afterwards.
+
+**Starting state, confirmed:**
+- Prompts 01–14 are done, as their log entries record. The brand files and `services.js` / `serviceTitles` exist (02). The surface-aware boot exists (04): the admin got the old splash and, from `public/legacy-icons/`, the old tab icon. The surface split was **kept** (14), and no public file reads a legacy `siteConfig` key.
+- A search showed that the admin-bound values (`siteConfig.logo`, `brandName`, `legalName`, `LOGO_SIZE`, `expertiseData`) are read only by `src/admin/**`, by `seoConfig.pages.admin` (the admin's own tab title) and by one data test. No public component reads them.
+- Owner decisions read from `00_INDEX.md` §12, all **Yes**: D-01 (brand name), D-02 (filter list), D-22 (wordmark below 44 px), D-24 (IN-ARCH splash and tab icon everywhere). D-20 keeps the Guidelines content, its password, the `.env` username and old-brand code comments untouched. Nothing in `src/data/` disagreed with the index, so there was nothing to reconcile.
+
+### Files
+
+**Created**
+
+- `public/images/brand/inarch-admin-logo-1351.png`: 1351 × 200 RGBA, 23,746 B. It is built by a new job in `scripts/build-brand-assets.js` (Decision 1).
+- `prompts/evidence/prompt-15/` (5 images):
+  - `admin-logo-placements-1x-before-after.png` and `admin-logo-placements-2x-before-after.png`;
+  - `admin-boot-splash-before-after-390.jpg`;
+  - `interested-in-menu-before-after-1440.png`;
+  - `dashboard-heading-reflow-before-after-390.jpg`.
+
+**Changed**
+
+- `src/data/siteConfig.js`:
+  - `logo: '/images/brand/inarch-admin-logo-1351.png'`;
+  - `brandName: 'IN-ARCH'`;
+  - `legalName: 'In-Arch Architects & Interior Designer'`;
+  - `LOGO_SIZE` unchanged at `{ width: 1351, height: 200 }`;
+  - the header comment and each key's comment now say what reads it.
+- `src/data/expertiseData.js`: now a three-line adapter: `export { services as expertiseAreas, serviceTitles as expertiseTitles } from './services'` and `export { default } from './services'`, plus a header comment. `homeTaglineFor` is dropped: a search of the repo found no importer, only its definition and prose in `CUSTOMIZATION_GUIDE.md` and old prompts.
+- `src/data/services.js`: the header comment only (the admin now reads these titles through the adapter).
+- `public/index.html`:
+  - **Removed:** the previous client's splash (its `#initial-loader` markup, its CSS — the `.initial-loader` / `.loader-*` rules, four keyframes, and its dark-mode, print and reduced-motion parts — and the `dls-mark-860.png` preload). Also the two surface rules that hid one splash or the other (`html[data-surface="public"] .initial-loader`, `html[data-surface="admin"] .ia-initial-loader`), and the public-only rule that showed the IN-ARCH one.
+  - **The IN-ARCH splash** now defaults to `display: flex` on every surface. The `<noscript>` style hides it without JavaScript.
+  - **The surface script's admin branch** keeps only the `theme-color` restore to `#0B0B0C`. The icon repoint to `/legacy-icons/` and the `document.title` restore are gone, and the splash mark is preloaded on both surfaces (Decision 4).
+  - **The hide script after `#root`** handles the IN-ARCH splash only; the `loader-start` / `loader-end` performance marks moved into its branch (Deviation 2).
+  - Comments updated. The admin-only font links (first inline script) are untouched.
+- `src/App.jsx`: the mount effect hides only `#ia-initial-loader`.
+- `scripts/build-brand-assets.js`: the `ADMIN_WORDMARK` box, the admin job and its verification (per-job `edges`, `artHeight`, and a centring check), plus the `band` clean-up in `cut` (Decision 1).
+- `scripts/qa/parity.js` + `scripts/qa/README.md`: the digest also skips `#initial-loader` while it is `display: none` (Deviation 3).
+- `scripts/generate-icons.js`: its comment no longer points at `public/legacy-icons/`.
+- Tests:
+  - `src/data/__tests__/content.test.js`: the admin-bound values are now IN-ARCH's and checked against the real file's size; a new test covers the D-02 adapter.
+  - `src/surfaces/__tests__/indexHtml.test.js`: the `<noscript>` rule, plus three new tests: the old splash, mark and icons are gone; the splash shows on every surface; only the admin's `theme-color` remains and nothing sets `document.title`.
+  - `src/components/shell/__tests__/seoRoutes.test.js`: `pages.admin.title` is "Admin Panel — IN-ARCH".
+- `CHANGELOG.md`: the prompt 15 entry.
+
+**Deleted** (after `grep -rn "legacy-icons\|dulcey-wordmark\|dls-mark\|images/logo" src public/index.html public/manifest.json public/.htaccess scripts` found only the comment in `generate-icons.js`, since rewritten, and the new negative assertion in `indexHtml.test.js`):
+- `public/legacy-icons/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`);
+- `public/images/logo/` (`dulcey-wordmark-1351.png`, `dls-mark-860.png`).
+
+**Not edited:** every file under `src/admin/` (no `height` change was needed — Decision 2), `src/theme/muiTheme.js`, the legacy stylesheets, `src/App.css`, `src/hooks/useMediaQuery.js`, `src/surfaces/AdminSurface.jsx`, `public/api/**`, `.env`, `.env.example`, `public/manifest.json`.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing. The same paths plus `src/surfaces/AdminSurface.jsx` against `5714847` print nothing.
+
+### Decisions
+
+1. **How the admin logo is built.**
+   - **Source:** the wordmark band of `in-arch-logo-light-transparent.png` (x 226–3910, y 338–870), extended by 6 transparent source rows above and below. Rows 332–337 and 871–876 were measured empty, so the box is 3685 × 545 at top 332.
+   - **Resampling:** like the other brand files, only the alpha channel is resampled (Lanczos 3) and every pixel is filled with the exact ink `#231B15`, straight onto 1351 × 200. The wordmark lands 1351 wide and ≈ 195.4 tall, centred: its art rows are 2–197, with 2 clear rows above and 2 below.
+   - **Scale:** the x and y scales differ by 0.1 % (1351 / 3685 against 200 / 545), a fifth of a pixel over the height. Scaling the tight band to 1351 × 195 and padding it would have meant a 0.2 % difference and a half-pixel off-centre.
+   - **Ringing:** the rows lying wholly outside the artwork's extent (0–1, 198–199) held Lanczos ringing at alpha ≤ 4 / 255. They are cleared, as a tight crop discards ringing at its edge, so the band is fully transparent.
+   - **Verification:** all 29,636 opaque pixels are exactly the ink; 82.2 % of pixels are fully transparent; artwork touches the left and right edges; the height and centring checks pass. A second run writes nothing, and the eight existing brand files are byte-unchanged.
+2. **No admin `height` rule was changed.** Every placement was looked at at 1× and 2× at 1440, 768 and 390 (evidence images): the top bar at 32 px (24 px at ≤ 768), the mobile menu at 28 px, and the login and Guidelines gate at 40 px. At 24 px on a 1× screen the strokes render about 1.5 px wide at full ink, and every letter is distinct and unclipped. Not recoloured, outlined or thickened.
+3. **The brand name.** `brandName` is the short "IN-ARCH" (D-01): shorter than the name it replaces, so no admin heading wraps where it did not before; at 390 the dashboard heading now *un*-wraps (Evidence). `legalName` (the dashboard footer line) is the full name.
+4. **The splash on the admin.**
+   - The mark is now preloaded on both surfaces, because the splash is visible on both. The public preload order is unchanged: fonts first, then the mark.
+   - The `<img>` keeps `loading="lazy"`, so the splash hidden without JavaScript by the `<noscript>` style never downloads its mark.
+   - The admin still never requests an IN-ARCH font.
+5. **What stays the admin's own in the document:**
+   - Both `theme-color` metas are `#0B0B0C` before React mounts; the admin's legacy code sets `#FFFFFF` / `#0B0B0C` after mount, as before.
+   - The static `msapplication-TileColor` `#0B0B0C` is untouched: not a logo.
+   - Before mount, the admin's tab shows the static `<title>` (the public default) until `SEOHead` sets "Admin Panel — IN-ARCH". That is the "boot-time title restore" the prompt removes with D-01.
+
+### Deviations from the prompt
+
+1. **The logo is resampled from a padded source band straight onto the 1351 × 200 canvas**, rather than scaled and then composited (Decision 1). It is the same file the prompt describes — the dark-ink wordmark, 1351 wide, about 195 tall, centred on a transparent 1351 × 200 canvas — with exact centring and less non-uniform scaling.
+2. **The `loader-start` / `loader-end` performance marks** (and the `app-load-time` measure) moved into the IN-ARCH splash's hide branch. They used to live in the old splash's branch, which ran on both surfaces because that element existed everywhere. Nothing in the repository reads them; this keeps them rather than dropping them silently.
+3. **Extra edits outside the listed files:**
+   - `scripts/qa/parity.js`: the digest is index-based over body children, and the old `#initial-loader` (8 elements) sat before `#root`, so removing it would have shifted every admin index against a pre-15 reference while the pixels stayed identical. It is now skipped while `display: none`, as `#ia-initial-loader` already was; if either splash ever renders at capture time it is digested and the comparison fails. Calibration was run after the change (Evidence).
+   - The README line describing this, the `generate-icons.js` comment, and the `services.js` comment.
+   - Three test files, two of which asserted the old values.
+4. **The splash mark preload now runs on the admin too** (Decision 4). The prompt names only what to remove from that script, but without it the admin's splash would draw its mark later than the public one.
+5. **The regression pass and the proof analyses were driven with Playwright** (as in prompts 01–14). The scripts stayed in the session scratchpad.
+
+### Evidence
+
+- **`npm ci`**, then **`npm test -- --watchAll=false`: 38 suites, 471 tests, all passing** (467 before; +4). **`npm run build`: "Compiled successfully.", no warnings.**
+  - The npm "Browserslist: caniuse-lite is outdated" notice also prints on the `5714847` build; it is not a compiler warning.
+  - Main JS is 507,976 B / 165,854 B gzip, against 508,096 / 165,958 on `5714847` (−120 B).
+- **`grep -rl "dulcey-wordmark\|dls-mark\|legacy-icons" build/`** returns nothing.
+- **Parity, calibration** (`5714847` against itself, admin suite, no masks): **34/34 identical**, with 0 pixels and 0 digest differences.
+- **Parity, proof** (`--a 8081 --b 8080 --suite admin`, with the prompt's masks): 23/34 identical. Every one of the 11 flagged captures was inspected.
+
+  **Identical (0 unmasked pixels, 0 digest differences) at 390, 768 and 1440:**
+  - login;
+  - the leads list and lead detail;
+  - the delete dialog at 390 and 768;
+  - the Guidelines gate (1,761–2,783 pixels moved by at most 2 / 255, inside the harness tolerance; not located, since the harness saves only failing captures);
+  - Guidelines tabs 1, 3 and 4.
+
+  **The top bar** differs only inside the logo box at every width. At 390 the scratch comparison found every differing top-bar pixel inside x 12–173, y 20–43, exactly the 162 × 24 logo box.
+
+  **`dashboard-768` / `dashboard-1440`:** 0 pixels. The three digest entries are the shrink-wrapped heading block, its `h1` and the masked subtitle, narrowing from 487.2 to 345.59 px at the same height, because "IN-ARCH — Lead Management" is shorter.
+
+  **`dashboard-390` / `mobile-menu-390`:** the page is 26.39 px shorter. At 390, "Dulcey Lead Services — Lead Management" wrapped onto two lines; "IN-ARCH — Lead Management" fits on one ([before / after](evidence/prompt-15/dashboard-heading-reflow-before-after-390.jpg)).
+  - A full digest of both builds (scratch script): of 241 elements, **146 moved up by exactly 26.39 px with identical size and styles**. The other 10 are the heading, its wrapper, the subtitle box and seven ancestors 26.39 px shorter. Nothing else changed.
+  - Pixels below the heading, compared at a 26 or 27 px shift (each element snaps to the grid on its own):
+    - the masked footer line;
+    - 9 anti-aliased pixels on the stat cards' rounded icon tiles (their sub-pixel offset moved from .53 to .14).
+  - In the mobile-menu capture the fixed drawer differs only at its logo, the top-bar logo and the masked footer line. The two full-width bands below it are fixed layers over moved content: the drawer's shadow (rows 460–509), and the viewport-tall backdrop's edge at y 900 in a full-page screenshot.
+
+  **`leads-interest-menu-*` (D-02):** differences only inside the menu paper and its shadow, plus the logo's blur halo behind the backdrop ([before / after](evidence/prompt-15/interested-in-menu-before-after-1440.png)).
+  - The list is the seven services, then "Something else". The seeds' stored "Interior Design" is now one of the seven, so it no longer appears as an extra: 9 rows instead of 13, hence the 8 fewer elements and the shorter list box.
+  - The paper is 19.39 px wider at 768 and 1440, because "3D Visualisation & Architectural Presentation" is the longest label, and MUI places it 10 px further left. At 390 it reaches the 358 px cap, and the longest label still ends inside it, unclipped.
+
+  **`guideline-tab-2-*`:** 0 digest differences. The pixels are the SEO Setup guide's one sentence, now "…finds IN-ARCH without you paying for the click…", re-wrapped inside the same number of lines.
+
+  **`leads-delete-confirm-1440`:** 134 pixels at Δ ≤ 6, all hugging the masked top-bar logo box. It is the new logo's blur halo through the dialog's blurred backdrop, spilling past the mask's 4 px padding.
+- **Logo placements, both builds, 1× and 2× at 1440, 768 and 390** ([1×](evidence/prompt-15/admin-logo-placements-1x-before-after.png), [2×](evidence/prompt-15/admin-logo-placements-2x-before-after.png)):
+  - every rendered box equals the old one: top bar 216.16 × 32 (162.11 × 24 at ≤ 768), mobile menu 189.13 × 28, login and gate 270.19 × 40;
+  - natural size 1351 × 200, alt "IN-ARCH";
+  - sharp, vertically centred, never clipped;
+  - the "Admin Panel" label, divider and nav boxes are identical (nav 589.48 / 354.16 at 1440 with fonts loaded).
+- **Breakpoint matrix** (360, 390, 768, 1024, 1280, 1440, 1920, 844 × 390), login, dashboard, mobile menu and gate on both builds:
+  - every logo inside its container and on screen, loaded, alt "IN-ARCH", boxes equal to the old build's;
+  - no horizontal overflow; one `h1` on login and dashboard (the gate has none on either build: pre-existing).
+  - Tab order: the same sequence of controls on both builds at every size. The only position changes are the 26 px heading reflow at 390, and a 2 px scroll offset after Tab wraps the page at 360 and 844 × 390. A 1 px one at 1440 was a capture during a font swap; re-measured with fonts settled, the boxes are identical.
+- **Boot** (`/admin/login` and `/admin/dashboard`, the main bundle held or blocked; [splash before / after](evidence/prompt-15/admin-boot-splash-before-after-390.jpg)):
+  - **Before mount:** the IN-ARCH splash (forest, ivory "IA", terracotta hairline), with its mark preloaded and decoded; no `#initial-loader`. Icons `/favicon.ico`, `/favicon.png`, `/apple-touch-icon.png`. Both `theme-color` metas `#0B0B0C`. No request for any `/fonts/*.woff2`, `/legacy-icons/` or `/images/logo/`.
+  - **After mount:** the title is "Admin Panel — IN-ARCH"; `theme-color` `#FFFFFF` / `#0B0B0C` (the values prompts 04 and 14 recorded); `document.fonts.check('16px Archivo')` is true; the body font is "Inter, Archivo, system-ui, sans-serif"; 23 Iconify icons on the dashboard.
+  - **The public `/` boot is unchanged:** `theme-color` `#161E19`, the IN-ARCH fonts and the mark preloaded.
+- **Brand text after the swap:**
+  - login title "IN-ARCH";
+  - dashboard heading "IN-ARCH — Lead Management" and footer line "In-Arch Architects & Interior Designer · Admin Panel";
+  - mobile-menu footer "IN-ARCH · Admin Panel";
+  - Guidelines subtitle "How the IN-ARCH site stores leads, ranks on Google, deploys, and is put together.";
+  - the SEO Setup sentence.
+
+  No "Dulcey" in the text, alt text or title of the login, dashboard, leads list, lead detail, mobile menu or Guidelines gate. What remains inside the Guidelines tabs is listed under Open item 1.
+- **`public-check`** (production build on PHP, 10 routes × 7 widths + reduced motion): **90/90 clean**.
+- **`node scripts/qa/lead-flow.js`: 37/37 at 390 and 37/37 at 1440.**
+- **Regression pass** (production build on PHP, Playwright; **49/49**):
+  - **Routes** at 390 and 1440: `/`, `/about`, `/expertise`, `/interior-design`, `/portfolio`, `/portfolio/walnut-and-marble-living-hall`, `/industries` (→ `/portfolio`), `/contact` and a nonsense URL. Each has status 200, its IN-ARCH title, one `h1`, `main` / `nav` / `footer`, no overflow, the splash gone, and `noindex` on the 404.
+  - **The sheet from three CTAs** (Home hero at 1440, the dock on `/about` at 390, the 404's "Start a project" at 1440): focus inside, body locked, Escape closes, focus back on the opener.
+  - **A real enquiry** from the Home hero with `?utm_source=qa15`: all 21 frozen keys (plus `context_label`), `source: home-hero`, `service_interest: Residential Architecture`, `status: new`, `state` empty; the success state shows. The same mobile through `/contact` returns `duplicate: true` and shows the notice.
+  - **Admin** (12 leads: the new one plus 11 seeds, one carrying the old title "HR & People Management"):
+    - `/admin` → login; login; the dashboard (title, heading, total 12, the new lead in the recent table, Iconify);
+    - search (one row);
+    - **"Interested In" = "All Interests", the seven services in order, "Something else", "HR & People Management"**. Filtering by "Residential Architecture" returns the new lead and the two seeds with it; the old stored value is still filterable;
+    - Source, Status and Date Range filters and Clear All; sorting by Name both ways; pagination (1–10 → 11–12 of 12);
+    - inline status (stored `contacted`); select all → "Delete Selected" → Cancel (all kept);
+    - CSV export (contains the lead) and import ("Imported 0 leads (12 duplicates skipped)");
+    - row delete (Cancel keeps it, Delete removes it);
+    - the detail page (name, mobile, email, interested-in, message, source, page URL), with a note and a status change stored (`consultation_booked`, labelled "Proposal Sent");
+    - the Guidelines gate and four distinct tabs; logout.
+  - No page or console errors.
+  - The pre-existing dashboard race (prompt 03, Open item 1) showed once while building the script, and once on the **`5714847`** build in a two-build reproduction (11 leads synced, dashboard at 0): the same code, unchanged here. The final run needed no reload.
+- **Cleanup:** every test lead and the parity seeds were deleted; `build/api/data/leads.json` is `[]`, and `public/api/data/` was never created.
+- **Admin-frozen check** against `cc2fc52` and against `5714847`: prints nothing.
+
+### Open items
+
+1. **For the owner (D-20, untouched)** — the previous client still shows in:
+   - **The Guidelines tabs.** Five rendered mentions:
+     - SEO Setup: the status line, "rewritten for `dulceyleadservices.com`";
+     - Deployment: `https://www.dulceyleadservices.com` twice;
+     - For Developers: the `dulcey` stylesheet and "#D5192E — Dulcey red".
+
+     They also describe the old site throughout: Archivo, the red palette, `src/animations/`, `telHref` / `mailHref`, "the ten expertise areas" for `expertiseData.js` (now the seven services), and the SEO guide's "HR support, business analytics, or leadership training".
+   - **The Guidelines password constant** and its comment in `Guideline.jsx`.
+   - **The admin username in `.env`**, which the top bar's user chip and the mobile menu display. It carries the old brand's name; not printed here.
+   - **Code comments in admin files:** `Dashboard.jsx` header, four in `leadService.js`, `leadStatus.js`, `Guideline.jsx`, and `LeadManagement.jsx` ("the ten expertise titles").
+   - **The status labels** are the previous client's consulting pipeline over the frozen keys: "Proposal Sent", "Follow-Up", "Converted".
+2. **Prompt 20 (documentation):** `CUSTOMIZATION_GUIDE.md` (`homeTaglineFor`; `public/images/logo/`, `dls-mark-860.png`, `logoMark` / `MARK_SIZE`) and `SEO_GUIDE.md` (`public/images/logo/dls-mark-860.png`) describe files removed here or earlier.
+3. **The admin freeze commit is recorded below.** Later prompts compare `src/admin/**` and the admin-bound values (`siteConfig.brandName`, `legalName`, `logo`, `LOGO_SIZE`, `expertiseData.js`, `seoConfig.pages.admin`, `getConfig()`) against it, as well as against the baseline for the frozen files.
+4. **The admin dashboard race** (prompt 03, Open item 1) is unchanged; it belongs on prompt 20's final report.
+5. No VoiceOver or NVDA in this session: the logo's alt text and the headings were checked through the DOM and accessibility tree. `npm audit` advisories in CRA 5's tree are unchanged.

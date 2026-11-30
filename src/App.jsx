@@ -379,23 +379,15 @@ const adminRoute = (element) => (
 // Main App Component
 // ===========================================
 const App = () => {
-  // Hide initial loader after mount
+  // Hide the IN-ARCH splash (public/index.html; every surface since prompt
+  // 15) after mount.
   useEffect(() => {
-    const initialLoader = document.getElementById('initial-loader');
-    if (initialLoader) {
-      initialLoader.classList.add('hidden');
-      setTimeout(() => {
-        initialLoader.style.display = 'none';
-      }, 400); // matches the CSS transition duration
-    }
-
-    // The IN-ARCH splash (public surface), the same way.
     const iaLoader = document.getElementById('ia-initial-loader');
     if (iaLoader) {
       iaLoader.classList.add('hidden');
       setTimeout(() => {
         iaLoader.style.display = 'none';
-      }, 400);
+      }, 400); // matches the CSS transition duration
     }
   }, []);
 

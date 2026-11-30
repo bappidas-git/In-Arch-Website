@@ -43,6 +43,31 @@ describe('public/index.html', () => {
     expect(noscript).toMatch(/Please enable JavaScript in your browser settings and refresh the\s+page\./);
     expect(noscript).toContain(`href="tel:${studio.phone}"`);
     expect(noscript).toContain(`>${studio.phoneDisplay}<`);
-    expect(noscript).toMatch(/\.initial-loader,\s*\.ia-initial-loader \{\s*display: none !important;/);
+    expect(noscript).toMatch(/\.ia-initial-loader \{\s*display: none !important;/);
+  });
+
+  // Prompt 15 (owner decisions D-01, D-24): one boot screen and one icon set
+  // for the whole origin; only the admin's toolbar colour stays its own.
+  test('the previous client\'s splash, mark and tab icons are gone', () => {
+    expect(html).not.toMatch(/id="initial-loader"|\.initial-loader\b/);
+    expect(html).not.toMatch(/dls-mark|dulcey|legacy-icons/i);
+    expect(html).not.toMatch(/Dulcey/);
+  });
+
+  test('the IN-ARCH splash shows on every surface until it is hidden', () => {
+    expect(html).toMatch(/\.ia-initial-loader \{[^}]*display: flex;/);
+    expect(html).not.toMatch(/html\[data-surface="(admin|public)"\] \.ia-initial-loader/);
+    expect(markupOnly).toMatch(/id="ia-initial-loader"/);
+  });
+
+  test('the surface script keeps only the admin\'s theme-color and never sets the title', () => {
+    const surface = scripts.find((code) => code.includes('theme-color'));
+    expect(surface).toBeDefined();
+    const admin = surface.slice(surface.indexOf('=== "admin"'), surface.indexOf('} else {'));
+    expect(admin).toMatch(/setAttribute\("content", "#0B0B0C"\)/);
+    expect(admin).not.toMatch(/icon|fonts\//);
+    scripts.forEach((code) => expect(code).not.toMatch(/document\.title\s*=/));
+    // The mark is preloaded on both surfaces, outside the branch.
+    expect(surface.lastIndexOf('inarch-mark-on-dark-266.png')).toBeGreaterThan(surface.indexOf('} else {'));
   });
 });

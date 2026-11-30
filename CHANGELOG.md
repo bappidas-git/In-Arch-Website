@@ -397,6 +397,27 @@ The public rebuild is finished, and what was left of the old site is gone from t
 - The legacy `siteConfig` keys and helpers nothing read any more. The admin-bound `brandName`, `legalName`, `logo` and `LOGO_SIZE` keep their values.
 - The masthead's translucent ground for old page bodies.
 
+### Prompt 15 — Admin logo swap (2026-11-30)
+
+The one change the admin panel receives in this redesign: it now wears the IN-ARCH logo, and the brand name and "Interested In" list that the repository ties to it follow (owner decisions D-01, D-02, D-22, D-24). No file under `src/admin/` was edited; every admin box keeps its position and size.
+
+#### Added
+
+- `public/images/brand/inarch-admin-logo-1351.png`: the dark-ink IN-ARCH wordmark (without its descriptor line) centred on a transparent 1351 × 200 canvas, the exact size of the file it replaces. `scripts/build-brand-assets.js` builds and verifies it.
+
+#### Changed
+
+- `siteConfig.logo` points at the new file (`LOGO_SIZE` unchanged), so the admin's top bar, mobile menu, login card and Guidelines gate draw the IN-ARCH wordmark.
+- `siteConfig.brandName` is "IN-ARCH" and `siteConfig.legalName` "In-Arch Architects & Interior Designer": the login title, dashboard heading and footer, mobile-menu footer, Guidelines subtitle, logo alt text and the admin's tab title ("Admin Panel — IN-ARCH") follow.
+- `src/data/expertiseData.js` is a three-line adapter over `services.js`: the admin's "Interested In" filter lists the seven services, then "Something else", then any other stored value.
+- `public/index.html`: the IN-ARCH splash and tab icons on every surface; on `/admin` only the browser toolbar colour (`theme-color` `#0B0B0C`) stays the admin's own. The splash mark is preloaded on both surfaces.
+- `scripts/qa/parity.js`: the digest skips both boot splashes while they are hidden, so a build from before this prompt can still be compared with a later one.
+
+#### Removed
+
+- The previous client's splash (markup, CSS, preload and its three hide branches), the admin's icon repoint and boot-time title restore.
+- `public/legacy-icons/` and `public/images/logo/` (`dulcey-wordmark-1351.png`, `dls-mark-860.png`), and `homeTaglineFor`, which nothing imported.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

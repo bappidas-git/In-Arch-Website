@@ -62,7 +62,8 @@ describe('resolvePage', () => {
     expect(seoConfig.siteName).toBe('In-Arch Architects & Interior Designer');
     expect(seoConfig.defaultTitle).toBe('In-Arch Architects & Interior Designer | Architects in Patna, Bihar');
     expect(seoConfig.organization.name).toBe('In-Arch Architects & Interior Designer');
-    expect(pages.admin.title).toBe('Admin Panel — Dulcey Lead Services');
+    // The admin's entry prints siteConfig.brandName (prompt 15, owner decision D-01).
+    expect(pages.admin.title).toBe('Admin Panel — IN-ARCH');
   });
 
   test('the new entries exist', () => {

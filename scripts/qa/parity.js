@@ -301,15 +301,19 @@ const scrollThrough = async (page) => {
 function digest() {
   const PROPS = ['font-family', 'font-size', 'font-weight', 'line-height', 'color', 'background-color', 'padding', 'margin', 'display', 'position'];
   const r2 = (n) => Math.round(n * 100) / 100;
-  // Document-level elements that belong to the other surface (prompt 04's
-  // IN-ARCH splash, #ia-initial-loader) are skipped while they are
-  // display: none — they do not render. If one ever renders, it is digested
-  // like everything else and the comparison fails.
-  const OTHER_SURFACE_IDS = ['ia-initial-loader'];
+  // The boot splashes in public/index.html are skipped while they are
+  // display: none — they do not render, and by capture time both scripts
+  // have hidden them. The IN-ARCH splash (#ia-initial-loader) was the other
+  // surface's from prompt 04; the previous client's (#initial-loader) is in
+  // builds before prompt 15 only, which retired it. Skipping it keeps a
+  // pre-15 reference and a later candidate digesting the same elements. If
+  // either ever renders at capture time, it is digested like everything
+  // else and the comparison fails.
+  const BOOT_SPLASH_IDS = ['ia-initial-loader', 'initial-loader'];
   const roots = Array.from(document.body.children).filter(
     (el) =>
       !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK)$/.test(el.tagName) &&
-      !(OTHER_SURFACE_IDS.includes(el.id) && getComputedStyle(el).display === 'none')
+      !(BOOT_SPLASH_IDS.includes(el.id) && getComputedStyle(el).display === 'none')
   );
   const out = [];
   roots.forEach((root) => {
