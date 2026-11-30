@@ -6,6 +6,7 @@ import {
   getOptionalMobileErrorMessage,
   getRequiredMobileErrorMessage,
   normalizeMobile,
+  normalizeMobileInput,
 } from '../validators';
 
 describe('names', () => {
@@ -38,6 +39,29 @@ describe('required mobile', () => {
     expect(normalizeMobile('98765 43210 99')).toBe('9876543210');
     expect(normalizeMobile('')).toBe('');
     expect(normalizeMobile(undefined)).toBe('');
+  });
+
+  // Website check, 30 November 2026: typed key by key, "+91 98765 43210"
+  // used to be cut at 10 digits as it came in — "9198765432", a wrong number
+  // that still passed validation and was stored.
+  it('keeps a "+91" number whole while it is typed key by key, then drops the prefix', () => {
+    const typeKeys = (text) => [...text].reduce((value, key) => normalizeMobileInput(value + key), '');
+    expect(typeKeys('919876543210')).toBe('9876543210');
+    expect(typeKeys('+91 98765 43210')).toBe('9876543210');
+    expect(typeKeys('+919876543210')).toBe('9876543210');
+    expect(typeKeys('09876543210')).toBe('9876543210');
+    expect(typeKeys('9876543210')).toBe('9876543210');
+    // A real number that starts with 91 is left alone…
+    expect(typeKeys('9123456789')).toBe('9123456789');
+    // …and an eleventh digit after it stays visible for validation to flag,
+    // instead of being cut silently.
+    expect(normalizeMobileInput('91234567891')).toBe('91234567891');
+    expect(getRequiredMobileErrorMessage('91234567891')).toBe('Please enter a 10-digit mobile number');
+    // Anything else is still at most ten digits, as before.
+    expect(typeKeys('98765432109')).toBe('9876543210');
+    expect(normalizeMobileInput('+91 98765 43210')).toBe('9876543210');
+    expect(normalizeMobileInput('')).toBe('');
+    expect(normalizeMobileInput(undefined)).toBe('');
   });
 
   it('rejects 5876543210, nine digits, letters, another country and empty', () => {

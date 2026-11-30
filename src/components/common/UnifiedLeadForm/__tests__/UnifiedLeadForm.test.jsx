@@ -282,6 +282,29 @@ describe('UnifiedLeadForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('+91 72928 31128');
   });
 
+  // Website check, 30 November 2026: a number typed with its country code
+  // was cut to "9198765432" and stored as that wrong number.
+  it('a number typed with its "+91", key by key, is stored as the right 10 digits', async () => {
+    submitLeadToWebhook.mockResolvedValue({ success: true, message: 'ok' });
+    const user = userEvent.setup();
+    render(<UnifiedLeadForm formId="t" source="contact-page" />);
+    await fillRequired(user, { mobile: '+91 98765 43210' });
+    expect(phoneInput()).toHaveValue('9876543210');
+    await user.click(submitButton());
+    await screen.findByRole('heading', { name: 'Thank you, Rahul.' });
+    expect(submitLeadToWebhook.mock.calls[0][0].mobile).toBe('9876543210');
+  });
+
+  it('an eleventh digit is shown and flagged, not silently cut', async () => {
+    const user = userEvent.setup();
+    render(<UnifiedLeadForm formId="t" source="contact-page" />);
+    await fillRequired(user, { mobile: '91234567891' });
+    expect(phoneInput()).toHaveValue('91234567891');
+    await user.click(submitButton());
+    expect(screen.getByText('Please enter a 10-digit mobile number')).toBeInTheDocument();
+    expect(submitLeadToWebhook).not.toHaveBeenCalled();
+  });
+
   it('restores a draft on mount and keeps it in step with typing', async () => {
     window.sessionStorage.setItem(
       DRAFT_KEY,

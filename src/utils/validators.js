@@ -42,6 +42,32 @@ export const normalizeMobile = (value) => {
 };
 
 /**
+ * The phone field's value as it is TYPED, one keystroke at a time.
+ *
+ * normalizeMobile() caps every value at 10 digits, which is right for a
+ * pasted or autofilled number (it arrives whole) but wrong for one typed
+ * with its country code: "+91 98765 43210" typed key by key reaches 10
+ * digits at "9198765432", the cap dropped the last two digits as they came,
+ * and that wrong number — still 10 digits starting with 9 — passed
+ * validation and was stored (website check, 30 November 2026).
+ *
+ * So while a number that begins with "91" is still being typed, an
+ * eleventh digit is kept: the twelfth completes "91" + 10 digits, and the
+ * prefix is dropped then. A genuine 10-digit number that starts with 91
+ * (e.g. 9123456789) is untouched; a stray eleventh digit stays visible and
+ * the field's validation asks for 10 digits instead of silently cutting
+ * it. A leading trunk "0" was already forgiven the same way.
+ *
+ * @param {string} value - Raw input
+ * @returns {string} - Digits only: 10, or 11 while a "91" prefix is typed
+ */
+export const normalizeMobileInput = (value) => {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('91')) return digits;
+  return normalizeMobile(digits);
+};
+
+/**
  * Get validation error message for a REQUIRED mobile number.
  * Module-local — the original messages, behind getOptionalMobileErrorMessage.
  * @param {string} mobile - Mobile number
