@@ -53,6 +53,26 @@ const firstProjectSlug = () => {
   }
 };
 
+/**
+ * Projects as the QA scripts need them, read from src/data/projects.js
+ * without importing it (it is an ES module): each project's slug, category
+ * and number of gallery photographs, in portfolio order.
+ */
+const projectSamples = () => {
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'src', 'data', 'projects.js'), 'utf8');
+    const out = [];
+    const re = /\bslug:\s*'([^']+)'[\s\S]*?\bcategory:\s*'([^']+)'[\s\S]*?\bimages:\s*\[([^\]]*)\]/g;
+    let m;
+    while ((m = re.exec(src))) {
+      out.push({ slug: m[1], category: m[2], photos: (m[3].match(/'[^']+'/g) || []).length });
+    }
+    return out;
+  } catch (err) {
+    return [];
+  }
+};
+
 /** Concrete values for parameterised routes (prompt 04 added /portfolio/:slug). */
 const PARAM_SAMPLES = {
   '/portfolio/:slug': () => {
@@ -147,6 +167,7 @@ module.exports = {
   parseArgs,
   requirePlaywright,
   publicRoutes,
+  projectSamples,
   list,
   slug,
   readEnv,

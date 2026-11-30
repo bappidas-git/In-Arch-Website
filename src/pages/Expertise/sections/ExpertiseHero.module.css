@@ -36,6 +36,8 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--ia-space-8);
+  /* When the row wraps (320 px), 8 px between the lines of targets. */
+  row-gap: var(--ia-space-2);
   margin: 0;
   padding: var(--ia-space-2) 0 0;
   list-style: none;
@@ -134,5 +136,18 @@
   /* The drawing's foot sits on the links' hairline row. */
   .plan {
     margin-bottom: var(--ia-space-2);
+  }
+}
+
+/* A landscape phone (844 × 390): the masthead is 88 px tall there, so the
+   header starts closer to it, as the Contact and 404 headers do, and the
+   three-line title ends above the dock (prompt 17). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    padding-top: 104px;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--ia-space-4);
   }
 }

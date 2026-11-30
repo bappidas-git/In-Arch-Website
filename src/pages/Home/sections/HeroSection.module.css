@@ -112,6 +112,17 @@
   margin-bottom: var(--ia-space-5);
 }
 
+/* Below 360 px (the 320 reflow floor) the 2xl step's 44 px floor sets
+   "Shaping experiences." at 295 px in a 280 px column, and the tagline
+   broke onto three lines. 12.8vw (41 px at 320, back to the step by 352)
+   keeps its two lines; the token itself is unchanged. (0,2,0) because the
+   type class loads after this module. */
+@media (max-width: 359px) {
+  .copy .title {
+    font-size: min(var(--ia-fs-display-2xl), 12.8vw);
+  }
+}
+
 .copy .lede {
   max-width: 44ch;
   margin-bottom: 28px;
@@ -305,5 +316,65 @@
 
   .disciplines li + li::before {
     content: none;
+  }
+}
+
+/* ---------- Very wide screens (1920 and up; prompt 17) ----------
+   The photograph's largest file is 1920 × 1080. Past 1920 px the layer
+   stops growing: at most 1920 px wide and 1080 px tall, centred at the top,
+   so it is never drawn larger than on a 1920 × 1080 screen (the parallax
+   layer's 17 % is the one overdraw left, as there). Its edges melt into
+   the hero's forest ground, which carries on to the screen's edges with
+   the veil and the copy's scrim. At exactly 1920 × 1080 nothing changes. */
+@media (min-width: 1920px) {
+  .media {
+    left: max(0px, calc(50% - 960px));
+    right: max(0px, calc(50% - 960px));
+    bottom: auto;
+    height: min(100%, 1080px);
+  }
+
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, var(--ia-bg) 0, transparent 14%, transparent 86%, var(--ia-bg) 100%),
+      linear-gradient(0deg, var(--ia-bg) 0, transparent 22%);
+  }
+}
+
+/* Print (prompt 17): the photograph leaves its layer and prints in the
+   flow at the content width, above the copy; the veil goes. */
+@media print {
+  .hero {
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .media,
+  .drift,
+  .settle {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .media::after,
+  .veil {
+    display: none;
+  }
+
+  .picture .img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .copy {
+    padding-top: var(--ia-space-6);
+    padding-bottom: 0;
   }
 }

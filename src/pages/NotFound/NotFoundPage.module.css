@@ -67,7 +67,7 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--ia-space-6);
-  row-gap: 0;
+  row-gap: var(--ia-space-2);
 }
 
 @media (min-width: 768px) {
@@ -120,5 +120,31 @@
 
   .art {
     width: 120px;
+  }
+}
+
+/* Landscape phones (prompt 17): even at 120 px the drawing above the words
+   pushed the title under the dock at 640 × 360. The words lead in the
+   first columns and the drawing sits beside them, as on desktop. */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1023px) {
+  .grid .copyCol {
+    grid-row: 1;
+    grid-column: 1 / span 3;
+  }
+
+  .grid .artCol {
+    grid-row: 1;
+    grid-column: 4 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 768px) and (max-width: 1023px) {
+  .grid .copyCol {
+    grid-column: 1 / span 6;
+  }
+
+  .grid .artCol {
+    grid-column: 7 / -1;
   }
 }

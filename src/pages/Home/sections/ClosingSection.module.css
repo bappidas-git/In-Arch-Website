@@ -39,6 +39,8 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--ia-space-8);
+  /* 8 px when the two links wrap (320 px; prompt 17). */
+  row-gap: var(--ia-space-2);
   margin: var(--ia-space-4) 0 0;
   padding: 0;
   list-style: none;

@@ -107,3 +107,25 @@
     display: grid;
   }
 }
+
+/* Print (prompt 17): the form is left off paper (blank fields are of no
+   use there), with its panel, so the studio's details — address, hours,
+   phone — print on the first page, right after the call and WhatsApp
+   buttons. */
+@media print {
+  .main {
+    display: none;
+  }
+
+  /* As blocks, not grids: Chromium moves a grid row it cannot split to the
+     next page whole, which left the first page with the header alone. */
+  .layout,
+  .side {
+    display: block;
+  }
+
+  .sideCol,
+  .side .nook {
+    margin-top: var(--ia-space-6);
+  }
+}

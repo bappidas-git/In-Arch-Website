@@ -58,7 +58,9 @@ const ScrollMarquee = forwardRef(function ScrollMarquee(
       const track = el && el.querySelector('[data-marquee-track]');
       if (!track) return undefined;
       const mm = gsap.matchMedia();
-      mm.add({ all: 'all', reduce: MQ.reduce }, (context) => {
+      // `any`, not `all`: see useMotionScope (a condition named `all` is
+      // never recorded, so a rotation reverts the scope).
+      mm.add({ any: 'all', reduce: MQ.reduce }, (context) => {
         if (context.conditions.reduce) return;
         const shift = 100 / count;
         const [from, to] = direction === 'right' ? [-shift, 0] : [0, -shift];

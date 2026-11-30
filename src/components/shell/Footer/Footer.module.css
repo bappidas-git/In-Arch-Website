@@ -85,10 +85,14 @@
   color: var(--ia-fg-3);
 }
 
+/* 8 px between links (prompt 17): each link is a 44 px target, and a
+   service title that wraps onto two lines grows past it, which left its
+   underline touching the next link. */
 .list {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--ia-space-2);
 }
 
 .address {
@@ -142,5 +146,11 @@
 
   .top {
     display: none;
+  }
+
+  /* The copyright line never prints alone on a last page (prompt 17). */
+  .legal {
+    break-before: avoid;
+    break-inside: avoid;
   }
 }

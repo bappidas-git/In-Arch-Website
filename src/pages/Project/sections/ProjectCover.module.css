@@ -191,3 +191,77 @@
     max-width: 12.5em;
   }
 }
+
+/* A landscape phone (844 × 390, 640 × 360): the 480 / 560 px floors put the
+   title below the first screen. The cover relaxes to one screen (it grows
+   with its content if it must), so the title sits above the dock
+   (prompt 17). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cover {
+    min-height: 100svh;
+  }
+
+  .copy {
+    padding-top: var(--ia-space-4);
+  }
+}
+
+/* ---------- Very wide screens (1920 and up; prompt 17) ----------
+   The 3:2 covers' largest files are 1920 × 1280 (1440 × 960 for two of
+   them). Past 1920 px the photograph's layer stops growing — at most
+   1920 px wide and 1120 px tall (with the parallax layer's 14 %, 1277 px:
+   inside the file) — centred at the top; its edges melt into the cover's
+   forest ground, which carries on to the screen's edges under the copy.
+   At exactly 1920 × 1080 nothing changes. */
+@media (min-width: 1920px) {
+  .media {
+    left: max(0px, calc(50% - 960px));
+    right: max(0px, calc(50% - 960px));
+    bottom: auto;
+    height: min(100%, 1120px);
+  }
+
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, var(--ia-bg) 0, transparent 14%, transparent 86%, var(--ia-bg) 100%),
+      linear-gradient(0deg, var(--ia-bg) 0, transparent 22%);
+  }
+}
+
+/* Print (prompt 17): the cover photograph prints in the flow at the
+   content width, above the title; the veil goes. */
+@media print {
+  .cover {
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .media,
+  .drift,
+  .settle {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .media::after,
+  .veil {
+    display: none;
+  }
+
+  .picture .img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .copy {
+    padding-top: var(--ia-space-6);
+    padding-bottom: 0;
+  }
+}

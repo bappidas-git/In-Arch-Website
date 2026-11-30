@@ -30,17 +30,29 @@ node scripts/qa/public-check.js
 |---|---|
 | `--base` | `http://127.0.0.1:8080` |
 | `--routes` | every public path in the `<Route>` table of `src/App.jsx`; `/portfolio/:slug` is tested with the first slug in `src/data/projects.js`, and the `*` catch-all as `/__qa-not-found` |
-| `--widths` | `360,390,768,1024,1280,1440,1920` |
+| `--widths` | `360,390,768,1024,1280,1440,1920` (the seven reference widths, each 900 px tall) |
+| `--matrix full` | the device matrix of prompt 17 instead of the reference widths (below) |
+| `--viewports` | matrix viewports by size, e.g. `390x844,844x390` (implies the matrix) |
+| `--concurrency` | `1`; how many pages run at once (`4` is comfortable for the matrix) |
+| `--focus` | off; also tab through each page (up to 150 stops) and fail on a focused control the visible dock covers |
+| `--text-spacing` | off; apply the WCAG 1.4.12 overrides (line height 1.5, paragraph spacing 2 em, letter spacing 0.12 em, word spacing 0.16 em) before checking |
+| `--no-screenshots` | off; skip the screenshots |
 
-For each route and width, the script loads the page, waits for network idle and fonts, then scrolls to the bottom and back so lazy content mounts. A run fails on any of these:
+**The device matrix** (`--matrix full`) runs 16 viewports at their real heights: 320 × 568, 360 × 640, 360 × 800, 390 × 844, 412 × 915, 430 × 932, 640 × 360, 844 × 390, 768 × 1024, 820 × 1180, 1024 × 768 (phones, landscape phones and tablets with touch emulated: coarse pointer, no hover), 1280 × 720, 1280 × 800, 1440 × 900, 1920 × 1080 and 2560 × 1440 (with a classic 15 px scrollbar, as on Windows). Its routes are every public route plus `/portfolio?category=<the last category>` and the three case studies with one, two and three photographs (from `src/data/projects.js`); `/__lab` and `/industries` are left out (in production they render the 404 and the portfolio). Reduced motion is repeated at 390 × 844 and 1440 × 900. A full-page screenshot and a first-screen one (`-fold.png`) per route × viewport go to `qa-artifacts/responsive/`.
+
+For each run, the script loads the page, waits for network idle, fonts and the route's own content (lazy routes), then scrolls to the very bottom (re-measured until the scroll really is the last one) and back so lazy content mounts and every reveal has played. A run fails on any of these:
 
 - any `console.error` or uncaught page error;
 - any same-origin request that returns 400 or higher, or fails;
-- horizontal overflow (`scrollWidth > innerWidth + 1`);
+- horizontal overflow of the document (`scrollWidth > clientWidth + 1`);
+- any element that extends past the viewport's left or right edge and is not contained by a scroller or a clipping box of its own. The public document clips overflow at `<html>` and `<main>`, so `scrollWidth` alone cannot see it;
 - any serious or critical axe-core violation (tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`);
-- at widths of 768 px and below, any visible link or button inside `.ia` smaller than 44 × 44 CSS px. The report gives the element and its size. Controls the Design Lab shows in a forced press state (`data-force-active`, scaled to 0.98) are skipped.
+- visible text smaller than 12 px;
+- a control's label that leaves the control, runs within 4 px of the control's own glyph, or overflows its label box (visually hidden parts of a name are skipped);
+- with touch (≤ 768 px in the default run; phones, landscape phones and tablets in the matrix): any visible link, button or field inside `.ia` under 44 × 44 CSS px (fields: 44 px tall; links in running text are exempt, as WCAG allows), or two targets of the same layer less than 8 px apart — unless both measure at least 48 px across the gap (full-width rows, large buttons), whose 44 px cores are then 8 px apart even edge to edge. Controls the Design Lab shows in a forced press state (`data-force-active`) are skipped;
+- at the end of the page, readable text under the visible dock.
 
-The 390 and 1440 runs are repeated with `prefers-reduced-motion: reduce`. Full-page screenshots go to `qa-artifacts/public/`. The exit code is non-zero on any failure.
+The 390 and 1440 runs are repeated with `prefers-reduced-motion: reduce`. Full-page screenshots go to `qa-artifacts/public/` (`qa-artifacts/responsive/` for the matrix). The exit code is non-zero on any failure.
 
 `npm run qa:public` runs the script with its defaults.
 

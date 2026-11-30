@@ -5,8 +5,9 @@
 
 .dock {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  /* Clear of a landscape phone's notch and rounded corners (prompt 17). */
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: var(--ia-z-dock);
   height: 56px;
@@ -44,6 +45,17 @@
     color var(--ia-dur-2) var(--ia-ease-out),
     transform var(--ia-dur-3) var(--ia-ease-out),
     visibility 0s linear var(--ia-dur-3);
+}
+
+/* While the case-study lightbox is open (prompt 17). Its 96 % backdrop let
+   the dock show through, a ghost bar right behind the photograph's caption
+   on a landscape phone, and focus is trapped in the lightbox anyway. CSS
+   only: the lightbox root carries data-ia-lightbox. No transform, so it
+   holds under reduced motion too. */
+:global(body:has([data-ia-lightbox])) .dock {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 /* ---------- Phones and tablets: Menu · CTA · WhatsApp ---------- */
@@ -120,7 +132,8 @@
   .dock {
     left: 0;
     right: 0;
-    bottom: 24px;
+    /* A tablet's home indicator (iPad) is ~20 px: 24 px clears it. */
+    bottom: max(24px, env(safe-area-inset-bottom));
     width: fit-content;
     max-width: min(960px, calc(100vw - 48px));
     height: 60px;

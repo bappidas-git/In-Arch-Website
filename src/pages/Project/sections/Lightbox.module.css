@@ -101,8 +101,8 @@
 .top {
   position: absolute;
   z-index: 2;
-  top: 8px;
-  right: 8px;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
 }
 
 .bottom {
@@ -151,21 +151,26 @@
 
 /* ---------- A short landscape screen (a phone on its side) ---------- */
 @media (max-height: 520px) and (orientation: landscape) {
+  /* The caption's two lines get a 52 px band and end 16 px (plus the home
+     indicator's inset) above the edge; with 8 px and 44 px a two-line
+     caption ended 4 px from it (prompt 17). */
   .lightbox {
     --lb-top: 8px;
-    --lb-bottom: 8px;
-    --lb-caption: 2.75rem;
+    --lb-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    --lb-caption: 3.25rem;
     --lb-side: 72px;
   }
 
+  /* Clear of the notch and the rounded corners on whichever side they are
+     (prompt 17). */
   .top {
     top: 8px;
-    right: 12px;
+    right: max(12px, env(safe-area-inset-right));
   }
 
   .bottom {
     left: auto;
-    right: 12px;
+    right: max(12px, env(safe-area-inset-right));
     bottom: 8px;
     flex-direction: column;
     gap: var(--ia-space-2);

@@ -133,8 +133,9 @@
 /* ---------- Bottom bar: the dock's three positions ---------- */
 .bar {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  /* The dock's positions, notch and corners included (prompt 17). */
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

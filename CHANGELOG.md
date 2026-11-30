@@ -442,6 +442,28 @@ A site-wide pass with two lenses — the photographs and the movement — so the
 
 - 478 tests (+7): the motion tokens, the intro window, the hero preload against the manifest and the component, the phone-width second tile.
 
+### Prompt 17 — Responsive and mobile refinement (2026-11-30)
+
+A device-matrix pass from 320 × 568 to 2560 × 1440. CSS fixes, plus one motion bug that only showed on rotation. No section, sentence, route, data field or form behaviour changed; the admin is untouched (parity identical to the freeze commit).
+
+#### Fixed
+
+- **Rotating a phone no longer blanks the page.** Every revealed element used to vanish and replay (or wait to be scrolled to again) on the first change of orientation: GSAP never records a `matchMedia` condition named `all`, and ScrollTrigger's own orientation query then reverted every motion scope. The always-true condition has another key; a test guards it.
+- **Landscape phones:** headlines end above the dock (display sizes capped by the screen's height when it is under 500 px tall, page headers start closer to the masthead, the case-study cover is one screen, the 404's drawing sits beside its words); project tiles and the "Next project" band fit whole above the dock, also when focused; the lightbox caption has room and the dock no longer shows through its backdrop.
+- **Small screens:** the Home tagline stays on two lines at 320 px; stacked or wrapped links (footer, Room Stories, Expertise jump links, Home's closing, the form's "Prefer to talk?" row, the 404) are 8 px apart; the Expertise index rows are 48 px; Contact's call and WhatsApp buttons stack below 360 px.
+- **Notched phones:** gutters, the dock, the index bar, the lightbox controls and the sheet clear the side safe areas, and bands and photographs reach the screen's edges instead of sitting in an ivory frame.
+- **Very wide screens:** full-bleed photographs stop growing at 1920 px (their largest files) and melt into the section's ground, so none is drawn larger than on a 1920 screen.
+- **With a reader's own text spacing** (WCAG 1.4.12), an over-long word in an Expertise accordion title breaks instead of running into the plus.
+
+#### Added
+
+- **A print stylesheet:** black on white with the page's URL at the top; no dock, overlays, curtain, covers, form or empty map; photographs at the content width; on `/contact` the address and phone print on the first page.
+- **`public-check --matrix full`:** 16 viewports at their real heights (touch on phones and tablets, a classic scrollbar on desktops), a filtered portfolio and case studies with one, two and three photographs; new checks for elements past the viewport's sides, text under 12 px, clipped labels, 8 px between touch targets and text under the dock; `--viewports`, `--concurrency`, `--focus` (no focused control under the dock) and `--text-spacing`.
+
+#### Tests
+
+- 479 tests (+1): the motion scope's `matchMedia` conditions.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the

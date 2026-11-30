@@ -7,3 +7,11 @@
   object-fit: contain;
   object-position: left center;
 }
+
+/* Print (prompt 17): pages print black on white, and the ivory lockup a
+   dark band carries would print white on white. Both inks print black. */
+@media print {
+  .logo {
+    filter: brightness(0);
+  }
+}

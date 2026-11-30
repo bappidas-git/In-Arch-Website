@@ -69,3 +69,15 @@
     padding: var(--ia-space-10);
   }
 }
+
+/* A landscape phone (prompt 17): the photograph tiles beside it are capped
+   to fit above the dock (ProjectTile), so the invitation keeps their
+   height instead of a 4:5 box twice as tall. */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* An explicit width: with only a max-height, the 4:5 ratio carried the
+     cap over to the width and the tile narrowed. */
+  .tile {
+    width: 100%;
+    max-height: calc(100svh - var(--ia-dock-clearance) - 2.25rem);
+  }
+}

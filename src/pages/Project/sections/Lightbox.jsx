@@ -188,6 +188,7 @@ const Lightbox = ({ items, start = 0, title, onClose, returnTo }) => {
         aria-labelledby={LIGHTBOX_TITLE_ID}
         data-state={leaving ? 'leaving' : 'open'}
         data-shell-float=""
+        data-ia-lightbox=""
         onKeyDown={onKeyDown}
       >
         <div className={styles.backdrop} aria-hidden="true" />

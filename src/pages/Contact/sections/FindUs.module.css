@@ -108,3 +108,11 @@
     align-self: start;
   }
 }
+
+/* Print (prompt 17): the map loads only on request, so on paper its frame
+   would be an empty box; the address, hours and directions link remain. */
+@media print {
+  .map {
+    display: none;
+  }
+}

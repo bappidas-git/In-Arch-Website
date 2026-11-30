@@ -2838,3 +2838,153 @@ Colour transitions (`color`, `background-color`, `border-color`) are the contrac
 4. **Prompt 18:** Home's LCP may move: phones at 2–3× now fetch the 1440 px hero (100 KB AVIF) instead of 1080 (64 KB), and desktops the 1920 px wide crop where they took 1440 — the files the screen actually needs. Re-measure with `perf-check`. The stacked Room Stories panel exposes three alt texts at once to assistive technology (two layers are at opacity 0); decide in the accessibility audit whether the hidden layers should be `aria-hidden`.
 5. **Prompt 06 / 16 open item, still open:** the Home hero photograph reads dark on desktop — the copy covers most of its height and the scrim is held for the accent line's contrast. Lighter needs a darker crop or less copy over the panel (owner / prompt 19).
 6. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+## 2026-11-30 — Prompt 17: Responsive and mobile refinement
+
+**Branch:** `claude/kind-pascal-ev5fbe`, from `405216f` (prompt 16 merged). **Admin freeze commit:** `199b761c5ac3c2873250af5bb76d58dbdeb64919` (prompt 15's record), built in the worktree `../inarch-freeze` (its `node_modules` hard-linked from this checkout; the lockfile has no diff) and served on port 8081 for the admin parity proof; removed afterwards. **Baseline:** `cc2fc52d90987adcf62a5c286c4eb87d155fc3f3`.
+
+**Starting state, confirmed:**
+- Prompts 01–16 are done, as their entries record; nothing was unfinished, so nothing had to be stopped for. The admin freeze commit is recorded (prompt 15).
+- Owner decisions read from `00_INDEX.md` §12. None conflicts with `src/data/`, so nothing needed reconciling; no data module, copy, route or admin-bound value was touched.
+- The open items earlier prompts left for this one were collected first and are answered in the table at the end of this entry.
+
+### Files
+
+**Created:** `src/motion/__tests__/useMotionScope.test.jsx` (the rotation regression, Decision 1).
+
+**Changed — QA:** `scripts/qa/public-check.js` (the matrix and the new checks, Decision 15), `scripts/qa/_shared.js` (`projectSamples()`), `scripts/qa/README.md`.
+
+**Changed — CSS** (every rule commented with "prompt 17" and its reason):
+
+| Area | Files |
+|---|---|
+| Design system | `src/styles/inarch/type.css` (short-landscape display caps), `src/styles/inarch/document.css` (safe-area gutter, public `body` padding, the print stylesheet) |
+| Shell | `Dock.module.css` (side safe areas, iPad bottom, hidden under the lightbox), `IndexOverlay.module.css` (bar safe areas), `Footer.module.css` (8 px list gap, print legal row) |
+| Kit and form | `ProjectTile.module.css` (landscape cap), `Logo.module.css` (prints black), `UnifiedLeadForm.module.css` (8 px row gap), `LeadModal.module.css` (panel safe area) |
+| Home | `HeroSection.module.css` (320 px tagline, 1920 cap, print), `ClosingSection.module.css` (8 px row gap) |
+| Studio | `StudioHero.module.css` (landscape clearance, 1920 band cap) |
+| Expertise | `ExpertiseHero.module.css` (8 px row gap, landscape clearance), `ServiceLedger.module.css` (48 px index rows, title `overflow-wrap`) |
+| Interior Design | `RoomStories.module.css` (8 px link gap) |
+| Portfolio | `PortfolioHeader.module.css` (landscape clearance), `InviteTile.module.css` (landscape cap) |
+| Case study | `ProjectCover.module.css` (landscape one-screen cover, 1920 cap, print), `NextProject.module.css` (landscape content height, 1920 cap, print), `Lightbox.module.css` (landscape caption room, safe areas) |
+| Contact | `QuickContact.module.css` (stack below 360), `EnquirySection.module.css` (print), `FindUs.module.css` (print) |
+| 404 | `NotFoundPage.module.css` (landscape side-by-side, 8 px link row gap) |
+
+**Changed — JavaScript** (Deviations 1 and 2): `src/motion/useMotionScope.js` and `src/components/ui/ScrollMarquee/ScrollMarquee.jsx` (one condition key each); `src/pages/Project/sections/Lightbox.jsx` (one attribute, `data-ia-lightbox`).
+
+**Deleted:** nothing.
+
+**Not edited:** anything under `src/admin/`, the admin-frozen files, `public/api/**`, `public/index.html`, `.env`, `.env.example`, `src/data/**`, any copy, route, dependency or the lead form's logic.
+
+**Admin-frozen check:** `git diff --stat cc2fc52… -- src/admin src/theme src/styles/variables.css src/styles/global.css src/styles/animations.css src/styles/responsive.css src/styles/dulcey.css src/App.css src/hooks/useMediaQuery.js public/api .env .env.example` prints nothing; the same paths plus `src/surfaces/AdminSurface.jsx`, `siteConfig.js`, `expertiseData.js` and `seo.js` against `199b761` print nothing.
+
+### Defects found, and their fixes
+
+Found by the matrix (`public-check --matrix full`), its new checks, the overlay, zoom, focus and print probes, and by eye on the screenshots.
+
+| # | Where | Defect | Fix |
+|---|---|---|---|
+| 1 | every page, any device | **Rotating a phone (or any change of orientation, even a window made taller than wide) hid every revealed element on the page**: they vanished and replayed, and those above or below the screen waited to be scrolled to again (19 of 27 on `/portfolio` hidden 50 ms after a rotation; 15 still hidden 1.5 s later). Cause: GSAP 3.15 treats a `matchMedia` condition **named** `all` as always on and never records it; ScrollTrigger's own `(orientation: portrait)` query runs GSAP's media-change pass on every rotation, which then reads `all` as toggled and reverts every `useMotionScope` scope. | The always-true condition is keyed `any: 'all'` (an ordinary query whose value is recorded). After: 0 of 27 / 48 / 36 hidden at every sample, rotating `/portfolio` and `/`, and stretching `/about`. A unit test fails without the fix (Decision 1). |
+| 2 | footer, every page | Stacked 44 px links 0 px apart; a wrapped service title's underline touched the next link | 8 px between links |
+| 3 | Interior Design stories | Stacked project links 0 px apart | 8 px |
+| 4 | Expertise hero, 320 | The jump links wrap to two lines with 0 px between them | 8 px row gap |
+| 5 | Expertise ledger index, 1024 × 768 touch | 44 px rows edge to edge | 48 px rows |
+| 6 | Home closing, the form's "Prefer to talk?" row, 320 | WhatsApp / Call wrap with 0 px between them | 8 px row gap |
+| 7 | Home hero, 320 | The two-line tagline broke onto three lines (prompt 06 open item) | Below 360 px the h1 is `min(2xl, 12.8vw)`: 41 px at 320, the step again by 352 (Decision 3) |
+| 8 | Studio, Expertise, case studies, 404 at 844 × 390 and 640 × 360 | The headline ran under the dock before it ended (Expertise's third line, Studio's "purpose.", the case-study title below the 480 / 560 px cover floor, the 404 title under its drawing) | Short-landscape display caps (Decision 4); page headers start 104 px down, as Contact and the 404 already did there; the cover relaxes to one screen; the 404 sets its drawing beside the words |
+| 9 | Home, Interior Design, Portfolio tiles at 844 × 390 (prompts 10, 11 open items) | A 4:5 tile (≈ 475–573 px) was taller than the screen: never seen whole, and a focused tile's title sat under the dock | In short landscape the tile frame is capped to leave room for the meta row, two title lines and the dock (cover-fit, so it crops, never stretches); the portfolio's invitation tile keeps the same height |
+| 10 | Case-study "Next project" band at 844 × 390 | Its 360 px floor exceeds the 322 px above the dock, so a focused band always sat 38 px under it (the `--focus` walk) | Content height in short landscape (≈ 230–280 px) |
+| 11 | Lightbox at 844 × 390 (prompt 12 open items 3 and 6) | The caption ended 4 px from the bottom edge, and the dock showed through the 96 % backdrop as a ghost bar right behind it | 52 px caption band ending 16 px + the home-indicator inset above the edge; the dock hides while the lightbox is open (Decision 6) |
+| 12 | Contact quick contact, 320 | "WhatsApp" ran into its glyph (its label box is 66 px, the label 79) | Below 360 px the two buttons stack |
+| 13 | Expertise ledger with text spacing, 320 | "Architectural" (171 px with 0.12 em tracking) overflowed its 164 px column towards the plus | `overflow-wrap: break-word` on the title (breaks only a word that cannot fit) |
+| 14 | 1920+ screens | Full-bleed photographs drawn 1.33–1.78× past their largest files at 2560 × 1440 | Capped at 1920 px and centred; Decision 7 |
+| 15 | Landscape iPhones (notch, `viewport-fit=cover`) | Only bottom insets were handled: the gutters (20–35 px), the dock's 12 px sides and the lightbox's corner controls sat under a 47 px notch; the boilerplate's critical CSS instead padded the whole `body`, framing every forest band in ivory and doubling the footer's bottom inset | Decision 8 |
+| 16 | Print | No print stylesheet: ivory type printed white on white, the ivory lockups vanished, unplayed reveals printed blank, the form and the map frame printed empty | Decision 9 |
+
+### Decisions
+
+1. **The rotation fix is a one-word change in the motion hook,** not CSS, because nothing else stops it: the revert happens inside GSAP for every scope (Defect 1). `ScrollMarquee` (used on no page) had the same key and got the same change. `src/motion/__tests__/useMotionScope.test.jsx` asserts the conditions never use the key `all` and keep an always-true query; it fails on the old hook.
+2. **Target spacing, as checked.** "8 px between neighbouring targets" is applied literally to targets that are small across the gap; two targets that both measure ≥ 48 px across it (full-width rows such as the overlay's index, accordion headers and FAQ rows; large buttons) are accepted edge to edge, since their 44 px cores are then ≥ 8 px apart. Targets in different layers (the dock over the page) are not compared. Running-text links are exempt from the size, as WCAG allows.
+3. **The 320 px tagline** uses a module rule below 360 px, not a token change: `min(var(--ia-fs-display-2xl), 12.8vw)`. Every other page's h1 already stays as designed at 320.
+4. **Short landscape type** (`(max-height: 500px) and (orientation: landscape)`, the query prompts 13 and 14 already used): `type.css` caps display-2xl at 17svh, display-xl at 12.5svh and display-lg at 10.5svh, never below their floors (display-lg not below 40 px where its weight is 300). At 844 × 390: 66 / 49 / 41 px instead of 80 / 65 / 48. The contract values in `tokens.css` are untouched (the token test reads every `:root` there); the override is a `:root` block in `type.css`, which the leak test allows, so every component that computes with these variables (the Expertise process panel, the Studio sticky room) follows.
+5. **Landscape tiles are capped, not re-cropped.** An `art` source for the wide crops would also have needed new `sizes` per grid; the cap keeps the existing files (drawn no wider than before) and the crop is a centred band of the 4:5 photograph.
+6. **The dock hides under the lightbox** with `:global(body:has([data-ia-lightbox])) .dock` (visibility and opacity, no transform, so reduced motion too). The lightbox already traps focus; the dock's own JavaScript is untouched.
+7. **Very wide screens (from 1920 px).** The Home hero, the case-study cover and the Next-project band are absolute photo layers inside full-bleed forest sections; from 1920 the layer stops at 1920 px (`left / right: max(0px, calc(50% - 960px))`, so a 1905 px page with a classic scrollbar is unchanged), the hero's at 1080 px tall and the cover's at 1120 px (their parallax layers then stay inside the 1080 / 1280 px files), centred at the top, and a forest gradient on its edges melts it into the section's ground, which carries on to the screen's edges. The Studio band is a Frame: it simply stops at 1920 px on ivory. Measured at 2560 × 1440, every one now draws exactly as on a 1920 screen: hero 1.17× (the parallax layer's 17 %), band 1.14×, cover 1.0×, next band 1.04× (as at 1920) — down from 1.56 / 1.52 / 1.33 / 1.39×. Graphite and Prayer Units covers stop at their 1440 px files (1.33×, the same as at 1920; owner: better originals). At exactly 1920 × 1080 nothing changes.
+8. **Safe areas.** `document.css` sets `--ia-gutter: max(<the contract clamp>, env(safe-area-inset-left), env(safe-area-inset-right))` on the public root (without insets it is the contract value: 21.26 px at 390, 56.96 at 1440, unchanged); the dock and the overlay bar keep `max(12px, inset)` on both sides, the desktop dock `max(24px, bottom inset)` (an iPad's home indicator), the lightbox's corner controls and the sheet's right-hand panel clear the right inset. The public `body` drops the critical CSS's safe-area padding (`public/index.html`, both surfaces), so bands and photographs reach the screen's edges under a notch while text and controls stay clear of it; the admin keeps that rule. Verified with Chromium 158's `Emulation.setSafeAreaInsetsOverride` (47 / 47 / 21 px landscape, 34 px portrait home indicator): gutter 47 px, dock 47–797 and 21 px up in landscape, 34 px up in portrait; full-bleed sections run to the edges.
+9. **Print** (`document.css` plus three module rules): black on white through the tone variables and a blanket `color: #000`; decorative gradients and shadows off; the dock, overlay, sheet, lightbox and curtain (`[data-shell-float]`), shutter covers, `main form` and `main iframe` hidden; GSAP's inline hidden states released with `!important`; screen-height minimums dropped; photographs in the flow at the content width (the three absolute photo layers become static in print); the logo prints black (`brightness(0)`, either ink); the page's URL prints at the top by showing `<head>`'s canonical `<link>` (`attr(href)`) — no new markup. On `/contact` the enquiry grid prints as blocks: Chromium moves a grid row it cannot split to the next page whole, which had left page 1 with the header alone.
+10. **What stays as it is, on purpose.** The overlay's rows below the fold scroll inside the overlay above its bar (checked: the last link ends above the bar); the sheet's success state scrolls to its focused heading in landscape (the decorative drawing sits above); the hero's and cover's photographs keep their parallax overdraw (1.14–1.17×, prompt 16's "capped" cases).
+
+### Deviations from the prompt
+
+1. **JavaScript in the motion hook** (`useMotionScope.js`, `ScrollMarquee.jsx`): the prompt allows CSS and structural JSX only. Defect 1 cannot be fixed in CSS — it is GSAP reverting the scopes — and it is an orientation (WCAG 1.3.4) defect this prompt owns. One key renamed in each; behaviour is otherwise identical (the 1024 px breakpoint and the motion preference still rebuild the scope).
+2. **The dock now also hides for the lightbox** (the prompt lists the keyboard, the overlay, the modal and the footer's contact block). CSS only, with one attribute added to `Lightbox.jsx`.
+3. **The display scale differs from the contract in short landscape** (Decision 4) — the contract's width-driven clamps overshoot a 390 px-tall screen; the token values themselves are unchanged.
+4. **The critical CSS's `body` safe-area padding is neutralised on the public surface** from `document.css` (Decision 8); `public/index.html` is not edited.
+5. **Very wide screens show their full-bleed photographs vignetted** (Decision 7): the prompt asks that past their sharp limit they be "capped by their frame or backed by the section's tone"; the treatment is new.
+6. **The QA probes beyond `public-check`** (overlay states, zoom / reflow / text spacing, rotation, safe areas, print, the admin regression pass) were driven with Playwright from the session scratchpad, as in prompts 01–16; they were not committed.
+7. **`scripts/qa/README.md` was edited** (not in the file list) to document the new options and checks.
+
+### Evidence
+
+- **`npm ci`** (lockfile unchanged); **`npm test -- --watchAll=false`: 40 suites, 479 tests, all passing** (478 before; +1 the rotation test). **`npm run build`: "Compiled successfully.", no warnings.** Main JS 518,426 B / 167,650 B gzip — the same byte count as after prompt 16 (the JavaScript changes are a same-length key and one attribute in a lazy chunk); main CSS 69,646 B / 13,950 B gzip; 29 JS files, as before.
+- **The device matrix** (`node scripts/qa/public-check.js --matrix full --concurrency 4`; 11 routes × 16 viewports + reduced motion at 390 × 844 and 1440 × 900 = 198 runs; production build on PHP):
+
+  | Pass | Clean | What failed |
+  |---|---|---|
+  | 1 (before any fix) | 59 / 198 | every touch run (footer lists 0 px apart), tiles in Room Stories, Expertise index and jump links, Contact / 404 rows; the end-of-page dock check also misfired under concurrency (fixed in the script) |
+  | 2 | 196 / 198 | WhatsApp / Call rows at 320 |
+  | 3 | 194 / 198 | the 1920 caps under a classic scrollbar (−7.5 px; fixed with `max(0px, …)`) |
+  | 4 | **198 / 198** | — |
+  | final build | *running when this entry was committed; its result is added below* | — |
+
+  Pass 4 ran on the build that preceded one landscape-only change (the portfolio's invitation tile, Defect 9), which was then checked at 844 × 390, 640 × 360, 390 × 844 and 1440 × 900 on its own. Every run checks: no console error or failed request, no document overflow and no element past the viewport's sides (classic scrollbar on the desktops), zero serious or critical axe violations, no text under 12 px, no clipped label, every touch target ≥ 44 × 44 with ≥ 8 px to its neighbours, no text under the dock at the end of the page. 396 screenshots in `qa-artifacts/responsive/`.
+- **Text spacing, every route × every viewport** (`--matrix full --text-spacing`): **198 / 198 clean** (before Defect 13's fix, 81 / 88 on the six-viewport run).
+- **Keyboard and the dock** (`--focus`, every route at 320 × 568, 390 × 844, 844 × 390, 768 × 1024 and 1440 × 900, up to 150 Tab stops each): 74 / 77 clean; the three failures were Defect 10, and the case studies at 844 × 390 and 640 × 360 were clean after its fix (6 / 6). Tiles at 844 × 390 and 640 × 360 (Defect 9) clean.
+- **Overlay states** (320 × 568, 360 × 640, 390 × 844, 844 × 390, 640 × 360, 768 × 1024, 1440 × 900; touch below 1024; API answers mocked in the page, nothing stored): the index overlay (controls in view, the last row ends above the bar, rotated with it open: still usable, or closed with the scroll unlocked when the rotation crosses 1024 px), the sheet empty, with errors (the first invalid field focused inside the sheet's visible body with its message in view; every field 16 px; `tel` + `numeric` for the phone), success, duplicate, failure (each: close in view, no overflow, targets ≥ 44, zero axe), rotated with it open; the lightbox with one and three photographs (every control and the caption in view; Next moves to 2 / 3; a touch swipe to 3 / 3). 86 / 89 at the first run, the three being the 360 × 640 phone link read mid-animation (44.00 px at rest) and the success state of Decision 10. Again with notch insets (47 / 47 / 0 / 21) at 844 × 390: every control clear of the insets.
+- **Touch** (coarse pointer, no hover): the only `:hover` rules outside a `(hover: hover)` query are two resets; the JavaScript hover handlers are the fine-pointer magnet, route warming and Home's optional service preview (gated on `(min-width: 1024px) and (hover: hover) and (pointer: fine)`, so absent at 1024 × 768 touch). Swipe rows (Home's selected work, the Interior Design process) and the lightbox scroll inside themselves with the next item peeking, and keep their buttons.
+- **Zoom, reflow, text spacing, orientation** — Home, Expertise, a case study (Living Room with Arched Niches) and Contact:
+
+  | Check | Home | Expertise | Case study | Contact |
+  |---|---|---|---|---|
+  | Reflow, 320 × 256 (1280 × 1024 at 400 %), fine pointer | no overflow; the dock (Menu, a two-line CTA, WhatsApp) works; the sheet opens with its close in view and its body scrolls | the same | the same | the same; the quick buttons stacked after Defect 12; "Write to us" scrolls to the form |
+  | 200 % zoom, 1280 × 800 (640 × 400 CSS) | no overlap or cut-off; compact dock; sheet usable | the same | the same | the same |
+  | Text spacing (1.4.12) at 390 and 1440 | nothing clipped in buttons, chips, tiles, the dock | the same after Defect 13 (accordion titles break an over-long word at 320) | the same | the same |
+  | Orientation | rotates both ways with nothing re-hidden (Defect 1); the overlay, sheet and lightbox stay usable rotated | the same | the same | the same |
+
+- **Very wide:** the drawn-size measurements in Decision 7; at 1920 × 1080 and 2560 × 1440 the content stays within 1680 px, the dock centred at ≤ 960 px (892 px at 1440), the sheet 560 px.
+- **Safe areas:** Decision 8.
+- **Print** (Chromium PDF, A4, no background graphics): `/contact` page 1 holds the URL, the black lockup, the header, the call / WhatsApp buttons and the studio details — address "Boring Road, Patna, Bihar, India", hours and "+91 72928 31128" — all legible; pages 2–4 the next steps, Find us and the footer. The case study (Living Room with Arched Niches, 7 pages) prints the cover photograph at the content width, the title, facts, gallery, details, enquiry line, next project and footer, black on white with black logos; the footer's copyright line stays with its groups (it had printed alone on a last page). Printed again on the final build.
+- **`node scripts/qa/public-check.js`** (the seven reference widths, the default run, final build): **90 / 90 clean** (10 routes × 7 widths + reduced motion at 390 and 1440).
+- **`node scripts/qa/lead-flow.js`: 37/37 at 390 and 37/37 at 1440.**
+- **Admin parity** (`parity.js --suite admin`, `199b761` on 8081 against this branch): calibration (`199b761` against itself) **34/34 identical**; comparison **34/34 identical, 0 pixels and 0 digest differences, in two of three runs**. The other run's one difference was `dashboard-768`, where this branch's capture rendered before the three seeded leads had synced (0 everywhere, "No enquiries yet") — the pre-existing dashboard race of prompt 03, open item 1, in admin code this prompt cannot touch (the same as prompt 16's third run).
+- **Regression pass** (production build on PHP, Playwright): the public routes are the matrix above (every route at 390 and 1440 among the 16 viewports: one `h1`, landmarks, no overflow, no console error); the sheet from the dock, the 404's "Start a project" and Home's hero (`lead-flow` and the overlay probe); real enquiries through the sheet and `/contact`, success and duplicate (`lead-flow`). **Admin, 29 / 29, twice**, with 11 leads seeded through the API: `/admin` → login; login; the dashboard's counts, recent table and 14-day trend; search (one row); each filter (Status, Interested In — only matches — Source, Date Range) and Clear All; sorting by Name both ways; pagination; inline status (stored `contacted`); select all → "Delete Selected" → Cancel (all kept); CSV export (contains the leads) and import ("Imported 0 leads (n duplicates skipped)"); row delete (Cancel keeps, Delete removes); the detail page (name, mobile, email, interested-in, message, source, page URL), a note and a status change (both stored), the not-found state; the Guidelines gate and its four tabs; logout. No page errors. The dashboard race (prompt 03, open item 1) showed once in three runs (0 everywhere, an empty recent table) and not in the two final runs.
+- Every test lead and the parity seeds were deleted: both stores ended empty; `public/api/data/` was never created.
+
+### Earlier open items addressed to prompt 17
+
+| From | Item | Outcome |
+|---|---|---|
+| 01 #2 | `.ia-bleed` / 100vw with a classic scrollbar | The matrix runs desktops with a 15 px classic scrollbar and checks element extents: nothing passes the viewport. The 100vw scrims are pseudo-elements clipped by their bands, covering the full width |
+| 03 #6 | An element-extent check in `public-check` | Added |
+| 04 #6 / 05 #4 | Safe areas on a real iPhone; the dock at 320 | Emulated with CDP (Decision 8); a real device is still worth a look. The dock's CTA wraps to two lines at 320, inside the bar, by design |
+| 05 #4 / 13 #4 | The `visualViewport` keyboard lift on iOS / Android; a hardware keyboard | Not emulable headless: the sheet's own scroll, field focus and errors in view, 16 px fields and the right keyboards were checked; real devices remain open |
+| 06 #4 | Home h1 three lines at 320 | Fixed (Defect 7) |
+| 07 #4 | Swipe momentum on real devices; the ledger preview on an iPad with a trackpad | Swipes checked with touch events; momentum is the browser's own `scroll-snap`. An iPad with a trackpad reports a fine pointer and shows the preview from 1024 px — intended (it is an enhancement; the rows are links) |
+| 08 #3 / 09 #4 / 11 #2 / 13 #4 | Sticky columns and panels with real toolbars (`svh`) | Every full-height and sticky measure uses `svh` (only the index overlay uses `dvh`, for a fixed layer that locks the scroll); the 16 viewports include 360 × 640 and 640 × 360. Real toolbars remain a device check |
+| 08 #3 / 09 #4 | The experience table, chips and ledger at 200 % zoom and with text spacing | Clean (zoom table above; Defect 13) |
+| 10 #2 / 11 #2 | The tile in landscape | Fixed (Defect 9) |
+| 12 #3 / #6 | Lightbox caption on a landscape phone; the dock under the lightbox | Fixed (Defect 11) |
+| 13 #4 | Contact h1 at 844 × 390 | 49 px now; the whole first screen shows the headline and lede (Decision 4) |
+| 14 #5 | The honeypot's browser border | Invisible inside its 1 px clip; left as it is |
+| 16 #3 | The hero intro on short landscape; the press scale on full-width rows | The first screens at 844 × 390 and 640 × 360 show the headline and the dock's action; the press is 0.98 over 150 ms and only while pressed |
+
+### Open items
+
+1. **Real devices** (not available in this session): the on-screen keyboard with the sheet and on `/contact` on iOS Safari and Android Chrome (the `visualViewport` lift), the browsers' own bottom bars and `svh`, swipe momentum, a hardware keyboard on a phone, and a notched iPhone in landscape (safe areas were emulated).
+2. **Owner:** better originals of ph03 and ph09 would lift the two 1440 px case-study covers on 1920+ screens (1.33×), and the parallax overdraw (1.14–1.17×) elsewhere.
+3. **Prompt 18:** the printed URL comes from the canonical `<link>`: the 404 (no canonical) prints none, and `/portfolio?category=…` prints `/portfolio`. Once the domain is known (D-05) the canonical is the public address.
+4. **Prompt 18:** the room stories' stacked alt texts (prompt 16 open item 4) and a real screen-reader pass remain.
+5. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
+6. No VoiceOver or NVDA in this session: the accessibility tree and axe were checked instead. `npm audit` advisories in CRA 5's tree are unchanged.

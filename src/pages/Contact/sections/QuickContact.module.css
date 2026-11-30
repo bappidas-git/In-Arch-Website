@@ -24,6 +24,15 @@
   grid-column: 1 / -1;
 }
 
+/* Below 360 px (the 320 reflow floor; prompt 17) two one-line labels and
+   their glyphs do not fit side by side: "WhatsApp" ran under its glyph.
+   The buttons stack, each at full width. */
+@media (max-width: 359px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The number is part of the name, shown from 768 px. Below that it is
    visually hidden (clipped, not removed), so the accessible name is still
    "Call +91 72928 31128". */
