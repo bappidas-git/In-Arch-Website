@@ -1,210 +1,205 @@
-# Dulcey Lead Services — Official Website
+# IN-ARCH — In-Arch Architects & Interior Designer
 
-A multi-page **business-consulting website** for **Dulcey Lead Services** —
-"Beyond Business Support" — a professional business support and consulting
-organization working with businesses, institutions, entrepreneurs, and
-professionals. Five public pages present the organization, its ten areas of
-experience, and the sectors it serves, and capture qualified enquiries through
-a lead form backed by a server-side store and a lightweight admin panel.
+The public website of **In-Arch Architects & Interior Designer**, Boring Road, Patna, Bihar — the practice of Principal Architect Ar. Mohammad Hassanuddin. Six pages and seven case studies present the studio, its seven services, its interior work and its portfolio, and take enquiries through one lead form. Enquiries are stored by a small PHP endpoint and worked in an admin panel at `/admin`.
 
 Built and maintained by **Assam Digital**.
 
-> The site was rebuilt from a previous (unrelated) landing page through the
-> ordered prompt series in [`prompts/`](prompts/README.md), kept as the rebuild
-> record. The static design source of truth is [`mockup/`](mockup) — five HTML
-> pages plus `styles.css` / `scripts.js` that the React build matches. See
-> [`CHANGELOG.md`](CHANGELOG.md) for what the rebuild changed.
+## Stack
 
-## Tech Stack
+- **React 18** on Create React App (`react-scripts` 5, plain JavaScript). Imports are relative (CRA does not honour the `paths` in `jsconfig.json`).
+- **React Router 7** in `BrowserRouter` mode. Home is eager; every other route is a lazy chunk behind an error boundary and a loading state.
+- **CSS Modules** plus the IN-ARCH design system in `src/styles/inarch/` (`--ia-*` tokens, scoped to elements inside `.ia`).
+- **GSAP 3.15** with ScrollTrigger and SplitText (`@gsap/react`), driven through `src/motion/`. Under `prefers-reduced-motion: reduce` nothing moves.
+- **Self-hosted fonts:** Fraunces (display) and Manrope (text), three WOFF2 files in `public/fonts/` with their SIL OFL licences.
+- **PHP** lead store: `public/api/leads.php` (any PHP 7.4+).
+- **Admin panel:** Material UI 5 + Emotion, Iconify icons. It is a separate *surface*: its legacy stylesheets, Google Fonts and MUI load only on `/admin` URLs (`src/surfaces/AdminSurface.jsx`).
+- **Hosting:** Apache. `public/.htaccess` carries the SPA rewrite (with the `/api/` exclusion), caching and compression.
 
-- **React 18** (CRA / `react-scripts` 5, concurrent features, lazy routes)
-- **React Router v7** — five public routes + `/admin/*` + a catch-all 404
-- **Material UI v5** + **Emotion** (admin panel, form controls, theming)
-- **CSS Modules** + CSS custom properties (the Dulcey design tokens)
-- **GSAP + ScrollTrigger** (`@gsap/react`) for every public scroll animation
-- **Iconify** (`mdi:*` icons), **SweetAlert2** (lazy-loaded dialogs)
-- **PHP** server-side lead store (`public/api/leads.php`)
-- **Web Vitals** monitoring (`src/reportWebVitals.js`)
+## Run it
 
-## Quick Start
+Install exactly what the lockfile pins:
 
 ```bash
 npm ci
 ```
 
+### The production build, with the API and the admin (recommended)
+
+```bash
+npm run build
+```
+
+```bash
+php -S 127.0.0.1:8080 -t build scripts/dev-router.php
+```
+
+Open <http://127.0.0.1:8080>. The site, `/api/leads.php` and `/admin` share one origin, as in production. `scripts/dev-router.php` serves real files, hands `/api/*.php` to PHP and falls back to `index.html` for every other path, mirroring `public/.htaccess`. Leads are written to `build/api/data/leads.json` (git-ignored). `npm run build` empties `build/`, so a rebuild starts with an empty store.
+
+### Hot reload
+
+Start the API from `public/`:
+
+```bash
+php -S 127.0.0.1:8080 -t public
+```
+
+Create a git-ignored `.env.development.local` containing one line — never edit the committed `.env`:
+
+```
+REACT_APP_LEADS_API_URL=http://127.0.0.1:8080/api/leads.php
+```
+
+Then start the dev server on port 3000:
+
 ```bash
 npm start
 ```
 
-`npm start` serves the site at <http://localhost:3000>. `.env` is committed in
-this repository, so a fresh clone runs without extra setup — but see
-[Environment Variables](#environment-variables) before deploying.
+`leads.php` sends permissive CORS headers, so the cross-origin call works. Leads go to `public/api/data/leads.json` (git-ignored). The Design Lab — tokens, type, grid, motion, primitives and assets — is at <http://localhost:3000/__lab>, in development only; a production build contains no Lab code.
+
+### The admin
+
+Open `/admin` (it redirects to `/admin/login`). The username and password are `REACT_APP_ADMIN_USERNAME` / `REACT_APP_ADMIN_PASSWORD` in `.env`; a session lasts 24 hours in `localStorage`. The Guidelines tab (`/admin/guideline`) has its own password, a constant in `src/admin/pages/Guideline.jsx`.
+
+### Scripts
 
 | Script | What it does |
-|--------|--------------|
-| `npm start` | CRA dev server on port 3000 |
+|---|---|
+| `npm start` | Development server on port 3000 (with the Design Lab at `/__lab`) |
 | `npm run build` | Production build into `build/` |
-| `npm test` | CRA test runner (no test suites are committed yet) |
-| `npm run generate:icons` | Rebuild favicons + PWA icons from the "DLS" mark |
-| `npm run generate:og` | Rebuild `public/og-image.png` (1200×630) |
-| `npm run generate:images` | Re-download and re-optimize `public/images/` |
-| `npm run analyze` | Bundle treemap — needs `npx source-map-explorer` (not a committed dependency) |
+| `npm test` | Unit tests (Jest via CRA); `npm test -- --watchAll=false` runs them once |
+| `npm run build:images` | Re-cut the photographs from `in-arch images/` into `public/images/inarch/` and rewrite `src/data/imageManifest.json` |
+| `npm run build:brand` | Re-cut the logo files from `logos/` into `public/images/brand/` |
+| `npm run build:icons` | Redraw the line icons (`public/images/inarch/icons/`) and their animated versions (`…/lottie/`) |
+| `npm run generate:icons` | Favicons and PWA icons from the "IA" monogram |
+| `npm run generate:og` | The 1200 × 630 share image `public/og-image.png` |
+| `npm run set-site-url -- https://<domain>` | Write the site's domain into `siteConfig.js`, `index.html`, `sitemap.xml` and `robots.txt` |
+| `npm run qa:final` | The whole QA suite in order (below) |
+| `npm run qa:public` · `qa:leads` · `qa:perf` · `qa:parity` | One QA script each (below) |
 
-The three `generate:*` scripts fetch from Cloudinary / Unsplash / icons8 at run
-time, so they need network access. They use the `sharp` and `png-to-ico` dev
-dependencies; their outputs are committed, so you only re-run them when the
-logo or the source imagery changes.
+The `build:*` and `generate:*` scripts use the `sharp` and `png-to-ico` dev dependencies and work offline; their outputs are committed, so they are re-run only when a source photograph, logo or icon changes.
 
 ## Routes
 
 | Route | Page | Notes |
-|-------|------|-------|
-| `/` | Home | Eager-loaded (critical path) |
-| `/about` | About | Lazy |
-| `/expertise` | Our Expertise | Lazy; accordion deep links `#e01`–`#e10` |
-| `/industries` | Who We Serve | Lazy; nav label is "Who We Serve" |
-| `/contact` | Contact | Lazy; hosts the enquiry form inline |
-| `*` | Not Found | Lazy; `noindex`, rendered inside the public shell |
-| `/admin/login` | Admin login | Lazy; separate chunk from the public bundle |
-| `/admin` | → `/admin/dashboard` | Redirect |
-| `/admin/dashboard` | Dashboard | Protected |
-| `/admin/lms` | Lead Management | Protected |
+|---|---|---|
+| `/` | Home | Eager (its hero is the first paint) |
+| `/about` | Studio | Practice, philosophy, vision and mission, principal (`#principal`), visit and talk |
+| `/expertise` | Expertise | Seven services with deep links `#e01`–`#e07`; `#services`, `#process`, `#faq` |
+| `/interior-design` | Interior Design | Its own page for the interiors practice |
+| `/portfolio` | Portfolio | Filter synced to `?category=<id>`; empty and unknown categories show an empty state |
+| `/portfolio/:slug` | Case study | Seven projects from `src/data/projects.js`; an unknown slug shows the 404 |
+| `/contact` | Contact | Quick contact, the enquiry form (`#enquiry`), the map on demand (`#find-us`) |
+| `/industries` | → `/portfolio` | Forwards, keeping the query and hash (old links and UTM campaigns) |
+| `*` | Not found | `noindex`, inside the public shell |
+| `/admin/login` | Admin login | Admin surface |
+| `/admin` → `/admin/dashboard` | Dashboard | Protected |
+| `/admin/lms` | Lead management | Protected |
 | `/admin/lms/lead/:leadId` | Lead detail | Protected |
-| `/admin/guideline` | Guidelines hub | Protected + its own password gate |
+| `/admin/guideline` | Guidelines | Protected, plus its own password |
 
-Every route except `/` is code-split. The whole `/admin` tree (auth context, MUI
-tables, Iconify) lives behind its own Suspense boundary so it never ships in the
-public bundle.
+Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, `/manifest.json`, `/og-image.png`, the icons.
 
-## Project Structure
+## Project structure
 
 ```
-├── mockup/                 # Design source of truth (5 static HTML pages)
-├── prompts/                # The rebuild prompt series (historical record)
+├── details of in-arch.pdf     # The client's content document: the source of every fact
+├── in-arch images/            # The client's photographs (source only; never served)
+├── logos/                     # The client's logo files (source only; never served)
+├── prompts/                   # The build record: index, prompts, BUILD_LOG.md, FINAL_REPORT.md, evidence/
 ├── public/
-│   ├── api/                # leads.php (shared lead store) + config.example.php
-│   ├── images/             # Self-hosted hero/band photos (webp + jpg) & icons
-│   ├── index.html          # HTML template: meta, OG, 5 JSON-LD blocks, splash
-│   ├── manifest.json       # PWA manifest
-│   ├── robots.txt          # Crawl directives
-│   └── sitemap.xml         # The five indexable URLs
-├── scripts/                # generate-icons.js, generate-og.js, generate-images.js
-├── src/
-│   ├── admin/              # Admin panel (components, pages, context, utils)
-│   ├── animations/         # GSAP foundation + useReveal/useStaggerReveal/
-│   │                       #   useParallax/useHeroIntro/useLineReveal
-│   ├── components/
-│   │   ├── common/         # Header, Footer, MobileMenu, LeadModal,
-│   │   │                   #   UnifiedLeadForm, SEO/SEOHead
-│   │   └── layout/         # PublicLayout (the shared public shell)
-│   ├── config/             # seo.js — every page title/description/schema input
-│   ├── context/            # ModalContext (enquiry modal), ThemeContext
-│   ├── data/               # siteConfig · navigation · expertiseData · industriesData
-│   ├── hooks/              # useMediaQuery
-│   ├── pages/              # Home · About · Expertise · Industries · Contact · NotFound
-│   ├── styles/             # variables.css (tokens), global, dulcey, responsive
-│   ├── theme/              # MUI theme (mirrors the CSS tokens)
-│   └── utils/              # webhookSubmit, seo, validators, hashScroll, swalHelper
-├── .env / .env.example     # Environment variables (`.env` IS committed)
-├── CLAUDE.md               # Project instructions + non-negotiable contracts
-├── CUSTOMIZATION_GUIDE.md  # How to change copy, tokens, pages, credentials
-├── SEO_GUIDE.md            # SEO architecture + post-launch checklist
-└── CHANGELOG.md            # Release history
+│   ├── api/                   # leads.php (the lead store) + config.example.php
+│   ├── fonts/                 # Fraunces and Manrope WOFF2 + licences
+│   ├── images/brand/          # Logo cuts (incl. the admin's 1351 × 200 wordmark)
+│   ├── images/inarch/         # Photograph derivatives (AVIF/WebP/JPEG), icons/, lottie/, illustrations/, CREDITS.md
+│   ├── index.html             # Boot document: surface script, splash, static SEO fallback for /
+│   ├── .htaccess              # Apache: SPA rewrite, /api/ exclusion, caching, compression
+│   └── manifest.json · robots.txt · sitemap.xml · og-image.png · favicons
+├── scripts/
+│   ├── build-images.js · image-specs.js     # Photograph pipeline and its crop table
+│   ├── build-brand-assets.js · build-icons.js · recolour-illustrations.js
+│   ├── generate-icons.js · generate-og.js · set-site-url.js
+│   ├── dev-router.php         # PHP built-in-server router (never deployed)
+│   └── qa/                    # QA scripts (below)
+└── src/
+    ├── App.jsx                # Route table, lazy routes, ScrollManager, the two surfaces
+    ├── index.js               # Entry: IN-ARCH styles, first render, web-vitals
+    ├── admin/                 # Admin panel (frozen: see CUSTOMIZATION_GUIDE.md §9)
+    ├── components/
+    │   ├── common/            # LeadModal, UnifiedLeadForm, SEO/SEOHead
+    │   ├── layout/            # PublicLayout (the public shell)
+    │   ├── shell/             # Masthead, Dock, IndexOverlay, Footer, Curtain, transitions, states
+    │   └── ui/                # The component kit (Button, Picture, Frame, Accordion, …)
+    ├── config/seo.js          # Every page's title, description and schema inputs
+    ├── context/               # ModalContext (the lead sheet), ThemeContext (admin)
+    ├── data/                  # siteConfig (studio facts), services, projects, process, faqs, …
+    ├── hooks/                 # useFocusTrap, useScrollLock, useMediaQuery (admin)
+    ├── lab/                   # The Design Lab (development only)
+    ├── motion/                # GSAP setup, useMotionScope, motion tokens, reduced motion
+    ├── pages/                 # Home, Studio, Expertise, Interiors, Portfolio, Project, Contact, NotFound
+    ├── styles/inarch/         # Tokens, fonts, base, type, layout (the public design system)
+    ├── styles/*.css, App.css, theme/   # The admin's legacy stylesheets and MUI theme (frozen)
+    ├── surfaces/              # SurfaceManager, AdminSurface (loads the admin's CSS and MUI)
+    └── utils/                 # webhookSubmit, leadPayload, validators, seo, hashScroll, track, …
 ```
 
-`src/data/siteConfig.js` is the **single source of business truth** (brand name,
-tagline, phone, email, site URL, logo URLs). Never hard-code a contact fact in a
-component — import it from there.
+Every business fact — name, principal, phone, WhatsApp, address, hours, the map query, the logos — comes from `studio` in `src/data/siteConfig.js`; the services, projects, process and FAQs from their own modules in `src/data/`. No component hard-codes one. See [CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md).
 
-## Lead Storage
+## Lead storage
 
-Leads are the product of this site, so they are stored **server-side** and
-treated as the single source of truth:
+- The one form (`UnifiedLeadForm`), inline on `/contact` and in the global lead sheet that every "Start a project" button opens through `openLeadModal(source, extras)`, posts each enquiry with `submitLeadToWebhook` (`src/utils/webhookSubmit.js`) to `POST /api/leads.php?action=create` as `{ "lead": { … } }`.
+- Every lead carries these keys: `lead_id, name, mobile, email, organization, service_interest, state, message, source, status, submitted_at, updated_at, page_url, user_agent, utm_source, utm_medium, utm_campaign, utm_term, utm_content, notes, activity`. `service_interest` holds the visible service title; `source` names the button the enquiry came from (`home-hero`, `dock-cta`, `contact-page`, `expertise-e03`, `project-<slug>`, …); `state` is always empty; new leads have `status: "new"`. Extra keys (`context_label`, `project_location`, `project_area`, `budget_range`) are additive.
+- The phone number is required and the email optional. The server treats a lead whose `lead_id` or non-empty `mobile` it already holds as a duplicate: it answers `{ success: true, duplicate: true }` and **stores nothing**, so a returning client's second enquiry is not saved — the form then offers to send the whole brief on WhatsApp.
+- The admin reads and writes only the server (`list`, `update`, `delete`, each with the admin key), polls every 15 seconds while the tab is visible and tells other tabs of the same browser over a `BroadcastChannel`. There is no copy of leads in the browser.
+- The store is a JSON file the endpoint creates on first use, `api/data/leads.json`, with a generated `.htaccess` that denies web access on Apache. `public/api/data/` and any real `public/api/config.php` are git-ignored.
+- `GET /api/leads.php?action=health` is a public diagnostic: where the server's key comes from, a short fingerprint, whether the caller's key matched, and whether the store is writable. It exposes no lead data.
 
-- The enquiry form (`UnifiedLeadForm`, used by the Contact page and the global
-  `LeadModal`) POSTs each submission to `public/api/leads.php` via
-  `src/utils/webhookSubmit.js`.
-- The admin panel reads and writes **only** the server, re-syncing every
-  **15 seconds** while the tab is visible, and broadcasts changes to other tabs
-  of the same browser over **BroadcastChannel** (`lp_leads_channel`).
-- There is **no `localStorage` copy of leads** — a lead submitted on one device
-  shows up in the admin panel on every other device.
-- The server dedupes on `lead_id` and on mobile number, so a repeat submission
-  is answered with `{ duplicate: true }` instead of a second record.
+**Know before going live.** `create` is public and unauthenticated by design; the only bot measure is a honeypot field, and there is no rate limiting. The admin key, username and password are compiled into the admin's JavaScript chunks, which anyone can download, and the admin sends its key in the `list` request's query string, so it can appear in server logs. Rotate the credentials before deployment (CUSTOMIZATION_GUIDE.md §8) and treat the admin as protecting low-value data from casual access, not from a determined attacker.
 
-The store itself is a JSON file the endpoint creates on first use
-(`public/api/data/leads.json`, protected by a generated `.htaccess`), and both
-that folder and any real `public/api/config.php` are `.gitignore`d.
+## Environment variables
 
-### Testing the lead store locally
-
-CRA's dev server does not run PHP, so point the client at a small PHP server
-(any PHP 7.4+ binary will do):
-
-```bash
-php -S localhost:8080 -t public
-```
-
-Then set `REACT_APP_LEADS_API_URL="http://localhost:8080/api/leads.php"` in
-`.env` and restart `npm start`. `leads.php` sends permissive CORS headers, so
-the cross-origin call works. Revert the variable to `/api/leads.php` before
-building for production.
-
-## Environment Variables
-
-`.env` is **committed** to this repository as part of the existing agency
-workflow, so treat every value in it as published and **rotate the secrets
-before go-live**. CRA bakes these in at build time — changing one requires a
-rebuild. The app reads exactly four variables; company and contact facts are
-*not* among them (they live in `src/data/siteConfig.js`).
+`.env` is committed (the agency's existing workflow), so treat every value in it as published. CRA compiles them in at build time: a change needs a rebuild. Use a git-ignored `.env.development.local` for local overrides.
 
 | Variable | Purpose |
-|----------|---------|
-| `REACT_APP_ADMIN_USERNAME` | Admin panel username |
-| `REACT_APP_ADMIN_PASSWORD` | Admin panel password — set 16+ chars and rotate before deploy |
-| `REACT_APP_LEADS_API_URL` | Leads API endpoint (default `/api/leads.php`) |
-| `REACT_APP_LEADS_ADMIN_KEY` | Shared handshake for admin lead operations — must equal the server's key |
+|---|---|
+| `REACT_APP_ADMIN_USERNAME` | Admin login username |
+| `REACT_APP_ADMIN_PASSWORD` | Admin login password |
+| `REACT_APP_LEADS_API_URL` | The lead endpoint (`/api/leads.php` in production) |
+| `REACT_APP_LEADS_ADMIN_KEY` | The admin's key for `list` / `update` / `delete`; must equal the server's key |
 
-**`REACT_APP_LEADS_ADMIN_KEY` ↔ `ADMIN_API_KEY` pairing.** The server resolves
-its key in this order: `ADMIN_API_KEY` defined in `public/api/config.php` → a
-`LEADS_ADMIN_KEY` / `ADMIN_API_KEY` environment variable → the committed
-fallback inside `leads.php`. That fallback already matches the committed `.env`,
-so cross-device sync works with no server-side setup. If you *do* create a
-`config.php` (or set the env var), it **overrides** the fallback — and if it
-does not hold the exact key the deployed build was compiled with, every admin
-call returns 401 while public submissions keep saving invisibly. Rotate both
-sides together and rebuild. Diagnose mismatches at
-`https://yourdomain/api/leads.php?action=health`, a public endpoint that reports
-the active key source and whether the caller's key matches, and exposes no lead
-data.
+The server resolves its key in this order: `ADMIN_API_KEY` in `public/api/config.php` → a `LEADS_ADMIN_KEY` / `ADMIN_API_KEY` environment variable → the fallback inside `leads.php`, which matches the committed `.env`. Creating a `config.php` (or setting the variable) overrides the fallback: rebuild the site with the same value, or every admin call returns 401 while public enquiries keep saving. The procedure is in [CUSTOMIZATION_GUIDE.md §8](CUSTOMIZATION_GUIDE.md#8-rotating-the-admin-credentials-and-the-leads-api-key).
 
-Rotation runbook: [CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md#8-rotating-admin-credentials--the-leads-api-key).
+## Quality checks
+
+The QA scripts use the Playwright already installed in the session (`require('playwright')`); it is deliberately not a project dependency. They run against the production build served as above and write to `qa-artifacts/` (git-ignored). Details and options: [`scripts/qa/README.md`](scripts/qa/README.md).
+
+| Script | Checks |
+|---|---|
+| `node scripts/qa/final-check.js` | Runs everything below in order and prints one summary (`npm run qa:final`) |
+| `npm test -- --watchAll=false` | Unit tests: tokens, data, components, pages, SEO, sitemap, static fallback |
+| `node scripts/qa/api-check.js` | The lead API by direct requests: health, 401 without the key, create (extra keys kept), duplicates, update, delete |
+| `node scripts/qa/public-check.js` | Every route × seven widths (+ reduced motion): console errors, failed requests, overflow, axe, text size, targets. `--matrix full` runs the 16-viewport device matrix |
+| `node scripts/qa/public-walk.js` | The functional inventory: routes (direct, refresh, navigation), deep links, filter, shell, the lead sheet from every CTA, states, SEO |
+| `node scripts/qa/lead-flow.js` | A real enquiry through the sheet and `/contact`, the 21 frozen keys, duplicate, failure, then the admin |
+| `node scripts/qa/admin-walk.js` | The admin, screen by screen: login rules, dashboard, filters, sorting, bulk actions, CSV, detail, Guidelines, cross-tab, polling |
+| `node scripts/qa/perf-check.js` | Core Web Vitals and byte budgets on a throttled phone |
+| `node scripts/qa/parity.js` | Pixel and computed-style comparison of two builds (the admin's proof of no change) |
+
+The scripts read the admin credentials and key from `.env` at run time and never print them, and every lead they create is deleted. `parity.js` resets the store of both servers it compares and accepts only local servers.
+
+## Deployment
+
+`npm run build` on a clean checkout, then upload the contents of `build/` to the web root, dotfiles included (`.htaccess`; many FTP clients hide dotfiles). Never upload a local `api/data/` folder: the live store is created on the server, with its own `.htaccess`, by the first enquiry. The host needs PHP 7.4+, `mod_rewrite`, and ideally `mod_headers`, `mod_expires` and `mod_deflate`; a host that ignores `.htaccess` needs the same rules in its virtual-host configuration. Before the first deployment: set the domain (`npm run set-site-url -- https://<domain>`), rotate the credentials, and after it run the checks listed in [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) under "Go-live blockers and owner actions".
 
 ## Documentation
 
-- **[CLAUDE.md](CLAUDE.md)** — Project instructions for AI-assisted work, plus
-  the contracts that must never change
-- **[CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md)** — Maintenance guide:
-  copy, expertise areas, industries, tokens, logo, adding a page, credentials
-- **[SEO_GUIDE.md](SEO_GUIDE.md)** — SEO architecture + post-launch checklist
-- **[CHANGELOG.md](CHANGELOG.md)** — What has changed
-- **[prompts/README.md](prompts/README.md)** — The rebuild prompt series and its
-  series-wide conventions (historical record — do not edit)
+- [CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md) — where things live and how to change them
+- [SEO_GUIDE.md](SEO_GUIDE.md) — titles, descriptions, structured data, sitemap, post-launch checklist
+- [CHANGELOG.md](CHANGELOG.md) — release history
+- [prompts/00_INDEX.md](prompts/00_INDEX.md) — the plan, the design direction and the owner decisions
+- [prompts/BUILD_LOG.md](prompts/BUILD_LOG.md) — what each build session did
+- [prompts/FINAL_REPORT.md](prompts/FINAL_REPORT.md) — the final QA evidence and the go-live list
 
-Deployment steps (hosting requirements, SPA rewrite rules, asset caching,
-post-deploy checks and the **first-launch go-live checklist**) live in the admin
-panel's own **Guidelines → Deployment** tab (`/admin/guideline`), which is the
-copy the site operator sees.
+## Licence
 
-The Apache configuration is committed as **`public/.htaccess`** and copied into
-`build/` by `npm run build`, so a normal upload installs it — there is nothing to
-hand-write on the server. It carries the SPA rewrite (with the `^api/` exclusion
-that keeps `/api/leads.php` reachable), long-lived immutable caching for
-`/static/**` and `/images/**`, `no-cache` for `index.html`, and basic hardening.
-Two things to watch when uploading: many FTP clients hide dotfiles and will skip
-it silently, and hosts that ignore `.htaccess` need the same rules pasted into
-the vhost config instead.
-
-## License
-
-Proprietary — `UNLICENSED`. © Dulcey Lead Services. All rights reserved.
+Proprietary — `UNLICENSED`. © In-Arch Architects & Interior Designer. All rights reserved. The fonts are SIL Open Font License 1.1 (`public/fonts/*-OFL.txt`); the illustrations are from unDraw under its licence (`src/data/credits.js`).

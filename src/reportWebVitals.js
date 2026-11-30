@@ -1,6 +1,5 @@
 /* ============================================
    Web Vitals Performance Monitoring
-   Dulcey Lead Services
 
    Measures Core Web Vitals:
    - CLS (Cumulative Layout Shift)

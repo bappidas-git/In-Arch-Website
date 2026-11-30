@@ -1,7 +1,7 @@
 {
-  "name": "dulcey-lead-services-website",
+  "name": "in-arch-website",
   "version": "1.0.0",
-  "description": "Dulcey Lead Services — multi-page business-consulting website (React 18 + MUI + GSAP) with lead management admin panel.",
+  "description": "IN-ARCH — In-Arch Architects & Interior Designer, Patna: the public website (React 18, Create React App, GSAP) with its PHP lead store and the MUI admin panel at /admin.",
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.11.3",
@@ -33,7 +33,6 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "analyze": "source-map-explorer 'build/static/js/*.js'",
     "generate:icons": "node scripts/generate-icons.js",
     "generate:og": "node scripts/generate-og.js",
     "build:brand": "node scripts/build-brand-assets.js",
@@ -43,7 +42,8 @@
     "qa:parity": "node scripts/qa/parity.js",
     "qa:leads": "node scripts/qa/lead-flow.js",
     "qa:perf": "node scripts/qa/perf-check.js",
-    "set-site-url": "node scripts/set-site-url.js"
+    "set-site-url": "node scripts/set-site-url.js",
+    "qa:final": "node scripts/qa/final-check.js"
   },
   "eslintConfig": {
     "extends": [
@@ -74,12 +74,14 @@
   "author": "Assam Digital",
   "license": "UNLICENSED",
   "keywords": [
-    "dulcey",
-    "lead-services",
-    "business-consulting",
-    "hr",
-    "business-analytics",
-    "admin-panel",
-    "lead-generation"
+    "in-arch",
+    "architects",
+    "interior-design",
+    "patna",
+    "bihar",
+    "react",
+    "gsap",
+    "lead-management",
+    "admin-panel"
   ]
 }

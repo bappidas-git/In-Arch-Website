@@ -416,7 +416,7 @@ describe('studio facts', () => {
     expect(siteConfig.brandName).toBe('IN-ARCH');
     expect(siteConfig.legalName).toBe('In-Arch Architects & Interior Designer');
     expect(siteConfig.logo).toBe('/images/brand/inarch-admin-logo-1351.png');
-    // LOGO_SIZE is the replaced Dulcey file's size, so no admin box moves.
+    // LOGO_SIZE is the replaced admin logo's size, so no admin box moves.
     expect(LOGO_SIZE).toEqual({ width: 1351, height: 200 });
     expect(exists(siteConfig.logo)).toBe(true);
     expect(pngSize(siteConfig.logo)).toEqual(LOGO_SIZE);

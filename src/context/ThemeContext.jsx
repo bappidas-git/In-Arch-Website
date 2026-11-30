@@ -1,6 +1,6 @@
 /* ============================================
-   Theme Context — Dulcey Lead Services
-   Handles theme preferences (light/dark mode)
+   Theme Context — the admin surface's light / dark preference
+   (sets data-theme on <html>; mounted only inside AdminSurface)
    ============================================ */
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';

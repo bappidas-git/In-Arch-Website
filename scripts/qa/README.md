@@ -1,6 +1,17 @@
 # QA tools
 
-Four tools and a router for checking the site the way it runs in production: the built React app, the PHP lead API and the admin, all on one origin.
+Eight tools, a runner and a router for checking the site the way it runs in production: the built React app, the PHP lead API and the admin, all on one origin.
+
+| Script | Checks |
+|---|---|
+| `final-check.js` | Runs everything below in order (unit tests and the admin-frozen diff included) and prints one summary |
+| `api-check.js` | The lead API by direct requests |
+| `public-check.js` | Every route × width: errors, failed requests, overflow, axe, text size, targets |
+| `public-walk.js` | The public functional inventory: routes, deep links, filter, shell, the lead sheet from every CTA, states, SEO |
+| `lead-flow.js` | A real enquiry through the form, the API and the admin |
+| `admin-walk.js` | The admin, screen by screen |
+| `perf-check.js` | Core Web Vitals and byte budgets |
+| `parity.js` | Two builds render the same (the admin proof) |
 
 The scripts use the Playwright already installed in the session (`require('playwright')`). It is deliberately **not** a project dependency. If it cannot be resolved, the scripts say so and stop. Output goes to `qa-artifacts/`, which git ignores.
 
@@ -167,6 +178,45 @@ Each run is a fresh browser context (cold cache) at 390 × 844 with touch, throt
 **Compression.** PHP's built-in server sends files uncompressed; the Apache host gzips text (`public/.htaccess`). By default the script puts a small gzip front between the browser and the PHP server — every request is forwarded unchanged and text responses are gzipped as mod_deflate would — so transfer times match production. `--no-gzip` measures the PHP server directly. Byte budgets are gzip sizes of the served files either way.
 
 `npm run qa:perf` runs it with its defaults.
+
+## `api-check.js`: the lead API
+
+```bash
+node scripts/qa/api-check.js
+```
+
+`--base` as above (local servers only: it writes to the store). Direct requests, no browser: `health` answers; `list` is 401 without the admin key and with a wrong one; `create` stores a lead carrying the 21 frozen keys and keeps two extra keys intact; a repeated mobile and a repeated `lead_id` are answered `{ duplicate: true }` and store nothing; `update` and `delete` are refused without the key and work with it; `update` of an unknown lead is 404. The key is read from `.env` and never printed; the test lead (`qa-api-…`) is deleted at the end, also when a check fails.
+
+## `public-walk.js`: the public functional inventory
+
+```bash
+node scripts/qa/public-walk.js
+```
+
+`--base` as above. Walks the rows of the functional inventory in `prompts/00_INDEX.md` that concern the public site: every route on a direct load, a refresh and a client-side navigation (title, description, robots, canonical and schema ids must match); `/industries`; the `#e01`–`#e07`, `#services`, `#process`, `#faq`, `#enquiry`, `#find-us` and `#principal` deep links and a malformed hash; every `?category=` value, an empty one and nonsense; the skip link, masthead, page curtain (none on back / forward or under reduced motion), rapid clicks, route announcement and focus, the dock's tone, step-down and hiding (footer, overlay, a focused field), the index overlay (focus trap, Escape, Close, scroll lock, closing on navigation and at 1024 px) and the footer; the lead sheet from every CTA family with its `source`, service and context, Escape / close / backdrop, the draft, the honeypot, the contact links and the map facade; the 404, an unknown project, a failed and a slow route chunk, the splash and the no-JavaScript message; the static SEO fallback, sitemap, robots and manifest; and that no chunk carrying the admin's legacy styling is requested on a public page. Enquiries are never stored: the create request is intercepted and answered `{ success: true }`.
+
+## `admin-walk.js`: the admin, screen by screen
+
+```bash
+node scripts/qa/admin-walk.js
+```
+
+`--base` as above. Seeds `qa-walk-…` leads through the API (deleted at the end, also on failure), then checks the login and redirect rules, session persistence and logout; the dashboard's stats, trend, breakdown, recent table, refresh and export; the leads list's search, every filter (the seven service titles and "Something else", the sources the site produces, status, dates), sorting, pagination, selection, bulk status and bulk delete, inline status, CSV export and re-import and single delete; the lead detail page (fields, note, status, timeline, delete, not found) at 1440 and 390; the Guidelines gate and its four tabs; a status change reaching a second tab; and the 15-second poll picking up a new enquiry. Credentials are read from `.env` and `Guideline.jsx` at run time and never printed.
+
+## `final-check.js`: everything, in order
+
+```bash
+node scripts/qa/final-check.js
+```
+
+| Option | Meaning |
+|---|---|
+| `--base` | the server under test (default `http://127.0.0.1:8080`) |
+| `--parity-ref` | a reference server (the admin freeze commit's build): adds `parity.js --suite admin` |
+| `--matrix` | run `public-check.js` on the device matrix instead of the seven widths |
+| `--skip` | comma-separated step names: `tests, frozen, api, public, walk, leads-390, leads-1440, admin, perf, parity` |
+
+`npm run qa:final` runs it with its defaults.
 
 ## Unit tests
 

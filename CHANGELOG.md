@@ -1,20 +1,19 @@
 # Changelog
 
-All notable changes to the **Dulcey Lead Services** website. The site was built
-through the ordered prompt series in [`prompts/`](prompts/README.md) — one
-prompt per branch/PR — and the entries below summarise each phase under the
-`2.0.0` release.
-
-> **History prior to `2.0.0` lives in git.** This repository previously held an
-> unrelated one-page site for a different company. Its changelog narrative has
-> been removed rather than carried forward; `git log` (and the merged PRs) keep
-> the full record if you need it.
+All notable changes to this repository. Since `3.0.0` it is the website of **IN-ARCH — In-Arch Architects & Interior Designer**, Patna. The releases below `3.0.0` belong to the previous client's site that was built on the same boilerplate; they are kept as history and describe files that no longer exist.
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [3.0.0] — IN-ARCH redesign (in progress)
+## [3.0.0] — 2026-11-30 — The IN-ARCH website
 
-The public site is being rebuilt for **IN-ARCH: In-Arch Architects & Interior Designer** through the prompt series in [`prompts/`](prompts/00_INDEX.md). Each prompt adds one entry here. The running record is [`prompts/BUILD_LOG.md`](prompts/BUILD_LOG.md).
+The public site was rebuilt for **IN-ARCH: In-Arch Architects & Interior Designer** through the twenty prompts in [`prompts/`](prompts/00_INDEX.md); [`prompts/BUILD_LOG.md`](prompts/BUILD_LOG.md) records each session and [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) the final evidence and the go-live list.
+
+- **Six pages and seven case studies** — Home, Studio (`/about`), Expertise, Interior Design, Portfolio and Contact, the case studies at `/portfolio/<slug>`, and a 404 — in a warm editorial design (ivory, espresso, forest, one terracotta accent; Fraunces and Manrope, self-hosted), led by the client's own photographs, with every fact taken from the client's document. `/industries` forwards to `/portfolio`.
+- **A new shell** — a masthead that scrolls away, the floating "Index Dock" at every width, a full-screen index overlay, page curtains, route announcements; quiet under reduced motion.
+- **One lead form**, inline on Contact and in a sheet that every call to action opens with its own context. Phone required, email optional. The lead contract, the PHP store and the admin's reading of it are unchanged.
+- **The admin** works exactly as before; only its logo, the brand name beside it, its "Interested In" list (the seven services) and the boot splash and tab icon changed. Its legacy stylesheets, fonts and MUI now load only on `/admin` URLs.
+- **Search and performance** — per-page titles, descriptions and one JSON-LD graph per page, a generated static fallback, a sitemap from the route table, `set-site-url.js` for the domain; responsive AVIF / WebP / JPEG derivatives; Core Web Vitals measured on a throttled phone.
+- **QA** — `scripts/qa/`: public check, device matrix, public walk, lead flow, admin walk, API check, performance check and the admin parity proof, run together by `final-check.js`; 531 unit tests.
 
 ### Prompt 01 — Design system, tokens and motion foundation (2026-11-27)
 

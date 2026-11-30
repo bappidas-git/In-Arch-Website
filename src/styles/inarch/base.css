@@ -221,7 +221,7 @@
 /* ---------- Rules that need the `.ia` prefix ----------
    A legacy or MUI rule of equal weight comes later in the cascade. */
 
-/* Legacy and MUI both select in Dulcey red. */
+/* The legacy stylesheets and MUI both set their own selection colour. */
 .ia ::selection {
   background: var(--ia-terracotta-700);
   color: var(--ia-ivory);

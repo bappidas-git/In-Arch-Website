@@ -60,7 +60,7 @@ const SERVICES = [
   'Renovation & Interior Upgradation',
   'Something else',
 ];
-// A title the old (Dulcey) admin list never had, so the filter proves the new data.
+// A title the previous admin list never had, so the filter proves the new data.
 const SERVICE = 'Residential Architecture';
 
 const randomMobile = () => `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
