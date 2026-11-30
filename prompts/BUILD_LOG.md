@@ -3398,3 +3398,84 @@ Every trust signal on the site, the sentence of `details of in-arch.pdf` it come
 5. **Budgets not met** (prompt 18, unchanged in kind): TBT, the main bundle, the italic preload on Home and the case studies, the black kitchen's cover.
 6. **The admin dashboard race** (prompt 03, open item 1) is unchanged, in admin code no prompt may touch; it belongs on prompt 20's report.
 7. `npm audit` advisories in CRA 5's tree are unchanged.
+
+---
+
+
+## 2026-11-30 — Prompt 20: Final QA and parity
+
+**Branch:** `claude/awesome-curie-bmwvht`. **Built on `88dacd8` (prompt 19), not on `main`:** prompt 19's pull request (#20) was still open when this session started. Its branch held a complete commit and a full log entry with open items, so the dependency was finished, only unmerged; this branch merged it (fast-forward) rather than stop or improvise it. Merge #20 before this one. **Baseline:** `cc2fc52`, built in `../inarch-baseline` (own `npm ci`; its lockfile differs) and served on 8082. **Admin freeze commit:** `199b761`, built in `../inarch-freeze` (`node_modules` hard-linked; lockfile identical) and served on 8081. A clean worktree of this branch, `../inarch-fresh`, served on 8085 for the fresh-clone check. All three removed afterwards.
+
+**Starting state, confirmed:**
+- Prompts 01–19 are done as their entries record. The surface split was kept (prompt 14); the admin freeze commit is `199b761` (prompt 15).
+- Owner decisions read from `00_INDEX.md` §12. Nothing in `src/data/` disagreed with them, so there was nothing to reconcile: email, PIN code and domain still empty (D-03, D-04, D-05); seven services (D-06); seven descriptive projects (D-07); "From 10:00 AM" (D-14); social links hidden (D-12); no Icons8 asset (D-13); the admin-bound values as prompt 15 set them (D-01, D-02, D-24); the Guidelines content, its password and the admin username untouched (D-20).
+
+### Files
+
+**Created**
+- `prompts/FINAL_REPORT.md` — the evidence (functional parity row by row, visual pass, admin parity, residue and truth audit, sizes and performance, accessibility, the admin's changes) and the go-live list.
+- `scripts/qa/api-check.js` — the lead API's contract by direct requests (14 checks).
+- `scripts/qa/public-walk.js` — the public functional inventory (134 checks; create requests intercepted, nothing stored).
+- `scripts/qa/admin-walk.js` — the admin screen by screen (62 checks; seeds and deletes its own `qa-walk-` leads; every printed line passes through a redactor, screenshots mask the user name and typed values). Written by a sub-agent of this session against an isolated copy of the build, then reviewed and scanned for secrets.
+- `scripts/qa/final-check.js` — the unit tests, the admin-frozen diff and every QA script in order, one summary (`npm run qa:final`).
+- `prompts/evidence/prompt-20/` — first screens of Home, Studio, Expertise and Interior Design side by side (390, 1440); last screens of every page (1440 in two images, 390).
+
+**Changed**
+- `package.json`: `name` `in-arch-website` (webpack derives its chunk-loading global from it, so every built chunk carried `webpackChunkdulcey_lead_services_website`), `description`, `keywords`; `analyze` removed (`source-map-explorer` is not installed); `qa:final` added. `author` unchanged. `package-lock.json`: the two `name` fields.
+- Comments that named the previous brand: `scripts/build-brand-assets.js`, `scripts/qa/lead-flow.js`, `src/context/ThemeContext.jsx`, `src/reportWebVitals.js`, `src/motion/gsapSetup.js`, `src/styles/inarch/base.css`, `src/data/__tests__/content.test.js`.
+- `src/utils/webhookSubmit.js`: the JSDoc only — it said email was required and phone optional ("as of the Dulcey rebuild"), the reverse of D-08, and cited the old examples ("HR & People Management", `header-cta`).
+- `README.md`, `CUSTOMIZATION_GUIDE.md`, `SEO_GUIDE.md`: rewritten. `CHANGELOG.md`: header, the 3.0.0 summary and date, this prompt's entry. `scripts/qa/README.md`: the four new scripts.
+
+**Deleted** — files nothing imports (an import-graph walk from `src/index.js`, then a search for each path): `src/components/common/LeadModal/index.js`, `src/components/common/UnifiedLeadForm/index.js`, `src/components/layout/PublicLayout/index.js`, and `index.js` in `src/pages/{Contact,Expertise,Home,Interiors,NotFound,Portfolio,Project,Studio}/`.
+
+**Not edited:** `src/admin/**`, `src/theme/`, the five legacy stylesheets, `src/App.css`, `src/hooks/useMediaQuery.js`, `src/surfaces/AdminSurface.jsx`, `public/api/**`, `.env`, `.env.example`, any page, component style or route.
+
+### Decisions
+
+1. **Build on the unmerged prompt 19.** Stopping would have left the owner to merge and restart; improvising was not needed because the work existed. Merging its commit keeps prompt 20's checks honest about the final state, and the pull request says to merge #20 first.
+2. **`public/index.html` keeps the admin surface's boot CSS and font loader.** It still names Archivo and `#d5192e`: the admin's first paint needs them, public pages override or never run them, and removing them would change the admin, which the parity proof forbids. Recorded as allowed residue.
+3. **The Lab-only kit components stay.** `ScrollMarquee` and `Stack` are used only by the Design Lab (development only) and never reach the build; the Lab is a legitimate consumer, so they are not dead code.
+4. **Exports kept for tests stay.** Every exported name without a non-test importer is a constant or helper that a unit test imports, as each page prompt logged.
+5. **The concurrent-write defect is reported, not fixed.** It lives in `public/api/leads.php` and the admin's bulk action, both frozen; the guardrails forbid editing them, and the fix (a lock held from read to save) changes the API's code, which is the owner's call. It is go-live blocker 2 in the final report, and the README states it.
+6. **The regression loop ran on the documented single-worker server.** On it the concurrency defect cannot occur, so `admin-walk.js` passes there; the defect's evidence comes from the 4-worker runs (below). Both are reported; no check was relaxed.
+
+### Deviations from the prompt
+
+1. **WebKit and Firefox were not tested**: Playwright's browsers for them are not installed in this environment and the session rules forbid installing browsers. Chromium was. Listed as an owner check.
+2. **No screen reader**: the accessibility tree and axe were read instead (as in every earlier prompt).
+3. **Extra QA scripts** beyond `final-check.js` (`api-check.js`, `public-walk.js`, `admin-walk.js`), so the final check can actually run the inventory; all in `scripts/qa/`, which the prompt allows.
+4. **The sub-agent and the probes** (text sweep, colour scan, worst-pixel contrast, structure read, concurrency probe, first / last screens) ran from the session scratchpad; only the scripts above are committed.
+
+### Evidence
+
+- **Clean build:** `node_modules` and `build` deleted; `npm ci`; `npm test -- --watchAll=false` 45 suites / 531 tests; `npm run build` "Compiled successfully", no warnings (npm's deprecation notices are CRA 5's dependencies; Browserslist's caniuse-lite notice). Main JS 525 KB raw / 170.3 KB gzip; main CSS 13.9 KB gzip.
+- **Functional:** `public-walk.js` 134/134; `lead-flow.js` 37/37 at 390 and at 1440; `api-check.js` 14/14; `admin-walk.js` (4-worker server, run 9 of 9) 60/62 — the two failures are the concurrency defect below. Details row by row in the final report §1.
+- **Visual:** `public-check.js` 90/90; `--matrix full` 198/198 (16 viewports); `--focus` at 390 × 844, 1440 × 900 and 844 × 390 55/55. No `#FFFFFF` surface, `#D5192E` or `#0B0B0C` text on any route; `h1` sizes exactly the type table's. First and last screens reviewed (evidence images).
+- **Accessibility:** zero serious / critical axe violations in every run; one `h1`, no heading skip, the three landmarks, no missing alt, no unnamed control on every route; worst-pixel contrast on photographs ≥ 4.27:1 for display text and ≥ 4.91:1 for 12 px text.
+- **Admin parity:** calibration (freeze against itself) 34/34; **freeze `199b761` against this branch 34/34 identical, zero pixel and digest differences**; baseline `cc2fc52` against this branch with prompt 15's masks: 23/34, the other 11 exactly prompt 15's logged differences (heading block, the 26.39 px reflow at 390 — re-run with data on both sides after the first run's baseline side hit the dashboard race — the D-02 menu, the SEO-tab sentence, the dialog's logo halo). The admin-frozen command and `git diff --stat cc2fc52 -- src/admin` print nothing; the admin-bound values equal `199b761`'s.
+- **Concurrency (pre-existing):** `leads.php` reads without a lock and truncates under one, with no lock across read–change–save. On a 4-worker PHP server: 10 simultaneous updates lost 43 of 100 changes over 10 rounds (36 answered 404); 5 public creates racing 10 admin updates left fewer than 25 of 35 leads in 10 of 10 rounds. Identical code on the baseline.
+- **Residue:** no previous-brand string in public source, `public/index.html` (beyond the admin boot CSS / font loader), the manifest, data, scripts or any public chunk; the 11 chunks that carry it are admin-only and were never requested during the public walk. No `.env` value or the Guidelines password in any file this build added or changed (scan; the one hit is the username in the 2.1.0 history entry, unchanged since the baseline).
+- **Fresh clone:** a clean worktree, the README quick-start verbatim; its build is byte-identical to the tested one; `lead-flow.js` from it 37/37.
+- **Regression loop:** ⟨REGRESSION⟩
+- Every test lead was deleted; `public/api/data/` was never created; `build/`, `qa-artifacts/` are git-ignored.
+
+### Earlier open items addressed to prompt 20
+
+| From | Item | Outcome |
+|---|---|---|
+| 02 #8, 03 #1, 15 #1 #4, 17 #5, 18 #6, 19 #6 | The admin's unnamed selects, the dashboard race, the D-20 residue | On the final report (§7), frozen |
+| 03 #2 | The admin key in the `list` query string | Go-live blocker 3 (rotation) |
+| 11 #6, 15 #1 | The Guidelines' old-site documentation | Final report §7, D-20 |
+| 14 #2, 15 #2 | Docs describing removed files | `README.md`, `CUSTOMIZATION_GUIDE.md`, `SEO_GUIDE.md` rewritten; every path they cite exists (checked) |
+| 14 #4 | `parity.js --suite public`'s font rule and index digest | Not needed: the admin suite is the proof; the public site was checked by `public-check`, the matrix and the walk |
+| 16 #2 | Pending Icons8 and open-licence photographs | Go-live list 13; the in-house icons need no credit |
+| 18 #1, 19 #1 #2 | Domain, Google Business, analytics | Go-live list 1, 10, 14 |
+| 18 #2, 19 #5 | Budgets not met | Re-measured (final report §5) |
+| 18 #3 | Apache caching and compression | Go-live list 4, with `/api/data/` (the development server serves it) |
+| 18 #4, 19 #4, 17 #1 | Real devices, assistive technology | Go-live list 16 |
+
+### Open items
+
+1. **Go-live blockers and owner actions** — the 17 items in `prompts/FINAL_REPORT.md` §10, in order: the domain; the lead store's concurrent-write defect (needs approval to edit `leads.php`); credential rotation; the Apache checks; the email; the address and PIN code; confirming the services and the projects; the map link; social profiles; the portrait; vector logos; Icons8; analytics; opening days; real devices and other browsers; better photographs.
+2. **Performance budgets** still missed as prompt 18 recorded (final report §5); the levers are structural.
+3. `npm audit` advisories in CRA 5's tree are unchanged.

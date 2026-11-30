@@ -573,14 +573,15 @@ const dialog = (page) => page.locator('[role="dialog"][aria-modal="true"]').firs
         await d.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
         await page.waitForTimeout(700);
         const visible = await d.isVisible();
+        const dockOut = (await page.locator('nav[aria-label="Primary"]').getAttribute('data-hidden')) !== null;
         const focusIn = await page.evaluate(() => !!(document.activeElement && document.activeElement.closest('[role="dialog"]')));
         const preset = visible ? await d.locator('select[name="service_interest"]').inputValue() : '';
         const presetOk = f.service ? preset === f.service : f.preset ? preset !== '' : true;
         await fillAndSend(page, '[role="dialog"]');
         const lead = sent[0] || {};
         const success = await d.getByText(/thank you|we have your enquiry|received/i).count().catch(() => 0);
-        const ok = visible && focusIn && presetOk && lead.source === f.source && (!f.label || lead.context_label === f.label) && success > 0;
-        check(`${f.name} → sheet`, ok, `source ${lead.source}, service "${lead.service_interest}"${lead.context_label ? `, context "${lead.context_label}"` : ''}`);
+        const ok = visible && dockOut && focusIn && presetOk && lead.source === f.source && (!f.label || lead.context_label === f.label) && success > 0;
+        check(`${f.name} → sheet`, ok, `source ${lead.source}, service "${lead.service_interest}"${lead.context_label ? `, context "${lead.context_label}"` : ''}${dockOut ? ', dock out' : ', DOCK STILL SHOWN'}`);
         await ctx.close();
       }
       // The inline form on /contact.

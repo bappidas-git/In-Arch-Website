@@ -537,6 +537,27 @@ A review of the path from interest to enquiry, as a visitor with a project and a
 
 - 531 tests (+21): the hook, the brief (encoding, the 600-character cap, Devanagari), the greetings, the attribution, the shell's page context and the hidden review link, and the form's new states.
 
+### Prompt 20 — Final QA and parity (2026-11-30)
+
+The whole site checked end to end against the functional inventory, at every breakpoint, with the admin proven unchanged; the evidence and the go-live list are in [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md). No page, style, route, lead key or admin file changed.
+
+#### Fixed
+
+- **The previous brand in every built chunk.** Webpack names its chunk loader after `package.json`'s `name` (`webpackChunkdulcey_lead_services_website`); the package is now `in-arch-website`, with an accurate description and keywords. Previous-brand wording is gone from public source and script comments, and the submit function's documentation now says what the form does (phone required, email optional).
+- **Dead code.** Eleven `index.js` re-export files that nothing imported are deleted; the `analyze` script, whose tool is not installed, is removed.
+
+#### Documentation
+
+- `README.md`, `CUSTOMIZATION_GUIDE.md` and `SEO_GUIDE.md` rewritten for the repository as it is: the stack, running the site with the API and admin, the routes, the structure, lead storage (including its known concurrent-write defect), environment variables, the QA scripts; where every fact, service, project, FAQ and token lives; the admin-bound values; the SEO layers, schemas and checklist.
+
+#### Added
+
+- **`scripts/qa/`**: `api-check.js` (the lead API by direct requests), `public-walk.js` (the public functional inventory: routes, deep links, filter, shell, the lead sheet from every CTA, states, SEO), `admin-walk.js` (the admin screen by screen, with credentials never printed) and `final-check.js` (everything in order, `npm run qa:final`).
+
+#### Found, not fixed (frozen code; owner decisions)
+
+- The lead store loses data when writes overlap on a parallel server (`public/api/leads.php` holds no lock from read to save); the admin's bulk status change triggers it. The fix is described in the final report and needs approval to edit the frozen API.
+
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 
 `[2.30.0]` drew the frame at the section's full width, which put the
