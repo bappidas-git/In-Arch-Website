@@ -2625,3 +2625,5 @@ Owner decisions live in [`00_INDEX.md` §12](00_INDEX.md#12-owner-decisions). Th
 3. **The admin freeze commit is recorded below.** Later prompts compare `src/admin/**` and the admin-bound values (`siteConfig.brandName`, `legalName`, `logo`, `LOGO_SIZE`, `expertiseData.js`, `seoConfig.pages.admin`, `getConfig()`) against it, as well as against the baseline for the frozen files.
 4. **The admin dashboard race** (prompt 03, Open item 1) is unchanged; it belongs on prompt 20's final report.
 5. No VoiceOver or NVDA in this session: the logo's alt text and the headings were checked through the DOM and accessibility tree. `npm audit` advisories in CRA 5's tree are unchanged.
+
+Admin freeze commit: 199b761c5ac3c2873250af5bb76d58dbdeb64919
