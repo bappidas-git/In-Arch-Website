@@ -12,9 +12,40 @@
    "pending third-party assets"). The list is therefore empty. If Icons8
    icons replace the in-house set without a paid licence (owner decision
    D-13: none assumed), add ICONS8_CREDIT to `footerCredits`.
+
+   Licensed photographs (website audit, 30 November 2026): five editorial
+   placements use open-licence photographs from Unsplash (`unsplash-*`
+   below; sources in `stock images/`, fetched by
+   scripts/fetch-stock-images.js). The Unsplash Licence allows free
+   commercial use and modification and asks for no attribution, so
+   `footerCredits` stays empty; each photographer is credited here and in
+   CREDITS.md all the same. None of them is shown as IN-ARCH's work: the
+   portfolio, case studies, room stories and material board use only the
+   client's photographs.
    ============================================ */
 
 const FETCHED = '2026-11-27';
+const AUDIT = '2026-11-30';
+const UNSPLASH_LICENCE =
+  'Unsplash Licence (https://unsplash.com/license): free for commercial use, modification allowed, no permission or attribution required; not for selling unaltered copies or compiling a competing service';
+
+/**
+ * One licensed photograph: where it came from, who made it and what changed.
+ * Calls are marked pure so production builds still drop `credits` (only
+ * `footerCredits` ships; the Design Lab and the tests read the rest).
+ */
+const unsplash = ({ id, name, author, page, file, use, changes }) => ({
+  id,
+  name,
+  kind: 'photograph',
+  source: 'Unsplash',
+  sourceUrl: page,
+  author,
+  licence: UNSPLASH_LICENCE,
+  fetched: AUDIT,
+  changes: `${changes} Shared grade (saturation × 0.94, sharpen σ 0.5); AVIF / WebP / JPEG; metadata stripped. Used for: ${use}.`,
+  files: file,
+});
 
 /** The link Icons8's free licence asks for, ready for when Icons8 assets are used. */
 export const ICONS8_CREDIT = { label: 'Icons by Icons8', href: 'https://icons8.com' };
@@ -34,8 +65,53 @@ export const credits = [
     fetched: FETCHED,
     changes:
       'Cropped per scripts/image-specs.js to remove a person, reflections, loose cables, clutter and appliances; resized; saturation × 0.94; sharpened σ 0.5; metadata stripped; AVIF / WebP / JPEG.',
-    files: 'public/images/inarch/*.{avif,webp,jpg}',
+    files: 'public/images/inarch/*.{avif,webp,jpg} (all but the five licensed keys below)',
   },
+  /*#__PURE__*/ unsplash({
+    id: 'unsplash-timber-stair',
+    name: 'Timber-clad stair with a lit handrail',
+    author: 'Declan Sun',
+    page: 'https://unsplash.com/photos/modern-wooden-staircase-with-warm-ambient-lighting-J9NFc4iJmrA',
+    file: 'public/images/inarch/home-hero-{wide,tall}-v2-*, og-source-v2-*; public/og-image.png',
+    use: 'the Home hero and the social share image',
+    changes: 'A small printed safety sign on the wall retouched out; cropped 16:9, 4:5 and 1200 × 630.',
+  }),
+  /*#__PURE__*/ unsplash({
+    id: 'unsplash-sunlit-arcade',
+    name: 'Sunlit plastered arcade',
+    author: 'MohammadHosein Mohebbi',
+    page: 'https://unsplash.com/photos/gray-concrete-hallway-suPYZTJ2qAQ',
+    file: 'public/images/inarch/home-intro-v2-*',
+    use: "Home's opening statement",
+    changes: 'Cropped 4:5.',
+  }),
+  /*#__PURE__*/ unsplash({
+    id: 'unsplash-arched-gallery',
+    name: 'White vaulted gallery of arches (render)',
+    author: 'Sebastian Svenson',
+    page: 'https://unsplash.com/photos/a-white-room-with-a-long-row-of-windows-vaC0w7XBSXw',
+    file: 'public/images/inarch/studio-band-{wide,tall}-v2-*',
+    use: "the Studio page's opening band",
+    changes: 'Cropped 21:9 and 4:3; warmed toward the page ivory (R × 1, G × 0.982, B × 0.948).',
+  }),
+  /*#__PURE__*/ unsplash({
+    id: 'unsplash-plaster-stair',
+    name: 'Plastered stair',
+    author: 'Alesia Kazantceva',
+    page: 'https://unsplash.com/photos/minimalist-concrete-staircase-with-vase-0B7ijYKaKcE',
+    file: 'public/images/inarch/studio-detail-v2-*',
+    use: "the Studio page's design-philosophy panel",
+    changes: 'Cropped 4:5.',
+  }),
+  /*#__PURE__*/ unsplash({
+    id: 'unsplash-colour-samples',
+    name: 'Colour samples over drawings',
+    author: 'Karolina Grabowska',
+    page: 'https://unsplash.com/photos/hand-holding-color-swatches-over-blueprints-and-open-book-pdCTX1harH4',
+    file: 'public/images/inarch/contact-nook-v2-*',
+    use: "the Contact page's enquiry panel",
+    changes: 'Cropped 4:5 (a hand only; no face).',
+  }),
   {
     id: 'logos',
     name: 'IN-ARCH logo, wordmark and monogram',
@@ -146,18 +222,11 @@ export const pendingAssets = [
     reason: 'icons8.com: Cloudflare 403; img.icons8.com: SVG refused (403). Licence unreadable.',
     fallback: 'In-house icons in the same duotone line style (scripts/build-icons.js).',
   },
-  {
-    id: 'os-light',
-    wanted: 'Open-licence photograph "os-light" (key expertise-atmosphere, 3:2)',
-    reason: 'unsplash.com: bot challenge; pexels.com: Cloudflare 403. Licence and search unreadable.',
-    fallback: 'Skipped. The Expertise page uses a typographic hero or an in-house line drawing.',
-  },
-  {
-    id: 'os-drawing',
-    wanted: 'Open-licence photograph "os-drawing" (key expertise-drawing, 4:5)',
-    reason: 'As above.',
-    fallback: 'Skipped. The Expertise page works without it.',
-  },
 ];
+// The Expertise page's two optional open-licence photographs (os-light,
+// os-drawing) were dropped, not deferred: the audit of 30 November 2026
+// kept that page typographic (its hero carries an in-house line drawing),
+// and the five licensed photographs above went where a client photograph
+// had not held up instead.
 
 export default credits;

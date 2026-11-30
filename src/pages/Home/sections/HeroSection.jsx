@@ -1,8 +1,12 @@
 /* ============================================
    Home / Hero — "Threshold"
    --------------------------------------------
-   One full-screen photograph of the studio's own work (a living hall's
-   backlit feature wall), the brand line, and one action.
+   One full-screen photograph, the brand line, and one action. The
+   photograph is a licensed architecture study — timber-clad curves and a
+   stair's lit handrail (audit, 30 November 2026: the client's ph08 read
+   muddy under the veil and showed its wall sockets and cable on large
+   screens; it remains the cover of its project). It is atmosphere, not a
+   project: nothing on the page attributes it to the studio.
 
    - Phones: the 4:5 crop (`home-hero-tall`) covers the screen; all copy is
      anchored to the bottom in one column, above the dock. Only the ghost
@@ -14,11 +18,12 @@
      and the buttons in 1–5, the meta a right-aligned stack in 10–12,
      bottom-aligned with the buttons. Nothing is centred.
 
-   The photograph is bright (white ceiling, white stone floor), so a veil is
-   anchored to the copy block itself: wherever the copy sits, at any
+   The photograph has bright passages (the lit handrail, pale timber), so a
+   veil is anchored to the copy block itself: wherever the copy sits, at any
    viewport height, the forest scrim behind it is dense enough for ivory
    text at 4.5:1 on its worst pixel. A second, lighter veil at the top
-   carries the masthead.
+   carries the masthead. Both are measured, not guessed:
+   scripts/qa/photo-contrast.js (see HeroSection.module.css).
 
    Motion (src/motion): on load the photograph settles 1.08 → 1 (1.6 s);
    the h1 lines rise through their masks (1.0 s expo, 0.15 s delay); the

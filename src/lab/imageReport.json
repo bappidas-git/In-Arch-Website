@@ -1,189 +1,195 @@
 {
   "home-hero-wide": {
-    "hash": "4fd2697a7b50e680",
-    "source": "ph08",
-    "file": ".jpg8.jpg",
+    "hash": "21188cba0f560f3e",
+    "source": "os01",
+    "file": "unsplash-timber-stair.jpg",
     "crop": {
       "left": 0,
-      "top": 0,
-      "width": 3840,
-      "height": 2160
+      "top": 250,
+      "width": 4800,
+      "height": 2700
     },
     "cropPercent": [
       0,
-      0,
+      7.81,
       100,
-      100
+      84.38
     ],
     "files": {
-      "home-hero-wide-768.avif": 17667,
-      "home-hero-wide-768.webp": 28296,
-      "home-hero-wide-768.jpg": 37589,
-      "home-hero-wide-1080.avif": 30429,
-      "home-hero-wide-1080.webp": 49440,
-      "home-hero-wide-1080.jpg": 66524,
-      "home-hero-wide-1440.avif": 48331,
-      "home-hero-wide-1440.webp": 78790,
-      "home-hero-wide-1440.jpg": 108986,
-      "home-hero-wide-1920.avif": 79052,
-      "home-hero-wide-1920.webp": 128788,
-      "home-hero-wide-1920.jpg": 178005
+      "home-hero-wide-v2-768.avif": 11273,
+      "home-hero-wide-v2-768.webp": 16296,
+      "home-hero-wide-v2-768.jpg": 25640,
+      "home-hero-wide-v2-1080.avif": 18447,
+      "home-hero-wide-v2-1080.webp": 27386,
+      "home-hero-wide-v2-1080.jpg": 45771,
+      "home-hero-wide-v2-1440.avif": 28833,
+      "home-hero-wide-v2-1440.webp": 43174,
+      "home-hero-wide-v2-1440.jpg": 74493,
+      "home-hero-wide-v2-1920.avif": 45978,
+      "home-hero-wide-v2-1920.webp": 68278,
+      "home-hero-wide-v2-1920.jpg": 120284,
+      "home-hero-wide-v2-2560.avif": 73484,
+      "home-hero-wide-v2-2560.webp": 106322,
+      "home-hero-wide-v2-2560.jpg": 195377
     },
-    "placeholderBytes": 199
+    "placeholderBytes": 191
   },
   "home-hero-tall": {
-    "hash": "1a486f68d63a3e70",
-    "source": "ph08",
-    "file": ".jpg8.jpg",
+    "hash": "c8a7b25e999eb495",
+    "source": "os01",
+    "file": "unsplash-timber-stair.jpg",
     "crop": {
-      "left": 864,
+      "left": 1360,
       "top": 0,
-      "width": 1728,
-      "height": 2160
+      "width": 2560,
+      "height": 3200
     },
     "cropPercent": [
-      22.5,
+      28.33,
       0,
-      45,
+      53.33,
       100
     ],
     "files": {
-      "home-hero-tall-480.avif": 16857,
-      "home-hero-tall-480.webp": 27720,
-      "home-hero-tall-480.jpg": 35352,
-      "home-hero-tall-768.avif": 35339,
-      "home-hero-tall-768.webp": 58502,
-      "home-hero-tall-768.jpg": 77932,
-      "home-hero-tall-1080.avif": 64165,
-      "home-hero-tall-1080.webp": 98242,
-      "home-hero-tall-1080.jpg": 139764,
-      "home-hero-tall-1440.avif": 102786,
-      "home-hero-tall-1440.webp": 140708,
-      "home-hero-tall-1440.jpg": 227022
+      "home-hero-tall-v2-480.avif": 9442,
+      "home-hero-tall-v2-480.webp": 14124,
+      "home-hero-tall-v2-480.jpg": 22429,
+      "home-hero-tall-v2-768.avif": 19773,
+      "home-hero-tall-v2-768.webp": 28776,
+      "home-hero-tall-v2-768.jpg": 48689,
+      "home-hero-tall-v2-1080.avif": 33458,
+      "home-hero-tall-v2-1080.webp": 49192,
+      "home-hero-tall-v2-1080.jpg": 86483,
+      "home-hero-tall-v2-1440.avif": 53589,
+      "home-hero-tall-v2-1440.webp": 77864,
+      "home-hero-tall-v2-1440.jpg": 141066
     },
-    "placeholderBytes": 291
+    "placeholderBytes": 235
   },
   "home-intro": {
-    "hash": "6149b308ed6f7065",
-    "source": "ph06",
-    "file": ".jpg6.jpg",
-    "crop": {
-      "left": 1517,
-      "top": 0,
-      "width": 1728,
-      "height": 2160
-    },
-    "cropPercent": [
-      39.51,
-      0,
-      45,
-      100
-    ],
-    "files": {
-      "home-intro-480.avif": 10356,
-      "home-intro-480.webp": 16116,
-      "home-intro-480.jpg": 24440,
-      "home-intro-768.avif": 22647,
-      "home-intro-768.webp": 34542,
-      "home-intro-768.jpg": 52507,
-      "home-intro-1080.avif": 40558,
-      "home-intro-1080.webp": 59256,
-      "home-intro-1080.jpg": 92679
-    },
-    "placeholderBytes": 211
-  },
-  "studio-band-wide": {
-    "hash": "1a9d6ddf1a08cf63",
-    "source": "ph07",
-    "file": ".jpg7.jpg",
+    "hash": "ef64578c807d957c",
+    "source": "os02",
+    "file": "unsplash-sunlit-arcade.jpg",
     "crop": {
       "left": 0,
-      "top": 300,
-      "width": 3840,
-      "height": 1646
+      "top": 690,
+      "width": 3120,
+      "height": 3900
+    },
+    "cropPercent": [
+      0,
+      14.37,
+      100,
+      81.25
+    ],
+    "files": {
+      "home-intro-v2-480.avif": 14414,
+      "home-intro-v2-480.webp": 22812,
+      "home-intro-v2-480.jpg": 33109,
+      "home-intro-v2-768.avif": 30835,
+      "home-intro-v2-768.webp": 46842,
+      "home-intro-v2-768.jpg": 72604,
+      "home-intro-v2-1080.avif": 55282,
+      "home-intro-v2-1080.webp": 82256,
+      "home-intro-v2-1080.jpg": 127985
+    },
+    "placeholderBytes": 227
+  },
+  "studio-band-wide": {
+    "hash": "52ecb66637ba4c30",
+    "source": "os03",
+    "file": "unsplash-arched-gallery.jpg",
+    "crop": {
+      "left": 0,
+      "top": 375,
+      "width": 4800,
+      "height": 2057
     },
     "cropPercent": [
       0,
       13.89,
       100,
-      76.2
+      76.19
     ],
     "files": {
-      "studio-band-wide-768.avif": 19345,
-      "studio-band-wide-768.webp": 33538,
-      "studio-band-wide-768.jpg": 39483,
-      "studio-band-wide-1080.avif": 35629,
-      "studio-band-wide-1080.webp": 62792,
-      "studio-band-wide-1080.jpg": 71392,
-      "studio-band-wide-1440.avif": 60620,
-      "studio-band-wide-1440.webp": 109748,
-      "studio-band-wide-1440.jpg": 120845,
-      "studio-band-wide-1920.avif": 105067,
-      "studio-band-wide-1920.webp": 196364,
-      "studio-band-wide-1920.jpg": 205615
+      "studio-band-wide-v2-768.avif": 2599,
+      "studio-band-wide-v2-768.webp": 3688,
+      "studio-band-wide-v2-768.jpg": 11032,
+      "studio-band-wide-v2-1080.avif": 3671,
+      "studio-band-wide-v2-1080.webp": 5344,
+      "studio-band-wide-v2-1080.jpg": 17352,
+      "studio-band-wide-v2-1440.avif": 5140,
+      "studio-band-wide-v2-1440.webp": 7654,
+      "studio-band-wide-v2-1440.jpg": 26587,
+      "studio-band-wide-v2-1920.avif": 7050,
+      "studio-band-wide-v2-1920.webp": 11724,
+      "studio-band-wide-v2-1920.jpg": 40148,
+      "studio-band-wide-v2-2560.avif": 10129,
+      "studio-band-wide-v2-2560.webp": 17056,
+      "studio-band-wide-v2-2560.jpg": 60852
     },
-    "placeholderBytes": 195
+    "placeholderBytes": 151
   },
   "studio-band-tall": {
-    "hash": "0622e79083622b74",
-    "source": "ph07",
-    "file": ".jpg7.jpg",
+    "hash": "53b76672fedf5c6a",
+    "source": "os03",
+    "file": "unsplash-arched-gallery.jpg",
     "crop": {
-      "left": 941,
+      "left": 600,
       "top": 0,
-      "width": 2880,
-      "height": 2160
+      "width": 3600,
+      "height": 2700
     },
     "cropPercent": [
-      24.51,
+      12.5,
       0,
       75,
       100
     ],
     "files": {
-      "studio-band-tall-480.avif": 13024,
-      "studio-band-tall-480.webp": 22128,
-      "studio-band-tall-480.jpg": 27037,
-      "studio-band-tall-768.avif": 28984,
-      "studio-band-tall-768.webp": 51248,
-      "studio-band-tall-768.jpg": 60885,
-      "studio-band-tall-1080.avif": 53821,
-      "studio-band-tall-1080.webp": 100634,
-      "studio-band-tall-1080.jpg": 111841
+      "studio-band-tall-v2-480.avif": 2331,
+      "studio-band-tall-v2-480.webp": 3076,
+      "studio-band-tall-v2-480.jpg": 9251,
+      "studio-band-tall-v2-768.avif": 3806,
+      "studio-band-tall-v2-768.webp": 5316,
+      "studio-band-tall-v2-768.jpg": 17944,
+      "studio-band-tall-v2-1080.avif": 5459,
+      "studio-band-tall-v2-1080.webp": 8210,
+      "studio-band-tall-v2-1080.jpg": 28849
     },
-    "placeholderBytes": 227
+    "placeholderBytes": 175
   },
   "studio-detail": {
-    "hash": "eba13300d679f9b0",
-    "source": "ph05",
-    "file": ".jpg5.jpg",
+    "hash": "d70c88e5f5aeb9f6",
+    "source": "os04",
+    "file": "unsplash-plaster-stair.jpg",
     "crop": {
-      "left": 1306,
-      "top": 0,
-      "width": 1594,
-      "height": 1091
+      "left": 0,
+      "top": 688,
+      "width": 3200,
+      "height": 4000
     },
     "cropPercent": [
-      34.01,
       0,
-      41.51,
-      50.51
+      14.33,
+      100,
+      83.33
     ],
     "files": {
-      "studio-detail-480.avif": 6773,
-      "studio-detail-480.webp": 12490,
-      "studio-detail-480.jpg": 16352,
-      "studio-detail-768.avif": 17065,
-      "studio-detail-768.webp": 30474,
-      "studio-detail-768.jpg": 38978,
-      "studio-detail-1080.avif": 30640,
-      "studio-detail-1080.webp": 55506,
-      "studio-detail-1080.jpg": 72417,
-      "studio-detail-1440.avif": 49478,
-      "studio-detail-1440.webp": 83602,
-      "studio-detail-1440.jpg": 117587
+      "studio-detail-v2-480.avif": 5491,
+      "studio-detail-v2-480.webp": 6250,
+      "studio-detail-v2-480.jpg": 15449,
+      "studio-detail-v2-768.avif": 10747,
+      "studio-detail-v2-768.webp": 12158,
+      "studio-detail-v2-768.jpg": 30546,
+      "studio-detail-v2-1080.avif": 18738,
+      "studio-detail-v2-1080.webp": 20350,
+      "studio-detail-v2-1080.jpg": 51063,
+      "studio-detail-v2-1440.avif": 29246,
+      "studio-detail-v2-1440.webp": 31428,
+      "studio-detail-v2-1440.jpg": 79373
     },
-    "placeholderBytes": 167
+    "placeholderBytes": 211
   },
   "expertise-interiors": {
     "hash": "716951c1c4d09795",
@@ -451,33 +457,33 @@
     "placeholderBytes": 183
   },
   "contact-nook": {
-    "hash": "3d0e63065e28e9d2",
-    "source": "ph11",
-    "file": ".jpg11.jpg",
+    "hash": "9d171abdd5c5329a",
+    "source": "os05",
+    "file": "unsplash-colour-samples.jpg",
     "crop": {
-      "left": 682,
-      "top": 0,
-      "width": 864,
-      "height": 1080
+      "left": 0,
+      "top": 800,
+      "width": 3200,
+      "height": 4000
     },
     "cropPercent": [
-      35.52,
       0,
-      45,
-      100
+      16.67,
+      100,
+      83.33
     ],
     "files": {
-      "contact-nook-320.avif": 8445,
-      "contact-nook-320.webp": 13454,
-      "contact-nook-320.jpg": 16907,
-      "contact-nook-480.avif": 16105,
-      "contact-nook-480.webp": 24660,
-      "contact-nook-480.jpg": 32724,
-      "contact-nook-768.avif": 33627,
-      "contact-nook-768.webp": 51750,
-      "contact-nook-768.jpg": 69657
+      "contact-nook-v2-320.avif": 8770,
+      "contact-nook-v2-320.webp": 14416,
+      "contact-nook-v2-320.jpg": 18202,
+      "contact-nook-v2-480.avif": 16122,
+      "contact-nook-v2-480.webp": 26296,
+      "contact-nook-v2-480.jpg": 34837,
+      "contact-nook-v2-768.avif": 32904,
+      "contact-nook-v2-768.webp": 53570,
+      "contact-nook-v2-768.jpg": 73579
     },
-    "placeholderBytes": 263
+    "placeholderBytes": 271
   },
   "pr-walnut-cover-tall": {
     "hash": "119ad4e094a37304",
@@ -1619,26 +1625,26 @@
     "placeholderBytes": 167
   },
   "og-source": {
-    "hash": "be0c92357570cecf",
-    "source": "ph08",
-    "file": ".jpg8.jpg",
+    "hash": "b2d642c6dd1ae325",
+    "source": "os01",
+    "file": "unsplash-timber-stair.jpg",
     "crop": {
       "left": 0,
-      "top": 72,
-      "width": 3840,
-      "height": 2016
+      "top": 180,
+      "width": 4800,
+      "height": 2520
     },
     "cropPercent": [
       0,
-      3.33,
+      5.63,
       100,
-      93.33
+      78.75
     ],
     "files": {
-      "og-source-1200.avif": 33719,
-      "og-source-1200.webp": 56320,
-      "og-source-1200.jpg": 76189
+      "og-source-v2-1200.avif": 21241,
+      "og-source-v2-1200.webp": 31170,
+      "og-source-v2-1200.jpg": 52294
     },
-    "placeholderBytes": 199
+    "placeholderBytes": 183
   }
 }

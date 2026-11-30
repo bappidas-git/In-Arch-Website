@@ -122,14 +122,8 @@
     opacity: 1;
   }
 
-  /* The 1.46 : 1 crop shows 55 % of its width in the 4:5 frame: held at
-     14 % from the left, the window (6–61 %) keeps the whole ceiling fan —
-     hub, lamps and both blade tips — instead of cutting it at the hub
-     (prompt 16). */
-  .detailImg {
-    object-position: 14% 50%;
-  }
-
+  /* The panel's photograph is cut 4:5, the frame's own ratio (audit,
+     30 November 2026), so it fills the frame without an offset. */
   .frame {
     width: min(
       100%,

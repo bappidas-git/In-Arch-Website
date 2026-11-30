@@ -94,8 +94,11 @@ describe('HeroSection', () => {
     expect(img).toHaveAttribute('width');
     expect(img).toHaveAttribute('height');
     const tall = container.querySelector('source[media="(max-width: 767px)"][type="image/avif"]');
-    expect(tall.getAttribute('srcset')).toMatch(/home-hero-tall-480\.avif 480w/);
-    expect(container.querySelector('source:not([media])[type="image/avif"]').getAttribute('srcset')).toMatch(/home-hero-wide-1920\.avif/);
+    // `-v2-`: the hero's licensed photograph (audit, 30 November 2026) has
+    // new file names; /images/** is cached immutable. Its wide crop now
+    // reaches 2560 px, so a 2560 screen is no longer capped at 1920.
+    expect(tall.getAttribute('srcset')).toMatch(/home-hero-tall-v2-480\.avif 480w/);
+    expect(container.querySelector('source:not([media])[type="image/avif"]').getAttribute('srcset')).toMatch(/home-hero-wide-v2-2560\.avif 2560w/);
   });
 });
 

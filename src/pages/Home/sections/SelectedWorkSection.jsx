@@ -1,10 +1,11 @@
 /* ============================================
    Home / Selected work — "Spaces we have designed."
    --------------------------------------------
-   Three projects from src/data/projects.js, deliberately not the hero's
-   (the hero shows ph08; these covers are ph14, ph02 and ph09). Each tile
-   links to its case study and shows its portfolio number, its category
-   and its title — no location, year, area or client.
+   Three projects from src/data/projects.js (covers ph14, ph02 and ph09 —
+   the client's own photographs, as every project image must be; the hero
+   above is a licensed photograph and never a project). Each tile links to
+   its case study and shows its portfolio number, its category and its
+   title — no location, year, area or client.
 
    - Phones: a horizontal row the finger scrolls natively, snapping one
      tile at a time (tiles 78vw, 4:5; the first on the 20 px gutter, the

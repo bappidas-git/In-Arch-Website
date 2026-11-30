@@ -14,6 +14,11 @@
    cautious material words. Never promotional, never a place, client, brand
    or material species. Swatches are described as close-ups. A page that
    uses a photograph purely as decoration passes `alt=""` itself.
+
+   The editorial keys marked "licensed" (audit, 30 November 2026) are
+   open-licence photographs (scripts/image-specs.js, src/data/credits.js),
+   not IN-ARCH's work: their alt text describes the scene and never
+   attributes it to the studio.
    ============================================ */
 
 import manifest from './imageManifest.json';
@@ -37,14 +42,17 @@ const IVORY_KITCHEN =
 const PRAYER_OPEN =
   'Prayer unit with lattice-cut doors open onto a backlit lattice panel, lit shelves and a stone-look ledge';
 const PRAYER_MINT = 'Prayer unit with lattice-cut doors open onto a backlit carved panel, against a mint wall';
+// Licensed editorial photographs.
+const TIMBER_STAIR = 'Curved timber-clad walls above a spiral stair, its handrail traced by a warm line of light';
+const ARCHED_GALLERY = 'A long white vaulted gallery of repeating arches, lit by tall slit windows';
 
 export const ALT = {
-  'home-hero-wide': HALL_WIDE,
-  'home-hero-tall': HALL_FEATURE,
-  'home-intro': MOULDING_CORNER,
-  'studio-band-wide': HALL_LOW,
-  'studio-band-tall': 'Feature wall with a backlit veined panel and angled open shelving under a lit tray ceiling',
-  'studio-detail': MEDIA_CEILING,
+  'home-hero-wide': TIMBER_STAIR,
+  'home-hero-tall': TIMBER_STAIR,
+  'home-intro': 'A plastered arcade in low sun, its arches casting curved shadows across a brick-paved walk',
+  'studio-band-wide': ARCHED_GALLERY,
+  'studio-band-tall': ARCHED_GALLERY,
+  'studio-detail': 'A plastered stair rising between pale walls to a landing with a clay pot',
   'expertise-interiors': GRAPHITE_FRONT,
   'interiors-hero-tall': 'Living room with two arched niches lined in green fluted panels above a teal buttoned sofa',
   'interiors-living': ARCHES_DETAIL,
@@ -53,7 +61,7 @@ export const ALT = {
   'interiors-detail-a': PRAYER_MINT,
   'interiors-detail-b': PRAYER_OPEN,
   'interiors-detail-c': IVORY_KITCHEN,
-  'contact-nook': 'Seating nook with a dark buttoned L-shaped bench and a patterned blind',
+  'contact-nook': 'A hand fanning out colour samples over architectural drawings on a timber desk',
   'pr-walnut-cover-tall': HALL_FEATURE,
   'pr-walnut-cover-wide': 'Fluted timber-tone feature wall with a backlit veined panel, a floating console and lit open shelving',
   'pr-arches-cover-tall': 'Arched open-shelf partition beside a green fluted arched niche with a wall lamp',
@@ -89,7 +97,7 @@ export const ALT = {
   'sw-gloss': 'Close-up of ivory high-gloss cabinet doors with slim handles',
   'sw-moulding': 'Close-up of a framed wall moulding',
   'sw-tufting': 'Close-up of a buttoned upholstered sofa back',
-  'og-source': HALL_FEATURE,
+  'og-source': TIMBER_STAIR,
 };
 
 /** Every key the manifest holds, in build order. */

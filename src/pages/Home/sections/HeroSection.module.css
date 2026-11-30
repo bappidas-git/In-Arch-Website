@@ -3,6 +3,15 @@
    Phones first (360–767), then 768, then 1024 and up.
    Colours come from the dark tone; the veils are forest (#161E19) at the
    alphas measured against the photograph's brightest pixels.
+
+   Re-tuned for the licensed timber-stair photograph (audit, 30 November
+   2026). The old alphas were set for a bright room (white ceiling and
+   floor) and crushed this mid-tone photograph nearly to black. The new
+   ones are the lightest that keep every text box at WCAG AA on its
+   LIGHTEST pixel at 320–2560 px, with at least 13 % to spare (tightest:
+   the meta stack 5.09 : 1 at 1920 × 1080; the accent line 3.67 : 1 at
+   2560 × 1440). Re-measure with `node scripts/qa/photo-contrast.js` after
+   any change to the photograph, its crop or these alphas.
    ============================================ */
 
 .hero {
@@ -58,9 +67,9 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(22, 30, 25, 0.62) 0%,
-    rgba(22, 30, 25, 0.18) 34%,
-    rgba(22, 30, 25, 0.18) 100%
+    rgba(22, 30, 25, 0.52) 0%,
+    rgba(22, 30, 25, 0.08) 34%,
+    rgba(22, 30, 25, 0.08) 100%
   );
 }
 
@@ -88,9 +97,9 @@
   background: linear-gradient(
     180deg,
     rgba(22, 30, 25, 0) 0,
-    rgba(22, 30, 25, 0.74) var(--hero-fade),
-    rgba(22, 30, 25, 0.84) 62%,
-    rgba(22, 30, 25, 0.92) 100%
+    rgba(22, 30, 25, 0.58) var(--hero-fade),
+    rgba(22, 30, 25, 0.78) 62%,
+    rgba(22, 30, 25, 0.88) 100%
   );
 }
 
@@ -155,6 +164,41 @@
   margin-inline: 0.5em;
 }
 
+/* When the line wraps (below about 390 px), a dot must not lead the second
+   line ("· Patna, Bihar"; audit, 30 November 2026). Every item carries its
+   dot in a 1.25em start gutter and the list is pulled 1.25em left, so the
+   dot that starts any line falls outside the column and is clipped; dots
+   between items on one line show as before. Padding, not an inline slot,
+   so an item's own wrapped lines (enlarged text) are never clipped. Older
+   engines without `overflow-x: clip` keep the rule above. */
+@supports (overflow-x: clip) {
+  @media (max-width: 767px) {
+    .metaCol {
+      overflow-x: clip;
+    }
+
+    .meta {
+      margin-inline-start: -1.25em;
+    }
+
+    .metaItem {
+      position: relative;
+      padding-inline-start: 1.25em;
+    }
+
+    .metaItem::before,
+    .metaItem + .metaItem::before {
+      content: '\00B7';
+      content: '\00B7' / '';
+      position: absolute;
+      left: 0;
+      width: 1.25em;
+      margin-inline: 0;
+      text-align: center;
+    }
+  }
+}
+
 .wide {
   display: none;
 }
@@ -188,10 +232,10 @@
   .veil {
     background: linear-gradient(
       180deg,
-      rgba(22, 30, 25, 0.66) 0,
-      rgba(22, 30, 25, 0.5) 88px,
-      rgba(22, 30, 25, 0.16) 36%,
-      rgba(22, 30, 25, 0.16) 100%
+      rgba(22, 30, 25, 0.56) 0,
+      rgba(22, 30, 25, 0.42) 88px,
+      rgba(22, 30, 25, 0.08) 36%,
+      rgba(22, 30, 25, 0.08) 100%
     );
   }
 
@@ -255,10 +299,10 @@
   .veil {
     background: linear-gradient(
       180deg,
-      rgba(22, 30, 25, 0.8) 0,
-      rgba(22, 30, 25, 0.72) 104px,
-      rgba(22, 30, 25, 0.16) 38%,
-      rgba(22, 30, 25, 0.12) 100%
+      rgba(22, 30, 25, 0.66) 0,
+      rgba(22, 30, 25, 0.56) 104px,
+      rgba(22, 30, 25, 0.08) 38%,
+      rgba(22, 30, 25, 0.06) 100%
     );
   }
 
@@ -319,19 +363,21 @@
   }
 }
 
-/* ---------- Very wide screens (1920 and up; prompt 17) ----------
-   The photograph's largest file is 1920 × 1080. Past 1920 px the layer
-   stops growing: at most 1920 px wide and 1080 px tall, centred at the top,
-   so it is never drawn larger than on a 1920 × 1080 screen (the parallax
-   layer's 17 % is the one overdraw left, as there). Its edges melt into
-   the hero's forest ground, which carries on to the screen's edges with
-   the veil and the copy's scrim. At exactly 1920 × 1080 nothing changes. */
-@media (min-width: 1920px) {
+/* ---------- Very wide screens (prompt 17; audit, 30 November 2026) ----------
+   The photograph's largest file is 2560 × 1440 (1920 × 1080 until the hero
+   moved to a licensed photograph, when this rule began at 1920 and left a
+   2560 screen a small, vignetted picture). Past 2560 px the layer stops
+   growing: at most 2560 px wide and 1440 px tall, centred at the top, so it
+   is never drawn larger than on a 2560 × 1440 screen (the parallax layer's
+   17 % is the one overdraw left, as there). Its edges melt into the hero's
+   forest ground, which carries on to the screen's edges with the veil and
+   the copy's scrim. Up to 2560 the photograph covers the hero. */
+@media (min-width: 2561px) {
   .media {
-    left: max(0px, calc(50% - 960px));
-    right: max(0px, calc(50% - 960px));
+    left: max(0px, calc(50% - 1280px));
+    right: max(0px, calc(50% - 1280px));
     bottom: auto;
-    height: min(100%, 1080px);
+    height: min(100%, 1440px);
   }
 
   .media::after {

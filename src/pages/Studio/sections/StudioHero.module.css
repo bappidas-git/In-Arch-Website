@@ -89,12 +89,14 @@
   }
 }
 
-/* Very wide screens (1920 and up; prompt 17): the 21:9 crop's largest file
-   is 1920 px wide. The band stops growing there and is centred, framed by
-   the section's ivory, so it is never drawn larger than on a 1920 screen. */
-@media (min-width: 1920px) {
+/* Very wide screens (prompt 17; audit, 30 November 2026): the 21:9 crop's
+   largest file is 2560 px wide (it was 1920 until the band moved to a
+   licensed photograph). Past 2560 the band stops growing and is centred,
+   framed by the section's ivory, so it is never drawn larger than on a
+   2560 screen. Up to 2560 it runs edge to edge, as at every other width. */
+@media (min-width: 2561px) {
   .band {
-    max-width: 1920px;
+    max-width: 2560px;
     margin-inline: auto;
   }
 }

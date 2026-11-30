@@ -1,66 +1,78 @@
 {
   "home-hero-wide": {
     "key": "home-hero-wide",
-    "width": 1920,
-    "height": 1080,
+    "width": 2560,
+    "height": 1440,
     "ratio": 1.7778,
     "sources": {
       "avif": [
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-wide-768.avif"
+          "src": "/images/inarch/home-hero-wide-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-wide-1080.avif"
+          "src": "/images/inarch/home-hero-wide-v2-1080.avif"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-wide-1440.avif"
+          "src": "/images/inarch/home-hero-wide-v2-1440.avif"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/home-hero-wide-1920.avif"
+          "src": "/images/inarch/home-hero-wide-v2-1920.avif"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/home-hero-wide-v2-2560.avif"
         }
       ],
       "webp": [
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-wide-768.webp"
+          "src": "/images/inarch/home-hero-wide-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-wide-1080.webp"
+          "src": "/images/inarch/home-hero-wide-v2-1080.webp"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-wide-1440.webp"
+          "src": "/images/inarch/home-hero-wide-v2-1440.webp"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/home-hero-wide-1920.webp"
+          "src": "/images/inarch/home-hero-wide-v2-1920.webp"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/home-hero-wide-v2-2560.webp"
         }
       ],
       "jpg": [
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-wide-768.jpg"
+          "src": "/images/inarch/home-hero-wide-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-wide-1080.jpg"
+          "src": "/images/inarch/home-hero-wide-v2-1080.jpg"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-wide-1440.jpg"
+          "src": "/images/inarch/home-hero-wide-v2-1440.jpg"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/home-hero-wide-1920.jpg"
+          "src": "/images/inarch/home-hero-wide-v2-1920.jpg"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/home-hero-wide-v2-2560.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAwBACdASoYAA4APu1kqk2ppaQiMAgBMB2JQBdgA9JZmCo97q5mDeKNJwAA/tOV82HOV7lG3Uu06bsXTIbxewVoT3FOWl3dzSzWV0e/+L7uYQy0ZuIwkfIbHVXUqxQJZ5YCnGhUBowxjVsbMQAAAA=="
+    "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQBACdASoYAA4APu1iqU2ppaQiMAgBMB2JQBOmUABwEFqeONaZeOe1Yo0AAP0Pz4PzPEDfzi0/lqd43GHzceuUa6lMpSR7mzogyZ8MwQ7RKdMnMpZVq4E6p4cdlRYoZYUSS1wU0IxFwAAA"
   },
   "home-hero-tall": {
     "key": "home-hero-tall",
@@ -71,59 +83,59 @@
       "avif": [
         {
           "w": 480,
-          "src": "/images/inarch/home-hero-tall-480.avif"
+          "src": "/images/inarch/home-hero-tall-v2-480.avif"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-tall-768.avif"
+          "src": "/images/inarch/home-hero-tall-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-tall-1080.avif"
+          "src": "/images/inarch/home-hero-tall-v2-1080.avif"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-tall-1440.avif"
+          "src": "/images/inarch/home-hero-tall-v2-1440.avif"
         }
       ],
       "webp": [
         {
           "w": 480,
-          "src": "/images/inarch/home-hero-tall-480.webp"
+          "src": "/images/inarch/home-hero-tall-v2-480.webp"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-tall-768.webp"
+          "src": "/images/inarch/home-hero-tall-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-tall-1080.webp"
+          "src": "/images/inarch/home-hero-tall-v2-1080.webp"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-tall-1440.webp"
+          "src": "/images/inarch/home-hero-tall-v2-1440.webp"
         }
       ],
       "jpg": [
         {
           "w": 480,
-          "src": "/images/inarch/home-hero-tall-480.jpg"
+          "src": "/images/inarch/home-hero-tall-v2-480.jpg"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-hero-tall-768.jpg"
+          "src": "/images/inarch/home-hero-tall-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-hero-tall-1080.jpg"
+          "src": "/images/inarch/home-hero-tall-v2-1080.jpg"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/home-hero-tall-1440.jpg"
+          "src": "/images/inarch/home-hero-tall-v2-1440.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAADwBACdASoYAB4APu1oqk8ppiOiKA1RMB2JQBYdj21q9xClRRFe/90x2y0CzQcnbAAA/vYGDQMXEgB/gceGK7bDf6LmPgdHNGWH6KB5SpVBcY91qWpjVIVvLxpi0rDdgHWjqmclzv5a0DR3mNnOXgeSg3CdtSEYh5cmLTpc1HMiYzvWDsbTP7dy6LNLyGoMPhclmd0xDPCDDUyEyMXQVBoAP/SubNJ5wDhkB/sG9NQIlHWAAAA="
+    "placeholder": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACQBQCdASoYAB4APu1eqk2ppKQiMBgMATAdiWMAsOwNyhVbDw5KDW6jkPE4Ge9dbPu2k2RuwAD9/BpIQFBfVPH5SRBs8e6hjLHkJRV8xPwEtnXd5l+X15ojOlxZsjCfBQECnFlb/ltZQMYQroL12ei62pZUgKsiwaHAbem7K4v2GkxAReMLsosAAAA="
   },
   "home-intro": {
     "key": "home-intro",
@@ -134,110 +146,122 @@
       "avif": [
         {
           "w": 480,
-          "src": "/images/inarch/home-intro-480.avif"
+          "src": "/images/inarch/home-intro-v2-480.avif"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-intro-768.avif"
+          "src": "/images/inarch/home-intro-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-intro-1080.avif"
+          "src": "/images/inarch/home-intro-v2-1080.avif"
         }
       ],
       "webp": [
         {
           "w": 480,
-          "src": "/images/inarch/home-intro-480.webp"
+          "src": "/images/inarch/home-intro-v2-480.webp"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-intro-768.webp"
+          "src": "/images/inarch/home-intro-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-intro-1080.webp"
+          "src": "/images/inarch/home-intro-v2-1080.webp"
         }
       ],
       "jpg": [
         {
           "w": 480,
-          "src": "/images/inarch/home-intro-480.jpg"
+          "src": "/images/inarch/home-intro-v2-480.jpg"
         },
         {
           "w": 768,
-          "src": "/images/inarch/home-intro-768.jpg"
+          "src": "/images/inarch/home-intro-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/home-intro-1080.jpg"
+          "src": "/images/inarch/home-intro-v2-1080.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADwBACdASoYAB4APulep02pJSOiN/VYASAdCWUAwNwJgkorDyjVgttOcT2BJ8NQ0+wA9ya1xzm13uqbnR4cbXx+6gA5OBsoEDpMZI4GlbFl7fNLNdzNZBB6GazZt6U9I90TYCOwZlvKEHbLwQ0HSyK5lmiwQkiDoAA="
+    "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACwBACdASoYAB4APuViqE2pJaQiMAwBIByJYwAAUrfNO5e6Hm8mLc+l48iFxZZgAP7r+PGXZOJky+8O2Jj4w24T3i9byBeazZMRMMck1gM6gymkL49ZJTD+x4mCdnqK7yK9tbsJ57ZGgqq6w5RLTcoEAW65AwCk995+N7pkBcuT9cZKAAA="
   },
   "studio-band-wide": {
     "key": "studio-band-wide",
-    "width": 1920,
-    "height": 823,
-    "ratio": 2.3329,
+    "width": 2560,
+    "height": 1097,
+    "ratio": 2.3336,
     "sources": {
       "avif": [
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-wide-768.avif"
+          "src": "/images/inarch/studio-band-wide-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-wide-1080.avif"
+          "src": "/images/inarch/studio-band-wide-v2-1080.avif"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-band-wide-1440.avif"
+          "src": "/images/inarch/studio-band-wide-v2-1440.avif"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/studio-band-wide-1920.avif"
+          "src": "/images/inarch/studio-band-wide-v2-1920.avif"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/studio-band-wide-v2-2560.avif"
         }
       ],
       "webp": [
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-wide-768.webp"
+          "src": "/images/inarch/studio-band-wide-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-wide-1080.webp"
+          "src": "/images/inarch/studio-band-wide-v2-1080.webp"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-band-wide-1440.webp"
+          "src": "/images/inarch/studio-band-wide-v2-1440.webp"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/studio-band-wide-1920.webp"
+          "src": "/images/inarch/studio-band-wide-v2-1920.webp"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/studio-band-wide-v2-2560.webp"
         }
       ],
       "jpg": [
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-wide-768.jpg"
+          "src": "/images/inarch/studio-band-wide-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-wide-1080.jpg"
+          "src": "/images/inarch/studio-band-wide-v2-1080.jpg"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-band-wide-1440.jpg"
+          "src": "/images/inarch/studio-band-wide-v2-1440.jpg"
         },
         {
           "w": 1920,
-          "src": "/images/inarch/studio-band-wide-1920.jpg"
+          "src": "/images/inarch/studio-band-wide-v2-1920.jpg"
+        },
+        {
+          "w": 2560,
+          "src": "/images/inarch/studio-band-wide-v2-2560.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABQBACdASoYAAoAPu1yrU+pp6QiMAgBMB2JYwC7AGmcrWrKETEJ+FzpxJAAAP7iG5Byal7j2Gqa9YofBuDqG1abECQqSDMYz0wAsgtpip1hWY3tTO6Y98rp4xrk6mvnilNyKCtWnPgQWN2AAAA="
+    "placeholder": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAwCdASoYAAoAPu1iqU2ppaQiMAgBMB2JZwC7AB6QqeeRQPxl9PugAP5UamW0T/8nOpKkT2teaXfev73SpfMzQsWOAvZBRiRwAA=="
   },
   "studio-band-tall": {
     "key": "studio-band-tall",
@@ -248,110 +272,110 @@
       "avif": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-band-tall-480.avif"
+          "src": "/images/inarch/studio-band-tall-v2-480.avif"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-tall-768.avif"
+          "src": "/images/inarch/studio-band-tall-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-tall-1080.avif"
+          "src": "/images/inarch/studio-band-tall-v2-1080.avif"
         }
       ],
       "webp": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-band-tall-480.webp"
+          "src": "/images/inarch/studio-band-tall-v2-480.webp"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-tall-768.webp"
+          "src": "/images/inarch/studio-band-tall-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-tall-1080.webp"
+          "src": "/images/inarch/studio-band-tall-v2-1080.webp"
         }
       ],
       "jpg": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-band-tall-480.jpg"
+          "src": "/images/inarch/studio-band-tall-v2-480.jpg"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-band-tall-768.jpg"
+          "src": "/images/inarch/studio-band-tall-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-band-tall-1080.jpg"
+          "src": "/images/inarch/studio-band-tall-v2-1080.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASoYABIAPu1kpk4ppaMiMBgMATAdiWUAtOgRe0rwnMREXwIXsKHihhNjgAD+xqTHAmwz/dN2GV5rUALupRGCubIEo2aXDU7mKutGTHusVHxQcB58UJcsbNGY8rGhelJD2f+3uDEcQ+rWi9g9IogflxB2sUIDceQImpUFdVMQAAA="
+    "placeholder": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABQBACdASoYABIAPu1kqE4ppaOjMBgMATAdiWcAwcwN0YwLAdwdgUoqZs3wAP7IG0VW0/BBTjPO3HtATxUcueHIQJVzry0rCe4TgG4LvO3WhLCr4W2pGVX1boAAAA=="
   },
   "studio-detail": {
     "key": "studio-detail",
     "width": 1440,
-    "height": 986,
-    "ratio": 1.4604,
+    "height": 1800,
+    "ratio": 0.8,
     "sources": {
       "avif": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-detail-480.avif"
+          "src": "/images/inarch/studio-detail-v2-480.avif"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-detail-768.avif"
+          "src": "/images/inarch/studio-detail-v2-768.avif"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-detail-1080.avif"
+          "src": "/images/inarch/studio-detail-v2-1080.avif"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-detail-1440.avif"
+          "src": "/images/inarch/studio-detail-v2-1440.avif"
         }
       ],
       "webp": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-detail-480.webp"
+          "src": "/images/inarch/studio-detail-v2-480.webp"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-detail-768.webp"
+          "src": "/images/inarch/studio-detail-v2-768.webp"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-detail-1080.webp"
+          "src": "/images/inarch/studio-detail-v2-1080.webp"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-detail-1440.webp"
+          "src": "/images/inarch/studio-detail-v2-1440.webp"
         }
       ],
       "jpg": [
         {
           "w": 480,
-          "src": "/images/inarch/studio-detail-480.jpg"
+          "src": "/images/inarch/studio-detail-v2-480.jpg"
         },
         {
           "w": 768,
-          "src": "/images/inarch/studio-detail-768.jpg"
+          "src": "/images/inarch/studio-detail-v2-768.jpg"
         },
         {
           "w": 1080,
-          "src": "/images/inarch/studio-detail-1080.jpg"
+          "src": "/images/inarch/studio-detail-v2-1080.jpg"
         },
         {
           "w": 1440,
-          "src": "/images/inarch/studio-detail-1440.jpg"
+          "src": "/images/inarch/studio-detail-v2-1440.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoYABAAPu1oqk6ppiQiMAgBMB2JZwDImBrKaTTnnHJCeSgA/dIBbM+z45j5t81VrTmialCcfKz61lUxoM4OV5hEYLY4IrM61BUVlbMDyaoAAA=="
+    "placeholder": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBQCdASoYAB4APu1krE4ppaQiKA1RMB2JQBWAAiZ6xBTa3cDXA+3MZhZ5IqdR1XgSYAD+5yC/fomM7z8GCSVM/O52S2zGyU1KdqcjNs7VPI/qIcsARQyPVD0kuT3zbAO+f9FhTDoSvuRF1Ls1rma5FfsbI50MAAA="
   },
   "expertise-interiors": {
     "key": "expertise-interiors",
@@ -902,47 +926,47 @@
       "avif": [
         {
           "w": 320,
-          "src": "/images/inarch/contact-nook-320.avif"
+          "src": "/images/inarch/contact-nook-v2-320.avif"
         },
         {
           "w": 480,
-          "src": "/images/inarch/contact-nook-480.avif"
+          "src": "/images/inarch/contact-nook-v2-480.avif"
         },
         {
           "w": 768,
-          "src": "/images/inarch/contact-nook-768.avif"
+          "src": "/images/inarch/contact-nook-v2-768.avif"
         }
       ],
       "webp": [
         {
           "w": 320,
-          "src": "/images/inarch/contact-nook-320.webp"
+          "src": "/images/inarch/contact-nook-v2-320.webp"
         },
         {
           "w": 480,
-          "src": "/images/inarch/contact-nook-480.webp"
+          "src": "/images/inarch/contact-nook-v2-480.webp"
         },
         {
           "w": 768,
-          "src": "/images/inarch/contact-nook-768.webp"
+          "src": "/images/inarch/contact-nook-v2-768.webp"
         }
       ],
       "jpg": [
         {
           "w": 320,
-          "src": "/images/inarch/contact-nook-320.jpg"
+          "src": "/images/inarch/contact-nook-v2-320.jpg"
         },
         {
           "w": 480,
-          "src": "/images/inarch/contact-nook-480.jpg"
+          "src": "/images/inarch/contact-nook-v2-480.jpg"
         },
         {
           "w": 768,
-          "src": "/images/inarch/contact-nook-768.jpg"
+          "src": "/images/inarch/contact-nook-v2-768.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBQCdASoYAB4APuFeqE2opSQiMAwBEBwJZwDGQBemyZbl/j8DWUz3r3b7SyusQ7HrlTWcsAD4Q5V+n8mJTbpq8KXIMl7PvNamiHE60BNJ51fY2Rpt4/CH0fwNOCVrw9Ddbjr2ygD+WQb6Y35lHVk4GIxEpjm7/rCVCCK+VpvetnpXYrqMM3frDg0pnYyQ6guKskm0iXWWE+OTyAAAAA=="
+    "placeholder": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAQBQCdASoYAB4APu1oq02ppiQiMAgBMB2JQBOmWVAUiOiAy9C3QPOMh33SkZUXuKYAAM4N7p7Q3Y3VDIWK06vvDl+xh0GAzrgIN6fX7UpUDptZaJoKJbzAPIuY6/QRm2S6G8w4U+d0t2mpuVWYnFmXyQ+Y7rn2BnBr+j3JRjDIcyADdrsJgxfmIkF4kqjdlaoykG0SLhoBxBc/yARH3oh24EPUuLAA"
   },
   "pr-walnut-cover-tall": {
     "key": "pr-walnut-cover-tall",
@@ -3299,22 +3323,22 @@
       "avif": [
         {
           "w": 1200,
-          "src": "/images/inarch/og-source-1200.avif"
+          "src": "/images/inarch/og-source-v2-1200.avif"
         }
       ],
       "webp": [
         {
           "w": 1200,
-          "src": "/images/inarch/og-source-1200.webp"
+          "src": "/images/inarch/og-source-v2-1200.webp"
         }
       ],
       "jpg": [
         {
           "w": 1200,
-          "src": "/images/inarch/og-source-1200.jpg"
+          "src": "/images/inarch/og-source-v2-1200.jpg"
         }
       ]
     },
-    "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoYAA0APu1kqk2ppaQiMAgBMB2JQBdgA9HcKA+tXLdFFOUeQAD+04dkrEZjFPSSZCu3MXK4BKpyXb3gPVGGxhz1A+yztQywexWOjb5+KAHe2YBBCBt5lQUfPzA/ocn/LT+ewdMvoxgAAA=="
+    "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoYAA0APu1iqU2ppaOiMAgBMB2JQBOkCYhl7vwy7o8dv2diAAD9EO8UvD4+9LenfI7v7+WMX9sGrvV8AZTbimljBbM3Homr+esVGgSK/jhCrobhjxkDcD2EbrY1wiAA"
   }
 }

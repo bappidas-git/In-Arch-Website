@@ -4,7 +4,7 @@
    Eight bands in one `ia` root, each a Section with its own tone, no two
    neighbours alike and no two with the same layout:
 
-     dark   HeroSection           the studio's own work, full screen (06)
+     dark   HeroSection           a full-screen photograph, the brand line (06)
      light  ManifestoSection      the opening statement (06)
      sand   SelectedWorkSection   three projects (07)
      dark   StatementSection      the belief, one sentence (07)

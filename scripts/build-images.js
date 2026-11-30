@@ -3,13 +3,16 @@
    IN-ARCH photograph pipeline — `npm run build:images`
    --------------------------------------------
    Turns the client's photographs (`in-arch images/`, read-only source
-   material) into graded, cropped, responsive derivatives in
-   `public/images/inarch/` and writes `src/data/imageManifest.json`.
+   material) and the licensed photographs (`stock images/`, a source's
+   `dir`; fetched by scripts/fetch-stock-images.js) into graded, cropped,
+   responsive derivatives in `public/images/inarch/` and writes
+   `src/data/imageManifest.json`.
 
    Crops come from scripts/image-specs.js. Every derivative goes through the
    same steps so the set reads as one body of work:
 
      extract → resize (Lanczos 3) → saturation × 0.94 → sharpen σ 0.5
+     → the source's `tint`, if any (per-channel multipliers)
      → sRGB, metadata stripped
      → AVIF q50 effort 5 · WebP q74 · JPEG q78 mozjpeg progressive
 
@@ -46,6 +49,7 @@ const sharp = require('sharp');
 const { COLLAGE_SPLIT_X, SOURCES, DERIVATIVES } = require('./image-specs');
 
 const ROOT = path.resolve(__dirname, '..');
+// The default source directory; a source with `dir` is read from there.
 const SRC_DIR = path.join(ROOT, 'in-arch images');
 const OUT_DIR = path.join(ROOT, 'public', 'images', 'inarch');
 const MANIFEST = path.join(ROOT, 'src', 'data', 'imageManifest.json');
@@ -113,7 +117,7 @@ const loadSource = async (id) => {
   if (sourceCache.has(id)) return sourceCache.get(id);
   const spec = SOURCES[id];
   if (!spec) throw new Error(`Unknown source "${id}"`);
-  const file = path.join(SRC_DIR, spec.file);
+  const file = spec.dir ? path.join(ROOT, spec.dir, spec.file) : path.join(SRC_DIR, spec.file);
   const bytes = fs.readFileSync(file);
   const meta = await sharp(bytes).metadata();
   let offsetX = 0;
@@ -185,17 +189,19 @@ const fileStem = (d) => (d.rev && d.rev > 1 ? `${d.key}-v${d.rev}` : d.key);
 const base = (src, box) =>
   sharp(src.bytes).extract({ left: box.left + src.offsetX, top: box.top, width: box.width, height: box.height });
 
-const grade = (pipeline, w, h) =>
-  pipeline
+const grade = (pipeline, w, h, src) => {
+  const graded = pipeline
     .resize(w, h, { fit: 'cover', position: 'centre', kernel: PIPELINE.kernel })
     .modulate({ saturation: PIPELINE.saturation })
-    .sharpen({ sigma: PIPELINE.sharpenSigma })
-    .toColourspace('srgb');
+    .sharpen({ sigma: PIPELINE.sharpenSigma });
+  const tint = src && src.spec.tint;
+  return (tint ? graded.linear(tint, [0, 0, 0]) : graded).toColourspace('srgb');
+};
 
 const placeholderFor = async (src, box, crop) => {
   const w = PIPELINE.placeholder.width;
   const h = outputHeight(crop, box, w);
-  const buf = await grade(base(src, box), w, h)
+  const buf = await grade(base(src, box), w, h, src)
     .blur(PIPELINE.placeholder.blur)
     .webp({ quality: PIPELINE.placeholder.webpQuality })
     .toBuffer();
@@ -224,7 +230,7 @@ const placeholderFor = async (src, box, crop) => {
       const src = await loadSource(d.source);
       const box = resolveCrop(d.crop, src);
       const w = Math.min(900, box.width);
-      await grade(base(src, box), w, outputHeight(d.crop, box, w))
+      await grade(base(src, box), w, outputHeight(d.crop, box, w), src)
         .jpeg({ quality: 85 })
         .toFile(path.join(PREVIEW_DIR, `${d.key}.jpg`));
       const pct = (v, t) => ((v / t) * 100).toFixed(1);
@@ -258,7 +264,11 @@ const placeholderFor = async (src, box, crop) => {
     const stem = fileStem(d);
     widths.forEach((w) => FORMATS.forEach((f) => expectedFiles.add(`${stem}-${w}.${f.ext}`)));
 
-    const hash = sha(JSON.stringify({ src: src.hash, split: src.spec.split || null, box, crop: d.crop, widths, stem, PIPELINE })).slice(0, 16);
+    // `tint` joins the hash only when set, so the client keys keep their
+    // existing hashes and are not re-encoded.
+    const hashInput = { src: src.hash, split: src.spec.split || null, box, crop: d.crop, widths, stem, PIPELINE };
+    if (src.spec.tint) hashInput.tint = src.spec.tint;
+    const hash = sha(JSON.stringify(hashInput)).slice(0, 16);
     const prev = prevReport[d.key];
     const allExist = widths.every((w) => FORMATS.every((f) => fs.existsSync(path.join(OUT_DIR, `${stem}-${w}.${f.ext}`))));
     const reuse = prev && prev.hash === hash && allExist && prevManifest[d.key] && (!ONLY || !ONLY.has(d.key));
@@ -282,7 +292,7 @@ const placeholderFor = async (src, box, crop) => {
       const h = outputHeight(d.crop, box, w);
       for (const f of FORMATS) {
         const name = `${stem}-${w}.${f.ext}`;
-        const buf = await f.encode(grade(base(src, box), w, h)).toBuffer();
+        const buf = await f.encode(grade(base(src, box), w, h, src)).toBuffer();
         encoded += 1;
         const target = path.join(OUT_DIR, name);
         if (fs.existsSync(target)) {
