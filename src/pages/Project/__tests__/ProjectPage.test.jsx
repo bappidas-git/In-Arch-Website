@@ -154,8 +154,17 @@ describe('ProjectPage', () => {
     fireEvent.click(button);
     expect(mockOpen).toHaveBeenCalledWith('project-prayer-units', {
       service_interest: 'Interior Design',
-      context: { label: 'Portfolio — Made-to-Measure Prayer Units' },
+      context: {
+        label: 'Portfolio — Made-to-Measure Prayer Units',
+        greeting: 'Hello IN-ARCH, I am interested in a project like Made-to-Measure Prayer Units.',
+      },
     });
+    // Beside it, WhatsApp opens with the project's own line (prompt 19).
+    const whatsapp = screen.getByRole('link', { name: /^WhatsApp/ });
+    expect(whatsapp).toHaveAttribute('target', '_blank');
+    expect(decodeURIComponent(whatsapp.getAttribute('href').split('?text=')[1])).toBe(
+      'Hello IN-ARCH, I am interested in a project like Made-to-Measure Prayer Units.'
+    );
     expect(PROJECT_SERVICE).toBe('Interior Design');
     expect(enquiryArgs(project)[0]).toBe('project-prayer-units');
   });

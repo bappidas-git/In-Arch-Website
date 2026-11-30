@@ -32,12 +32,17 @@
    clearance). It releases at the end of the band, before the next section.
 
    The details are a FactList, so an empty value (email, PIN code, opening
-   days) renders nothing. The photograph is the page's only one — small,
-   lazy, never competing with the form.
+   days) renders nothing. Under them, one line says who leads the projects
+   and that he is a registered architect (studioContent.principalAttribution;
+   prompt 19 moved the principal here from the facts so his name is not
+   said twice), and — only once the owner supplies the profile (D-12) —
+   "Read our reviews on Google", with no rating. The photograph is the
+   page's only one — small, lazy, never competing with the form.
    ============================================ */
 
 import React, { useEffect, useRef } from 'react';
-import { studio, studioAddressLines, studioHoursLabel } from '../../../data/siteConfig';
+import { studio, studioAddressLines, studioHoursLabel, studioReviewsHref } from '../../../data/siteConfig';
+import { principalAttribution } from '../../../data/studioContent';
 import UnifiedLeadForm from '../../../components/common/UnifiedLeadForm/UnifiedLeadForm';
 import Section from '../../../components/ui/Section/Section';
 import Container from '../../../components/ui/Container/Container';
@@ -47,6 +52,7 @@ import FactList from '../../../components/ui/FactList/FactList';
 import Frame from '../../../components/ui/Frame/Frame';
 import Picture from '../../../components/ui/Picture/Picture';
 import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden';
+import TextLink from '../../../components/ui/TextLink/TextLink';
 import cx from '../../../components/ui/_shared/cx';
 import { useMotionScope, HERO, STAGGER, delayAttr } from '../../../motion';
 import QuickContact from './QuickContact';
@@ -63,6 +69,8 @@ export const FORM_SOURCE = 'contact-page';
 export const FORM_ID = 'contact-page';
 export const FORM_CONTEXT = Object.freeze({ label: 'Contact page' });
 export const NOOK_SIZES = '240px';
+/** The panel's one line of guidance: what is required, and that the rest is optional. */
+export const PANEL_HINT = 'Your name, phone and what you need are enough to start; the rest helps us prepare.';
 
 /** One line for the address: "Boring Road, Patna, Bihar, India" (a PIN code joins it once supplied). */
 export const addressLine = () => studioAddressLines.join(', ');
@@ -80,7 +88,6 @@ export const phoneLabel = () =>
  */
 export const studioFacts = () => [
   { label: 'Studio', value: studio.fullName },
-  { label: 'Principal architect', value: studio.principal.name },
   { label: 'Address', value: addressLine() },
   { label: 'Hours', value: studioHoursLabel },
   { label: phoneLabel(), value: studio.phoneDisplay },
@@ -126,9 +133,7 @@ const EnquirySection = () => {
                 <Heading as="h2" size="sm" id={ENQUIRY_TITLE_ID}>
                   Tell us about your project
                 </Heading>
-                <p className={cx('ia-t-small', styles.panelSub)}>
-                  Four details are enough to start; the rest helps us prepare.
-                </p>
+                <p className={cx('ia-t-small', styles.panelSub)}>{PANEL_HINT}</p>
               </div>
               <UnifiedLeadForm
                 variant="full"
@@ -148,6 +153,15 @@ const EnquirySection = () => {
                   The studio
                 </VisuallyHidden>
                 <FactList items={studioFacts()} />
+                <p className={cx('ia-t-small', styles.attribution)}>{principalAttribution}</p>
+                {studioReviewsHref && (
+                  <p className={cx('ia-t-small', styles.reviews)} data-track-source="contact-reviews">
+                    <TextLink href={studioReviewsHref} target="_blank" arrow="external">
+                      Read our reviews on Google
+                      <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+                    </TextLink>
+                  </p>
+                )}
               </div>
               <Frame ratio="4/5" className={styles.nook} data-m="rise">
                 <Picture image="contact-nook" sizes={NOOK_SIZES} />

@@ -26,6 +26,7 @@ import { processSteps, phases, statusIcons } from '../process';
 import { faqs, FAQ_TOPICS } from '../faqs';
 import studioContent from '../studioContent';
 import { categories, projects, nextProject } from '../projects';
+import { whatsappGreetings } from '../enquiry';
 import {
   interiorFaqIds,
   roomStories,
@@ -415,7 +416,7 @@ describe('studio facts', () => {
     expect(siteConfig.brandName).toBe('IN-ARCH');
     expect(siteConfig.legalName).toBe('In-Arch Architects & Interior Designer');
     expect(siteConfig.logo).toBe('/images/brand/inarch-admin-logo-1351.png');
-    // LOGO_SIZE is the replaced Dulcey file's size, so no admin box moves.
+    // LOGO_SIZE is the replaced admin logo's size, so no admin box moves.
     expect(LOGO_SIZE).toEqual({ width: 1351, height: 200 });
     expect(exists(siteConfig.logo)).toBe(true);
     expect(pngSize(siteConfig.logo)).toEqual(LOGO_SIZE);
@@ -441,6 +442,25 @@ describe('truthfulness', () => {
       expect([f, /\baward/i.test(text)]).toEqual([f, false]);
       expect([f, /testimonial/i.test(text)]).toEqual([f, false]);
     });
+  });
+
+  it('builds the principal attribution near every enquiry from PDF §1 and §3 (prompt 19)', () => {
+    expect(studioContent.principalAttribution).toBe(
+      'Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India.'
+    );
+    expect(studioContent.about[0]).toContain('led by Principal Architect Ar. Mohammad Hassanuddin');
+    expect(studioContent.principal.credentials).toContain('Registered Architect, Council of Architecture, India.');
+  });
+
+  it('opens WhatsApp with the generic line, or the page\'s own, and never a promise (prompt 19)', () => {
+    expect(whatsappGreetings.general).toBe('Hello IN-ARCH, I would like to discuss a project.');
+    expect(whatsappGreetings.interiors).toBe('Hello IN-ARCH, I would like to discuss an interior project.');
+    expect(whatsappGreetings.project('Graphite Gloss Kitchen')).toBe(
+      'Hello IN-ARCH, I am interested in a project like Graphite Gloss Kitchen.'
+    );
+    [whatsappGreetings.general, whatsappGreetings.interiors, whatsappGreetings.project('X')].forEach((line) =>
+      expect(line).not.toMatch(/\d|hour|day|week|within|soon|quick|fast|price|free|!/i)
+    );
   });
 
   it('credits every shipped asset and owes no footer credit', () => {

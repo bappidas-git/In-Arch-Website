@@ -42,18 +42,18 @@ const generateUUID = () => {
  * Submit lead data to the shared server-side store.
  * @param {Object} leadData - The form data to submit
  * @param {string} leadData.name - Enquirer's full name
- * @param {string} leadData.email - Email address (required as of the Dulcey rebuild)
- * @param {string} [leadData.mobile] - Mobile number, 10 digits (optional as of the
- *   Dulcey rebuild — the server's duplicate check only applies when it is present)
+ * @param {string} [leadData.email] - Email address (optional: owner decision D-08)
+ * @param {string} leadData.mobile - Mobile number, 10 digits (required: owner
+ *   decision D-08; the server treats a repeated mobile as a duplicate)
  * @param {string} [leadData.organization] - Company / institution (optional; added
  *   in Prompt 07. The store is schemaless, so no PHP change was needed)
  * @param {string} leadData.service_interest - Selected interest (legacy key — value is
- *   the visible label, e.g. "HR & People Management", or "Something else"). Kept as
+ *   the visible label, e.g. "Interior Design", or "Something else"). Kept as
  *   `service_interest` to preserve the existing admin panel mapping.
  * @param {string} [leadData.state] - No longer collected; sent empty. The key is
  *   retained (never renamed or reused) so the record shape stays stable.
  * @param {string} [leadData.message] - Optional free-text requirement
- * @param {string} leadData.source - CTA identifier (e.g. 'header-cta', 'contact-page')
+ * @param {string} leadData.source - CTA identifier (e.g. 'home-hero', 'contact-page')
  * @returns {Promise<{success: boolean, duplicate?: boolean, message: string}>}
  */
 export const submitLeadToWebhook = async (leadData) => {

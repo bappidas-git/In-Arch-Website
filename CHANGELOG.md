@@ -1,20 +1,19 @@
 # Changelog
 
-All notable changes to the **Dulcey Lead Services** website. The site was built
-through the ordered prompt series in [`prompts/`](prompts/README.md) — one
-prompt per branch/PR — and the entries below summarise each phase under the
-`2.0.0` release.
-
-> **History prior to `2.0.0` lives in git.** This repository previously held an
-> unrelated one-page site for a different company. Its changelog narrative has
-> been removed rather than carried forward; `git log` (and the merged PRs) keep
-> the full record if you need it.
+All notable changes to this repository. Since `3.0.0` it is the website of **IN-ARCH — In-Arch Architects & Interior Designer**, Patna. The releases below `3.0.0` belong to the previous client's site that was built on the same boilerplate; they are kept as history and describe files that no longer exist.
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [3.0.0] — IN-ARCH redesign (in progress)
+## [3.0.0] — 2026-11-30 — The IN-ARCH website
 
-The public site is being rebuilt for **IN-ARCH: In-Arch Architects & Interior Designer** through the prompt series in [`prompts/`](prompts/00_INDEX.md). Each prompt adds one entry here. The running record is [`prompts/BUILD_LOG.md`](prompts/BUILD_LOG.md).
+The public site was rebuilt for **IN-ARCH: In-Arch Architects & Interior Designer** through the twenty prompts in [`prompts/`](prompts/00_INDEX.md); [`prompts/BUILD_LOG.md`](prompts/BUILD_LOG.md) records each session and [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) the final evidence and the go-live list.
+
+- **Six pages and seven case studies** — Home, Studio (`/about`), Expertise, Interior Design, Portfolio and Contact, the case studies at `/portfolio/<slug>`, and a 404 — in a warm editorial design (ivory, espresso, forest, one terracotta accent; Fraunces and Manrope, self-hosted), led by the client's own photographs, with every fact taken from the client's document. `/industries` forwards to `/portfolio`.
+- **A new shell** — a masthead that scrolls away, the floating "Index Dock" at every width, a full-screen index overlay, page curtains, route announcements; quiet under reduced motion.
+- **One lead form**, inline on Contact and in a sheet that every call to action opens with its own context. Phone required, email optional. The lead contract, the PHP store and the admin's reading of it are unchanged.
+- **The admin** works exactly as before; only its logo, the brand name beside it, its "Interested In" list (the seven services) and the boot splash and tab icon changed. Its legacy stylesheets, fonts and MUI now load only on `/admin` URLs.
+- **Search and performance** — per-page titles, descriptions and one JSON-LD graph per page, a generated static fallback, a sitemap from the route table, `set-site-url.js` for the domain; responsive AVIF / WebP / JPEG derivatives; Core Web Vitals measured on a throttled phone.
+- **QA** — `scripts/qa/`: public check, device matrix, public walk, lead flow, admin walk, API check, performance check and the admin parity proof, run together by `final-check.js`; 531 unit tests.
 
 ### Prompt 01 — Design system, tokens and motion foundation (2026-11-27)
 
@@ -505,6 +504,59 @@ An audit against three bars — WCAG 2.2 AA, Core Web Vitals budgets on a thrott
 #### Tests
 
 - 510 tests (+31): the sitemap against the route table and the projects, the static fallback against the run-time output, `set-site-url.js`, the structured data's facts and absences, the metadata lengths.
+
+### Prompt 19 — Conversion and trust review (2026-11-30)
+
+A review of the path from interest to enquiry, as a visitor with a project and a phone in hand, using only what is true. No route, lead key, admin file or business fact changed; `buildLeadPayload` and the submit path are untouched.
+
+#### Calls to action
+
+- **One primary per viewport, measured.** The dock now steps down to its secondary style while any part of an in-page primary is on screen (looking 120 px past each edge, so it switches just before the button arrives), instead of at 60 % visible. A frame-by-frame scroll of every page at 390 and 1440 px found 19 frames with two primary buttons in view on the previous build and none now.
+- **Context everywhere.** The dock, the index overlay and the footer pass the page they are pressed on as the lead's context ("Studio", "Portfolio — Graphite Gloss Kitchen"), so every enquiry records where it was made.
+- **WhatsApp speaks the page's language.** The Interior Design page opens WhatsApp with "Hello IN-ARCH, I would like to discuss an interior project.", a case study with "Hello IN-ARCH, I am interested in a project like {title}." (a WhatsApp link now sits beside "Discuss a project like this"), and the sheet's WhatsApp links follow the CTA that opened it. The footer's WhatsApp link now carries the site's greeting.
+- The Expertise page ends with "View the portfolio", so every page but Contact shows or links to the studio's real work.
+
+#### The form
+
+- "Questions about fees or process?" under every form links to the FAQ that answers "how do I start" and "what does it cost".
+- The success state adds "If you would rather not wait for our call, message the studio on WhatsApp now.", and its WhatsApp message carries the visitor's name.
+- The duplicate and failure brief is one readable line per thing typed — name, service, where the enquiry was made, email, location, area, budget, then the message as typed — and never longer than 600 characters.
+- Contact's form hint now says exactly what is required: "Your name, phone and what you need are enough to start; the rest helps us prepare."
+
+#### Trust
+
+- "Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India." — at the head of the lead sheet and under the studio's details on Contact (where it replaces the separate "Principal architect" fact).
+- "Read our reviews on Google" is wired for the footer and Contact but stays hidden until the owner supplies the profile (D-12); no rating is ever shown.
+- A sweep of the code and of every page's rendered text found no superlative, unsourced number, promise of time or price, or quotation to remove.
+
+#### Added
+
+- **`src/utils/track.js`** — the measurement hook (D-18). `track(event, data)` pushes to `window.dataLayer` only when a tag manager has created it; otherwise it does nothing (no script, cookie or request). Events: `lead_modal_open`, `lead_submit_success`, `lead_submit_duplicate`, `lead_submit_error` and `contact_click` (call, WhatsApp, email, directions), with the source and service only — never a name or a number.
+
+#### Tests
+
+- 531 tests (+21): the hook, the brief (encoding, the 600-character cap, Devanagari), the greetings, the attribution, the shell's page context and the hidden review link, and the form's new states.
+
+### Prompt 20 — Final QA and parity (2026-11-30)
+
+The whole site checked end to end against the functional inventory, at every breakpoint, with the admin proven unchanged; the evidence and the go-live list are in [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md). No page, style, route, lead key or admin file changed.
+
+#### Fixed
+
+- **The previous brand in every built chunk.** Webpack names its chunk loader after `package.json`'s `name` (`webpackChunkdulcey_lead_services_website`); the package is now `in-arch-website`, with an accurate description and keywords. Previous-brand wording is gone from public source and script comments, and the submit function's documentation now says what the form does (phone required, email optional).
+- **Dead code.** Eleven `index.js` re-export files that nothing imported are deleted; the `analyze` script, whose tool is not installed, is removed.
+
+#### Documentation
+
+- `README.md`, `CUSTOMIZATION_GUIDE.md` and `SEO_GUIDE.md` rewritten for the repository as it is: the stack, running the site with the API and admin, the routes, the structure, lead storage (including its known concurrent-write defect), environment variables, the QA scripts; where every fact, service, project, FAQ and token lives; the admin-bound values; the SEO layers, schemas and checklist.
+
+#### Added
+
+- **`scripts/qa/`**: `api-check.js` (the lead API by direct requests), `public-walk.js` (the public functional inventory: routes, deep links, filter, shell, the lead sheet from every CTA, states, SEO), `admin-walk.js` (the admin screen by screen, with credentials never printed) and `final-check.js` (everything in order, `npm run qa:final`).
+
+#### Found, not fixed (frozen code; owner decisions)
+
+- The lead store loses data when writes overlap on a parallel server (`public/api/leads.php` holds no lock from read to save); the admin's bulk status change triggers it. The fix is described in the final report and needs approval to edit the frozen API.
 
 ## [2.31.0] — 2026-08-20 — Who We Serve hero: the right edge dissolves too
 

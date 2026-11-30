@@ -1,5 +1,6 @@
 import React from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render as rtlRender, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import UnifiedLeadForm, { DRAFT_KEY } from '../UnifiedLeadForm';
 import { submitLeadToWebhook } from '../../../../utils/webhookSubmit';
@@ -7,6 +8,10 @@ import { submitLeadToWebhook } from '../../../../utils/webhookSubmit';
 jest.mock('../../../../utils/webhookSubmit', () => ({
   submitLeadToWebhook: jest.fn(),
 }));
+
+// The form links to the Expertise FAQ (prompt 19), a router link: render
+// inside a router, as the site always does.
+const render = (ui, options) => rtlRender(ui, { wrapper: MemoryRouter, ...options });
 
 const nameInput = () => screen.getByLabelText(/^your name/i);
 const phoneInput = () => screen.getByLabelText(/^phone/i);
@@ -329,5 +334,96 @@ describe('UnifiedLeadForm', () => {
     expect(screen.getByText('Please keep your message under 500 characters')).toBeInTheDocument();
     expect(messageInput()).toHaveFocus();
     expect(submitLeadToWebhook).not.toHaveBeenCalled();
+  });
+});
+
+describe('UnifiedLeadForm — conversion and trust (prompt 19)', () => {
+  afterEach(() => {
+    delete window.dataLayer;
+  });
+
+  const decodeText = (link) => decodeURIComponent(link.getAttribute('href').split('?text=')[1] || '');
+
+  it('reassures directly under the button and links the fee and process answers', () => {
+    render(<UnifiedLeadForm formId="t" source="contact-page" />);
+    const reassurance = screen.getByText('Your details are used only to respond to this enquiry.');
+    expect(submitButton().parentElement.nextElementSibling).toBe(reassurance);
+    expect(screen.getByRole('link', { name: /questions about fees or process\?/i })).toHaveAttribute('href', '/expertise#faq');
+    // nothing about response times
+    expect(document.body).not.toHaveTextContent(/within|hours?\b|days?\b|shortly|soon/i);
+  });
+
+  it("success: thanks by first name, says what happens next and offers WhatsApp with the CTA's own line", async () => {
+    submitLeadToWebhook.mockResolvedValue({ success: true, message: 'ok' });
+    window.dataLayer = [];
+    const user = userEvent.setup();
+    const greeting = 'Hello IN-ARCH, I am interested in a project like Graphite Gloss Kitchen.';
+    render(
+      <UnifiedLeadForm
+        formId="m"
+        variant="compact"
+        source="project-graphite-kitchen"
+        context={{ label: 'Portfolio — Graphite Gloss Kitchen', greeting }}
+      />
+    );
+    // before sending, the "Prefer to talk?" WhatsApp opens with the same line
+    expect(decodeText(screen.getByRole('link', { name: /^whatsapp/i }))).toBe(greeting);
+    await fillRequired(user);
+    await user.click(submitButton());
+
+    await screen.findByRole('heading', { name: 'Thank you, Rahul.' });
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('to arrange an initial consultation.');
+    expect(status).toHaveTextContent('If you would rather not wait for our call, message the studio on WhatsApp now.');
+    expect(decodeText(within(status).getByRole('link', { name: /message us on whatsapp/i }))).toBe(`${greeting}\nName: Rahul Kumar`);
+    expect(window.dataLayer).toEqual([
+      { event: 'lead_submit_success', source: 'project-graphite-kitchen', service_interest: 'Interior Design' },
+    ]);
+  });
+
+  it('duplicate: the brief carries the context label and the message as typed, under 600 characters', async () => {
+    submitLeadToWebhook.mockResolvedValue({ success: true, duplicate: true, message: 'dup' });
+    window.dataLayer = [];
+    const user = userEvent.setup();
+    render(<UnifiedLeadForm formId="t" source="expertise-closing" context={{ label: 'Expertise — chooser' }} />);
+    await fillRequired(user);
+    await user.type(screen.getByLabelText(/^project location/i), 'Boring Road, Patna');
+    await user.type(messageInput(), 'Kitchen & dining, flat #4B{Enter}दो कमरे');
+    await user.click(submitButton());
+
+    const notice = (await screen.findByText('We already have an enquiry from this number.')).closest('[role="status"]');
+    const link = within(notice).getByRole('link', { name: /send this brief on whatsapp/i });
+    const href = link.getAttribute('href');
+    // & and # are encoded, so the whole brief survives the URL
+    expect(href.split('?text=')[1]).not.toMatch(/[&#\n]/);
+    const text = decodeText(link);
+    expect(text).toBe(
+      [
+        'Hello IN-ARCH, I would like to discuss a project.',
+        'Name: Rahul Kumar',
+        'Service: Interior Design',
+        'Enquiry from: Expertise — chooser',
+        'Location: Boring Road, Patna',
+        'Message: Kitchen & dining, flat #4B\nदो कमरे',
+      ].join('\n')
+    );
+    expect(Array.from(text).length).toBeLessThan(600);
+    expect(window.dataLayer).toEqual([
+      { event: 'lead_submit_duplicate', source: 'expertise-closing', service_interest: 'Interior Design' },
+    ]);
+  });
+
+  it('failure: reported as lead_submit_error, with no name or number', async () => {
+    submitLeadToWebhook.mockResolvedValue({ success: false, message: 'Network error.' });
+    window.dataLayer = [];
+    const user = userEvent.setup();
+    render(<UnifiedLeadForm formId="t" source="contact-page" />);
+    await fillRequired(user);
+    await user.click(submitButton());
+    await screen.findByText('Your enquiry has not been sent.');
+    expect(window.dataLayer).toEqual([
+      { event: 'lead_submit_error', source: 'contact-page', service_interest: 'Interior Design' },
+    ]);
+    expect(JSON.stringify(window.dataLayer)).not.toMatch(/Rahul|9876543210/);
   });
 });

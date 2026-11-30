@@ -1,345 +1,174 @@
-# Dulcey Lead Services — Maintenance Guide
+# IN-ARCH website — Maintenance guide
 
-How to change the site after launch: copy, expertise areas, sectors, contact
-facts, design tokens, the logo, pages, and credentials. Written for whoever
-maintains the site — each section is a complete recipe, in the order you'd
-actually touch the files.
+How to change the site after launch: where each thing lives, and the complete recipe for the changes that come up. Every change needs `npm run build` and a redeploy to reach the live site; run `npm test -- --watchAll=false` before building — many of the recipes below are guarded by a test that fails if one of the places that must agree was missed.
 
-> **Golden rule:** business facts (brand name, tagline, phone, email, site URL,
-> logo URLs) live in **`src/data/siteConfig.js`** — the single source of truth.
-> Components, the footer, the enquiry form and the SEO layer all read from it.
-> Never hardcode a phone number or an email address in a component.
+> **Golden rule.** Every business fact — the name, the principal, the phone and WhatsApp number, the address, the hours, the map, the logos — lives in **`studio`** in `src/data/siteConfig.js`. The services, projects, process, FAQs and page wording live in the other modules of `src/data/`. Components, the footer, the lead form and the SEO layer all read from there; never type a fact into a component.
 >
-> **Second rule:** the brand is spelled **Dulcey** everywhere — except
-> `siteConfig.logoIcon`, whose Cloudinary path still reads
-> `Dulecy-Logo-Icon_hylrpw.png`. That is the asset's immutable public_id, not a
-> brand string; rewriting it 404s the favicon source. The admin username
-> `dulecyadmin` is likewise left alone so the rebrand doesn't lock anyone out.
-
-Every change below needs `npm run build` and a redeploy to reach the live site.
+> **Second rule.** Nothing on the site may state a fact the client has not supplied. An empty value in `studio` makes every surface that would show it render nothing — no blank row, no dead link — so leaving a value empty is always safe.
 
 ## 1. Where things live
 
 | You want to change… | Edit |
 |---|---|
-| A contact fact, the tagline, a logo URL | `src/data/siteConfig.js` |
-| Nav labels / order | `src/data/navigation.js` |
-| The ten expertise areas | `src/data/expertiseData.js` |
-| The seven sectors + the marquee strip | `src/data/industriesData.js` |
-| Page headlines and prose | the section component under `src/pages/<Page>/sections/` |
-| Colors, type scale, spacing | `src/styles/variables.css` (+ `src/theme/muiTheme.js`) |
-| Shared button / display classes | `src/styles/dulcey.css` |
-| Page titles, descriptions, schemas | `src/config/seo.js` (+ `public/index.html`) |
-| Admin credentials, leads API key | `.env` |
+| A studio fact (phone, address, hours, email, social links, map) | `studio` in `src/data/siteConfig.js` |
+| The seven services | `src/data/services.js` |
+| The lead form's options (services, budget ranges), WhatsApp greetings | `src/data/enquiry.js` |
+| Projects and portfolio categories | `src/data/projects.js` (photographs: §4) |
+| The FAQs | `src/data/faqs.js` (Interior Design's five: `interiorFaqIds` in `src/data/interiors.js`) |
+| The seven-step process | `src/data/process.js` |
+| Page wording (about, vision, mission, philosophy, principal, differentiators, Home and Contact lines) | `src/data/studioContent.js`, `src/data/interiors.js` |
+| Navigation labels and order | `src/data/navigation.js` |
+| Titles, descriptions, structured data | `src/config/seo.js` (see [SEO_GUIDE.md](SEO_GUIDE.md)) |
+| Colours, type, spacing, motion values | `src/styles/inarch/tokens.css` (§6) |
+| Photograph alt text | `ALT` in `src/data/images.js` |
+| Image licences and credits | `src/data/credits.js` and `public/images/inarch/CREDITS.md` |
+| The domain | `npm run set-site-url -- https://<domain>` (§7) |
+| Admin credentials, the leads API key | `.env` ↔ `public/api/config.php` (§8) |
 
-`/mockup` is the design contract and `/prompts` is the rebuild record — read
-them, never edit them.
+Layout and structure live in the section components, one component and one `.module.css` per section under `src/pages/<Page>/sections/`.
 
-## 2. Changing site copy
+## 2. Studio facts
 
-Structured, repeated content lives in `src/data/`:
+`studio` (`src/data/siteConfig.js`) holds, among others:
 
-| File | Drives |
-|------|--------|
-| `siteConfig.js` | Header/footer brand, contact rows, form fallback messages, every SEO schema |
-| `navigation.js` | Desktop nav, mobile menu (with its `01`–`05` numbering), footer "Explore" column |
-| `expertiseData.js` | Home expertise index, the `/expertise` accordion, the enquiry form's options, the `Service` schema |
-| `industriesData.js` | Home sector cards, the `/industries` grid, the home marquee strip |
+| Key | Today | Notes |
+|---|---|---|
+| `name`, `fullName`, `descriptor`, `tagline`, `blurb` | IN-ARCH, In-Arch Architects & Interior Designer, … | `tagline` is the Home headline |
+| `principal` | Ar. Mohammad Hassanuddin, Principal Architect & Founder; `portrait: null` | A portrait file (when supplied) replaces the typographic plate |
+| `phone`, `phoneDisplay`, `whatsapp` | `+917292831128`, `+91 72928 31128`, `917292831128` | `tel:` and `wa.me` links are built from these |
+| `email` | empty | Set it and the email button, fact and `mailto:` appear everywhere by themselves |
+| `address` | Boring Road, Patna, Bihar, India; `postalCode` empty | Add `line1` (building, floor) and `postalCode` when the client confirms them; they reach the footer, Contact and the structured data |
+| `hours` | `opensAt: '10:00 AM'` | Add `note` (days, closing time) when known |
+| `social` | all empty | `googleBusiness` makes "Read our reviews on Google" appear (never a rating); profile URLs fill the schema's `sameAs` |
+| `map` | a name-based search; `embedUrl` empty | The owner's own Google Maps embed URL replaces the search in the Contact map |
+| `siteUrl` | empty | Set by `set-site-url.js`, never by hand (§7) |
 
-Everything else — headlines, ledes, statements, CTA labels — is inline in the
-section components, one component + one `.module.css` per section under
-`src/pages/<Page>/sections/`. Find the string with a grep and edit it in place;
-copy is taken verbatim from `/mockup`, so check there before rewording.
+## 3. Services
 
-## 3. Adding or editing an expertise area
+The seven services are `services` in `src/data/services.js`: `id` (`e01`…), `num`, `slug`, `title`, `shortTitle` (the title's own leading words, for the Expertise index), `tagline`, `description`, `scope` (a list), `group`, `icon` (a file in `public/images/inarch/icons/`) and `image` (an image key or `null`).
 
-One entry in `src/data/expertiseData.js` feeds four surfaces. Add the object,
-and the accordion, the home index, the form and the schema all pick it up.
+From that one list come the Home ledger, the Expertise page and its `#e01`–`#e07` deep links, the footer's Services column, the lead form's "What do you need?" options (plus "Something else", in `enquiry.js`), the `Service` structured data — and **the admin's "Interested In" filter**, through the adapter `src/data/expertiseData.js` (`expertiseTitles` = the service titles, owner decision D-02).
 
-```js
-{
-  id: 'e11',                       // accordion DOM id → /expertise#e11
-  num: '11',
-  title: 'Your New Area',          // ALSO becomes an enquiry-form option
-  tagline: 'Short line for the accordion',
-  homeTagline: 'Shorter line',     // optional — home row only, if it differs
-  description: '…',                // the schema's `description`
-  note: '…',
-  closing: '…',
-  tags: ['Tag one', 'Tag two'],
-}
-```
+**A service title is stored data.** The form stores the visible title in each lead's `service_interest`. Renaming or removing a service therefore:
 
-Then work down this list:
+- changes the admin's fixed filter list at the next build;
+- leaves every existing lead holding the old title — the admin still lists it, after the fixed ones, as an extra filter option, so old leads stay findable;
+- breaks any link to that service's `#eNN` anchor if the `id` changes (Home, the footer and outside links use them — keep ids stable).
 
-1. **Accordion** (`/expertise`) — automatic. `ExpertiseAccordion` maps
-   `expertiseAreas`; item 01 stays open by default and a matching `#id` in the
-   URL wins on load.
-2. **Home index rows** — automatic. `ExpertiseIndexSection` maps the same array
-   and reads the tagline through `homeTaglineFor(area)`, so it shows
-   `homeTagline` when present and `tagline` otherwise.
-3. **Enquiry form options** — automatic. `UnifiedLeadForm` builds its list from
-   `expertiseAreas.map(a => a.title)` plus "Something else". ⚠️ The **title is
-   the value stored** in each lead's `service_interest`. Renaming a title does
-   not migrate existing leads: old leads keep the old string, and the admin
-   "Interested In" filter unions the stored values with the current titles so
-   both remain selectable. Prefer adding over renaming.
-4. **Service schema (runtime)** — automatic. `seoConfig.services` maps
-   `expertiseAreas` into the `ItemList`, and `knowsAbout` from
-   `expertiseTitles`.
-5. **Service schema (static)** — **manual**. Mirror the new item into the
-   `#schema-services` block in `public/index.html`, and add the title to
-   `#schema-organization`'s `knowsAbout`. That block is the no-JS fallback and
-   is hand-written.
-6. **Keywords** — `seoConfig.pages.expertise.keywords` is derived from
-   `expertiseTitles`, so it updates itself.
+To **add** a service: append an entry with the next `id` and `num`, draw or add its icon (`scripts/build-icons.js`, then `npm run build:icons`), and check the Expertise page, the Home ledger and the form. `content.test.js` checks the shape of each entry.
 
-Deleting an area is the same list in reverse. Check for hardcoded deep links
-(`grep -rn "expertise#e" src/`) before removing an `id`.
+## 4. Projects and their photographs
 
-## 4. Adding or editing a sector card
+A project is an entry in `projects` (`src/data/projects.js`): `slug` (the URL, never changed once published), `title`, `category` (one of `categories` — a category shows as a filter chip only while it has a project), `type`, `scope`, `focus`, `summary`, `images` (gallery image keys), `cover: { tall, wide }` (4:5 and 3:2 image keys), `swatches` (detail squares) and `location`, `area`, `year`, `client`, `verified` — all empty / `false` today: the seven entries are descriptive groupings of the client's photographs (D-07); fill them only with facts the client confirms.
 
-Add an entry to `industries` in `src/data/industriesData.js`:
+Adding a project with new photographs:
 
-```js
-{
-  num: '08',
-  name: 'Full Name For The /industries Card',
-  description: 'One sentence, shown on the /industries card.',
-  icon: '/images/icons/your-icon-d5192e.png',
-  homeTitle: 'Short Name',                  // home card
-  homeDesc: 'Short line for the home card.',// home card
-}
-```
+1. Put the client's original files in `in-arch images/` (read-only source material; never served).
+2. Describe the crops in `scripts/image-specs.js`: a source entry (`file`, `sharpTo` — the width at which the photograph is still sharp — and what must stay out of frame) and one key per crop (`ratio` and `focal`, or an explicit `box`, plus `widths`). Gallery keys are named `g-<source>`, covers `pr-<project>-cover-tall` / `-wide`, swatches `sw-<material>`.
+3. Run `npm run build:images`. It writes AVIF, WebP and JPEG derivatives to `public/images/inarch/` and the key's entry in `src/data/imageManifest.json`. `--preview=<dir>` writes one review JPEG per key first; `--check` verifies without writing.
+4. Write each new key's alt text in `ALT` in `src/data/images.js` (what the photograph shows, not what it means).
+5. Add the entry to `projects` in `src/data/projects.js`.
+6. Add the project's cover row to the `covers` table in the `/portfolio/<slug>` preload script in `public/index.html` (slug → cover prefix and the AVIF widths of the tall and wide crops); `ProjectPage.test.jsx` fails until it matches the manifest.
+7. Add `https://<domain>/portfolio/<slug>` to `public/sitemap.xml`; `sitemap.test.js` fails until it is there.
 
-- The icon is a **self-hosted** PNG in `public/images/icons/`. The committed set
-  are the mockup's icons8 glyphs in Dulcey red (`d5192e` on light backgrounds,
-  `f0293e` for the footer's ink background). To add one, drop the file in that
-  folder — or add its source to the `ICONS` list in
-  `scripts/generate-images.js` and run `npm run generate:images`.
-- `/industries` and the home page render from the same entry with different
-  copy (`name`/`description` vs `homeTitle`/`homeDesc`) — fill in all four.
-- The marquee strip under the home hero is the **separate** `marqueeItems`
-  array in the same file; add the sector there too if it should scroll past.
-- `seoConfig.pages.industries.keywords` derives from `industries`, so it follows
-  automatically.
+**Changed photographs get new file names.** `/images/**` is served `immutable` for a year (`public/.htaccess`), so a browser that has the old file never asks again. To re-cut a key that has been deployed, set `rev: 2` on it in `image-specs.js` (files become `<key>-v2-<width>.<ext>`) or give it a new key; the script refuses to overwrite a file whose bytes changed unless `--recut` is passed — use that only before a key has ever been deployed.
 
-## 5. Changing contact facts
+Open-licence photographs never go into the portfolio and are never presented as IN-ARCH's work; every shipped asset has a line in `src/data/credits.js`.
 
-1. Edit `src/data/siteConfig.js` — `phone` (E.164, no spaces), `phoneDisplay`
-   (what users see), `email`, `siteUrl`. The derived `telHref` / `mailHref`
-   update with them, and every component, the enquiry form's fallback messages,
-   and the runtime Organization schema follow.
-2. Mirror the change into the **static** blocks in `public/index.html`:
-   `#schema-organization` → `contactPoint.telephone` (hyphenated, e.g.
-   `+91-70990-02522`) and `contactPoint.email`.
-3. If `siteUrl` changes, also update `public/sitemap.xml` (all five `<loc>`s),
-   `public/robots.txt` (the `Sitemap:` line), and the absolute `og:url` /
-   `canonical` in `public/index.html`. See `SEO_GUIDE.md`.
-4. Social profiles: fill `siteConfig.social` **and**
-   `seoConfig.organization.sameAs` when the client provides them — both are
-   deliberately empty today, and empty entries are dropped rather than rendered.
+## 5. FAQs, process and page wording
 
-There is intentionally **no postal address**: the brand publishes none, so the
-site claims none. Don't add one to a schema (see `SEO_GUIDE.md` §4).
+- **FAQs** — `faqs` in `src/data/faqs.js` (`id`, `question`, `answer`, `topics`). The Expertise page shows all of them; the Interior Design page shows the ids in `interiorFaqIds` (`src/data/interiors.js`). Each page's `FAQPage` structured data is generated from exactly the questions it shows.
+- **Process** — `processSteps` in `src/data/process.js`, the seven steps verbatim from the client's document, each with a static `icon` and an animated `lottie`; `phases` groups them for Home (Understand, Imagine, Detail, Deliver) without changing what they say.
+- **Wording** — `src/data/studioContent.js` (about, vision, mission, philosophy, principal, differentiators, Home and Contact lines, CTA labels) and `src/data/interiors.js`. Every headline carries exactly one italic accent phrase; in the data it is the `accent` part of a `{ lead, accent }` pair.
 
-## 6. Design tokens & theme
+## 6. Design tokens
 
-Tokens live in **`src/styles/variables.css`** and are mirrored in
-**`src/theme/muiTheme.js`** — change both together.
+The design system is `src/styles/inarch/`: `tokens.css` (every value, as `--ia-*` custom properties on `:root`), `fonts.css`, `base.css`, `type.css` (`.ia-t-*` classes), `layout.css` (container, grid, sections) and `document.css`. Rules match only inside an element carrying the class `ia`.
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--ink` | `#0B0B0C` | Headlines, header/footer, body text |
-| `--grey-1` … `--grey-4` | `#2A2A2E` · `#4A4A4F` · `#6B6B70` · `#8B8B92` | Body copy ramp, from strongest to muted |
-| `--line` | `#E7E7EA` | Thin 1px borders and rules |
-| `--bg-grey` | `#F5F5F6` | Alternating sections, the enquiry panel |
-| `--red` | `#D5192E` | Dulcey red — eyebrows, links, highlights |
-| `--red-hi` | `#F0293E` | Brighter red on dark backgrounds |
-| `--grad` | `linear-gradient(135deg,#E8293E 0%,#A80E1E 100%)` | Primary pill button |
-| `--grad-text` | `linear-gradient(120deg,#E8293E,#A80E1E)` | Gradient headline words |
+- Components take their colours from the **tone variables** (`--ia-bg`, `--ia-fg`, `--ia-fg-2`, `--ia-fg-3`, `--ia-accent`, `--ia-accent-display`, `--ia-line`, `--ia-line-strong`, `--ia-focus`), which flip with `data-tone="light | sand | paper | dark"` on a section. Never use a raw colour in a component.
+- `src/styles/inarch/__tests__/tokens.test.js` holds the design contract (every colour, type step, spacing value, duration and ease) and fails if a token drifts from it; change the test and the token together, deliberately. It also fails if a selector in `src/styles/inarch/` could match outside `.ia`.
+- Motion goes through `src/motion/` (`useMotionScope`, `data-m` attributes); GSAP is registered once in `src/motion/gsapSetup.js`. Transform and opacity only; under reduced motion everything is shown at once.
+- The legacy tokens and classes (`--ink`, `--red`, `.btn`, `.container`, …) in `src/styles/*.css` belong to the admin. Never use them in public code.
 
-Notes:
+## 7. Logos, icons and the domain
 
-- **Red is used sparingly** — CTAs, eyebrows, and key highlights only. That
-  restraint *is* the design system.
-- Legacy alias names (`--color-primary`, `--color-accent`, `--accent-gold*`,
-  `--accent-amber*`, the `--icon-*` / `--card-*` swatches) are kept mapped onto
-  the Dulcey values so older `.module.css` references stay valid. Don't delete
-  them; don't use them in new code.
-- Keep the MUI palette **alias keys** (`palette.orange`, `palette.accent`,
-  `palette.navy`) — components reference them through `sx`.
-- Admin colors are the separate `--admin-*` block at the bottom of
-  `variables.css`.
-- Typography is **Archivo** (400/500/600/700/800) with **Instrument Serif** for
-  italic accent words; both are loaded in `public/index.html`. Changing fonts
-  means editing that `<link>`, `--font-*` in `variables.css`, and `FONT_SANS` /
-  `FONT_SERIF` in `muiTheme.js`.
-- The sans stacks lead with **`'Inter'`**, which is _not_ a second typeface: a
-  `text=.%26` Google Fonts request subsets it to two glyphs carrying
-  `unicode-range: U+26, U+2e`, so it overrides Archivo's square full stop with a
-  round one and Archivo's closed rotated-8 ampersand with a conventional open
-  `&` — and nothing else. Keep it first in `--font-primary` / `--font-heading` /
-  `--font-body` and in `FONT_SANS`; dropping it or reordering the stack brings
-  both Archivo glyphs back. Keep the `%26` percent-encoded in the URL: a bare
-  `&` ends the `text` param and silently drops the ampersand from the subset.
-- Shared button and display classes (`.btn`, `.btn--primary`, `.btn--outline`,
-  `.eyebrow`, `.display`, `.lede`, `.section-head`, `.rule`, …) are global, in
-  `src/styles/dulcey.css` — edit there, not per component.
+**Logo files.** The client's files in `logos/` are named for the background they sit on: `in-arch-logo-light-transparent.png` is the espresso lockup for light backgrounds, `in-arch-logo-dark-transparent.png` the ivory lockup for dark ones, and the two `in-arch-favicon-…` files are the "IA" monogram under the same rule. Nothing loads from `logos/` at run time.
 
-## 7. Swapping the logo
+- `npm run build:brand` cuts them into `public/images/brand/` — the full lockup (for logos 44 px tall or more), the wordmark without its descriptor line (below 44 px, where the descriptor is illegible), the monogram, and the admin's 1351 × 200 wordmark. The logo is never recoloured, outlined or stretched. Output names carry their width; a re-cut needs a new name (immutable caching) and the new name in `studio.logos`.
+- `npm run generate:icons` makes the favicons, the Apple touch icon and the PWA icons (the ivory monogram on an espresso tile).
+- `npm run generate:og` makes `public/og-image.png`, the 1200 × 630 share card (a client photograph under the forest overlay with the ivory lockup).
+- Vector logos from the client would let every size be cut sharper; replace the PNGs in `logos/` under the same names and re-run the three scripts.
 
-1. Drop the new wordmark files into `public/images/logo/` — an ink version and
-   a white one, both with a transparent background. **Use a new filename**:
-   `/images/**` is served `immutable`, so overwriting in place leaves returning
-   visitors on the old file for a year. The "DLS" mark lives beside them
-   (`dls-mark-860.png`) and feeds the favicons; the old "D" monogram still
-   lives on Cloudinary and now only feeds the splash screen.
-2. Update `logo` / `logoWhite` / `logoIcon` in `src/data/siteConfig.js` — the
-   header, mobile menu, footer, admin topbar and admin login all read from
-   there. Set `LOGO_SIZE` to the new file's intrinsic pixel size in the same
-   pass; every `<img>` uses it for `width`/`height`.
-3. If the aspect ratio changed, re-check the rendered width at 320px. The
-   current lockup is 6.76:1, which is why the header steps down at 430px/360px
-   (`Header.module.css`), the footer clamps its height (`Footer.module.css`),
-   and the admin login draws it at 40px (`AdminLogin.module.css`).
-   Check the alpha, too: supplied artwork has arrived painted at ~87% opacity,
-   which renders grey rather than `--ink` / white. Normalise the alpha channel
-   so the solid interior hits 255 before shipping it.
-4. Swapping the **"DLS" mark** is its own pass: new file into
-   `public/images/logo/` (new filename again), then `logoMark` and `MARK_SIZE`
-   in `siteConfig.js` **and `MARK_FILE` in `scripts/generate-icons.js`**, then
-   re-run `npm run generate:icons`. Trim the artwork to its own bounding box
-   first — the client's exports arrive with transparent padding, and the icon
-   generator's width fractions are written against the visible mark, not the
-   canvas. Its only surface is the favicon / PWA icon set: nothing in `src/`
-   draws it. If the new mark's aspect ratio differs from this one's 1.87:1,
-   re-check `WIDTH_PCT` in the generator — the `maskable` value in particular
-   is derived from that ratio against Android's 80%-diameter safe circle.
-5. Update the hardcoded URLs outside the data layer:
-   - the splash-loader `<img>` (the Cloudinary "D" mark) and the JSON-LD
-     `logo` values (absolute URLs) in `public/index.html`
-   - `MARK_FILE` in `scripts/generate-icons.js`
-   - `LOGO_FILE` in `scripts/generate-og.js`, then re-run `npm run generate:og`
-6. Regenerate the derived assets:
+**Icons.** The 15 line icons and their 8 animated versions are drawn in-house by `npm run build:icons` (Icons8 could not be reached when the site was built). If Icons8 icons replace them without a paid licence, add `ICONS8_CREDIT` to `footerCredits` in `src/data/credits.js`: the free licence requires a visible link, and the footer renders it.
+
+**The domain.** Until the domain is known, run-time tags use the origin the site is served from, and the static files carry the placeholder `https://SITE-URL-NOT-SET.invalid` (a reserved name that can never resolve). When it is known:
 
 ```bash
-npm run generate:icons
+npm run set-site-url -- https://www.example.com
 ```
 
-```bash
-npm run generate:og
-```
+It writes the origin into `studio.siteUrl`, `public/index.html` (canonical, Open Graph and Twitter URLs, the five JSON-LD blocks), `public/sitemap.xml` and `public/robots.txt` in one step, refuses anything but a bare `https://` origin, and can be re-run to change the domain (`--dry-run` reports only). Then `npm test -- --watchAll=false` (the four files must agree) and `npm run build`.
 
-   (`generate:icons` writes `favicon.ico`, `favicon.png`, `apple-touch-icon.png`,
-   `logo192.png`, `logo512.png`, `maskable-192.png`, `maskable-512.png` — it
-   reads its source from disk; `generate:og` writes `og-image.png` at 1200×630
-   and fetches its logo over the network. If you add or drop an icon file, keep
-   `public/manifest.json` and the `<FilesMatch>` icon-cache rule in
-   `public/.htaccess` in step with it.)
-7. If the brand color changed, update `theme_color` in `public/manifest.json`
-   and the `INK` / `RED` constants in `scripts/generate-og.js`.
-8. Rebuild and redeploy.
+## 8. Rotating the admin credentials and the leads API key
 
-## 8. Rotating Admin Credentials & the Leads API Key
+All four variables live in `.env`, which is **committed** — treat every value in it as published, and rotate before the first deployment. CRA compiles them into the admin's JavaScript at build time, so every change needs a rebuild. For local overrides use a git-ignored `.env.development.local`.
 
-All four variables live in `.env`, which is **committed** to this repository —
-treat every value in it as published. CRA bakes them in at build time, so any
-change needs a rebuild.
-
-### Admin login
+**Admin login.**
 
 ```env
 REACT_APP_ADMIN_USERNAME="..."
-REACT_APP_ADMIN_PASSWORD="..."   # 16+ chars, unique
+REACT_APP_ADMIN_PASSWORD="..."   # 16+ characters, unique
 ```
 
-Rebuild, redeploy, and log in again — existing sessions live in `localStorage`
-for 24 hours and are not invalidated by the change.
+Rebuild, redeploy, and log in again. Existing sessions live in `localStorage` for 24 hours and are not ended by the change. The username is shown in the admin's top bar and mobile menu.
 
-### Leads API key
+**Leads API key.** `REACT_APP_LEADS_ADMIN_KEY` (the admin) must equal the key the server resolves. The server checks, in order:
 
-`REACT_APP_LEADS_ADMIN_KEY` (client) must exactly equal the key the server
-resolves. The server checks, in order:
+1. `ADMIN_API_KEY` defined in `public/api/config.php`;
+2. a `LEADS_ADMIN_KEY` / `ADMIN_API_KEY` environment variable;
+3. the fallback inside `public/api/leads.php`, which matches the committed `.env`.
 
-1. `ADMIN_API_KEY` defined in `public/api/config.php`
-2. a `LEADS_ADMIN_KEY` / `ADMIN_API_KEY` environment variable
-3. the committed fallback inside `public/api/leads.php`
+To move to a private pair:
 
-The fallback already matches the committed `.env`, so sync works out of the box
-with **no server-side setup**. To move to your own private pair:
-
-1. On the server, copy `public/api/config.example.php` → `public/api/config.php`
-   and set `define('ADMIN_API_KEY', '<long random string>');`
-   (or set a `LEADS_ADMIN_KEY` env var in the hosting panel — no file needed).
+1. On the server, copy `public/api/config.example.php` to `public/api/config.php` and set `define('ADMIN_API_KEY', '<long random string>');` (or set `LEADS_ADMIN_KEY` in the hosting panel).
 2. Put the **same value** in `.env` as `REACT_APP_LEADS_ADMIN_KEY`.
 3. `npm run build` and redeploy.
 
-> **Warning — do steps 1–3 together or not at all.** `config.php` (or the env
-> var) *overrides* the built-in key. Creating one without rebuilding the client
-> with the matching value locks the admin panel out: every list/update/delete
-> returns **401** on every device, while public submissions keep saving
-> invisibly into `api/data/leads.json`. Diagnose at
-> `https://yourdomain/api/leads.php?action=health` — it reports which source the
-> server's key comes from (`config` / `env` / `default`), a short fingerprint,
-> and whether the caller's key matched, without exposing any lead data. The
-> admin panel already surfaces that as an actionable message instead of a bare
-> 401.
+> **Do steps 1–3 together or not at all.** `config.php` (or the variable) overrides the built-in key. If the deployed build holds a different key, every admin list, update and delete returns 401 on every device while public enquiries keep saving unseen. Diagnose at `https://<domain>/api/leads.php?action=health`: it reports where the server's key comes from (`config` / `env` / `default`), a short fingerprint and whether the caller's key matched, and exposes no lead data.
 
-`public/api/config.php` and `public/api/data/` are `.gitignore`d — never commit
-a real private key.
+`public/api/config.php` and `public/api/data/` are git-ignored — never commit a real key. The admin sends its key in the `list` request's query string, so it can appear in server and proxy logs; another reason to rotate it.
 
-### Guidelines tab password
+**Guidelines tab password.** A constant at the top of `src/admin/pages/Guideline.jsx`. Changing it is an edit to the admin's code, which this build deliberately left untouched (§9); it is listed as an owner action in `prompts/FINAL_REPORT.md`.
 
-The `/admin/guideline` gate is a constant at the top of
-`src/admin/pages/Guideline.jsx` (`GUIDELINE_PASSWORD`). Change it there and
-rebuild.
+## 9. The admin and its bound values
 
-## 9. Adding a page
+The admin panel at `/admin` is the previous build's admin, kept working exactly as it was: only its logo and the brand name beside it changed (owner decisions D-01, D-02, D-24). To protect that, these files are **frozen** — no change since the baseline commit `cc2fc52` except what the admin logo swap recorded — and the QA parity proof (`scripts/qa/parity.js --suite admin`) compares the admin pixel by pixel against the "admin freeze commit" recorded in `prompts/BUILD_LOG.md`:
 
-Say you're adding `/insights`. Five files, in this order:
+`src/admin/**`, `src/theme/muiTheme.js`, `src/styles/variables.css`, `global.css`, `animations.css`, `responsive.css`, `dulcey.css`, `src/App.css`, `src/hooks/useMediaQuery.js`, `src/surfaces/AdminSurface.jsx`, `public/api/**`, `.env`, `.env.example`.
 
-1. **The page** — `src/pages/Insights/InsightsPage.jsx` (+ `index.js`,
-   `InsightsPage.module.css`, and a `sections/` folder if it needs one). Use the
-   animation hooks from `src/animations` for anything that moves.
-2. **The route** — `src/App.jsx`: add a lazy import and a
-   `<Route path="/insights" element={lazyRoute(<InsightsPage />)} />` **inside**
-   the `PublicLayout` route, above the `*` catch-all.
-3. **The nav** — `src/data/navigation.js`: append
-   `{ to: '/insights', label: 'Insights', num: '06' }`. The desktop nav, the
-   mobile menu and the footer "Explore" column all pick it up.
-4. **SEO** — `src/config/seo.js`: add a `pages.insights` entry (`path`,
-   `breadcrumb: navLabel('/insights')`, `title`, `description`, `keywords`,
-   `robots`, and `services: true` only if the page lists the expertise areas).
-   Then add `'/insights': pages.insights` to `ROUTE_MAP` in
-   `src/components/common/SEO/SEOHead.jsx` — **without this the page falls
-   through to the 404 config and is served `noindex`.**
-5. **The sitemap** — `public/sitemap.xml`: add a `<url>` block with the new
-   `<loc>`, a current `<lastmod>` and a sensible `<priority>`.
+The admin also reads a few **admin-bound values** from shared files. Changing one changes the admin — its text, its logo box or its filter list — so treat each as an admin change:
 
-Then confirm the deep-link behaviour you need: `ScrollManager` in `App.jsx`
-handles top-of-page on navigation and `#hash` targets (90px header offset)
-automatically.
+| Value | What the admin does with it |
+|---|---|
+| `siteConfig.brandName` ("IN-ARCH") | Login title, dashboard heading, mobile-menu footer, Guidelines subtitle, logo alt text, tab title |
+| `siteConfig.legalName` | The dashboard's footer line |
+| `siteConfig.logo`, `LOGO_SIZE` | The logo it draws, and the box (1351 × 200) it reserves for it; a new file must keep that size |
+| `expertiseTitles` (`src/data/expertiseData.js` → the service titles) | The "Interested In" filter list (§3) |
+| `seoConfig.pages.admin` (`src/config/seo.js`) | The admin's tab title and `noindex` |
+| `getConfig()` (`src/utils/webhookSubmit.js`) | The leads API URL its lead service calls |
 
-## 10. Quick reference
+The status keys stored with each lead (`new, contacted, consultation_booked, procedure_scheduled, completed, not_interested`) are never renamed; their labels in the admin ("Proposal Sent", "Follow-Up", "Converted", …) come from `src/admin/utils/leadStatus.js` and are the previous build's wording, left as they were.
 
-| What to change | Where |
-|----------------|-------|
-| Contact facts, tagline, logos | `src/data/siteConfig.js` (+ static blocks in `public/index.html`) |
-| Nav labels / order | `src/data/navigation.js` |
-| Expertise areas / sectors | `src/data/expertiseData.js`, `src/data/industriesData.js` |
-| Page prose | `src/pages/<Page>/sections/*.jsx` |
-| Brand colors, type, spacing | `src/styles/variables.css` + `src/theme/muiTheme.js` |
-| Buttons / display classes | `src/styles/dulcey.css` |
-| Animation parameters | `src/animations/gsapSetup.js` (presets) — see `CLAUDE.md` |
-| Admin credentials | `.env` (rebuild required) |
-| Leads API endpoint + key | `.env` ↔ `public/api/config.php` |
-| Guidelines tab password | `src/admin/pages/Guideline.jsx` |
-| Lead status labels | `src/admin/utils/leadStatus.js` (labels only — never the `value` keys) |
-| SEO meta / schemas | `src/config/seo.js` + `public/index.html` (see `SEO_GUIDE.md`) |
-| Sitemap / robots | `public/sitemap.xml`, `public/robots.txt` |
-| Favicons / OG image / photos | `npm run generate:icons` / `:og` / `:images` |
+## 10. Adding a page
 
-**Deployment** — hosting requirements, the SPA rewrite rules, caching headers
-and the post-deploy checks live in the admin panel's own **Guidelines →
-Deployment** tab (`/admin/guideline`), which is the copy the site operator sees.
+1. **The page** — `src/pages/<Name>/<Name>Page.jsx` with a `sections/` folder; its root carries `class="ia"`, each section a `data-tone`, and it calls `usePageReady()`. Build it from the kit in `src/components/ui/`, and mark an in-page primary button `data-primary-cta` so the dock steps down while it is in view.
+2. **The route** — `src/App.jsx`: a `lazyWithPreload` import and a `<Route path="/<path>" element={lazyRoute(<NamePage />)} />` inside the public shell route, above the `*` catch-all.
+3. **The navigation** — `src/data/navigation.js`, if it belongs in the dock, the index overlay and the footer.
+4. **SEO** — a `pages.<name>` entry in `src/config/seo.js` and its path in the route map of `src/components/common/SEO/SEOHead.jsx` (without it the page falls through to the 404 entry and is served `noindex`).
+5. **The sitemap** — a `<loc>` in `public/sitemap.xml` (`sitemap.test.js` derives the expected list from the route table).
+
+Enquiry buttons call `openLeadModal('<page>-<place>', { service_interest, context: { label } })` from `useModal()`; the `source` string is what the admin shows as the lead's source.
+
+## 11. Measurement
+
+No analytics is installed (owner decision D-18). `src/utils/track.js` pushes five events — `lead_modal_open`, `lead_submit_success`, `lead_submit_duplicate`, `lead_submit_error`, `contact_click` — onto `window.dataLayer` when a tag manager has created it, and otherwise does nothing. Attaching a tag manager (in `public/index.html`) is enough to receive them; one that sets cookies or loads third-party scripts brings consent obligations.

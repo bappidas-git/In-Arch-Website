@@ -1,258 +1,87 @@
-# SEO Guide — Dulcey Lead Services
+# SEO guide — IN-ARCH
 
-Target site: **`https://www.dulceyleadservices.com`** — five indexable routes plus a
-`noindex` admin panel and 404.
+How the site describes itself to search engines and link previews, what each page says, and what to do after launch. The domain is not known yet (owner decision D-05): until `npm run set-site-url -- https://<domain>` is run, run-time tags use the origin the site is served from and the static files carry the placeholder `https://SITE-URL-NOT-SET.invalid`. That is the first go-live step.
 
-## 1. Architecture
+## 1. Two layers
 
-The system is **dual-layer**. Both layers describe the same page; the runtime
-layer replaces the static one *in place*, by element id, so nothing is ever
-duplicated.
+Both layers describe the same page; the run-time layer replaces the static one in place, by element id, so nothing is ever duplicated.
 
 ```
-src/data/siteConfig.js ──┐
-src/data/expertiseData.js├──► src/config/seo.js ──► src/utils/seo.js ──► SEOHead
-src/data/industriesData.js│      (page configs        (pure schema        (rewrites
-src/data/navigation.js ──┘        + schema inputs)     generators +        <head> on
-                                                       DOM writers)       every route
-                                                                          change)
-                                       │
-                                       └──► public/index.html
-                                            (the same tags + the same
-                                             5 schema ids, hand-written,
-                                             as the no-JS fallback)
+src/data/siteConfig.js (studio) ─┐
+src/data/services.js ────────────┤
+src/data/faqs.js, interiors.js ──┼──► src/config/seo.js ──► src/utils/seo.js ──► SEOHead
+src/data/projects.js ────────────┤     (every page's        (schema             (rewrites <head>
+src/data/navigation.js ──────────┘      title, description,  generators,          on every route
+                                        schema inputs)       DOM writers)         change)
+                                              │
+                                              └──► public/index.html
+                                                   (the home page's tags and five
+                                                    JSON-LD blocks: the static
+                                                    fallback for crawlers and
+                                                    scrapers that run no JavaScript)
 ```
 
 | Layer | File | Role |
 |---|---|---|
-| Static | `public/index.html` | Meta, OG/Twitter, canonical, and five JSON-LD blocks for the **home page**. What a crawler or social scraper that never runs JS sees. |
-| Runtime | `src/components/common/SEO/SEOHead.jsx` | Resolves `location.pathname` → a `seoConfig.pages` entry, rewrites title / description / keywords / robots / canonical / OG / Twitter, and re-injects the JSON-LD by the same ids. |
-| Config | `src/config/seo.js` | Every page's title, description, keywords, canonical path, robots, breadcrumb name, and the Organization + Service schema inputs. |
-| Generators | `src/utils/seo.js` | Pure `config in → schema object out` functions, plus `injectSchema` / `removeSchema` / `updatePageSEO`. |
+| Config | `src/config/seo.js` | Site name, title template, every page's title, description, keywords, canonical path, robots, breadcrumb name and schema list; built from the data modules, so metadata cannot drift from the page |
+| Generators | `src/utils/seo.js` | Pure functions from config to schema objects, plus `injectSchema` / `removeSchema` / `updatePageSEO` |
+| Run time | `src/components/common/SEO/SEOHead.jsx` | Resolves the path to a page entry (`ROUTE_MAP`, plus `/portfolio/<slug>` for each project; anything else is the 404) and rewrites title, description, keywords, robots, canonical, Open Graph, Twitter and the JSON-LD blocks by id |
+| Static | `public/index.html` | The home page's title, description, keywords, robots, canonical, Open Graph and Twitter tags and its five JSON-LD blocks, with the placeholder origin |
 
-**Golden rule:** edit the **data files**, not the schemas. `seo.js` derives
-everything from `siteConfig` (facts), `expertiseData` (the `knowsAbout` list and
-the ten `Service` items), `industriesData` (keywords) and `navigation`
-(breadcrumb names). When a change affects the **home page**, mirror it into the
-static blocks in `public/index.html` — that file is hand-written.
+**Edit the data, not the schemas.** A changed fact, service, FAQ or project changes every page's metadata at the next build. When a change affects the **home page**, the static copy in `public/index.html` must be updated to match: `src/surfaces/__tests__/staticSeo.test.js` compares every static tag and block with the run-time output for `/` (origin swapped) and prints the difference when they disagree.
 
-## 2. Per-page configuration
+## 2. Per-page table
 
-Every route's metadata is one entry in `seoConfig.pages`
-(`src/config/seo.js`). Titles are the mockup `<title>` values verbatim;
-descriptions are written from each page's own visible copy at ~150–160
-characters.
-
-| Route | `pages` key | Title | Notes |
+| Route | Title | Robots | Schema blocks |
 |---|---|---|---|
-| `/` | `home` | Dulcey Lead Services — Beyond Business Support | `services: true` |
-| `/about` | `about` | About — Dulcey Lead Services | |
-| `/expertise` | `expertise` | Our Expertise — Dulcey Lead Services | `services: true`; keywords derived from `expertiseTitles` |
-| `/industries` | `industries` | Who We Serve — Dulcey Lead Services | keywords derived from `industries` |
-| `/contact` | `contact` | Contact — Dulcey Lead Services | description includes `phoneDisplay` |
-| `/admin*` | `admin` | Admin Panel — Dulcey Lead Services | `noindex, nofollow`; all public schemas stripped |
-| anything else | `notFound` | Page Not Found — Dulcey Lead Services | `noindex, nofollow` |
+| `/` | In-Arch Architects & Interior Designer \| Architects in Patna, Bihar | index, follow | organization, website, webpage, breadcrumb, services |
+| `/about` | About In-Arch Architects, Patna | index, follow | organization, website, webpage, breadcrumb |
+| `/expertise` | Architectural Design Services in Patna — IN-ARCH | index, follow | organization, website, webpage, breadcrumb, services, faq (all eight) |
+| `/interior-design` | Interior Designers in Patna, Bihar — IN-ARCH | index, follow | organization, website, webpage, breadcrumb, faq (its five) |
+| `/portfolio` (and every `?category=`) | Architecture & Interior Design Portfolio — IN-ARCH | index, follow | organization, website, webpage, breadcrumb |
+| `/portfolio/<slug>` (seven) | {project title} — Interior project by IN-ARCH, Patna | index, follow | organization, website, webpage, breadcrumb (three levels), project |
+| `/contact` | Contact In-Arch Architects, Patna | index, follow | organization, website, webpage, breadcrumb |
+| 404, unknown project | Page Not Found \| IN-ARCH | noindex, nofollow | none; no canonical |
+| `/admin/*` | Admin Panel — IN-ARCH | noindex, nofollow | none; no canonical |
 
-Mechanics worth knowing:
+- Home's title and 198-character description are the client document's (§12); every other description is 144–158 characters, written from the page's own copy. A case study's description is its summary, cut to at most 155 characters.
+- The canonical is the page's own path on the site's origin, without query or hash: every filtered portfolio URL canonicalises to `/portfolio`. `og:url` and `twitter:url` equal it.
+- The share image is `og-image.png` (1200 × 630, the ivory lockup over a client photograph) on every page except the case studies, which share their own 1080 × 720 cover with its alt text.
+- `/industries` has no entry: it forwards to `/portfolio` before anything renders.
+- `<html lang="en-IN">`.
 
-- **Canonicals** are absolute and always the indexable path. `resolvePage()`
-  normalises trailing slashes, so `/about/` and `/about` never emit competing
-  canonicals.
-- **`noindex` routes carry no URL tags.** `og:url`, `twitter:url` and the
-  canonical `<link>` are *removed* (not just left stale) so `/admin` never
-  inherits the previous route's URL.
-- **Adding a route needs two edits**: a `pages` entry *and* a line in
-  `ROUTE_MAP` inside `SEOHead.jsx`. Miss the second and the page silently falls
-  through to the 404 config and is served `noindex`.
+## 3. Structured data
 
-Site-level values — `siteName`, `defaultTitle`, `titleTemplate`,
-`defaultDescription`, `defaultImage` (`/og-image.png`), `locale` (`en_IN`),
-`language` (`en`) — sit at the top of the same file.
+One JSON-LD graph per page, the blocks joined by `@id`:
 
-## 3. Meta, Open Graph & Twitter
-
-The static home-page set lives in `public/index.html` under the
-`SEO Meta Tags`, `Open Graph / Facebook`, `Twitter Card` and `Canonical URL`
-comment blocks. It must match `seoConfig.pages.home`, so that a crawler which
-never runs JS sees exactly what a browser does.
-
-| Tag | Value |
-|-----|-------|
-| `<title>` | `Dulcey Lead Services — Beyond Business Support` |
-| `meta description` | ≤160 chars, from `defaultDescription` |
-| `meta keywords` | brand + the home keyword set |
-| `meta author` | `Dulcey Lead Services` |
-| `meta robots` / `googlebot` | `index, follow` |
-| `canonical` / `og:url` / `twitter:url` | `https://www.dulceyleadservices.com/` |
-| `og:type` | `website` |
-| `og:title` / `og:description` | same as `<title>` / `meta description` |
-| `og:image` | `https://www.dulceyleadservices.com/og-image.png` (absolute) |
-| `og:image:width` / `:height` | `1200` / `630` |
-| `og:site_name` | `Dulcey Lead Services` |
-| `og:locale` | `en_IN` |
-| `twitter:card` | `summary_large_image` |
-| `theme-color` / `msapplication-TileColor` | `#0B0B0C` (`--ink`) |
-
-**OG image requirements:** 1200×630, under ~300 KB, and an **absolute** URL —
-social scrapers don't run JS or resolve relative paths.
-
-There are deliberately **no geo tags** (`geo.region`, `geo.position`, `ICBM`):
-the organization publishes no postal address, so there is no location to claim.
-
-## 4. Schema markup (JSON-LD)
-
-Five schemas, each existing twice — hand-written in `public/index.html` and
-generated at runtime by `src/utils/seo.js` — sharing one element id:
-
-| Element id | Schema | Generator | Emitted on |
-|----|--------|-----------|------------|
-| `schema-organization` | `Organization` | `generateOrganizationSchema()` | every public route |
-| `schema-website` | `WebSite` | `generateWebSiteSchema()` | every public route |
-| `schema-webpage` | `WebPage` | `generateWebPageSchema()` | every public route |
-| `schema-breadcrumb` | `BreadcrumbList` | `generateBreadcrumbSchema()` | every public route |
-| `schema-services` | `ItemList` of ten `Service` | `generateServiceSchema()` | `/` and `/expertise` only (`page.services`) |
-
-- `Organization` carries `name`, `legalName`, `url`, `logo`, `description`,
-  `slogan`, a `contactPoint` (phone + email) and `knowsAbout` (the ten expertise
-  titles). `sameAs` is omitted while empty.
-- `BreadcrumbList` is `Home` on `/`, and `Home → <nav label>` elsewhere — the
-  crumb name comes from `navigation.js`, so it always matches the visible nav.
-- Each `Service` deep-links to its accordion panel (`/expertise#e01` …`#e10`)
-  and lists the organization as `provider`.
-- `injectPageSchemas()` **removes** `schema-services` when navigating to a page
-  that doesn't declare it, so a stale `ItemList` never lingers.
-  `removePublicSchemas()` strips all five under `/admin`.
-
-### The rule: no schema without a visible counterpart
-
-The following are **deliberately absent**, and must stay absent:
-
-| Not emitted | Why |
-|---|---|
-| `FAQPage` | The site has no visible FAQ section. Google requires the schema to mirror on-page Q&A exactly. |
-| `LocalBusiness` / `PostalAddress` | There is no public postal address. Inventing one to qualify is a structured-data guidelines violation. |
-| `geo` coordinates, `openingHours` | Same reason — no verifiable physical location. |
-| `AggregateRating` / `Review` | No collected reviews. |
-
-If the client later publishes a real address, hours, or profiles, add the
-visible content **first**, then the schema.
-
-### Editing schemas
-
-Change the data files; the generators rebuild everything. Never hard-code a
-`@type` in a component. Then mirror the home-page result into
-`public/index.html` and re-validate:
-
-- **Rich Results Test** — <https://search.google.com/test/rich-results>
-- **Schema Markup Validator** — <https://validator.schema.org/>
-
-Quick check that the two layers agree: load a page, then compare
-`document.getElementById('schema-organization').textContent` against the block
-in `public/index.html`.
-
-## 5. Sitemap & robots
-
-### `public/sitemap.xml`
-
-Exactly the five indexable routes. Keep it in sync with the `<Route>` table in
-`src/App.jsx` and `seoConfig.pages`; bump `lastmod` on meaningful content
-changes.
-
-| `<loc>` | `changefreq` | `priority` |
+| Block (element id) | Type | Holds |
 |---|---|---|
-| `https://www.dulceyleadservices.com/` | monthly | 1.0 |
-| `https://www.dulceyleadservices.com/expertise` | monthly | 0.9 |
-| `https://www.dulceyleadservices.com/about` | yearly | 0.8 |
-| `https://www.dulceyleadservices.com/industries` | yearly | 0.8 |
-| `https://www.dulceyleadservices.com/contact` | yearly | 0.7 |
+| `schema-organization` | `ProfessionalService` (`…/#organization`) | name, legal name, url, logo, image, description (the footer line), slogan (the tagline), `telephone`, a `PostalAddress` (Boring Road, Patna, Bihar, IN — a postal code only once `studio.address.postalCode` holds one), `areaServed` "Patna, Bihar", `founder` (a `Person`: Mohammad Hassanuddin, Principal Architect), `knowsAbout` (the seven services), `sameAs` (only the profiles `studio.social` holds — none today) |
+| `schema-website` | `WebSite` (`…/#website`) | name, url, publisher |
+| `schema-webpage` | `WebPage` (`<page>#webpage`) | name, description, part of the website, its breadcrumb |
+| `schema-breadcrumb` | `BreadcrumbList` | Home → page (→ project) |
+| `schema-services` | `ItemList` of `Service` | the seven services, each linking to its `/expertise#eNN` anchor, provided by the organisation |
+| `schema-faq` | `FAQPage` | exactly the questions the page shows |
+| `schema-project` | `CreativeWork` (`<page>#project`) | the case study's title, summary and cover, `creator` the organisation, `mainEntityOfPage` the page |
 
-**Exclude** `/admin/*` and `/api/*`.
+**Deliberately not emitted:** `aggregateRating` and `review` (ratings are never hard-coded — the client's document itself advises against it), `openingHoursSpecification` (only "from 10:00 AM" is known), `geo` (no confirmed coordinates), `priceRange`, any award, an email address (none supplied) and a founding date (not supplied). `src/surfaces/__tests__/staticSeo.test.js` asserts their absence. When the client supplies a postal code, social profiles or a Google Business Profile, they enter the schema by themselves through `studio`.
 
-### `public/robots.txt`
+## 4. Sitemap and robots
 
-```
-User-agent: *
-Allow: /
-Disallow: /admin
+- `public/sitemap.xml` lists exactly the indexable URLs: every route of the `<Route>` table in `src/App.jsx` that resolves to an indexable entry, with `/portfolio/:slug` expanded to every project in `src/data/projects.js` — 13 URLs today. `/industries`, `/admin`, `/api`, the development-only Lab and the 404 are never listed. `src/surfaces/__tests__/sitemap.test.js` derives that list and fails if the file drifts from it, so a new page or project needs its `<loc>` added (and its `<lastmod>`).
+- `public/robots.txt` allows everything except `/admin` and names the sitemap.
+- Both carry the placeholder origin until `set-site-url.js` replaces it (with `index.html` and `studio.siteUrl`, in one step; `setSiteUrl.test.js` checks the four agree).
 
-Sitemap: https://www.dulceyleadservices.com/sitemap.xml
-```
+## 5. Performance as SEO
 
-## 6. Favicons, PWA icons & the OG image
+The budgets and the measuring script are in `scripts/qa/perf-check.js` (a throttled 390 × 844 phone on "Fast 4G" with 4× CPU). Every page's Largest Contentful Paint is under 2.5 s there, and layout shift under 0.1; the misses (Total Blocking Time, the main bundle, a third preloaded font on two route groups) are listed in `prompts/FINAL_REPORT.md`. Route-guarded preloads in `public/index.html` fetch each page's first photograph and the fonts it needs before the JavaScript runs. Photographs are AVIF / WebP / JPEG with explicit sizes; fonts are self-hosted; the public site makes no third-party request until a visitor presses "Show map" on Contact.
 
-Generated from the Dulcey brand marks by committed scripts (dev deps `sharp`
-and `png-to-ico`). Re-run them whenever the artwork changes. `generate:icons`
-reads its source from disk; `generate:og` still fetches from Cloudinary, so it
-needs network access.
+## 6. Post-launch checklist
 
-```bash
-npm run generate:icons
-```
-
-```bash
-npm run generate:og
-```
-
-- `scripts/generate-icons.js` centres the **"DLS" mark**
-  (`public/images/logo/dls-mark-860.png`) on square **transparent**
-  canvases, writing `favicon.png` (32×32), `favicon.ico` (16/32/48),
-  `apple-touch-icon.png` (180×180), the `purpose: "any"` `logo192.png` /
-  `logo512.png`, and the `purpose: "maskable"` `maskable-192.png` /
-  `maskable-512.png`. The mark is 1.87:1, so each size is driven by a **width**
-  fraction (`WIDTH_PCT`) and letterboxes vertically; `any` and `maskable` are
-  separate files because the safe circle caps a mark this wide at ~70% width.
-  The alpha is carried end to end (no `flatten()`, `alpha: 0` canvases, 32-bit
-  BGRA inside the `.ico`), which is a deliberate call on `apple-touch-icon` and
-  the maskable pair — iOS composites their transparency onto black, and the
-  maskable spec expects an opaque bleed. Swap `TRANSPARENT` for the generator's
-  `WHITE` constant on those calls to put either back on a plate.
-  These filenames are fixed, so `public/.htaccess` caps them at a revalidated
-  day rather than the year `/images/**` gets — otherwise a rebrand would not
-  reach returning visitors.
-- `scripts/generate-og.js` composes the color logo, an ink headline, a red
-  accent rule, the secondary tagline and the site URL into
-  `public/og-image.png` (1200×630).
-- `public/manifest.json` lists those real files, with name **Dulcey Lead
-  Services**, `short_name` **Dulcey**, `theme_color` `#0B0B0C`,
-  `background_color` `#FFFFFF`.
-
-Page photography is separate: `npm run generate:images` refreshes the
-self-hosted hero/band images and sector icons in `public/images/`.
-
-## 7. Performance SEO (already in place)
-
-- Every route except `/` is code-split, and the whole `/admin` tree is behind
-  its own `lazy()` boundary, so it never ships in the public bundle.
-- Fonts are preconnected and preloaded with an async swap; the home hero image
-  is preloaded for LCP (home route only, via the inline script in
-  `index.html`).
-- Hero/band photos are self-hosted WebP at 1920w/960w with a JPEG fallback;
-  Cloudinary logos are requested at 2× their CSS box through `logoAt()`.
-- One `<h1>` per page, `<h2>` per section, `<h3>` for cards — verified in the
-  Prompt 12 accessibility sweep (axe: zero violations; Lighthouse
-  Accessibility 100).
-- Core Web Vitals are reported through `src/reportWebVitals.js`.
-
-## 8. Post-launch checklist
-
-Once the site is live on `https://www.dulceyleadservices.com`:
-
-```
-- [ ] Deploy: view-source and confirm the live <head> matches public/index.html
-- [ ] Client-side nav: visit all five routes, confirm <title>, description and
-        canonical change per route (and that /admin is noindex with no schemas)
-- [ ] Google Search Console — add & verify the domain property
-- [ ] GSC — submit https://www.dulceyleadservices.com/sitemap.xml
-- [ ] GSC — URL Inspection on / and /expertise → Request Indexing
-- [ ] Bing Webmaster Tools — add the site, submit the sitemap
-- [ ] Rich Results Test on / and /expertise: Organization, WebSite, WebPage,
-        BreadcrumbList and the Service ItemList all parse without errors
-- [ ] Schema Markup Validator on all five routes
-- [ ] Facebook Sharing Debugger + LinkedIn Post Inspector → OG image renders
-- [ ] X/Twitter Card Validator → summary_large_image renders
-- [ ] Lighthouse SEO ≥ 95 on every route
-- [ ] Monitor Core Web Vitals (LCP / INP / CLS) in GSC and PageSpeed Insights
-- [ ] Fill organization.sameAs in src/config/seo.js + siteConfig.social once the
-        client provides real social profiles
-- [ ] Do NOT add LocalBusiness/FAQPage unless the matching visible content ships
-```
+1. Before deploying: `npm run set-site-url -- https://<domain>`, then `npm test -- --watchAll=false` and `npm run build`. View the source of the live `/` and confirm the canonical, `og:url` and JSON-LD show the domain.
+2. Google Search Console: verify the domain property; submit `https://<domain>/sitemap.xml`; request indexing for `/`, `/expertise`, `/interior-design`, `/portfolio` and `/contact`.
+3. Google's Rich Results Test on `/` (organisation), `/expertise` (FAQ and services), `/interior-design` (FAQ) and one case study (project, three-level breadcrumb); fix anything it reports in `src/config/seo.js` or the data, not in the generated output.
+4. Share `/` and one case study in WhatsApp and on LinkedIn: the preview shows the title, description and image (the case study its cover).
+5. Bing Webmaster Tools: import from Search Console.
+6. Google Business Profile: make sure its website link, phone and address match `studio`; once its URL is in `studio.social.googleBusiness`, "Read our reviews on Google" appears on the site.
+7. After a week, check Search Console's Pages report: 13 indexed URLs; `/admin` and the 404 excluded by `noindex`.

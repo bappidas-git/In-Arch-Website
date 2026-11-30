@@ -177,7 +177,7 @@ describe('InteriorsHero', () => {
     fireEvent.click(button);
     expect(mockOpen).toHaveBeenCalledWith('interiors-hero', {
       service_interest: 'Interior Design',
-      context: { label: 'Interior Design — hero' },
+      context: { label: 'Interior Design — hero', greeting: 'Hello IN-ARCH, I would like to discuss an interior project.' },
     });
     expect(screen.getByRole('link', { name: /See interior projects/ })).toHaveAttribute('href', '/interior-design#projects');
   });
@@ -186,7 +186,10 @@ describe('InteriorsHero', () => {
     expect(INTERIOR_SERVICE).toBe(getService('e02').title);
     expect(leadArgs('closing')).toEqual([
       'interiors-closing',
-      { service_interest: 'Interior Design', context: { label: 'Interior Design — closing' } },
+      {
+        service_interest: 'Interior Design',
+        context: { label: 'Interior Design — closing', greeting: 'Hello IN-ARCH, I would like to discuss an interior project.' },
+      },
     ]);
   });
 
@@ -339,10 +342,12 @@ describe('InteriorClosing', () => {
     fireEvent.click(button);
     expect(mockOpen).toHaveBeenCalledWith('interiors-closing', {
       service_interest: 'Interior Design',
-      context: { label: 'Interior Design — closing' },
+      context: { label: 'Interior Design — closing', greeting: 'Hello IN-ARCH, I would like to discuss an interior project.' },
     });
     const whatsapp = screen.getByRole('link', { name: /WhatsApp/ });
     expect(whatsapp.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+    // The page's own WhatsApp line (prompt 19).
+    expect(decodeURIComponent(whatsapp.getAttribute('href').split('?text=')[1])).toBe('Hello IN-ARCH, I would like to discuss an interior project.');
     expect(whatsapp).toHaveAttribute('target', '_blank');
   });
 });

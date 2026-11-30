@@ -196,6 +196,17 @@ export const homeCredentials = [
   { key: 'degree', label: 'B.Arch', value: 'Piloo Mody College of Architecture, Cuttack' },
 ];
 
+/**
+ * §1 ("…based in Patna, Bihar, led by Principal Architect Ar. Mohammad
+ * Hassanuddin") and §3 ("Registered Architect, Council of Architecture,
+ * India") — one line of attribution placed where an enquiry is made
+ * (prompt 19): beside the form on the Contact page and at the head of the
+ * lead sheet. Built from the values above, so it follows them.
+ */
+export const principalAttribution = `Projects are led by ${principal.name}, ${principal.role
+  .split('|')[0]
+  .trim()}, registered with the ${homeCredentials.find((c) => c.key === 'coa').value}.`;
+
 /** §9 — the contact invitation. */
 export const contactInvitation = {
   title: "Let's Create Something Meaningful Together.",
@@ -263,6 +274,7 @@ const studioContent = {
   homeStatement,
   homeBelief,
   homeCredentials,
+  principalAttribution,
   contactInvitation,
   contactHeadline,
   contactNextSteps,

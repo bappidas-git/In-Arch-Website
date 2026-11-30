@@ -1,9 +1,14 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, render as rtlRender, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import LeadModal from '../LeadModal';
 
 jest.mock('../../../../utils/webhookSubmit', () => ({ submitLeadToWebhook: jest.fn() }));
+
+// The form links to the Expertise FAQ (prompt 19), a router link: render
+// inside a router, as the site always does.
+const render = (ui, options) => rtlRender(ui, { wrapper: MemoryRouter, ...options });
 
 describe('LeadModal', () => {
   const realScrollTo = window.scrollTo;
@@ -59,5 +64,16 @@ describe('LeadModal', () => {
       rerender(<LeadModal isOpen={false} onClose={() => {}} />);
     });
     expect(document.body.style.position).toBe('');
+  });
+
+  it('names who leads the projects and reports each opening once (prompt 19)', () => {
+    window.dataLayer = [];
+    const { rerender } = render(<LeadModal isOpen onClose={() => {}} source="studio-closing" context={{ label: 'Studio' }} />);
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Projects are led by Ar. Mohammad Hassanuddin, Principal Architect, registered with the Council of Architecture, India.'
+    );
+    rerender(<LeadModal isOpen onClose={() => {}} source="studio-closing" context={{ label: 'Studio' }} />);
+    expect(window.dataLayer).toEqual([{ event: 'lead_modal_open', source: 'studio-closing' }]);
+    delete window.dataLayer;
   });
 });

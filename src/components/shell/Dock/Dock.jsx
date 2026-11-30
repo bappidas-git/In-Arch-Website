@@ -12,10 +12,16 @@
 
    - Tone: copies the section beneath its vertical centre (useSurfaceTone)
      and cross-fades its colours over 240 ms.
-   - It yields: while any in-page [data-primary-cta] is ≥ 60 % visible, its
-     own button turns secondary (colours only), so a viewport never shows
-     two primary buttons. On /contact it reads "Write to us" and scrolls to
-     the enquiry form instead of opening the modal.
+   - It yields: while any part of an in-page [data-primary-cta] is on
+     screen or within 120 px of an edge, its own button turns secondary
+     (colours only, cross-faded), so a viewport never shows two primary
+     buttons. (Prompts 04–18 yielded at 60 % visible, which left frames
+     where a primary half-scrolled off the top sat beside the primary dock;
+     prompt 19 changed it.) On /contact it reads
+     "Write to us" and scrolls to the enquiry form instead of opening the
+     modal.
+   - Its "Start a project" passes the page it is pressed on as the lead's
+     context label ("Studio", "Portfolio — {title}"; ./pageLabel.js).
    - It slides out (translateY 140 %, 400 ms) only while the index overlay
      or the lead modal is open, while a text field has focus on a touch
      device (the keyboard is up — phones and tablets only), or while the
@@ -29,6 +35,7 @@ import { useLocation } from 'react-router-dom';
 import { useModal } from '../../../context/ModalContext';
 import { NAV_LINKS, navCurrent } from '../../../data/navigation';
 import { studio, studioWhatsAppHref } from '../../../data/siteConfig';
+import { whatsappGreetings } from '../../../data/enquiry';
 import Button from '../../ui/Button/Button';
 import IconButton from '../../ui/IconButton/IconButton';
 import Icon from '../../ui/Icon/Icon';
@@ -36,13 +43,21 @@ import Logo from '../../ui/Logo/Logo';
 import TLink from '../transition/TLink';
 import useSurfaceTone from '../useSurfaceTone';
 import useMatchMedia from '../useMatchMedia';
+import { shellLeadExtras } from '../pageLabel';
 import { MQ } from '../../../motion/tokens';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
 import styles from './Dock.module.css';
 
 export const OVERLAY_ID = 'site-index';
-export const WHATSAPP_GREETING = 'Hello IN-ARCH, I would like to discuss a project.';
-const PRIMARY_THRESHOLD = 0.6;
+// The generic first line (src/data/enquiry.js); kept as this export so the
+// shell, Home, Studio, Contact and the form keep one import.
+export const WHATSAPP_GREETING = whatsappGreetings.general;
+// Any visible part of an in-page primary (prompt 19; was 0.6), looked for
+// 120 px beyond the viewport's top and bottom edges: an IntersectionObserver
+// reports a frame late, so the dock steps down just before the button
+// arrives and steps back up just after it has gone — never a frame with both.
+const PRIMARY_THRESHOLD = 0;
+const PRIMARY_MARGIN = '120px 0px 120px 0px';
 const FOOTER_THRESHOLD = 0.4;
 const TOUCH = '(hover: none), (pointer: coarse)';
 
@@ -76,7 +91,7 @@ const useDomChanges = (callback, deps) => {
  * True while any element matching `selector` (outside the shell's floating
  * layers) is at least `threshold` visible.
  */
-const useAnyVisible = (selector, threshold, pathname) => {
+const useAnyVisible = (selector, threshold, pathname, rootMargin = '0px') => {
   const [visible, setVisible] = useState(false);
   const observerRef = useRef(null);
   const watched = useRef(new Set());
@@ -87,12 +102,15 @@ const useAnyVisible = (selector, threshold, pathname) => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= threshold - 0.001) showing.current.add(entry.target);
+          // threshold 0 means "any part": isIntersecting with a non-zero area.
+          const enough =
+            threshold > 0 ? entry.intersectionRatio >= threshold - 0.001 : entry.intersectionRatio > 0;
+          if (entry.isIntersecting && enough) showing.current.add(entry.target);
           else showing.current.delete(entry.target);
         });
         setVisible(showing.current.size > 0);
       },
-      { threshold: [0, threshold, 1] }
+      { threshold: [0, threshold, 1], rootMargin }
     );
     observerRef.current = observer;
     const watchedSet = watched.current;
@@ -103,7 +121,7 @@ const useAnyVisible = (selector, threshold, pathname) => {
       watchedSet.clear();
       showingSet.clear();
     };
-  }, [threshold]);
+  }, [threshold, rootMargin]);
 
   useDomChanges(() => {
     const observer = observerRef.current;
@@ -200,7 +218,7 @@ const Dock = ({ menuOpen = false, onMenuToggle, menuButtonRef }) => {
     }, [])
   );
 
-  const primaryInView = useAnyVisible('[data-primary-cta]', PRIMARY_THRESHOLD, pathname);
+  const primaryInView = useAnyVisible('[data-primary-cta]', PRIMARY_THRESHOLD, pathname, PRIMARY_MARGIN);
   const footerContact = useAnyVisible('[data-footer-contact]', FOOTER_THRESHOLD, pathname);
   const keyboardUp = useKeyboardUp();
 
@@ -227,10 +245,11 @@ const Dock = ({ menuOpen = false, onMenuToggle, menuButtonRef }) => {
   }, []);
 
   const onContact = normalise(pathname) === '/contact';
+  const openSheet = () => openLeadModal('dock-cta', shellLeadExtras(pathname));
   const cta = {
     label: onContact ? 'Write to us' : 'Start a project',
     icon: onContact ? 'arrow-down' : 'arrow-up-right',
-    onClick: onContact ? () => goToEnquiry(() => openLeadModal('dock-cta')) : () => openLeadModal('dock-cta'),
+    onClick: onContact ? () => goToEnquiry(openSheet) : openSheet,
     variant: primaryInView ? 'secondary' : 'primary',
   };
 
@@ -242,6 +261,7 @@ const Dock = ({ menuOpen = false, onMenuToggle, menuButtonRef }) => {
       data-hidden={hidden ? '' : undefined}
       data-yield={primaryInView ? '' : undefined}
       data-shell-float=""
+      data-track-source="dock"
       aria-label="Primary"
       inert={hidden ? '' : undefined}
     >

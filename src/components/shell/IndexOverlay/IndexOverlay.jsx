@@ -37,6 +37,8 @@ import useFocusTrap from '../../../hooks/useFocusTrap';
 import useScrollLock from '../../../hooks/useScrollLock';
 import TLink from '../transition/TLink';
 import { OVERLAY_ID, WHATSAPP_GREETING } from '../Dock/Dock';
+import { shellLeadExtras } from '../pageLabel';
+import VisuallyHidden from '../../ui/VisuallyHidden/VisuallyHidden';
 import styles from './IndexOverlay.module.css';
 
 const ADDRESS = studioAddressLines.join(', ');
@@ -118,7 +120,7 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
 
   const startProject = () => {
     onClose();
-    openLeadModal('dock-cta');
+    openLeadModal('dock-cta', shellLeadExtras(pathname));
   };
 
   return (
@@ -132,6 +134,7 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
         inert={open ? undefined : ''}
         data-open={open ? '' : undefined}
         data-shell-float=""
+        data-track-source="overlay"
       >
         <div className={styles.top}>
           <Logo variant="wordmark" height={24} alt={studio.fullName} />
@@ -168,6 +171,7 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
             {ADDRESS && <p className={styles.address}>{ADDRESS}</p>}
             {studio.phone && (
               <TextLink href={studioTelHref} className={styles.tel}>
+                <VisuallyHidden>Call </VisuallyHidden>
                 {studio.phoneDisplay}
               </TextLink>
             )}

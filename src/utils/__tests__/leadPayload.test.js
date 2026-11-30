@@ -5,6 +5,7 @@ import {
   buildLeadPayload,
   composeMessage,
   composeWhatsAppBrief,
+  WHATSAPP_BRIEF_MAX,
   firstName,
   formatMobile,
 } from '../leadPayload';
@@ -117,16 +118,50 @@ describe('composeMessage', () => {
 });
 
 describe('helpers', () => {
-  it('composeWhatsAppBrief: greeting, name, service, composed message', () => {
-    expect(composeWhatsAppBrief(FULL, 'Hello IN-ARCH.')).toBe(
+  it('composeWhatsAppBrief: the greeting, one labelled line per thing typed, the message last (prompt 19)', () => {
+    expect(composeWhatsAppBrief(FULL, 'Hello IN-ARCH.', { contextLabel: 'Portfolio — Graphite Gloss Kitchen' })).toBe(
       [
         'Hello IN-ARCH.',
         'Name: Rahul Kumar',
         'Service: Interior Design',
-        'A three-bedroom flat. — Project details: Location: Patna, Boring Road; Area: 2,500 sq. ft.; Budget: ₹25 – 50 lakh.',
+        'Enquiry from: Portfolio — Graphite Gloss Kitchen',
+        'Email: rahul@example.com',
+        'Location: Patna, Boring Road',
+        'Area: 2,500 sq. ft.',
+        'Budget: ₹25 – 50 lakh',
+        'Message: A three-bedroom flat.',
       ].join('\n')
     );
     expect(composeWhatsAppBrief({}, 'Hi')).toBe('Hi');
+    expect(composeWhatsAppBrief({ name: 'Asha' }, 'Hi')).toBe('Hi\nName: Asha');
+  });
+
+  it('composeWhatsAppBrief keeps a message as typed: &, #, line breaks and Devanagari', () => {
+    const message = 'Kitchen & dining, flat #4B\nदो कमरे और रसोई';
+    const brief = composeWhatsAppBrief({ name: 'राहुल', message }, 'Hello');
+    expect(brief).toBe(`Hello\nName: राहुल\nMessage: ${message}`);
+  });
+
+  it(`composeWhatsAppBrief is never longer than ${WHATSAPP_BRIEF_MAX} characters, shortening the message first`, () => {
+    const long = {
+      ...FULL,
+      name: 'A'.repeat(50),
+      project_location: 'L'.repeat(120),
+      project_area: 'R'.repeat(120),
+      message: 'm'.repeat(500),
+    };
+    const brief = composeWhatsAppBrief(long, 'Hello IN-ARCH, I am interested in a project like Graphite Gloss Kitchen.', {
+      contextLabel: 'Portfolio — Graphite Gloss Kitchen',
+    });
+    expect(Array.from(brief).length).toBeLessThanOrEqual(WHATSAPP_BRIEF_MAX);
+    expect(brief.endsWith('m…')).toBe(true);
+    expect(brief).toContain(`Location: ${'L'.repeat(120)}`);
+    expect(brief).toContain(`Area: ${'R'.repeat(120)}`);
+    // Devanagari is counted by character too.
+    const hindi = composeWhatsAppBrief({ name: 'राहुल', message: 'क'.repeat(700) }, 'Hello');
+    expect(Array.from(hindi).length).toBe(WHATSAPP_BRIEF_MAX);
+    // Lines alone over the cap: the whole brief is cut.
+    expect(Array.from(composeWhatsAppBrief({ name: 'x'.repeat(700) }, 'Hi', { max: 100 })).length).toBe(100);
   });
 
   it('formatMobile and firstName', () => {

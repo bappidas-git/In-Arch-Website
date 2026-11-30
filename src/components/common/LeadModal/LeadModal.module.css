@@ -84,6 +84,15 @@
   scroll-padding-block: var(--ia-space-6);
 }
 
+/* Who leads the work (prompt 19): the first line of the body, read right
+   after the heading; quiet, and never more than the measure. */
+.attribution {
+  margin: 0 0 var(--ia-space-6);
+  max-width: var(--ia-measure);
+  color: var(--ia-fg-2);
+  text-wrap: pretty;
+}
+
 /* ---------- From 768 px: a right-hand panel ---------- */
 @media (min-width: 768px) {
   .sheet {

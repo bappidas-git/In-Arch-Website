@@ -44,7 +44,7 @@ const MONOGRAM = { left: 123, top: 161, width: 266, height: 190 };
 // The wordmark lands 1351 wide and ≈ 195.4 tall, centred with ≈ 2.2 px of
 // transparent band top and bottom; the x and y scales differ by 0.1 %
 // (1351 / 3685 against 200 / 545), a fifth of a pixel over the height.
-// Same intrinsic size as the old Dulcey file, so `LOGO_SIZE` and every admin
+// Same intrinsic size as the admin logo it replaced, so `LOGO_SIZE` and every admin
 // logo box stay exactly as they were.
 const ADMIN_WORDMARK = { left: 226, top: 332, width: 3685, height: 545 };
 

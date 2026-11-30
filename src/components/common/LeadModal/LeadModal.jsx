@@ -20,7 +20,13 @@
      field and the submit button stay reachable.
    - Header: eyebrow "Start a project", heading "Tell us about your space."
      and, when the CTA passed one, a quiet context line.
-   - Body: the one UnifiedLeadForm, compact.
+   - Body: one line of attribution — who leads the projects and that he is
+     a registered architect (studioContent.principalAttribution, PDF §1 and
+     §3; prompt 19) — then the one UnifiedLeadForm, compact. The line opens
+     the scrolling body rather than the pinned header, so the header does
+     not grow on a phone whose keyboard is up.
+   - Each opening is reported to the measurement hook once
+     (`lead_modal_open` with the CTA's source; src/utils/track.js).
 
    Kept from the previous modal: Escape, the close button and a backdrop
    click close it; focus is trapped inside and returned to the opener; the
@@ -44,6 +50,8 @@ import { gsap, useGSAP } from '../../../motion/gsapSetup';
 import { DUR, DUR_NAMED, EASE } from '../../../motion/tokens';
 import { prefersReducedMotion } from '../../../motion/reducedMotion';
 import { isServiceOption } from '../../../data/enquiry';
+import { principalAttribution } from '../../../data/studioContent';
+import { track } from '../../../utils/track';
 import styles from './LeadModal.module.css';
 
 const WIDE = '(min-width: 768px)';
@@ -77,6 +85,15 @@ const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', 
   const headingRef = useRef(null);
   const leaving = useRef(false);
   const headingId = `lead-modal-title-${useId().replace(/:/g, '')}`;
+
+  // lead_modal_open, once per opening (a ref, so StrictMode's second
+  // effect pass in development does not count it twice).
+  const trackedSession = useRef(0);
+  useEffect(() => {
+    if (!isOpen || trackedSession.current === session) return;
+    trackedSession.current = session;
+    track('lead_modal_open', { source });
+  }, [isOpen, session, source]);
 
   useScrollLock(isOpen);
   useFocusTrap(sheetRef, isOpen, { initialFocus: headingRef, onEscape: onClose });
@@ -186,6 +203,7 @@ const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', 
           </div>
 
           <div className={styles.body}>
+            <p className={`ia-t-caption ${styles.attribution}`}>{principalAttribution}</p>
             <UnifiedLeadForm
               key={session}
               variant="compact"

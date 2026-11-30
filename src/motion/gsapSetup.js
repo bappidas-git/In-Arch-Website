@@ -1,8 +1,7 @@
 /* ============================================
    GSAP setup — registered once for the whole site
    --------------------------------------------
-   Moved here from src/animations/ in prompt 14, when the old Dulcey reveal
-   hooks and their presets were retired. Behaviour is unchanged:
+   The one place GSAP and its plugins are registered for the public site:
 
    - Registers ScrollTrigger + useGSAP once (SSR-safe). SplitText is
      registered by useMotionScope, the only thing that splits text.

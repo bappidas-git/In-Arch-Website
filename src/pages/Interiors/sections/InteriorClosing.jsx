@@ -6,7 +6,9 @@
    from 1024), decorative and hidden from assistive technology — so no
    photograph is shown a second time. Beside it, "Planning an interior?",
    one line, the primary "Book an interior consultation"
-   (`interiors-closing`, Interior Design pre-selected) and a WhatsApp link.
+   (`interiors-closing`, Interior Design pre-selected) and a WhatsApp link
+   that opens with this page's own line, "Hello IN-ARCH, I would like to
+   discuss an interior project." (prompt 19).
 
    - Phones: the arch first, at the right, then the copy at the left.
    - Tablet: the copy in columns 1–5, the arch in 6–8.
@@ -30,7 +32,7 @@ import Text from '../../../components/ui/Text/Text';
 import Button from '../../../components/ui/Button/Button';
 import TextLink from '../../../components/ui/TextLink/TextLink';
 import VisuallyHidden from '../../../components/ui/VisuallyHidden/VisuallyHidden';
-import { WHATSAPP_GREETING } from '../../../components/shell/Dock/Dock';
+import { whatsappGreetings } from '../../../data/enquiry';
 import { useMotionScope } from '../../../motion';
 import { leadArgs } from './InteriorsHero';
 import styles from './InteriorClosing.module.css';
@@ -42,7 +44,13 @@ const InteriorClosing = () => {
   const { openLeadModal } = useModal();
 
   return (
-    <Section ref={scope} tone="dark" className={styles.closing} aria-labelledby={CLOSING_TITLE_ID}>
+    <Section
+      ref={scope}
+      tone="dark"
+      className={styles.closing}
+      aria-labelledby={CLOSING_TITLE_ID}
+      data-track-source="interiors-closing"
+    >
       <Container className={styles.inner}>
         <Grid className={styles.grid}>
           <Col span="full" md={{ start: 6, span: 3 }} lg={{ start: 9, span: 4 }} className={styles.archCol}>
@@ -63,7 +71,7 @@ const InteriorClosing = () => {
             </div>
             {studio.whatsapp && (
               <div className={styles.links} data-m="rise">
-                <TextLink href={studioWhatsAppHref(WHATSAPP_GREETING)} target="_blank" arrow="external">
+                <TextLink href={studioWhatsAppHref(whatsappGreetings.interiors)} target="_blank" arrow="external">
                   WhatsApp
                   <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
                 </TextLink>

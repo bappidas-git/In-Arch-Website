@@ -29,6 +29,7 @@ import { useModal } from '../../../context/ModalContext';
 import { getService } from '../../../data/services';
 import { intro } from '../../../data/interiors';
 import { NAV_LINKS } from '../../../data/navigation';
+import { whatsappGreetings } from '../../../data/enquiry';
 import Section from '../../../components/ui/Section/Section';
 import Container from '../../../components/ui/Container/Container';
 import Grid, { Col } from '../../../components/ui/Grid/Grid';
@@ -53,14 +54,15 @@ export const PAGE_LABEL = (NAV_LINKS.find((link) => link.to === '/interior-desig
 
 /**
  * openLeadModal() arguments for one of the page's two enquiry CTAs
- * (`interiors-hero`, `interiors-closing`): the service pre-selected and a
- * context line naming where the enquiry came from.
+ * (`interiors-hero`, `interiors-closing`): the service pre-selected, a
+ * context line naming where the enquiry came from, and the page's own
+ * WhatsApp line for the sheet's WhatsApp links (prompt 19).
  */
 export const leadArgs = (place) => [
   `interiors-${place}`,
   {
     service_interest: INTERIOR_SERVICE,
-    context: { label: `${INTERIOR_SERVICE} — ${place}` },
+    context: { label: `${INTERIOR_SERVICE} — ${place}`, greeting: whatsappGreetings.interiors },
   },
 ];
 

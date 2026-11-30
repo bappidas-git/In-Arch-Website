@@ -137,6 +137,16 @@ export const studioWhatsAppHref = (text = '') =>
 /** `mailto:` href, or `null` while no email address is supplied (render nothing). */
 export const studioMailHref = studio.email ? `mailto:${studio.email}` : null;
 
+/**
+ * The studio's Google Business Profile, for one plain "Read our reviews on
+ * Google" link (owner decision D-12), or `null` while none is supplied —
+ * then nothing is shown. Only an https URL counts. No rating or review
+ * count is ever shown with it: they change, and they are Google's.
+ */
+export const studioReviewsHref = /^https:\/\/\S+$/i.test(studio.social.googleBusiness || '')
+  ? studio.social.googleBusiness
+  : null;
+
 /** Google Maps search for the studio (name-based until D-16 supplies a pin). */
 export const studioMapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.map.query)}`;
 
