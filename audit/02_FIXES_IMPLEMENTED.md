@@ -66,6 +66,8 @@ How:
 
 Tightest results after: the meta stack 5.09 : 1 at 1920 (needs 4.5), the italic accent 3.67 : 1 at 2560 (needs 3). The phones' crop was moved (focal x 62 → 55 %) so the S-curve of the timber shows in the open top of the screen.
 
+**Measured on a throttled phone** (`03_TESTING_REPORT.md` §5): LCP unchanged within noise (Home 2,084 → 2,028 ms) and CLS 0; Home's first-screen image 100.5 → 52.5 KB, Studio's 52.7 → 23.7 KB.
+
 **Weight (measured on the build):** hero AVIF files are 40–48 % lighter at the same widths — the phones' LCP image (4:5, 1440 w) 103 KB → 54 KB, the 16:9 1920 w file 79 KB → 46 KB; the new 2560 w file is 73 KB. `og-image.png` 188 KB → 132 KB. All photograph derivatives: 33.3 MB → 31.6 MB.
 
 ## A-03 (P1) — React Router patched

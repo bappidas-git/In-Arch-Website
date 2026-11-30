@@ -38,7 +38,7 @@ All results below come from commands actually run in this session against produc
 | API edge cases (direct requests) | — | 413 for a > 64 KB body; 400 for an array or 200-char `lead_id`; corrupted store left untouched (checksum) with 500s; no temp files left |
 | **`admin-walk.js`** — login rules, persistence, logout, dashboard stats / trend / breakdown / export, search, every filter, sorting, pagination, selection, bulk status, bulk delete, inline status, **CSV export → re-import**, delete, lead detail (fields, note, status, timeline, delete, not found) at 1440 and 390, Guidelines gate and tabs, cross-tab update, 15-second poll | 62 / 62 | **62 / 62** (final build, with the CSV change) |
 | **`parity.js --suite admin`** — pixel and computed-style comparison of every admin screen, baseline vs final, at 390 / 768 / 1440 | — | **34 / 34 identical** (0 differing pixels, 0 digest differences) |
-| **`photo-contrast.js`** (new) — lightest pixel behind every text box over a photograph | Home hero: tightest real text 6.2 : 1 (old photograph, darker veil) | **Every box ≥ AA** at all 10 widths on `/` and two case studies; tightest 5.09 : 1 (needs 4.5), accent 3.67 : 1 (needs 3) |
+| **`photo-contrast.js`** (new) — lightest pixel behind every text box over a photograph | Home hero (old photograph, old veil): every box ≥ AA; tightest 4.95 : 1 (meta, 1920), accent 4.27 : 1 (390) | **Every box ≥ AA** at all 10 widths on `/` and two case studies; tightest 5.09 : 1 (needs 4.5), accent 3.67 : 1 (needs 3) |
 | **SEO sweep** — 14 routes | — | Titles and descriptions unique; one `h1` each; no image without `alt`; JSON-LD on every indexable page; 404 `noindex, nofollow` |
 | **Spelling** (aspell en_GB over all rendered text, the sheet and alt text, 6,847 words) | — | No errors (flags are proper nouns and Indian-English terms) |
 | **`npm audit`** | 73 advisories; 4 in browser-shipped packages | 71; **0 in browser-shipped packages** (the rest are CRA's build toolchain) |
@@ -62,9 +62,25 @@ Every route was reviewed at the ten widths, full page and first screen, before a
 
 Measured with `scripts/qa/perf-check.js`: a 390 × 844 phone at 3×, Chrome's "Fast 4G" (165 ms, 8.1 / 1.35 Mbit/s) and 4× CPU, gzip like Apache, three cold loads per route, medians.
 
-PERF_TABLE_PLACEHOLDER
+| Route | LCP ms (before → after) | First photo ms | CLS | TBT ms | First-screen image KB | Main JS KB gzip |
+|---|---|---|---|---|---|---|
+| `/` | 2084 → **2028** | 1800 → 1776 | 0.000 → 0.000 | 545 → 603 | 100.5 → 52.5 | 166.3 → 167.8 |
+| `/about` | 1984 → **2028** | 1984 → 2028 | 0.000 → 0.000 | 425 → 483 | 52.7 → 23.7 | 166.3 → 167.8 |
+| `/expertise` | 2084 → **2076** | – → – | 0.002 → 0.000 | 551 → 463 | 23.7 → 23.7 | 166.3 → 167.8 |
+| `/interior-design` | 1960 → **1900** | 1960 → 1900 | 0.000 → 0.000 | 777 → 686 | 46.6 → 46.6 | 166.3 → 167.8 |
+| `/portfolio` | 1532 → **1496** | 1532 → 1496 | 0.000 → 0.000 | 271 → 238 | 62.8 → 62.8 | 166.3 → 167.8 |
+| `/portfolio/walnut-and-marble-living-hall` | 1616 → **1668** | 1616 → 1668 | 0.000 → 0.000 | 259 → 284 | 100.5 → 100.5 | 166.3 → 167.8 |
+| `/contact` | 2016 → **1932** | – → – | 0.000 → 0.000 | 402 → 296 | 23.7 → 23.7 | 166.3 → 167.8 |
 
-Weights (measured on the builds): main JavaScript 165.9 → 167.5 KB gzip (+1.1 KB React Router patch, +0.4 KB the larger image manifest); main CSS 13.5 → 13.7 KB; Home hero AVIF 40–48 % smaller per width (phones' first image 103 → 54 KB); `og-image.png` 188 → 132 KB; all photograph files 33.3 → 31.6 MB.
+Budgets (prompt 18): LCP ≤ 2,500 ms, CLS ≤ 0.05, TBT ≤ 200 ms, main JS ≤ 120 KB gzip, first-screen image ≤ 140 KB.
+
+- **Within budget on every route, before and after:** LCP (1.5–2.1 s), CLS (0), first-screen image, route chunks, CSS, no third-party request.
+- **Lighter first screens:** Home's first photograph 100.5 → 52.5 KB, Studio's 52.7 → 23.7 KB. LCP moves within run-to-run noise (± 60 ms); on Home and Expertise the LCP element is the lede text, not the photograph.
+- **Over budget, before and after (pre-existing, structural):** Total Blocking Time on every route in this environment (238–686 ms after, 259–777 ms before — the differences are run-to-run noise in both directions, not an effect of these changes), the main bundle (166.3 → 167.8 KB gzip, the +1.5 KB being the React Router patch and the larger image manifest), and a third preloaded font on Home and the case studies (a deliberate trade against layout shift, prompt 18). The levers are architectural — fewer split headlines and scroll triggers at mount, GSAP loaded after first paint, a per-route image manifest — and change how motion is set up, so they were left as recommendations rather than made in an audit.
+- Interaction timings (INP) were not re-measured in this run (the like-for-like comparison ran without them); the code paths they cover — overlay, sheet, accordion, filter chip — did not change, and prompt 20 measured them all within budget (40–152 ms).
+- Lighthouse itself is not installed here (and is not a project dependency), so no Lighthouse score is reported; the lab metrics above are the ones its performance score weighs most.
+
+Weights (measured on the builds, gzip as served): main JavaScript 166.3 → 167.8 KB (+1.1 KB the React Router patch, +0.4 KB the larger image manifest); main CSS 13.6 → 13.8 KB; Home hero AVIF 40–48 % smaller per width (phones' first image 103 → 54 KB); `og-image.png` 188 → 132 KB; all photograph files 33.3 → 31.6 MB.
 
 ## 6. Failed tests and remaining issues
 
