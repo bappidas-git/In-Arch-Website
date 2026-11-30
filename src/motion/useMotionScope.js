@@ -154,10 +154,17 @@ export default function useMotionScope(options = {}) {
 
       const mm = gsap.matchMedia();
 
-      // `all` always matches, so the setup runs at every width; GSAP only
-      // calls the function while at least one condition is true.
+      // `any` ('all') always matches, so the setup runs at every width; GSAP
+      // only calls the function while at least one condition is true.
+      // Not the key `all` (prompt 17): GSAP 3.15 treats a condition NAMED
+      // `all` as always on and never records it, so the first media-change
+      // pass it runs afterwards — ScrollTrigger's own `(orientation:
+      // portrait)` query fires one on every rotation — reads it as toggled
+      // and reverts the scope: every revealed element on the page went back
+      // to hidden and replayed, or waited to be scrolled to again. As an
+      // ordinary query its value is recorded and never changes.
       mm.add(
-        { all: 'all', desktop: MQ.desktop, reduce: MQ.reduce },
+        { any: 'all', desktop: MQ.desktop, reduce: MQ.reduce },
         (context) => {
           const { desktop, reduce } = context.conditions;
           if (reduce) return;

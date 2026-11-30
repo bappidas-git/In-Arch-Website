@@ -96,10 +96,13 @@
 
   .header {
     padding: var(--ia-space-8) var(--ia-space-10) var(--ia-space-6);
+    /* A landscape phone's notch can be on the panel's side (prompt 17). */
+    padding-right: max(var(--ia-space-10), env(safe-area-inset-right));
   }
 
   .body {
     padding: var(--ia-space-8) var(--ia-space-10) var(--ia-space-12);
+    padding-right: max(var(--ia-space-10), env(safe-area-inset-right));
   }
 }
 

@@ -53,9 +53,12 @@
   max-width: 44ch;
 }
 
+/* 8 px between the stacked project links (prompt 17): 44 px targets, and
+   a title that wraps grows past its box. */
 .links {
   display: grid;
   justify-items: start;
+  row-gap: var(--ia-space-2);
   margin: var(--ia-space-1) 0 0;
   padding: 0;
   list-style: none;

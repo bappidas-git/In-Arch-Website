@@ -79,3 +79,22 @@
     margin-top: var(--ia-space-24);
   }
 }
+
+/* A landscape phone (844 × 390): the masthead is 88 px tall there, so the
+   header starts closer to it, as the Contact and 404 headers do, and the
+   two-line title ends above the dock (prompt 17). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    padding-top: 104px;
+  }
+}
+
+/* Very wide screens (1920 and up; prompt 17): the 21:9 crop's largest file
+   is 1920 px wide. The band stops growing there and is centred, framed by
+   the section's ivory, so it is never drawn larger than on a 1920 screen. */
+@media (min-width: 1920px) {
+  .band {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+}

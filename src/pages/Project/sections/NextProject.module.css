@@ -140,3 +140,62 @@
     transform: none;
   }
 }
+
+/* Very wide screens (1920 and up; prompt 17): the next cover's largest file
+   is 1920 px wide. Past it the photograph stops growing and is centred, its
+   sides melting into the band's forest ground, which carries on to the
+   screen's edges. At exactly 1920 px nothing changes. */
+/* A landscape phone (844 × 390; prompt 17): the 360 px floor is taller
+   than the 322 px above the dock, so a focused band always sat partly under
+   it. The band takes its content's height there (about 230–280 px), which
+   scrolls clear of the dock when focused. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .link {
+    min-height: 0;
+  }
+
+  .copy {
+    padding-top: var(--ia-space-10);
+  }
+}
+
+@media (min-width: 1920px) {
+  .media {
+    left: max(0px, calc(50% - 960px));
+    right: max(0px, calc(50% - 960px));
+  }
+
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--ia-bg) 0, transparent 14%, transparent 86%, var(--ia-bg) 100%);
+  }
+}
+
+/* Print (prompt 17): the next project's photograph prints in the flow at
+   the content width, above its title; the overlay goes. */
+@media print {
+  .link {
+    min-height: 0;
+  }
+
+  .media {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+  }
+
+  .media::after,
+  .veil {
+    display: none;
+  }
+
+  .picture .img {
+    height: auto;
+    object-fit: contain;
+  }
+}

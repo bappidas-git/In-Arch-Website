@@ -59,6 +59,23 @@
   }
 }
 
+/* ---------- Short landscape screens (prompt 17) ----------
+   A phone on its side is 640–932 px wide but only 320–430 px tall, and the
+   width-driven steps grew past the screen: display-xl reached 65 px at
+   844 × 390, so a two- or three-line page title ran under the dock before
+   it ended. Here the three largest steps are also capped by the screen's
+   height (svh), never below their contract floors (and display-lg not
+   below 40 px, where its weight is already 300). The contract values in
+   tokens.css are unchanged everywhere else; components that compute with
+   these variables follow automatically. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --ia-fs-display-2xl: max(2.75rem, min(1.2rem + 7.2vw, 8.5rem, 17svh));
+    --ia-fs-display-xl: max(2.5rem, min(1.35rem + 5.2vw, 6.5rem, 12.5svh));
+    --ia-fs-display-lg: max(min(2.5rem, 1.3rem + 3.2vw), min(1.3rem + 3.2vw, 4.5rem, 10.5svh));
+  }
+}
+
 @media (min-width: 1177px) {
   .ia-t-display-md {
     font-weight: 300;

@@ -25,6 +25,10 @@
 
 .headTitle {
   display: block;
+  /* A word wider than the column (only with a reader's own letter spacing
+     at 320 px: "Architectural") breaks instead of running out towards the
+     plus (prompt 17, WCAG 1.4.12). Nothing breaks at the site's spacing. */
+  overflow-wrap: break-word;
 }
 
 .tagline {
@@ -158,7 +162,9 @@
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr);
     align-items: baseline;
-    min-height: 44px;
+    /* 48 px rows, edge to edge: each holds a 44 px target with 8 px to the
+       next one (prompt 17; a landscape tablet taps them). */
+    min-height: 48px;
     padding: var(--ia-space-2) 0 var(--ia-space-2) var(--ia-space-5);
     color: var(--ia-fg-2);
     text-decoration: none;

@@ -24,6 +24,16 @@
    ============================================ */
 
 html[data-surface="public"] {
+  /* viewport-fit=cover (public/index.html) lets the page run under a
+     landscape phone's notch and rounded corners: the gutter is never less
+     than the side safe areas, so every container's text and controls stay
+     clear of them while bands and photographs still reach the edges
+     (prompt 17). Without insets it is the contract's clamp, unchanged. */
+  --ia-gutter: max(
+    clamp(1.25rem, 0.5rem + 3.4vw, 5rem),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   overflow-x: clip;
   scroll-behavior: auto;
   scroll-padding-bottom: var(--ia-dock-clearance);
@@ -32,6 +42,13 @@ html[data-surface="public"] {
 
 html[data-surface="public"] body {
   margin: 0;
+  /* The critical CSS in public/index.html pads <body> with the safe areas
+     (left, right, bottom) on both surfaces. On the public surface that
+     framed every band in ivory under a landscape notch and doubled the
+     footer's own bottom inset; here the gutter carries the side insets and
+     the footer and dock the bottom one, so bands and photographs reach the
+     screen's edges (prompt 17). The admin keeps the critical rule. */
+  padding: 0;
   overflow: visible;
   background: var(--ia-ivory);
   color: var(--ia-espresso);
@@ -42,4 +59,119 @@ html[data-surface="public"] .app {
   overflow: visible;
   touch-action: auto;
   padding-top: 0;
+}
+
+/* ============================================
+   Print (prompt 17) — a minimal stylesheet for the public surface
+   --------------------------------------------
+   - Black text on white: browsers drop background colours by default, so
+     ivory type from a forest band would print white on white. The tone
+     variables turn black and white, every text is black, and decorative
+     gradients (veils, scrims) go.
+   - Gone: the dock, the index overlay, the lead sheet, the lightbox and the
+     page curtain ([data-shell-float]), the photographs' shutter covers, the
+     enquiry form (blank fields are of no use on paper) and the on-demand
+     map.
+   - Motion that has not played (anything below the fold that was never
+     scrolled to) is released: GSAP's hidden starting states are inline, and
+     an !important declaration outranks them.
+   - Photographs print at the content width; sections lose their
+     screen-height minimums, so nothing prints as an empty page.
+   - The page's address prints at the top: the canonical <link>, which
+     SEOHead keeps on every indexable route, is shown from <head>.
+   ============================================ */
+@media print {
+  html[data-surface="public"],
+  html[data-surface="public"] body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html[data-surface="public"] .ia,
+  html[data-surface="public"] .ia [data-tone] {
+    --ia-bg: #fff;
+    --ia-fg: #000;
+    --ia-fg-2: #000;
+    --ia-fg-3: #333;
+    --ia-accent: #000;
+    --ia-accent-display: #000;
+    --ia-line: #999;
+    --ia-line-strong: #555;
+    --ia-focus: #000;
+    --ia-field-bg: #fff;
+    --ia-placeholder: #eee;
+    background: #fff !important;
+  }
+
+  html[data-surface="public"] .ia,
+  html[data-surface="public"] .ia * {
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html[data-surface="public"] .ia *,
+  html[data-surface="public"] .ia *::before,
+  html[data-surface="public"] .ia *::after {
+    background-image: none !important;
+  }
+
+  /* Overlays, the curtain, covers, the form and the map. */
+  html[data-surface="public"] [data-shell-float],
+  html[data-surface="public"] [data-m-cover],
+  html[data-surface="public"] main form,
+  html[data-surface="public"] main iframe {
+    display: none !important;
+  }
+
+  /* Motion released. */
+  html[data-surface="public"] [data-m],
+  html[data-surface="public"] [data-m="words"] *,
+  html[data-surface="public"] .ia-split-line,
+  html[data-surface="public"] [data-m-media],
+  html[data-surface="public"] [data-m="shutter"] :is(picture, img) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  /* Sections at content height; photographs at the content width. */
+  html[data-surface="public"] main section {
+    min-height: 0 !important;
+  }
+
+  html[data-surface="public"] main img {
+    max-width: 100% !important;
+  }
+
+  html[data-surface="public"] main :is(figure, picture, img) {
+    break-inside: avoid;
+  }
+
+  html[data-surface="public"] main :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  /* The page's address, from <head>. */
+  html[data-surface="public"] head {
+    display: block;
+  }
+
+  html[data-surface="public"] head > * {
+    display: none;
+  }
+
+  html[data-surface="public"] head > link[rel="canonical"] {
+    display: block;
+    margin: 0 0 12px;
+  }
+
+  html[data-surface="public"] head > link[rel="canonical"]::after {
+    content: attr(href);
+    display: block;
+    color: #000;
+    font: 11px/1.4 var(--ia-font-sans);
+  }
 }

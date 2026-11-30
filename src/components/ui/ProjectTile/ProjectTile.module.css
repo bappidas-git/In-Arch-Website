@@ -15,6 +15,18 @@
   margin-bottom: var(--ia-space-1);
 }
 
+/* A landscape phone (844 × 390, 640 × 360; prompt 17): a 4:5 tile was
+   taller than the screen, so neither a reader nor a focused tile could
+   ever see its photograph and its title at once, and the dock covered one
+   or the other. The frame is capped to leave room for the meta row, a
+   two-line title and the dock; the photograph is cover-fit, so it crops
+   (centred) and is never stretched or drawn wider than its `sizes`. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .frame {
+    max-height: calc(100svh - var(--ia-dock-clearance) - 8.5rem);
+  }
+}
+
 /* Picture's own opacity fade is kept; the zoom is added. */
 .frame img {
   transition:

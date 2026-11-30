@@ -58,3 +58,11 @@
     padding-bottom: 0.35em;
   }
 }
+
+/* A landscape phone (844 × 390): the masthead is 88 px tall there, so the
+   header starts closer to it, as the Contact and 404 headers do (prompt 17). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    padding-top: 104px;
+  }
+}
