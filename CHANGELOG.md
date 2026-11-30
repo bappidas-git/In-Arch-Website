@@ -4,6 +4,25 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.5] — 2026-11-30 — Admin password set to the owner's choice
+
+The owner reported that the admin's credentials were not accepted, and asked for the password `admin@123`. Nothing in the code refuses a correct login: `validateCredentials` compares what is typed, exactly (case and spaces included), with the values compiled in from `.env` at build time, and a build of this commit accepts them. A refused login therefore means the deployed build was compiled with values other than the ones typed — most likely a site not rebuilt and re-uploaded since 3.2.4, which still expects the previous client's `dulecyadmin` login.
+
+#### Changed
+
+- **Admin password** (`.env`): `REACT_APP_ADMIN_PASSWORD` is `admin@123`, at the owner's request; the username stays `inarchadmin`. It is shorter than the 16 characters CUSTOMIZATION_GUIDE.md §8 recommends and, like every value in `.env`, readable in this public repository and in the admin's JavaScript (README, "Know before going live").
+- As with every `.env` change, the live admin takes it only once the site is rebuilt (`npm run build`) and the contents of `build/` are uploaded again. A browser still signed in keeps its session until it expires.
+
+#### Unchanged
+
+- `REACT_APP_LEADS_ADMIN_KEY` and the Guidelines tab's own password.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 51 suites, 575 tests.
+- Against the PHP-served build: `inarchadmin` / `admin@123` signs in and the top bar reads `inarchadmin`; the 3.2.4 password, the previous client's login, the old fallback and `INARCHADMIN` are refused and store no session. No file under `build/` holds an earlier password, and no public page checked (Home, About, Expertise, Interior Design, Portfolio, a case study, Contact) downloads a file that holds the new one. `admin-walk.js` 62/62.
+- `final-check.js`'s `frozen` step reports `.env` and `.env.example` changed since its baseline commit, as it has since 3.2.4: the credentials were changed on purpose.
+
 ## [3.2.4] — 2026-11-30 — Admin login rotated for IN-ARCH
 
 The admin still signed in with the previous client's credentials (`dulecyadmin`). They are replaced. As with every `.env` change, the live admin takes them only once the site is rebuilt and redeployed.
