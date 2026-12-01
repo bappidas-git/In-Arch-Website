@@ -211,6 +211,60 @@ describe('Portal + useFocusTrap', () => {
   });
 });
 
+describe('Portal under StrictMode', () => {
+  // As LeadModal: the component that owns the trap stays mounted while
+  // closed (it renders nothing), so on opening only the Portal and what is
+  // inside it are new, and only they get StrictMode's development unmount
+  // and remount. The trap does not run again after it.
+  const Sheet = ({ open, onClose }) => {
+    const ref = useRef(null);
+    const titleRef = useRef(null);
+    useFocusTrap(ref, open, { initialFocus: titleRef, onEscape: onClose });
+    if (!open) return null;
+    return (
+      <Portal>
+        <div ref={ref} role="dialog" aria-labelledby="strict-sheet-title">
+          <h2 id="strict-sheet-title" ref={titleRef} tabIndex={-1}>
+            Strict sheet
+          </h2>
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </Portal>
+    );
+  };
+  const Host = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open sheet
+        </button>
+        <Sheet open={open} onClose={() => setOpen(false)} />
+      </>
+    );
+  };
+
+  test('the container stays attached through the remount: focus stays inside; one container, removed on close', async () => {
+    const user = userEvent.setup();
+    render(
+      <React.StrictMode>
+        <Host />
+      </React.StrictMode>
+    );
+    const opener = screen.getByRole('button', { name: 'Open sheet' });
+    await user.click(opener);
+    expect(screen.getByRole('heading', { name: 'Strict sheet' })).toHaveFocus();
+    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('[data-ia-portal]')).toBeNull();
+    expect(opener).toHaveFocus();
+  });
+});
+
 describe('useScrollLock', () => {
   const Lock = ({ on }) => {
     useScrollLock(on);
