@@ -55,6 +55,8 @@ const Portal = ({ tone = 'light', className, children }) => {
   useIsoLayoutEffect(() => {
     if (!container) return undefined;
     attached.current = true;
+    // Still attached when StrictMode runs this again: appending would move
+    // the container (a removal) and drop the focus inside it.
     if (container.parentNode !== document.body) document.body.appendChild(container);
     return () => {
       attached.current = false;

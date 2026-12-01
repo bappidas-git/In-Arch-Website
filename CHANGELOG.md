@@ -4,6 +4,19 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.10] — 2026-12-01 — The sheet's StrictMode test opens it as the site does
+
+A follow-up to 3.2.8, which keeps the enquiry sheet's focus under `npm start`. Nothing changes on the site, in development or in production: one test is made stricter, and the Portal gains a comment.
+
+#### Changed
+
+- **`LeadModal.test.jsx`: the StrictMode test opens the sheet the way the site does**, mounted closed and opened by a button. It checks the heading's focus again once queued work has run, then that Escape gives focus back to the button. It used to open the sheet by re-rendering it and check the focus at once, before the Portal's deferred removal could run. Against a `Portal.jsx` whose removal is never cancelled it passed, and only the Portal test in `overlayHooks.test.jsx` failed. Now both fail, as both already did against a `Portal.jsx` that appends its container again while it is still attached.
+- `src/components/ui/Portal/Portal.jsx`: a comment says why the effect appends the container only when it is not already in `<body>`. Appending it again would move it, which removes it for a moment and drops the focus inside it. No code changed.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 60 suites, 636 tests (none new; one made stricter).
+
 ## [3.2.9] — 2026-12-01 — The sheet opened from the index overlay gives focus back
 
 On a phone, the enquiry sheet opened from inside the index overlay (Menu, then its "Start a project") left keyboard focus on `<body>` when it closed, in the production build and under `npm start` alike: keyboard and screen-reader users lost their place (WCAG 2.4.3, focus order). The sheet's focus trap gives focus back to the control that had it when the sheet opened, if that control is still visible. Here that was the overlay's own "Start a project", and the overlay closes as the sheet opens, so by the time the sheet closed the button was hidden and inert and focus went nowhere. Every other opener (the dock, the page buttons, the footer) already got focus back.

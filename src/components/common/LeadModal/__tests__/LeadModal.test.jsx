@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { act, render as rtlRender, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
@@ -49,22 +49,42 @@ describe('LeadModal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps focus on its heading when it opens under StrictMode, as under `npm start`', () => {
-    // The site renders LeadModal once, closed, and opens it later. Only the
-    // Portal is new then, and StrictMode (development only) unmounts and
+  it('keeps focus on its heading when it opens under StrictMode, as under `npm start`, and gives it back on close', async () => {
+    // The site renders LeadModal once, closed, and a CTA opens it later. Only
+    // the Portal is new then, and StrictMode (development only) unmounts and
     // remounts it at once: its container must stay in the page, or the
-    // heading the focus trap has just focused is dropped to <body>.
+    // heading the focus trap has just focused is dropped to <body>. The
+    // Portal's removal is deferred, so focus is checked again once queued
+    // work has run: a removal that is never cancelled only shows then.
+    const Host = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Start a project
+          </button>
+          <LeadModal isOpen={open} onClose={() => setOpen(false)} source="dock-cta" />
+        </>
+      );
+    };
     const StrictRouter = ({ children }) => (
       <React.StrictMode>
         <MemoryRouter>{children}</MemoryRouter>
       </React.StrictMode>
     );
-    const { rerender } = rtlRender(<LeadModal isOpen={false} onClose={() => {}} />, { wrapper: StrictRouter });
-    act(() => {
-      rerender(<LeadModal isOpen onClose={() => {}} />);
-    });
-    expect(screen.getByRole('heading', { name: 'Tell us about your space.' })).toHaveFocus();
+    const user = userEvent.setup();
+    rtlRender(<Host />, { wrapper: StrictRouter });
+    const opener = screen.getByRole('button', { name: 'Start a project' });
+
+    await user.click(opener);
+    const heading = screen.getByRole('heading', { name: 'Tell us about your space.' });
+    expect(heading).toHaveFocus();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(heading).toHaveFocus();
     expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    expect(opener).toHaveFocus();
   });
 
   it('ignores a service that is not an option and shows no context line without context', () => {
