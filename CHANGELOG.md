@@ -4,6 +4,33 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.9] — 2026-12-01 — The sheet opened from the index overlay gives focus back
+
+On a phone, the enquiry sheet opened from inside the index overlay (Menu, then its "Start a project") left keyboard focus on `<body>` when it closed, in the production build and under `npm start` alike: keyboard and screen-reader users lost their place (WCAG 2.4.3, focus order). The sheet's focus trap gives focus back to the control that had it when the sheet opened, if that control is still visible. Here that was the overlay's own "Start a project", and the overlay closes as the sheet opens, so by the time the sheet closed the button was hidden and inert and focus went nowhere. Every other opener (the dock, the page buttons, the footer) already got focus back.
+
+#### Fixed
+
+- **Closing that sheet puts focus on the dock's Menu button**, the button that opened the overlay and where the overlay's own Escape and Close put it: after Escape, the Close button, a backdrop click, or a browser Back that closes it. From 1024 px, where the dock has no Menu button (a tablet turned while the sheet is open), focus goes to the desktop dock's first control, as the overlay's own close does.
+- **Under `npm start` with reduced motion, focus could not come back to the dock at all** (`public/index.html`): not to Menu, nor, already before this release, to the dock's own "Start a project"; and opening the index overlay left focus outside it. The reduced-motion rule there shortened every transition to 0.01ms. The production build's minifier has always rounded that down to 0s, so production had no transitions there; development did, and an element whose parent had just been shown (the dock's buttons as the sheet closed, the overlay's first link as it opened) stayed `visibility: hidden` for one more frame, so the browser refused the focus handed to it. The rule says 0s now, as production has always served it; the built `index.html` is unchanged.
+
+#### Changed
+
+- **`useFocusTrap` takes `fallbackFocus`** (`src/hooks/useFocusTrap.js`): a ref, an element or a function returning one, resolved when the trap closes. It takes focus when the element that had it on opening cannot any more: no longer in the document, hidden, inert, or focus does not land on it. An opener that can still take focus keeps it, and `returnFocus: false` (the index overlay, the lightbox, the Guidelines gate) skips both, so every other trap behaves as before.
+- **`openLeadModal(source, { service_interest, context, fallbackFocus })`** (`src/context/ModalContext.jsx`): the sheet hands `fallbackFocus` to its trap (`LeadModal`, through `LeadModalWrapper` in `src/App.jsx`); it is never stored on the lead. Only the index overlay passes one: the function that already chose where its own close sends focus, now shared by both (`src/components/shell/IndexOverlay/IndexOverlay.jsx`).
+
+#### Unchanged
+
+- Where focus goes for every other opener — the dock's "Start a project", the page buttons, the footer — and the lightbox's own return to the photograph that opened it.
+- The overlay's own Escape and Close, and the sheet's focus on its heading when it opens.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 60 suites, 636 tests (14 new). New: `src/components/shell/__tests__/IndexOverlay.test.jsx` renders the real `PublicLayout` with the real sheet (`LeadModalWrapper`, now exported from `src/App.jsx` for it), and gives jsdom the two things a browser has and the bug needs, layout (`offsetParent`) and `inert`; `src/hooks/__tests__/overlayHooks.test.jsx` covers `fallbackFocus` (an opener made inert, hidden or removed; a function resolved on close; an opener that can still take focus; no fallback; `returnFocus: false`; a fallback that cannot take focus either). Against the previous code, 8 of the 14 fail; the other 6 pin behaviour that must not change.
+- `CI=true npm run build`: compiled successfully. The public main bundle grows by 0.12 kB gzip (172.06 → 172.18 kB). `build/index.html` differs only in the main bundle's name: its reduced-motion rule is byte for byte what it was.
+- `scripts/qa/public-walk.js` checks it: after the sheet opened from the index overlay is sent and closed with Escape, focus must be on the dock's Menu button, visible (one new check, 135 in all). Replayed on its own against a build from before this fix, the check fails (focus on `<body>`).
+- Against the PHP-served build: `lead-flow.js` 37/37, `public-walk.js` 135/135. Under `npm start`: `lead-flow.js` 37/37.
+- In Chromium at 390 × 844 with touch, against the PHP-served build and under `npm start`, each with and without reduced motion: Escape, the Close button, a backdrop click and a browser Back each leave focus on Menu, and Escape after widening to 1100 px leaves it on the desktop dock's "IN-ARCH — home". Before the fix, `<body>` every time. The dock's own "Start a project" gets focus back after Escape, the Close button, a backdrop click and Back in all four setups; under `npm start` with reduced motion it had been `<body>`, and opening the index overlay had left focus outside it.
+
 ## [3.2.8] — 2026-12-01 — The enquiry sheet keeps its focus under `npm start`
 
 Under `npm start` only, opening the enquiry sheet ("Start a project", or any other CTA) left the keyboard focus on `<body>` instead of on the sheet's heading. A screen reader did not announce the sheet, and the first Tab started from outside it (the focus trap then brought it in). `scripts/qa/lead-flow.js` failed one check against the development server, "focus is inside the dialog, on its heading" (36/37). The live site was not affected: a production build passed it.

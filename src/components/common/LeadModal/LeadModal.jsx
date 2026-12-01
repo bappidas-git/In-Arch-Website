@@ -5,7 +5,7 @@
               context={{ label: 'Portfolio — Graphite Gloss Kitchen' }} />
 
    Rendered once (App.jsx, LeadModalWrapper) and opened by every CTA through
-   `openLeadModal(source, { service_interest, context })`.
+   `openLeadModal(source, { service_interest, context, fallbackFocus })`.
 
    - Through Portal (paper tone); role="dialog", aria-modal, labelled by its
      heading. Backdrop rgba(22,30,25,.55), fading in 240 ms.
@@ -34,7 +34,9 @@
    route is unchanged), with scheduleRefresh() on both edges (useScrollLock);
    any route change closes it (ModalContext). New: on open, focus goes to
    the heading (tabindex -1), not into a field, so a phone keyboard does not
-   jump up uninvited.
+   jump up uninvited. When the opener can no longer take focus back, it goes
+   to `fallbackFocus` (useFocusTrap): the index overlay's "Start a project"
+   closes the overlay it sits in, so it passes the dock's Menu button.
    ============================================ */
 
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -66,7 +68,7 @@ const keyboardInset = () => {
   return Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
 };
 
-const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', context }) => {
+const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', context, fallbackFocus }) => {
   // Stays rendered while the exit plays; each opening mounts a fresh form.
   const [present, setPresent] = useState(isOpen);
   const [session, setSession] = useState(isOpen ? 1 : 0);
@@ -96,7 +98,7 @@ const LeadModal = ({ isOpen, onClose, source = 'general', serviceInterest = '', 
   }, [isOpen, session, source]);
 
   useScrollLock(isOpen);
-  useFocusTrap(sheetRef, isOpen, { initialFocus: headingRef, onEscape: onClose });
+  useFocusTrap(sheetRef, isOpen, { initialFocus: headingRef, fallbackFocus, onEscape: onClose });
 
   const { contextSafe } = useGSAP({ scope: rootRef });
 

@@ -322,7 +322,9 @@ const ScrollManager = () => {
 // ===========================================
 // Lead Modal Wrapper
 // ===========================================
-const LeadModalWrapper = () => {
+// Exported for the shell's focus test (src/components/shell/__tests__/
+// IndexOverlay.test.jsx), which renders it with the real PublicLayout.
+export const LeadModalWrapper = () => {
   const { isModalOpen, modalConfig, closeLeadModal } = useModal();
 
   return (
@@ -332,6 +334,7 @@ const LeadModalWrapper = () => {
       source={modalConfig.source}
       serviceInterest={modalConfig.service_interest}
       context={modalConfig.context}
+      fallbackFocus={modalConfig.fallbackFocus}
     />
   );
 };

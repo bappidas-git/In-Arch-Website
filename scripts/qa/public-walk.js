@@ -9,7 +9,8 @@
    the public site: every route on a direct load, a refresh and a client-side
    navigation; the hash deep links; the portfolio filter states; the shell
    (skip link, masthead, dock, index overlay, footer, page transitions, route
-   announcements); the lead sheet from every CTA family with its context;
+   announcements); the lead sheet from every CTA family with its context,
+   and where focus goes when the one opened from the index overlay closes;
    the draft, the honeypot and the contact links; the 404, unknown-project,
    error, loading, no-JavaScript and splash states; and the SEO layer after
    a direct load and after a navigation, plus the static fallback, sitemap
@@ -547,7 +548,7 @@ const dialog = (page) => page.locator('[role="dialog"][aria-modal="true"]').firs
         { name: 'home-closing', route: '/', width: 1440, open: (p) => p.locator('main').getByRole('button', { name: /start a conversation/i }), source: 'home-closing', label: 'Home — closing' },
         { name: 'dock (phone)', route: '/about', width: 390, open: (p) => p.locator('nav[aria-label="Primary"]').getByRole('button', { name: /start a project/i }), source: 'dock-cta' },
         { name: 'dock (desktop)', route: '/expertise', width: 1440, open: (p) => p.locator('nav[aria-label="Primary"]').getByRole('button', { name: /start a project/i }).last(), source: 'dock-cta' },
-        { name: 'index overlay', route: '/portfolio', width: 390, pre: async (p) => { await p.locator('nav[aria-label="Primary"] button[aria-controls="site-index"]').click(); await p.waitForTimeout(800); }, open: (p) => p.locator('nav[aria-label="Site index"]').getByRole('button', { name: /start a project/i }), source: 'dock-cta' },
+        { name: 'index overlay', route: '/portfolio', width: 390, pre: async (p) => { await p.locator('nav[aria-label="Primary"] button[aria-controls="site-index"]').click(); await p.waitForTimeout(800); }, open: (p) => p.locator('nav[aria-label="Site index"]').getByRole('button', { name: /start a project/i }), source: 'dock-cta', returnsTo: { name: 'the dock\'s Menu button', selector: 'nav[aria-label="Primary"] button[aria-controls="site-index"]' } },
         { name: 'footer', route: '/contact', width: 1440, open: (p) => p.locator('footer').getByRole('button', { name: /start a project/i }), source: 'footer-cta' },
         { name: 'studio closing', route: '/about', width: 1440, open: (p) => p.locator('main').getByRole('button', { name: /talk to the studio/i }), source: 'studio-closing', label: 'Studio' },
         { name: 'expertise "Discuss this service"', route: `/expertise#${SERVICE_IDS[0]}`, width: 1440, open: (p) => p.locator('main').getByRole('button', { name: /discuss this service/i }).first(), source: `expertise-${SERVICE_IDS[0]}`, preset: true },
@@ -582,6 +583,23 @@ const dialog = (page) => page.locator('[role="dialog"][aria-modal="true"]').firs
         const success = await d.getByText(/thank you|we have your enquiry|received/i).count().catch(() => 0);
         const ok = visible && dockOut && focusIn && presetOk && lead.source === f.source && (!f.label || lead.context_label === f.label) && success > 0;
         check(`${f.name} → sheet`, ok, `source ${lead.source}, service "${lead.service_interest}"${lead.context_label ? `, context "${lead.context_label}"` : ''}${dockOut ? ', dock out' : ', DOCK STILL SHOWN'}`);
+        // Where focus goes when the sheet closes, for an opener that cannot
+        // take it back: the overlay's button is hidden and inert by then.
+        if (f.returnsTo) {
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(700);
+          const back = await page.evaluate((selector) => {
+            const a = document.activeElement;
+            const lost = !a || a === document.body || a === document.documentElement;
+            return {
+              on: !lost && a.matches(selector),
+              visible: !lost && a.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) && a.getBoundingClientRect().height > 0,
+              what: lost ? '<body>' : `<${a.tagName.toLowerCase()}> "${(a.getAttribute('aria-label') || a.textContent).trim().replace(/\s+/g, ' ').slice(0, 40)}"`,
+            };
+          }, f.returnsTo.selector);
+          const closed = !(await d.isVisible());
+          check(`${f.name} → sheet closed: focus back on ${f.returnsTo.name}`, closed && back.on && back.visible, `closed ${closed}, focus on ${back.what}${back.visible ? '' : ' (not visible)'}`);
+        }
         await ctx.close();
       }
       // The inline form on /contact.

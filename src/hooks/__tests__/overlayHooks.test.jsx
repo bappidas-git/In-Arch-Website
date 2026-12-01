@@ -66,6 +66,107 @@ describe('useFocusTrap', () => {
   });
 });
 
+describe('useFocusTrap — when the opener can no longer take focus back', () => {
+  // The index overlay's case: the button that opens the dialog sits in
+  // another overlay, which closes (goes inert, or hidden, or away) as the
+  // dialog opens. `fallbackFocus` names where focus goes instead.
+  const Sheet = ({ onClose, fallbackFocus, returnFocus }) => {
+    const ref = useRef(null);
+    useFocusTrap(ref, true, { onEscape: onClose, fallbackFocus, returnFocus });
+    return (
+      <div ref={ref} role="dialog" aria-label="Sheet">
+        <button type="button" onClick={onClose}>
+          Close sheet
+        </button>
+      </div>
+    );
+  };
+
+  const Shell = ({ fallback = 'ref', returnFocus, overlayCloses = 'inert', menuInert = false, onResolve }) => {
+    const menuRef = useRef(null);
+    const [overlayOpen, setOverlayOpen] = useState(true);
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const fallbackFocus =
+      fallback === 'ref'
+        ? menuRef
+        : fallback === 'function'
+          ? () => {
+              if (onResolve) onResolve();
+              return menuRef.current;
+            }
+          : undefined;
+    const closed = !overlayOpen;
+    return (
+      <>
+        <div inert={menuInert ? '' : undefined}>
+          <button type="button" ref={menuRef}>
+            Menu
+          </button>
+        </div>
+        {(overlayCloses !== 'removed' || !closed) && (
+          <div inert={closed && overlayCloses === 'inert' ? '' : undefined} hidden={closed && overlayCloses === 'hidden'}>
+            <button
+              type="button"
+              onClick={() => {
+                if (overlayCloses !== 'stays') setOverlayOpen(false);
+                setSheetOpen(true);
+              }}
+            >
+              Start a project
+            </button>
+          </div>
+        )}
+        {sheetOpen && <Sheet onClose={() => setSheetOpen(false)} fallbackFocus={fallbackFocus} returnFocus={returnFocus} />}
+      </>
+    );
+  };
+
+  const openAndEscape = async (ui) => {
+    const user = userEvent.setup();
+    render(ui);
+    await user.click(screen.getByRole('button', { name: 'Start a project' }));
+    expect(screen.getByRole('button', { name: 'Close sheet' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  };
+
+  test.each(['inert', 'hidden', 'removed'])('the opener’s overlay closed (%s): focus goes to fallbackFocus', async (how) => {
+    await openAndEscape(<Shell overlayCloses={how} />);
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
+  test('a function is resolved when the trap closes, not when it opens', async () => {
+    const onResolve = jest.fn();
+    const user = userEvent.setup();
+    render(<Shell fallback="function" onResolve={onResolve} />);
+    await user.click(screen.getByRole('button', { name: 'Start a project' }));
+    expect(onResolve).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(onResolve).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
+  test('an opener that can still take focus keeps it: the fallback is not used', async () => {
+    await openAndEscape(<Shell overlayCloses="stays" />);
+    expect(screen.getByRole('button', { name: 'Start a project' })).toHaveFocus();
+  });
+
+  test('without a fallback, focus is left alone, as before', async () => {
+    await openAndEscape(<Shell fallback="none" />);
+    expect(document.body).toHaveFocus();
+  });
+
+  test('returnFocus: false skips the fallback too', async () => {
+    await openAndEscape(<Shell returnFocus={false} />);
+    expect(screen.getByRole('button', { name: 'Menu' })).not.toHaveFocus();
+  });
+
+  test('a fallback that cannot take focus either is not forced (inert)', async () => {
+    await openAndEscape(<Shell menuInert />);
+    expect(screen.getByRole('button', { name: 'Menu' })).not.toHaveFocus();
+  });
+});
+
 describe('Portal + useFocusTrap', () => {
   const PortalDialog = ({ onClose }) => {
     const ref = useRef(null);
