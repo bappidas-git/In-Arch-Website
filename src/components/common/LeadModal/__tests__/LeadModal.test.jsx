@@ -49,6 +49,24 @@ describe('LeadModal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps focus on its heading when it opens under StrictMode, as under `npm start`', () => {
+    // The site renders LeadModal once, closed, and opens it later. Only the
+    // Portal is new then, and StrictMode (development only) unmounts and
+    // remounts it at once: its container must stay in the page, or the
+    // heading the focus trap has just focused is dropped to <body>.
+    const StrictRouter = ({ children }) => (
+      <React.StrictMode>
+        <MemoryRouter>{children}</MemoryRouter>
+      </React.StrictMode>
+    );
+    const { rerender } = rtlRender(<LeadModal isOpen={false} onClose={() => {}} />, { wrapper: StrictRouter });
+    act(() => {
+      rerender(<LeadModal isOpen onClose={() => {}} />);
+    });
+    expect(screen.getByRole('heading', { name: 'Tell us about your space.' })).toHaveFocus();
+    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+  });
+
   it('ignores a service that is not an option and shows no context line without context', () => {
     render(<LeadModal isOpen onClose={() => {}} source="expertise-e03" serviceInterest="HR & People Management" />);
     const dialog = screen.getByRole('dialog');

@@ -18,7 +18,14 @@
    - the container is attached to <body> in a layout effect, i.e. before any
      passive effect (useFocusTrap, useScrollLock) runs, and removed on
      unmount. Tone lookups (Logo) work even before attachment, because the
-     container itself carries data-tone.
+     container itself carries data-tone;
+   - the removal waits one microtask and is skipped if the effect has run
+     again by then (1 December 2026). In development, StrictMode unmounts
+     and remounts a new Portal at once, effects only. Removing the container
+     there took the overlay out of the page for a moment: under `npm start`
+     the lead sheet's heading, just focused by the trap of the still-mounted
+     LeadModal, lost the focus to <body> and nothing put it back. A real
+     unmount still removes the container, before anything is painted.
 
    | prop      | default | effect                              |
    |-----------|---------|-------------------------------------|
@@ -26,7 +33,7 @@
    | className |         | extra classes on the container      |
    ============================================ */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsoLayoutEffect } from '../_shared/refs';
 
@@ -42,10 +49,20 @@ const Portal = ({ tone = 'light', className, children }) => {
     return el;
   });
 
+  // True while the effect below is in place (see "Timing" above).
+  const attached = useRef(false);
+
   useIsoLayoutEffect(() => {
     if (!container) return undefined;
-    document.body.appendChild(container);
-    return () => container.remove();
+    attached.current = true;
+    if (container.parentNode !== document.body) document.body.appendChild(container);
+    return () => {
+      attached.current = false;
+      // A promise, not queueMicrotask: Jest's fake timers can stub that.
+      Promise.resolve().then(() => {
+        if (!attached.current) container.remove();
+      });
+    };
   }, [container]);
 
   useIsoLayoutEffect(() => {

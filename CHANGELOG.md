@@ -4,6 +4,26 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.8] — 2026-12-01 — The enquiry sheet keeps its focus under `npm start`
+
+Under `npm start` only, opening the enquiry sheet ("Start a project", or any other CTA) left the keyboard focus on `<body>` instead of on the sheet's heading. A screen reader did not announce the sheet, and the first Tab started from outside it (the focus trap then brought it in). `scripts/qa/lead-flow.js` failed one check against the development server, "focus is inside the dialog, on its heading" (36/37). The live site was not affected: a production build passed it.
+
+The cause: in development, React's StrictMode runs the effects of every newly mounted component twice, cleaning them up in between, to show effects that cannot be undone. When the sheet opens, only its `Portal` is new; `LeadModal`, whose focus trap has just focused the heading, stays mounted. The Portal's cleanup removed its container from `<body>` and its second run put it back. Taking the focused heading out of the page dropped the focus, and nothing ran again to restore it.
+
+#### Fixed
+
+- `src/components/ui/Portal/Portal.jsx`: the container is removed one microtask after the Portal's layout effect is cleaned up, and not at all if the effect has run again by then. StrictMode's cleanup and second run come back to back, so the overlay now stays in the page; a real unmount still removes the container before anything is painted. The container is still attached in a layout effect, before any overlay hook (`useFocusTrap`, `useScrollLock`) runs.
+
+#### Unchanged
+
+- Production behaviour. The index overlay and the lightbox did not lose focus under `npm start` either: the index overlay's Portal stays mounted, and the lightbox mounts together with its own focus trap, which runs again after StrictMode's cleanup. The sheet opened from inside the index overlay did lose it, and no longer does.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 59 suites, 622 tests (2 new). `src/components/common/LeadModal/__tests__/LeadModal.test.jsx` opens the sheet under `<React.StrictMode>` and expects the focus on its heading; `src/hooks/__tests__/overlayHooks.test.jsx` does the same for a Portal whose focus trap stays mounted, and checks that one container is attached and that it is removed on close. Against the previous `Portal.jsx`, both fail with the focus on `<body>`.
+- Under `npm start`, in Chromium: `lead-flow.js` 37/37 at 390 and 1440 px (before: 36/37 at 390 px). The focus lands on the heading when the sheet opens, from the dock at 390 and 1440 px or from inside the index overlay, and stays there; before, it was on `<body>` in all three. The index overlay, the lightbox and the Design Lab's demo dialog take and return focus as before.
+- Against the PHP-served build: `lead-flow.js` 37/37 at 390 and 1440 px, `public-walk.js` 134/134.
+
 ## [3.2.7] — 2026-12-01 — Enquiries and the admin when PHP is not running
 
 The owner's screenshots: the enquiry form said "Your enquiry has not been sent", and the dashboard and the leads page "Couldn't load the enquiries. Unexpected token '<', "<?php /* ="... is not valid JSON". Reproduced exactly, text for text, with `npm start`: Create React App's development server cannot run PHP. It served `public/api/leads.php` as a file — its source code, HTTP 200 — to the admin's `list` call, and answered the form's POST with 404. The same happens wherever the site is served without PHP: `serve -s build` (Create React App's own suggestion after a build), static hosts such as Netlify, Vercel or GitHub Pages, and an Apache or LiteSpeed host that does not run PHP for the domain — on cPanel, typically after the uploaded `.htaccess` replaced the one that held the host's PHP handler block. The lead store itself is sound: where PHP runs, an enquiry is stored and the admin loads it.
