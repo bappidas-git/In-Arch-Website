@@ -723,14 +723,19 @@
 
       /* ============================================
          Reduced Motion — Respect user preference
+         0s, which the production build has always served (its minifier
+         rounded the 0.01ms written here down to 0s). Under `npm start` the
+         0.01ms still made transitions: an element whose parent became
+         visible again stayed visibility: hidden for one more frame, so
+         focus handed back to the dock as a sheet closed was refused.
          ============================================ */
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
-          animation-duration: 0.01ms !important;
+          animation-duration: 0s !important;
           animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
+          transition-duration: 0s !important;
         }
 
         html {

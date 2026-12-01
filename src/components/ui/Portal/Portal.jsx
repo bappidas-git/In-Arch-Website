@@ -19,14 +19,13 @@
      passive effect (useFocusTrap, useScrollLock) runs, and removed on
      unmount. Tone lookups (Logo) work even before attachment, because the
      container itself carries data-tone;
-   - the removal waits one microtask, and is dropped if the effect has run
-     again by then. In development, StrictMode runs a newly mounted Portal's
-     cleanup and then its effect again, back to back. Removing the container
-     there took whatever had focus inside it out of the document: the lead
-     sheet's heading lost focus to <body> on every opening under `npm start`,
-     and its trap, which lives in LeadModal and stays mounted, never ran
-     again to put it back. A real unmount still removes the container before
-     anything is painted, and React has emptied it by then.
+   - the removal waits one microtask and is skipped if the effect has run
+     again by then (1 December 2026). In development, StrictMode unmounts
+     and remounts a new Portal at once, effects only. Removing the container
+     there took the overlay out of the page for a moment: under `npm start`
+     the lead sheet's heading, just focused by the trap of the still-mounted
+     LeadModal, lost the focus to <body> and nothing put it back. A real
+     unmount still removes the container, before anything is painted.
 
    | prop      | default | effect                              |
    |-----------|---------|-------------------------------------|
@@ -50,7 +49,7 @@ const Portal = ({ tone = 'light', className, children }) => {
     return el;
   });
 
-  // Whether the attach effect is in place; a pending removal checks it.
+  // True while the effect below is in place (see "Timing" above).
   const attached = useRef(false);
 
   useIsoLayoutEffect(() => {
@@ -61,6 +60,7 @@ const Portal = ({ tone = 'light', className, children }) => {
     if (container.parentNode !== document.body) document.body.appendChild(container);
     return () => {
       attached.current = false;
+      // A promise, not queueMicrotask: Jest's fake timers can stub that.
       Promise.resolve().then(() => {
         if (!attached.current) container.remove();
       });

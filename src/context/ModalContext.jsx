@@ -7,14 +7,19 @@
    "Discuss this area" button.
 
    The context contract every CTA follows (prompt 05):
-     openLeadModal(source, { service_interest, context })
+     openLeadModal(source, { service_interest, context, fallbackFocus })
    - source: kebab-case `<page>-<place>` ('dock-cta', 'footer-cta',
      'home-hero', 'expertise-e03', 'project-<slug>', …);
    - service_interest: one of the service titles or 'Something else'
      (anything else is ignored by the form's prefill);
    - context: { label, ref } — `label` is what the visitor was looking at,
      in words ("Portfolio — Graphite Gloss Kitchen"); it is shown in the
-     sheet and stored on the lead as `context_label`.
+     sheet and stored on the lead as `context_label`;
+   - fallbackFocus: where focus goes when the sheet closes if the CTA that
+     opened it can no longer take it — a function returning an element (or
+     a ref), resolved at that moment. Never stored on the lead. Only the
+     index overlay passes one: its "Start a project" closes the overlay as
+     the sheet opens, so it hands over the dock's Menu button.
 
    The modal's heading copy is fixed, so this context carries no per-CTA
    titles; it is pure state. Scroll lock and focus handling belong to
@@ -41,7 +46,7 @@ export const ModalProvider = ({ children }) => {
    * Open the enquiry modal.
    * @param {string} sourceKey - CTA identifier, stored as the lead's `source`
    *   (e.g. 'header-cta', 'expertise-e03').
-   * @param {Object} [extraData] - Optional extras: `{ service_interest, context: { label, ref } }`.
+   * @param {Object} [extraData] - Optional extras: `{ service_interest, context: { label, ref }, fallbackFocus }`.
    */
   const openLeadModal = useCallback((sourceKey = 'general', extraData = {}) => {
     setModalConfig({ source: sourceKey, ...extraData });

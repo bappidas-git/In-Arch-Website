@@ -49,6 +49,44 @@ describe('LeadModal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps focus on its heading when it opens under StrictMode, as under `npm start`, and gives it back on close', async () => {
+    // The site renders LeadModal once, closed, and a CTA opens it later. Only
+    // the Portal is new then, and StrictMode (development only) unmounts and
+    // remounts it at once: its container must stay in the page, or the
+    // heading the focus trap has just focused is dropped to <body>. The
+    // Portal's removal is deferred, so focus is checked again once queued
+    // work has run: a removal that is never cancelled only shows then.
+    const Host = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Start a project
+          </button>
+          <LeadModal isOpen={open} onClose={() => setOpen(false)} source="dock-cta" />
+        </>
+      );
+    };
+    const StrictRouter = ({ children }) => (
+      <React.StrictMode>
+        <MemoryRouter>{children}</MemoryRouter>
+      </React.StrictMode>
+    );
+    const user = userEvent.setup();
+    rtlRender(<Host />, { wrapper: StrictRouter });
+    const opener = screen.getByRole('button', { name: 'Start a project' });
+
+    await user.click(opener);
+    const heading = screen.getByRole('heading', { name: 'Tell us about your space.' });
+    expect(heading).toHaveFocus();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(heading).toHaveFocus();
+    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    expect(opener).toHaveFocus();
+  });
+
   it('ignores a service that is not an option and shows no context line without context', () => {
     render(<LeadModal isOpen onClose={() => {}} source="expertise-e03" serviceInterest="HR & People Management" />);
     const dialog = screen.getByRole('dialog');
@@ -64,43 +102,6 @@ describe('LeadModal', () => {
       rerender(<LeadModal isOpen={false} onClose={() => {}} />);
     });
     expect(document.body.style.position).toBe('');
-  });
-
-  it('keeps focus on its heading under StrictMode, as npm start renders it, and gives it back on close', async () => {
-    // As in the app: the sheet is mounted closed (LeadModalWrapper) and a CTA
-    // opens it, so only its Portal is new. Development renders everything in
-    // <React.StrictMode> (src/index.js), which runs that Portal's effects a
-    // second time, cleanup first, right after the trap has focused the heading.
-    const Host = () => {
-      const [open, setOpen] = useState(false);
-      return (
-        <>
-          <button type="button" onClick={() => setOpen(true)}>
-            Start a project
-          </button>
-          <LeadModal isOpen={open} onClose={() => setOpen(false)} source="dock-cta" />
-        </>
-      );
-    };
-    const strict = ({ children }) => (
-      <React.StrictMode>
-        <MemoryRouter>{children}</MemoryRouter>
-      </React.StrictMode>
-    );
-    const user = userEvent.setup();
-    render(<Host />, { wrapper: strict });
-    const opener = screen.getByRole('button', { name: 'Start a project' });
-
-    await user.click(opener);
-    const heading = screen.getByRole('heading', { name: 'Tell us about your space.' });
-    expect(heading).toHaveFocus();
-    // Still there once anything queued meanwhile (a microtask, a timer) has run.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-    expect(heading).toHaveFocus();
-    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
-
-    await user.keyboard('{Escape}');
-    expect(opener).toHaveFocus();
   });
 
   it('names who leads the projects and reports each opening once (prompt 19)', () => {

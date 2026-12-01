@@ -4,25 +4,65 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [3.2.8] — 2026-12-01 — The enquiry sheet keeps its focus under `npm start`
+## [3.2.10] — 2026-12-01 — The sheet's StrictMode test opens it as the site does
 
-Under `npm start` only, every opening of the enquiry sheet, from any CTA, put keyboard focus on its heading "Tell us about your space." and lost it to `<body>` in the same tick. Measured in Chromium at 390 × 844 with touch, from the dock's "Start a project": `focusin` on the `h2`, then at once `focusout` from it with no `relatedTarget`; 800 ms later `document.activeElement` was still `<body>`. A screen reader was not taken into the sheet, and Tab started from the page behind it. The production build was never affected: there the heading keeps focus until the sheet closes.
+A follow-up to 3.2.8, which keeps the enquiry sheet's focus under `npm start`. Nothing changes on the site, in development or in production: one test is made stricter, and the Portal gains a comment.
 
-The cause is React's StrictMode, which `src/index.js` renders the app in. In development it runs the effects of every newly mounted component a second time, cleanup first, right after the first run. `LeadModal` stays mounted while the sheet is closed (it renders nothing), so an opening mounts only its `Portal` and what is inside it. The trap (`useFocusTrap`, called in `LeadModal`) focused the heading. StrictMode then ran the Portal's cleanup, which removed its container from `<body>` and took the focused heading out of the document with it, and its effect again, which put the container back. The trap was not newly mounted, so it did not run again, and nothing gave focus back. The case-study lightbox mounts as a whole, so its trap ran again and took focus back; the index overlay's Portal is always mounted, so it was not affected.
+#### Changed
 
-#### Fixed
-
-- **`Portal` keeps its container through StrictMode's second effect pass** (`src/components/ui/Portal/Portal.jsx`). The cleanup no longer removes the container at once. The removal waits one microtask and is dropped if the effect has run again by then, which StrictMode's second run does straight after the cleanup. The effect appends the container only when it is not already in `<body>`: appending it again would move it, and a move is a removal too. The sheet stays in the page, with its heading focused. A real unmount still removes the container before anything is painted, and React has emptied it by then. The container is still attached in a layout effect, before `useFocusTrap` and `useScrollLock` run, as the Portal's header says (which now also explains the removal).
-
-#### Unchanged
-
-- The production build's behaviour, and the focus rules: focus goes to the sheet's heading when it opens, and back to the opener when it closes. `useFocusTrap`, `LeadModal`, the index overlay and the lightbox are not changed.
+- **`LeadModal.test.jsx`: the StrictMode test opens the sheet the way the site does**, mounted closed and opened by a button. It checks the heading's focus again once queued work has run, then that Escape gives focus back to the button. It used to open the sheet by re-rendering it and check the focus at once, before the Portal's deferred removal could run. Against a `Portal.jsx` whose removal is never cancelled it passed, and only the Portal test in `overlayHooks.test.jsx` failed. Now both fail, as both already did against a `Portal.jsx` that appends its container again while it is still attached.
+- `src/components/ui/Portal/Portal.jsx`: a comment says why the effect appends the container only when it is not already in `<body>`. Appending it again would move it, which removes it for a moment and drops the focus inside it. No code changed.
 
 #### QA
 
-- `npm test -- --watchAll=false`: 59 suites, 622 tests (2 new). `LeadModal.test.jsx` opens the sheet the way the site does (mounted closed, opened by a button) under `<React.StrictMode>`: the heading has focus, still has it once queued work has run, and Escape gives focus back to the button. `overlayHooks.test.jsx` does the same twice in a row for a bare `Portal` under a trap that is already mounted, and checks that no container is left behind. Both tests fail on the previous `Portal.jsx`, with focus on `<body>`, and so do two wrong fixes tried against them: a removal that is never cancelled, and an append that always runs.
-- Under `npm start`, in Chromium at 390 × 844 with touch: 800 ms after the dock's "Start a project" is pressed, `document.activeElement` is the heading, and no `focusout` fires until the sheet closes. Escape, Close and a backdrop click each give focus back to that button. Before the fix: `focusout` from the heading 1 ms after its `focusin`, and `<body>` at 800 ms, as reported. Opened from inside the index overlay, the sheet's heading keeps focus too. The index overlay and the lightbox take and give back focus as before. `lead-flow.js --base http://127.0.0.1:3000`: 37/37.
-- `CI=true npm run build`: compiled successfully. The public main bundle grows by 52 bytes gzip. Against the PHP-served build: `lead-flow.js` 37/37 at 390 and 1440 px, `public-walk.js` 134/134, and the same 800 ms check finds the heading focused and focus given back to the button after each way of closing, as before.
+- `npm test -- --watchAll=false`: 60 suites, 636 tests (none new; one made stricter).
+
+## [3.2.9] — 2026-12-01 — The sheet opened from the index overlay gives focus back
+
+On a phone, the enquiry sheet opened from inside the index overlay (Menu, then its "Start a project") left keyboard focus on `<body>` when it closed, in the production build and under `npm start` alike: keyboard and screen-reader users lost their place (WCAG 2.4.3, focus order). The sheet's focus trap gives focus back to the control that had it when the sheet opened, if that control is still visible. Here that was the overlay's own "Start a project", and the overlay closes as the sheet opens, so by the time the sheet closed the button was hidden and inert and focus went nowhere. Every other opener (the dock, the page buttons, the footer) already got focus back.
+
+#### Fixed
+
+- **Closing that sheet puts focus on the dock's Menu button**, the button that opened the overlay and where the overlay's own Escape and Close put it: after Escape, the Close button, a backdrop click, or a browser Back that closes it. From 1024 px, where the dock has no Menu button (a tablet turned while the sheet is open), focus goes to the desktop dock's first control, as the overlay's own close does.
+- **Under `npm start` with reduced motion, focus could not come back to the dock at all** (`public/index.html`): not to Menu, nor, already before this release, to the dock's own "Start a project"; and opening the index overlay left focus outside it. The reduced-motion rule there shortened every transition to 0.01ms. The production build's minifier has always rounded that down to 0s, so production had no transitions there; development did, and an element whose parent had just been shown (the dock's buttons as the sheet closed, the overlay's first link as it opened) stayed `visibility: hidden` for one more frame, so the browser refused the focus handed to it. The rule says 0s now, as production has always served it; the built `index.html` is unchanged.
+
+#### Changed
+
+- **`useFocusTrap` takes `fallbackFocus`** (`src/hooks/useFocusTrap.js`): a ref, an element or a function returning one, resolved when the trap closes. It takes focus when the element that had it on opening cannot any more: no longer in the document, hidden, inert, or focus does not land on it. An opener that can still take focus keeps it, and `returnFocus: false` (the index overlay, the lightbox, the Guidelines gate) skips both, so every other trap behaves as before.
+- **`openLeadModal(source, { service_interest, context, fallbackFocus })`** (`src/context/ModalContext.jsx`): the sheet hands `fallbackFocus` to its trap (`LeadModal`, through `LeadModalWrapper` in `src/App.jsx`); it is never stored on the lead. Only the index overlay passes one: the function that already chose where its own close sends focus, now shared by both (`src/components/shell/IndexOverlay/IndexOverlay.jsx`).
+
+#### Unchanged
+
+- Where focus goes for every other opener — the dock's "Start a project", the page buttons, the footer — and the lightbox's own return to the photograph that opened it.
+- The overlay's own Escape and Close, and the sheet's focus on its heading when it opens.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 60 suites, 636 tests (14 new). New: `src/components/shell/__tests__/IndexOverlay.test.jsx` renders the real `PublicLayout` with the real sheet (`LeadModalWrapper`, now exported from `src/App.jsx` for it), and gives jsdom the two things a browser has and the bug needs, layout (`offsetParent`) and `inert`; `src/hooks/__tests__/overlayHooks.test.jsx` covers `fallbackFocus` (an opener made inert, hidden or removed; a function resolved on close; an opener that can still take focus; no fallback; `returnFocus: false`; a fallback that cannot take focus either). Against the previous code, 8 of the 14 fail; the other 6 pin behaviour that must not change.
+- `CI=true npm run build`: compiled successfully. The public main bundle grows by 0.12 kB gzip (172.06 → 172.18 kB). `build/index.html` differs only in the main bundle's name: its reduced-motion rule is byte for byte what it was.
+- `scripts/qa/public-walk.js` checks it: after the sheet opened from the index overlay is sent and closed with Escape, focus must be on the dock's Menu button, visible (one new check, 135 in all). Replayed on its own against a build from before this fix, the check fails (focus on `<body>`).
+- Against the PHP-served build: `lead-flow.js` 37/37, `public-walk.js` 135/135. Under `npm start`: `lead-flow.js` 37/37.
+- In Chromium at 390 × 844 with touch, against the PHP-served build and under `npm start`, each with and without reduced motion: Escape, the Close button, a backdrop click and a browser Back each leave focus on Menu, and Escape after widening to 1100 px leaves it on the desktop dock's "IN-ARCH — home". Before the fix, `<body>` every time. The dock's own "Start a project" gets focus back after Escape, the Close button, a backdrop click and Back in all four setups; under `npm start` with reduced motion it had been `<body>`, and opening the index overlay had left focus outside it.
+
+## [3.2.8] — 2026-12-01 — The enquiry sheet keeps its focus under `npm start`
+
+Under `npm start` only, opening the enquiry sheet ("Start a project", or any other CTA) left the keyboard focus on `<body>` instead of on the sheet's heading. A screen reader did not announce the sheet, and the first Tab started from outside it (the focus trap then brought it in). `scripts/qa/lead-flow.js` failed one check against the development server, "focus is inside the dialog, on its heading" (36/37). The live site was not affected: a production build passed it.
+
+The cause: in development, React's StrictMode runs the effects of every newly mounted component twice, cleaning them up in between, to show effects that cannot be undone. When the sheet opens, only its `Portal` is new; `LeadModal`, whose focus trap has just focused the heading, stays mounted. The Portal's cleanup removed its container from `<body>` and its second run put it back. Taking the focused heading out of the page dropped the focus, and nothing ran again to restore it.
+
+#### Fixed
+
+- `src/components/ui/Portal/Portal.jsx`: the container is removed one microtask after the Portal's layout effect is cleaned up, and not at all if the effect has run again by then. StrictMode's cleanup and second run come back to back, so the overlay now stays in the page; a real unmount still removes the container before anything is painted. The container is still attached in a layout effect, before any overlay hook (`useFocusTrap`, `useScrollLock`) runs.
+
+#### Unchanged
+
+- Production behaviour. The index overlay and the lightbox did not lose focus under `npm start` either: the index overlay's Portal stays mounted, and the lightbox mounts together with its own focus trap, which runs again after StrictMode's cleanup. The sheet opened from inside the index overlay did lose it, and no longer does.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 59 suites, 622 tests (2 new). `src/components/common/LeadModal/__tests__/LeadModal.test.jsx` opens the sheet under `<React.StrictMode>` and expects the focus on its heading; `src/hooks/__tests__/overlayHooks.test.jsx` does the same for a Portal whose focus trap stays mounted, and checks that one container is attached and that it is removed on close. Against the previous `Portal.jsx`, both fail with the focus on `<body>`.
+- Under `npm start`, in Chromium: `lead-flow.js` 37/37 at 390 and 1440 px (before: 36/37 at 390 px). The focus lands on the heading when the sheet opens, from the dock at 390 and 1440 px or from inside the index overlay, and stays there; before, it was on `<body>` in all three. The index overlay, the lightbox and the Design Lab's demo dialog take and return focus as before.
+- Against the PHP-served build: `lead-flow.js` 37/37 at 390 and 1440 px, `public-walk.js` 134/134.
 
 ## [3.2.7] — 2026-12-01 — Enquiries and the admin when PHP is not running
 

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import useFocusTrap from '../useFocusTrap';
 import useScrollLock from '../useScrollLock';
@@ -66,6 +66,107 @@ describe('useFocusTrap', () => {
   });
 });
 
+describe('useFocusTrap — when the opener can no longer take focus back', () => {
+  // The index overlay's case: the button that opens the dialog sits in
+  // another overlay, which closes (goes inert, or hidden, or away) as the
+  // dialog opens. `fallbackFocus` names where focus goes instead.
+  const Sheet = ({ onClose, fallbackFocus, returnFocus }) => {
+    const ref = useRef(null);
+    useFocusTrap(ref, true, { onEscape: onClose, fallbackFocus, returnFocus });
+    return (
+      <div ref={ref} role="dialog" aria-label="Sheet">
+        <button type="button" onClick={onClose}>
+          Close sheet
+        </button>
+      </div>
+    );
+  };
+
+  const Shell = ({ fallback = 'ref', returnFocus, overlayCloses = 'inert', menuInert = false, onResolve }) => {
+    const menuRef = useRef(null);
+    const [overlayOpen, setOverlayOpen] = useState(true);
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const fallbackFocus =
+      fallback === 'ref'
+        ? menuRef
+        : fallback === 'function'
+          ? () => {
+              if (onResolve) onResolve();
+              return menuRef.current;
+            }
+          : undefined;
+    const closed = !overlayOpen;
+    return (
+      <>
+        <div inert={menuInert ? '' : undefined}>
+          <button type="button" ref={menuRef}>
+            Menu
+          </button>
+        </div>
+        {(overlayCloses !== 'removed' || !closed) && (
+          <div inert={closed && overlayCloses === 'inert' ? '' : undefined} hidden={closed && overlayCloses === 'hidden'}>
+            <button
+              type="button"
+              onClick={() => {
+                if (overlayCloses !== 'stays') setOverlayOpen(false);
+                setSheetOpen(true);
+              }}
+            >
+              Start a project
+            </button>
+          </div>
+        )}
+        {sheetOpen && <Sheet onClose={() => setSheetOpen(false)} fallbackFocus={fallbackFocus} returnFocus={returnFocus} />}
+      </>
+    );
+  };
+
+  const openAndEscape = async (ui) => {
+    const user = userEvent.setup();
+    render(ui);
+    await user.click(screen.getByRole('button', { name: 'Start a project' }));
+    expect(screen.getByRole('button', { name: 'Close sheet' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  };
+
+  test.each(['inert', 'hidden', 'removed'])('the opener’s overlay closed (%s): focus goes to fallbackFocus', async (how) => {
+    await openAndEscape(<Shell overlayCloses={how} />);
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
+  test('a function is resolved when the trap closes, not when it opens', async () => {
+    const onResolve = jest.fn();
+    const user = userEvent.setup();
+    render(<Shell fallback="function" onResolve={onResolve} />);
+    await user.click(screen.getByRole('button', { name: 'Start a project' }));
+    expect(onResolve).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(onResolve).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
+  test('an opener that can still take focus keeps it: the fallback is not used', async () => {
+    await openAndEscape(<Shell overlayCloses="stays" />);
+    expect(screen.getByRole('button', { name: 'Start a project' })).toHaveFocus();
+  });
+
+  test('without a fallback, focus is left alone, as before', async () => {
+    await openAndEscape(<Shell fallback="none" />);
+    expect(document.body).toHaveFocus();
+  });
+
+  test('returnFocus: false skips the fallback too', async () => {
+    await openAndEscape(<Shell returnFocus={false} />);
+    expect(screen.getByRole('button', { name: 'Menu' })).not.toHaveFocus();
+  });
+
+  test('a fallback that cannot take focus either is not forced (inert)', async () => {
+    await openAndEscape(<Shell menuInert />);
+    expect(screen.getByRole('button', { name: 'Menu' })).not.toHaveFocus();
+  });
+});
+
 describe('Portal + useFocusTrap', () => {
   const PortalDialog = ({ onClose }) => {
     const ref = useRef(null);
@@ -108,22 +209,32 @@ describe('Portal + useFocusTrap', () => {
     expect(document.querySelector('[data-ia-portal]')).toBeNull();
     expect(opener).toHaveFocus();
   });
+});
 
-  // The lead sheet's shape: the trap is already mounted when its Portal
-  // mounts, so StrictMode runs the Portal's effects again but not the trap's.
+describe('Portal under StrictMode', () => {
+  // As LeadModal: the component that owns the trap stays mounted while
+  // closed (it renders nothing), so on opening only the Portal and what is
+  // inside it are new, and only they get StrictMode's development unmount
+  // and remount. The trap does not run again after it.
   const Sheet = ({ open, onClose }) => {
     const ref = useRef(null);
-    useFocusTrap(ref, open, { onEscape: onClose });
+    const titleRef = useRef(null);
+    useFocusTrap(ref, open, { initialFocus: titleRef, onEscape: onClose });
     if (!open) return null;
     return (
-      <Portal tone="paper">
-        <div ref={ref} role="dialog" aria-label="Sheet">
-          <button type="button">Inside the sheet</button>
+      <Portal>
+        <div ref={ref} role="dialog" aria-labelledby="strict-sheet-title">
+          <h2 id="strict-sheet-title" ref={titleRef} tabIndex={-1}>
+            Strict sheet
+          </h2>
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
         </div>
       </Portal>
     );
   };
-  const SheetHost = () => {
+  const Host = () => {
     const [open, setOpen] = useState(false);
     return (
       <>
@@ -135,28 +246,22 @@ describe('Portal + useFocusTrap', () => {
     );
   };
 
-  test('under StrictMode the container stays in the page, keeping focus, and leaves on close', async () => {
+  test('the container stays attached through the remount: focus stays inside; one container, removed on close', async () => {
     const user = userEvent.setup();
     render(
       <React.StrictMode>
-        <SheetHost />
+        <Host />
       </React.StrictMode>
     );
     const opener = screen.getByRole('button', { name: 'Open sheet' });
+    await user.click(opener);
+    expect(screen.getByRole('heading', { name: 'Strict sheet' })).toHaveFocus();
+    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
 
-    for (let round = 0; round < 2; round += 1) {
-      await user.click(opener);
-      const inside = screen.getByRole('button', { name: 'Inside the sheet' });
-      expect(inside).toHaveFocus();
-      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-      expect(inside).toHaveFocus();
-      expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
-
-      await user.keyboard('{Escape}');
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(document.querySelector('[data-ia-portal]')).toBeNull();
-      expect(opener).toHaveFocus();
-    }
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('[data-ia-portal]')).toBeNull();
+    expect(opener).toHaveFocus();
   });
 });
 
