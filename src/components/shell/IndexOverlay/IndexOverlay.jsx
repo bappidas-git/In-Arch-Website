@@ -17,6 +17,11 @@
    scroll-locked; choosing a link, any route change and crossing 1024 px all
    close it (the last two are PublicLayout's); focus returns to the Menu
    button. While closed it is inert and aria-hidden.
+
+   "Start a project" closes the overlay as it opens the lead sheet, so the
+   sheet cannot give focus back to that button when it closes: the overlay
+   is hidden and inert by then. It hands the sheet the overlay's own return
+   target instead (`fallbackFocus`, through openLeadModal): the Menu button.
    ============================================ */
 
 import React, { useEffect, useRef } from 'react';
@@ -43,6 +48,20 @@ import styles from './IndexOverlay.module.css';
 
 const ADDRESS = studioAddressLines.join(', ');
 
+/**
+ * Where focus goes back to once the overlay — or the sheet it opened — has
+ * closed: the Menu button. Crossing 1024 px removes that button, so then
+ * the first shown control of the desktop dock (a navigation then moves
+ * focus on to <main>).
+ */
+const returnTarget = (menuButtonRef) => {
+  const shown = (el) => el && el.isConnected && el.offsetParent !== null;
+  const button = menuButtonRef && menuButtonRef.current;
+  if (shown(button)) return button;
+  const dock = button && button.closest('nav');
+  return (dock && Array.from(dock.querySelectorAll('a[href], button')).find(shown)) || null;
+};
+
 const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
   const navRef = useRef(null);
   const firstLinkRef = useRef(null);
@@ -54,9 +73,7 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
   useScrollLock(open);
   useFocusTrap(navRef, open, { initialFocus: firstLinkRef, returnFocus: false, onEscape: onClose });
 
-  // Focus goes back to the Menu button. Crossing 1024 px removes that button,
-  // so focus goes to the first control of the desktop dock instead (a
-  // navigation then moves it on to <main>).
+  // Focus goes back to the Menu button (or, from 1024 px, the desktop dock).
   useEffect(() => {
     if (open) {
       wasOpen.current = true;
@@ -64,15 +81,8 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
     }
     if (!wasOpen.current) return;
     wasOpen.current = false;
-    const shown = (el) => el && el.isConnected && el.offsetParent !== null;
-    const button = menuButtonRef && menuButtonRef.current;
-    if (shown(button)) {
-      button.focus({ preventScroll: true });
-      return;
-    }
-    const dock = button && button.closest('nav');
-    const fallback = dock && Array.from(dock.querySelectorAll('a[href], button')).find(shown);
-    if (fallback) fallback.focus({ preventScroll: true });
+    const target = returnTarget(menuButtonRef);
+    if (target) target.focus({ preventScroll: true });
   }, [open, menuButtonRef]);
 
   const animate = contextSafe((toOpen) => {
@@ -118,9 +128,10 @@ const IndexOverlay = ({ open = false, onClose, menuButtonRef }) => {
     animate(open);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The sheet's focus goes back where the overlay's own would (see the header).
   const startProject = () => {
     onClose();
-    openLeadModal('dock-cta', shellLeadExtras(pathname));
+    openLeadModal('dock-cta', { ...shellLeadExtras(pathname), fallbackFocus: () => returnTarget(menuButtonRef) });
   };
 
   return (

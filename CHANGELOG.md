@@ -4,6 +4,33 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.8] — 2026-12-01 — The sheet opened from the index overlay gives focus back
+
+On a phone, the enquiry sheet opened from inside the index overlay (Menu, then its "Start a project") left keyboard focus on `<body>` when it closed, in the production build and under `npm start` alike: keyboard and screen-reader users lost their place (WCAG 2.4.3, focus order). The sheet's focus trap gives focus back to the control that had it when the sheet opened, if that control is still visible. Here that was the overlay's own "Start a project", and the overlay closes as the sheet opens, so by the time the sheet closed the button was hidden and inert and focus went nowhere. Every other opener (the dock, the page buttons, the footer) already got focus back.
+
+#### Fixed
+
+- **Closing that sheet puts focus on the dock's Menu button**, the button that opened the overlay and where the overlay's own Escape and Close put it: after Escape, the Close button, a backdrop click, or a browser Back that closes it. From 1024 px, where the dock has no Menu button (a tablet turned while the sheet is open), focus goes to the desktop dock's first control, as the overlay's own close does.
+
+#### Changed
+
+- **`useFocusTrap` takes `fallbackFocus`** (`src/hooks/useFocusTrap.js`): a ref, an element or a function returning one, resolved when the trap closes. It takes focus when the element that had it on opening cannot any more: no longer in the document, hidden, inert, or focus does not land on it. An opener that can still take focus keeps it, and `returnFocus: false` (the index overlay, the lightbox, the Guidelines gate) skips both, so every other trap behaves as before.
+- **`openLeadModal(source, { service_interest, context, fallbackFocus })`** (`src/context/ModalContext.jsx`): the sheet hands `fallbackFocus` to its trap (`LeadModal`, through `LeadModalWrapper` in `src/App.jsx`); it is never stored on the lead. Only the index overlay passes one: the function that already chose where its own close sends focus, now shared by both (`src/components/shell/IndexOverlay/IndexOverlay.jsx`).
+
+#### Unchanged
+
+- Where focus goes for every other opener — the dock's "Start a project", the page buttons, the footer — and the lightbox's own return to the photograph that opened it.
+- The overlay's own Escape and Close, and the sheet's focus on its heading when it opens.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 60 suites, 634 tests (14 new). New: `src/components/shell/__tests__/IndexOverlay.test.jsx` renders the real `PublicLayout` with the real sheet (`LeadModalWrapper`, now exported from `src/App.jsx` for it), and gives jsdom the two things a browser has and the bug needs, layout (`offsetParent`) and `inert`; `src/hooks/__tests__/overlayHooks.test.jsx` covers `fallbackFocus` (an opener made inert, hidden or removed; a function resolved on close; an opener that can still take focus; no fallback; `returnFocus: false`; a fallback that cannot take focus either). Against the previous code, 8 of the 14 fail; the other 6 pin behaviour that must not change.
+- `CI=true npm run build`: compiled successfully. The public main bundle grows by 0.11 kB gzip (172.03 → 172.14 kB).
+- `scripts/qa/public-walk.js` checks it: after the sheet opened from the index overlay is sent and closed with Escape, focus must be on the dock's Menu button, visible (one new check, 135 in all). Replayed on its own against a build of the previous commit, the check fails (focus on `<body>`).
+- Against the PHP-served build: `lead-flow.js` 37/37, `public-walk.js` 135/135.
+- In Chromium at 390 × 844 with touch, against the PHP-served build with and without reduced motion, and under `npm start`: Escape, the Close button, a backdrop click and a browser Back each leave focus on Menu, and Escape after widening to 1100 px leaves it on the desktop dock's "IN-ARCH — home". Before the fix, `<body>` every time.
+- Seen while checking, not changed: under `npm start` only, every sheet, whatever opened it, loses focus to `<body>` right after it opens. React's StrictMode remounts the sheet's `Portal` (takes it out of the page and puts it back) after the trap has focused the heading. The production build is not affected, and closing returns focus as above. Also under `npm start`, with reduced motion: focus handed back to the dock is refused, for Menu as for the dock's own "Start a project", because the dock's buttons stay `visibility: hidden` for one frame after the dock comes back (the 0.01ms transitions of the reduced-motion rule in `public/index.html`, which the production build's minifier rounds down to 0s).
+
 ## [3.2.7] — 2026-12-01 — Enquiries and the admin when PHP is not running
 
 The owner's screenshots: the enquiry form said "Your enquiry has not been sent", and the dashboard and the leads page "Couldn't load the enquiries. Unexpected token '<', "<?php /* ="... is not valid JSON". Reproduced exactly, text for text, with `npm start`: Create React App's development server cannot run PHP. It served `public/api/leads.php` as a file — its source code, HTTP 200 — to the admin's `list` call, and answered the form's POST with 404. The same happens wherever the site is served without PHP: `serve -s build` (Create React App's own suggestion after a build), static hosts such as Netlify, Vercel or GitHub Pages, and an Apache or LiteSpeed host that does not run PHP for the domain — on cPanel, typically after the uploaded `.htaccess` replaced the one that held the host's PHP handler block. The lead store itself is sound: where PHP runs, an enquiry is stored and the admin loads it.
