@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { act, render as rtlRender, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
@@ -64,6 +64,43 @@ describe('LeadModal', () => {
       rerender(<LeadModal isOpen={false} onClose={() => {}} />);
     });
     expect(document.body.style.position).toBe('');
+  });
+
+  it('keeps focus on its heading under StrictMode, as npm start renders it, and gives it back on close', async () => {
+    // As in the app: the sheet is mounted closed (LeadModalWrapper) and a CTA
+    // opens it, so only its Portal is new. Development renders everything in
+    // <React.StrictMode> (src/index.js), which runs that Portal's effects a
+    // second time, cleanup first, right after the trap has focused the heading.
+    const Host = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Start a project
+          </button>
+          <LeadModal isOpen={open} onClose={() => setOpen(false)} source="dock-cta" />
+        </>
+      );
+    };
+    const strict = ({ children }) => (
+      <React.StrictMode>
+        <MemoryRouter>{children}</MemoryRouter>
+      </React.StrictMode>
+    );
+    const user = userEvent.setup();
+    render(<Host />, { wrapper: strict });
+    const opener = screen.getByRole('button', { name: 'Start a project' });
+
+    await user.click(opener);
+    const heading = screen.getByRole('heading', { name: 'Tell us about your space.' });
+    expect(heading).toHaveFocus();
+    // Still there once anything queued meanwhile (a microtask, a timer) has run.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(heading).toHaveFocus();
+    expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    expect(opener).toHaveFocus();
   });
 
   it('names who leads the projects and reports each opening once (prompt 19)', () => {

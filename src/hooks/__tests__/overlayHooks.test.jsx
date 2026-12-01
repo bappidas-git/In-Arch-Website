@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import useFocusTrap from '../useFocusTrap';
 import useScrollLock from '../useScrollLock';
@@ -107,6 +107,56 @@ describe('Portal + useFocusTrap', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.querySelector('[data-ia-portal]')).toBeNull();
     expect(opener).toHaveFocus();
+  });
+
+  // The lead sheet's shape: the trap is already mounted when its Portal
+  // mounts, so StrictMode runs the Portal's effects again but not the trap's.
+  const Sheet = ({ open, onClose }) => {
+    const ref = useRef(null);
+    useFocusTrap(ref, open, { onEscape: onClose });
+    if (!open) return null;
+    return (
+      <Portal tone="paper">
+        <div ref={ref} role="dialog" aria-label="Sheet">
+          <button type="button">Inside the sheet</button>
+        </div>
+      </Portal>
+    );
+  };
+  const SheetHost = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open sheet
+        </button>
+        <Sheet open={open} onClose={() => setOpen(false)} />
+      </>
+    );
+  };
+
+  test('under StrictMode the container stays in the page, keeping focus, and leaves on close', async () => {
+    const user = userEvent.setup();
+    render(
+      <React.StrictMode>
+        <SheetHost />
+      </React.StrictMode>
+    );
+    const opener = screen.getByRole('button', { name: 'Open sheet' });
+
+    for (let round = 0; round < 2; round += 1) {
+      await user.click(opener);
+      const inside = screen.getByRole('button', { name: 'Inside the sheet' });
+      expect(inside).toHaveFocus();
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(inside).toHaveFocus();
+      expect(document.querySelectorAll('[data-ia-portal]')).toHaveLength(1);
+
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.querySelector('[data-ia-portal]')).toBeNull();
+      expect(opener).toHaveFocus();
+    }
   });
 });
 

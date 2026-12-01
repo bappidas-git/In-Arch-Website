@@ -4,6 +4,26 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.8] — 2026-12-01 — The enquiry sheet keeps its focus under `npm start`
+
+Under `npm start` only, every opening of the enquiry sheet, from any CTA, put keyboard focus on its heading "Tell us about your space." and lost it to `<body>` in the same tick. Measured in Chromium at 390 × 844 with touch, from the dock's "Start a project": `focusin` on the `h2`, then at once `focusout` from it with no `relatedTarget`; 800 ms later `document.activeElement` was still `<body>`. A screen reader was not taken into the sheet, and Tab started from the page behind it. The production build was never affected: there the heading keeps focus until the sheet closes.
+
+The cause is React's StrictMode, which `src/index.js` renders the app in. In development it runs the effects of every newly mounted component a second time, cleanup first, right after the first run. `LeadModal` stays mounted while the sheet is closed (it renders nothing), so an opening mounts only its `Portal` and what is inside it. The trap (`useFocusTrap`, called in `LeadModal`) focused the heading. StrictMode then ran the Portal's cleanup, which removed its container from `<body>` and took the focused heading out of the document with it, and its effect again, which put the container back. The trap was not newly mounted, so it did not run again, and nothing gave focus back. The case-study lightbox mounts as a whole, so its trap ran again and took focus back; the index overlay's Portal is always mounted, so it was not affected.
+
+#### Fixed
+
+- **`Portal` keeps its container through StrictMode's second effect pass** (`src/components/ui/Portal/Portal.jsx`). The cleanup no longer removes the container at once. The removal waits one microtask and is dropped if the effect has run again by then, which StrictMode's second run does straight after the cleanup. The effect appends the container only when it is not already in `<body>`: appending it again would move it, and a move is a removal too. The sheet stays in the page, with its heading focused. A real unmount still removes the container before anything is painted, and React has emptied it by then. The container is still attached in a layout effect, before `useFocusTrap` and `useScrollLock` run, as the Portal's header says (which now also explains the removal).
+
+#### Unchanged
+
+- The production build's behaviour, and the focus rules: focus goes to the sheet's heading when it opens, and back to the opener when it closes. `useFocusTrap`, `LeadModal`, the index overlay and the lightbox are not changed.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 59 suites, 622 tests (2 new). `LeadModal.test.jsx` opens the sheet the way the site does (mounted closed, opened by a button) under `<React.StrictMode>`: the heading has focus, still has it once queued work has run, and Escape gives focus back to the button. `overlayHooks.test.jsx` does the same twice in a row for a bare `Portal` under a trap that is already mounted, and checks that no container is left behind. Both tests fail on the previous `Portal.jsx`, with focus on `<body>`, and so do two wrong fixes tried against them: a removal that is never cancelled, and an append that always runs.
+- Under `npm start`, in Chromium at 390 × 844 with touch: 800 ms after the dock's "Start a project" is pressed, `document.activeElement` is the heading, and no `focusout` fires until the sheet closes. Escape, Close and a backdrop click each give focus back to that button. Before the fix: `focusout` from the heading 1 ms after its `focusin`, and `<body>` at 800 ms, as reported. Opened from inside the index overlay, the sheet's heading keeps focus too. The index overlay and the lightbox take and give back focus as before. `lead-flow.js --base http://127.0.0.1:3000`: 37/37.
+- `CI=true npm run build`: compiled successfully. The public main bundle grows by 52 bytes gzip. Against the PHP-served build: `lead-flow.js` 37/37 at 390 and 1440 px, `public-walk.js` 134/134, and the same 800 ms check finds the heading focused and focus given back to the button after each way of closing, as before.
+
 ## [3.2.7] — 2026-12-01 — Enquiries and the admin when PHP is not running
 
 The owner's screenshots: the enquiry form said "Your enquiry has not been sent", and the dashboard and the leads page "Couldn't load the enquiries. Unexpected token '<', "<?php /* ="... is not valid JSON". Reproduced exactly, text for text, with `npm start`: Create React App's development server cannot run PHP. It served `public/api/leads.php` as a file — its source code, HTTP 200 — to the admin's `list` call, and answered the form's POST with 404. The same happens wherever the site is served without PHP: `serve -s build` (Create React App's own suggestion after a build), static hosts such as Netlify, Vercel or GitHub Pages, and an Apache or LiteSpeed host that does not run PHP for the domain — on cPanel, typically after the uploaded `.htaccess` replaced the one that held the host's PHP handler block. The lead store itself is sound: where PHP runs, an enquiry is stored and the admin loads it.

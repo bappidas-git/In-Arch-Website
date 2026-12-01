@@ -18,7 +18,15 @@
    - the container is attached to <body> in a layout effect, i.e. before any
      passive effect (useFocusTrap, useScrollLock) runs, and removed on
      unmount. Tone lookups (Logo) work even before attachment, because the
-     container itself carries data-tone.
+     container itself carries data-tone;
+   - the removal waits one microtask, and is dropped if the effect has run
+     again by then. In development, StrictMode runs a newly mounted Portal's
+     cleanup and then its effect again, back to back. Removing the container
+     there took whatever had focus inside it out of the document: the lead
+     sheet's heading lost focus to <body> on every opening under `npm start`,
+     and its trap, which lives in LeadModal and stays mounted, never ran
+     again to put it back. A real unmount still removes the container before
+     anything is painted, and React has emptied it by then.
 
    | prop      | default | effect                              |
    |-----------|---------|-------------------------------------|
@@ -26,7 +34,7 @@
    | className |         | extra classes on the container      |
    ============================================ */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsoLayoutEffect } from '../_shared/refs';
 
@@ -42,10 +50,21 @@ const Portal = ({ tone = 'light', className, children }) => {
     return el;
   });
 
+  // Whether the attach effect is in place; a pending removal checks it.
+  const attached = useRef(false);
+
   useIsoLayoutEffect(() => {
     if (!container) return undefined;
-    document.body.appendChild(container);
-    return () => container.remove();
+    attached.current = true;
+    // Still attached when StrictMode runs this again: appending would move
+    // the container (a removal) and drop the focus inside it.
+    if (container.parentNode !== document.body) document.body.appendChild(container);
+    return () => {
+      attached.current = false;
+      Promise.resolve().then(() => {
+        if (!attached.current) container.remove();
+      });
+    };
   }, [container]);
 
   useIsoLayoutEffect(() => {
