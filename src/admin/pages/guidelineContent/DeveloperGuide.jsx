@@ -742,7 +742,7 @@ const DeveloperGuide = ({ styles }) => {
       <div className={styles.guideSection}>
         <pre className={styles.guideCode}>
 {`npm ci                                   # install exactly what the lockfile pins
-npm start                                # dev server on :3000 (Design Lab at /__lab)
+npm start                                # dev server on :3000 (Design Lab at /__lab; answers /api/leads.php itself)
 npm test -- --watchAll=false             # unit tests, once
 npm run build                            # production build → build/ (checks the admin login first)
 
@@ -759,7 +759,19 @@ npm run generate:og                      # the 1200 × 630 share image
 npm run qa:final                         # every QA script in order, against the served build`}
         </pre>
         <div className={styles.guideNote}>
-          <strong>Hot reload with real leads:</strong> run{' '}
+          <strong>Leads under <code className={styles.guideInlineCode}>npm start</code>:</strong>{' '}
+          the development server answers{' '}
+          <code className={styles.guideInlineCode}>/api/leads.php</code> itself (
+          <code className={styles.guideInlineCode}>src/setupProxy.js</code> →{' '}
+          <code className={styles.guideInlineCode}>scripts/dev-leads-api.js</code>, the same requests
+          and answers as <code className={styles.guideInlineCode}>leads.php</code>), so the form and
+          the Admin Panel work without PHP. Development leads go to{' '}
+          <code className={styles.guideInlineCode}>dev-data/leads.json</code> (git-ignored, never
+          built). A change to <code className={styles.guideInlineCode}>leads.php</code>'s requests
+          or answers belongs in <code className={styles.guideInlineCode}>dev-leads-api.js</code> too.
+        </div>
+        <div className={styles.guideNote}>
+          <strong>Hot reload against the real PHP endpoint:</strong> run{' '}
           <code className={styles.guideInlineCode}>php -S 127.0.0.1:8080 -t public</code>, create a
           git-ignored <code className={styles.guideInlineCode}>.env.development.local</code>{' '}
           containing{' '}

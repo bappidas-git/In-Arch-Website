@@ -77,7 +77,9 @@ describe('importLeadsCSV', () => {
   const OriginalCrypto = global.crypto;
 
   beforeEach(() => {
-    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ success: true }) }));
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true }), text: () => Promise.resolve('{"success":true}') })
+    );
     // The browser's crypto.randomUUID, which the import uses for lead ids.
     if (!global.crypto || !global.crypto.randomUUID) global.crypto = require('crypto').webcrypto;
   });

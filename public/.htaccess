@@ -14,6 +14,21 @@
 #
 # Everything is wrapped in <IfModule> where Apache allows it, so a host that
 # is missing mod_headers or mod_deflate degrades instead of returning a 500.
+#
+# KEEP YOUR HOST'S OWN LINES (lead capture fix, 1 December 2026).
+# Uploading this file REPLACES the .htaccess already in the web root, and some
+# hosts keep their PHP settings in it — on cPanel, a block that begins
+#   # php -- BEGIN cPanel-generated handler, do not edit
+# and ends at "# php -- END cPanel-generated handler, do not edit". Without
+# those lines the server can stop running api/leads.php and send out its code
+# instead: every enquiry then fails ("Your enquiry has not been sent") and the
+# admin reads "Couldn't load the enquiries … the server sent back the code of
+# api/leads.php". Before uploading, open the server's current .htaccess; if it
+# has such a block (or another AddHandler / SetHandler line for .php), paste it
+# at the top of this file, above section 1. On cPanel, choosing the domain's
+# PHP version again in MultiPHP Manager also writes the block back.
+# Check after every upload: /api/leads.php?action=health must answer one line
+# of JSON, not code.
 # ==============================================================================
 
 

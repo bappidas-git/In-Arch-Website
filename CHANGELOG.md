@@ -4,6 +4,35 @@ All notable changes to this repository. Since `3.0.0` it is the website of **IN-
 
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.7] — 2026-12-01 — Enquiries and the admin when PHP is not running
+
+The owner's screenshots: the enquiry form said "Your enquiry has not been sent", and the dashboard and the leads page "Couldn't load the enquiries. Unexpected token '<', "<?php /* ="... is not valid JSON". Reproduced exactly, text for text, with `npm start`: Create React App's development server cannot run PHP. It served `public/api/leads.php` as a file — its source code, HTTP 200 — to the admin's `list` call, and answered the form's POST with 404. The same happens wherever the site is served without PHP: `serve -s build` (Create React App's own suggestion after a build), static hosts such as Netlify, Vercel or GitHub Pages, and an Apache or LiteSpeed host that does not run PHP for the domain — on cPanel, typically after the uploaded `.htaccess` replaced the one that held the host's PHP handler block. The lead store itself is sound: where PHP runs, an enquiry is stored and the admin loads it.
+
+#### Fixed
+
+- **`npm start` answers the lead API.** `src/setupProxy.js` — which Create React App loads into its development server only; it is never built or deployed — mounts `scripts/dev-leads-api.js` at `/api/leads.php`. It takes the requests and gives the answers of `leads.php`: `health`, `list`, `create` (bodies over 64 KB refused; a repeated `lead_id` or mobile answered as a duplicate and not stored), `update` (notes and activity merged as a union), `delete`, the admin key from the header, the query or the body. Development leads go to `dev-data/leads.json`: git-ignored, and outside `public/`, so `npm run build` never copies them into `build/`. The form and the admin now work under `npm start` with no PHP installed; `scripts/qa/api-check.js` passes 14/14 against it, as against PHP.
+- **An enquiry counts as stored only when `leads.php` says so.** The form, the admin's writes and the CSV import took any 2xx answer as done. A host that answers the POST with 200 and the file — measured here with a static server that does not run PHP — showed "Thank you, …" for an enquiry that was never saved. They now require `leads.php`'s own JSON with `success: true` (`src/utils/leadsApiAnswer.js`). Anything else is a failure: the visitor is offered "Try again", WhatsApp and Call, and the reason goes to the browser console.
+- **The admin says what went wrong instead of "Unexpected token '<'".** A list, a save or an import answered with something other than `leads.php`'s JSON is explained with its fix (`src/admin/utils/leadsApiProblem.js`, in the admin's chunk only): `leads.php`'s code ("The server sent back the code of api/leads.php instead of running it: PHP is not running for the lead API" — a host with PHP 7.4+, cPanel's MultiPHP Manager, the health URL to check), a 405 (the file served instead of run), a 404 or the site's page (`build/api/` or `.htaccess` not uploaded), PHP's own error output (a PHP older than 7.4), the host's error page, an empty answer. Under `npm start` the advice is to restart it. A 200 without the list of leads is an error too — never an empty inbox — and the API's own refusals keep their reason ("Server returned 500 — Lead store unreadable", where it read "Server returned 500").
+
+#### Added
+
+- `npm run build` ends by saying where `build/` has to be served — where PHP runs `api/leads.php`, not `serve -s build`, which Create React App suggests just above it and which cannot (`scripts/build.js`).
+- `public/.htaccess`: a note at the top. Uploading it replaces the web root's `.htaccess`; keep the host's PHP handler block (cPanel's `# php -- BEGIN cPanel-generated handler, do not edit` … `END`) by copying it to the top, or choose the domain's PHP version again in MultiPHP Manager, which writes it back. Comments only: no rule changed.
+- README (Hot reload; Lead storage; Deployment: "Keep the host's PHP lines" and "Check the lead API after every upload", a table of what `/api/leads.php?action=health` shows and the fix for each), CUSTOMIZATION_GUIDE.md §8, `scripts/qa/README.md`, and the admin's Guidelines (Deployment: a note before section 5 and checklist row 4; For Developers: the commands and the development lead API) say the same.
+
+#### Unchanged
+
+- `public/api/leads.php`, its requests and answers, and `.env`. Run with every PHP error displayed, `leads.php` prints no warning into its JSON, normal or malformed requests alike.
+- The live site changes only once it is rebuilt and `build/` uploaded — and the host has to run PHP for `api/leads.php`: no code can do that part.
+
+#### QA
+
+- `npm test -- --watchAll=false`: 59 suites, 620 tests (35 new). New: `src/__tests__/devLeadsApi.test.js` (the development API over real HTTP, and `setupProxy`), `src/utils/__tests__/leadsApiAnswer.test.js`, `src/utils/__tests__/webhookSubmit.test.js`, `src/admin/utils/__tests__/leadsApiProblem.test.js`, `src/admin/utils/__tests__/leadServiceApiAnswer.test.js`, `src/admin/__tests__/phpNotRunning.test.jsx`. Against the previous `webhookSubmit.js` and `leadService.js`, 12 of the 13 new form and admin tests fail. The admin tests' fetch stand-ins now carry `text()`, as a real response does.
+- `CI=true npm run build`: compiled successfully. The public main bundle grows by 0.41 kB gzip; the explanations live in the admin's chunk.
+- Against the PHP-served build: `api-check.js` 14/14, `lead-flow.js` 37/37, `admin-walk.js` 62/62, `public-walk.js` 134/134.
+- Under `npm start`, in Chromium: an enquiry from the Home hero's "Start a project" sheet and one from `/contact` are stored ("Thank you, …"), the dashboard and the leads list show them, and the console is clean. Before the fix, the same steps gave the owner's two screenshots word for word.
+- Against a static server that answers every method with the file, as a host without PHP does: before, "Thank you" for an enquiry that was not saved and the parse error in the admin; after, "Your enquiry has not been sent" with WhatsApp and Call, and the admin's explanation.
+
 ## [3.2.6] — 2026-11-30 — The admin login says which build it is
 
 The owner was refused again with the right login (`inarchadmin` / `admin@123`), after 3.2.5 had set it. Checked again from a clean install: a build of 3.2.5 compiles exactly that pair into the admin and accepts it in Chromium, so the admin that refused it was built with other values: a site not rebuilt and re-uploaded, an `npm start` started before `.env` changed, or a build machine whose shell or git-ignored `.env.*.local` file overrides `.env`. Nothing on screen or in the build said which, either time. This release makes the build's login visible before and after the upload, and stops the builds that cannot work. The credentials themselves are unchanged.

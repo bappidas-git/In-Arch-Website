@@ -49,7 +49,7 @@ beforeEach(async () => {
       serverLeads = serverLeads.filter((l) => !ids.includes(l.lead_id));
     }
     const body = /action=list/.test(url) ? { success: true, leads: serverLeads } : { success: true };
-    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
   });
 });
 

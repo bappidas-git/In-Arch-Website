@@ -28,7 +28,9 @@
 
    Then it runs react-scripts' own build script with the environment it was
    given plus the two stamp values, and exits with its code. Arguments are
-   passed through (npm run build -- --stats).
+   passed through (npm run build -- --stats). After a successful build it
+   says where build/ has to be served: somewhere PHP runs api/leads.php —
+   not `serve -s build`, which Create React App suggests and which cannot.
    ============================================ */
 
 'use strict';
@@ -155,5 +157,16 @@ if (result.error) {
 if (result.signal) {
   console.error(`The build was stopped (${result.signal}).`);
   process.exit(1);
+}
+if (result.status === 0) {
+  // Create React App ends by suggesting `serve -s build`. That server cannot
+  // run PHP: it hands out api/leads.php as a file, every enquiry fails and
+  // the admin cannot load the enquiries (lead capture fix, 1 December 2026).
+  console.log('');
+  console.log('The enquiry form and the admin need api/leads.php to run with PHP. Serve build/ where PHP runs:');
+  console.log('  - live: upload the contents of build/ (.htaccess included) to an Apache or LiteSpeed host with PHP 7.4+;');
+  console.log('  - here: php -S 127.0.0.1:8080 -t build scripts/dev-router.php');
+  console.log('`serve -s build` (suggested above) and static hosts such as Netlify, Vercel or GitHub Pages cannot run it.');
+  console.log('After uploading, /api/leads.php?action=health must answer one line of JSON, not code.');
 }
 process.exit(result.status === null ? 1 : result.status);

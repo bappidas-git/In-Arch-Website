@@ -31,7 +31,7 @@ php -S 127.0.0.1:8080 -t build scripts/dev-router.php
 
 Open `http://127.0.0.1:8080`. The admin is at `/admin`. Leads are written to `build/api/data/leads.json`, which git ignores.
 
-For hot reload instead, run `npm start` (port 3000) next to `php -S 127.0.0.1:8080 -t public`. Then put `REACT_APP_LEADS_API_URL=http://127.0.0.1:8080/api/leads.php` in a git-ignored `.env.development.local`. Never edit `.env`.
+For hot reload instead, run `npm start` (port 3000): it answers `/api/leads.php` itself with `scripts/dev-leads-api.js` (storing in `dev-data/`, git-ignored), so the form and the admin work without PHP; `api-check.js --base http://127.0.0.1:3000` checks it against the same contract. To hot-reload against the real PHP endpoint, run `php -S 127.0.0.1:8080 -t public` next to it and put `REACT_APP_LEADS_API_URL=http://127.0.0.1:8080/api/leads.php` in a git-ignored `.env.development.local`. Never edit `.env`.
 
 ## `public-check.js`: the public site
 
@@ -190,7 +190,7 @@ Each run is a fresh browser context (cold cache) at 390 × 844 with touch, throt
 node scripts/qa/api-check.js
 ```
 
-`--base` as above (local servers only: it writes to the store). Direct requests, no browser: `health` answers; `list` is 401 without the admin key and with a wrong one; `create` stores a lead carrying the 21 frozen keys and keeps two extra keys intact; a repeated mobile and a repeated `lead_id` are answered `{ duplicate: true }` and store nothing; `update` and `delete` are refused without the key and work with it; `update` of an unknown lead is 404. The key is read from `.env` and never printed; the test lead (`qa-api-…`) is deleted at the end, also when a check fails.
+`--base` as above (local servers only: it writes to the store) — the PHP-served build, or `http://127.0.0.1:3000` for the development lead API that `npm start` answers with. Direct requests, no browser: `health` answers; `list` is 401 without the admin key and with a wrong one; `create` stores a lead carrying the 21 frozen keys and keeps two extra keys intact; a repeated mobile and a repeated `lead_id` are answered `{ duplicate: true }` and store nothing; `update` and `delete` are refused without the key and work with it; `update` of an unknown lead is 404. The key is read from `.env` and never printed; the test lead (`qa-api-…`) is deleted at the end, also when a check fails.
 
 ## `api-concurrency.js`: the lead store under parallel writes (audit, 30 November 2026)
 

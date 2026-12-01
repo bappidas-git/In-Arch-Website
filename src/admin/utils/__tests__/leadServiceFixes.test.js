@@ -21,8 +21,13 @@
 
 const LIST_URL = /action=list/;
 
-const respond = (body, { ok = true, status = 200 } = {}) =>
-  Promise.resolve({ ok, status, json: () => Promise.resolve(body) });
+const response = (body, { ok = true, status = 200 } = {}) => ({
+  ok,
+  status,
+  json: () => Promise.resolve(body),
+  text: () => Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body)),
+});
+const respond = (body, options) => Promise.resolve(response(body, options));
 
 /** A promise the test settles by hand. */
 const deferred = () => {
@@ -301,11 +306,11 @@ describe('writes', () => {
     );
     service.updateLeadStatus('fix-1', 'contacted');
 
-    list.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, leads: [baseLead()] }) });
+    list.resolve(response({ success: true, leads: [baseLead()] }));
     expect(await poll).toMatchObject({ stale: true });
     expect(service.getLeadById('fix-1').status).toBe('contacted');
 
-    update.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true }) });
+    update.resolve(response({ success: true }));
     await flush();
     await flush();
     // The sync after the last write brings the server's copy.
@@ -322,7 +327,8 @@ describe('load state', () => {
 
     global.fetch = jest.fn(() => respond({ error: 'Lead store unreadable' }, { ok: false, status: 500 }));
     await service.syncLeadsFromServer();
-    expect(service.getLeadSyncState()).toEqual({ loaded: false, error: 'Server returned 500' });
+    // With the server's own reason since the lead capture fix (1 December 2026).
+    expect(service.getLeadSyncState()).toEqual({ loaded: false, error: 'Server returned 500 — Lead store unreadable' });
 
     global.fetch = jest.fn(() => respond({ success: true, leads: [] }));
     await service.syncLeadsFromServer();

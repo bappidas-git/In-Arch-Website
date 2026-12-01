@@ -12,6 +12,7 @@
    ============================================ */
 
 import { studio } from "../data/siteConfig";
+import { nonApiSummary, readLeadsApiAnswer } from "./leadsApiAnswer";
 
 // =============================================
 // CONFIGURATION
@@ -101,9 +102,14 @@ export const submitLeadToWebhook = async (leadData) => {
       keepalive: true,
     });
 
-    if (response.ok) {
-      const data = await response.json().catch(() => ({}));
-      if (data && data.duplicate) {
+    // Stored only when leads.php itself says so. A 2xx that is not its JSON
+    // — the file's PHP source, a web page, an empty answer — means the
+    // request never reached a running leads.php: the enquiry was NOT stored,
+    // and the visitor must not be thanked for it (lead capture fix,
+    // 1 December 2026; it used to count any 2xx as stored).
+    const answer = await readLeadsApiAnswer(response);
+    if (answer.ok) {
+      if (answer.data.duplicate) {
         // Server already holds a lead with this mobile/email — cross-device
         // duplicate prevention without exposing the admin key on the client.
         return {
@@ -115,7 +121,18 @@ export const submitLeadToWebhook = async (leadData) => {
       return { success: true, message: "Lead submitted successfully" };
     }
 
-    console.error("[LeadsAPI] create returned", response.status);
+    // The visitor gets the plain message below; the reason goes to the
+    // console for whoever is checking the site (the admin explains a non-API
+    // answer in full: src/admin/utils/leadsApiProblem.js).
+    if (answer.data) {
+      const refusal = typeof answer.data.error === "string" ? ` — ${answer.data.error}` : "";
+      console.error("[LeadsAPI] create failed:", `HTTP ${answer.status}${refusal}`);
+    } else {
+      console.error(
+        "[LeadsAPI] create failed:",
+        `${nonApiSummary(answer)}. Check ${LEADS_API_URL}?action=health — it must answer one line of JSON.`
+      );
+    }
     return {
       success: false,
       message: `We couldn't submit your enquiry right now. Please try again or call us at ${CONTACT_PHONE}.`,
