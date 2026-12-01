@@ -358,6 +358,38 @@ REACT_APP_LEADS_ADMIN_KEY="<the same long random string>"`}
         </div>
       </div>
 
+      {/* Lead capture fix, 1 December 2026 */}
+      <div className={styles.guideSection}>
+        <div className={styles.guideNoteWarning}>
+          <strong>Enquiries fail and the Admin Panel cannot load them?</strong> When the form says
+          “Your enquiry has not been sent” and the Admin Panel “Couldn’t load the enquiries”, the
+          request is not reaching a running{' '}
+          <code className={styles.guideInlineCode}>leads.php</code>; the key is not the problem.
+          The Admin Panel's notice names the cause. The usual one: “The server sent back the code
+          of api/leads.php instead of running it” — the server hands the file out instead of
+          running it with PHP.
+          <p style={{ marginTop: '8px' }}>
+            Open <code className={styles.guideInlineCode}>/api/leads.php?action=health</code>. One
+            line of JSON: PHP runs (check{' '}
+            <code className={styles.guideInlineCode}>"storeWritable": true</code>). PHP code or a
+            download: PHP is not running for the domain — on cPanel, choose its PHP version (7.4
+            or newer) in MultiPHP Manager. The website's page or a 404:{' '}
+            <code className={styles.guideInlineCode}>build/api/</code> or{' '}
+            <code className={styles.guideInlineCode}>build/.htaccess</code> was not uploaded. A PHP
+            “Parse error”: the PHP version is older than 7.4.
+          </p>
+          <p style={{ marginTop: '8px' }}>
+            <strong>Keep the host's PHP lines.</strong> Uploading{' '}
+            <code className={styles.guideInlineCode}>.htaccess</code> replaces the one in the web
+            root, and on cPanel that file can hold the block that makes the server run PHP (
+            <code className={styles.guideInlineCode}># php -- BEGIN cPanel-generated handler</code>
+            ). Copy it to the top of the new file before uploading, or choose the PHP version
+            again in MultiPHP Manager afterwards. Static hosts (Netlify, Vercel, GitHub Pages,{' '}
+            <code className={styles.guideInlineCode}>serve -s build</code>) cannot run PHP at all.
+          </p>
+        </div>
+      </div>
+
       {/* Section 5: first deploy */}
       <h2 className={styles.guideTitle}>5. First Deploy — Order of Operations</h2>
       <div className={styles.guideSection}>
@@ -486,9 +518,12 @@ REACT_APP_LEADS_ADMIN_KEY="<the same long random string>"`}
               <td className={styles.guideTableCell}>The API answers</td>
               <td className={styles.guideTableCell}>
                 <code className={styles.guideInlineCode}>/api/leads.php?action=health</code>{' '}
-                returns JSON. If it returns the web page, the rewrite is swallowing{' '}
-                <code className={styles.guideInlineCode}>/api/</code>; if it downloads as a file,
-                PHP is not running.
+                returns one line of JSON. If it returns the web page, the rewrite is swallowing{' '}
+                <code className={styles.guideInlineCode}>/api/</code> or{' '}
+                <code className={styles.guideInlineCode}>api/leads.php</code> was not uploaded; if
+                it shows PHP code (<code className={styles.guideInlineCode}>&lt;?php</code>) or
+                downloads as a file, PHP is not running (see “Enquiries fail and the Admin Panel
+                cannot load them” above).
               </td>
             </tr>
             <tr>

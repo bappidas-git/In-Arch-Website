@@ -37,25 +37,27 @@ Open <http://127.0.0.1:8080>. The site, `/api/leads.php` and `/admin` share one 
 
 ### Hot reload
 
-Start the API from `public/`:
+```bash
+npm start
+```
+
+The development server on port 3000 answers `/api/leads.php` itself, so the enquiry form and the admin work with no PHP installed: `src/setupProxy.js` mounts `scripts/dev-leads-api.js`, which takes the same requests and gives the same answers as `leads.php` (`scripts/qa/api-check.js` passes against both). Development leads go to `dev-data/leads.json` (git-ignored, and outside `public/`, so a build never copies them). Before this, `npm start` served `leads.php` as a plain file: the admin showed "Couldn't load the enquiries. Unexpected token '<', "<?php /* ="... is not valid JSON" and every enquiry failed ("Your enquiry has not been sent"). An `npm start` that was already running needs a restart to pick this up.
+
+To work against the real PHP endpoint instead, start it from `public/`:
 
 ```bash
 php -S 127.0.0.1:8080 -t public
 ```
 
-Create a git-ignored `.env.development.local` containing one line — never edit the committed `.env`:
+and create a git-ignored `.env.development.local` containing one line — never edit the committed `.env`:
 
 ```
 REACT_APP_LEADS_API_URL=http://127.0.0.1:8080/api/leads.php
 ```
 
-Then start the dev server on port 3000:
+then restart `npm start`. `leads.php` sends permissive CORS headers, so the cross-origin call works. Those leads go to `public/api/data/leads.json` (git-ignored): delete that folder before building for upload, or `npm run build` copies it into `build/`.
 
-```bash
-npm start
-```
-
-`leads.php` sends permissive CORS headers, so the cross-origin call works. Leads go to `public/api/data/leads.json` (git-ignored). The Design Lab — tokens, type, grid, motion, primitives and assets — is at <http://localhost:3000/__lab>, in development only; a production build contains no Lab code.
+The Design Lab — tokens, type, grid, motion, primitives and assets — is at <http://localhost:3000/__lab>, in development only; a production build contains no Lab code.
 
 ### The admin
 
@@ -65,8 +67,8 @@ Open `/admin` (it redirects to `/admin/login`). The username and password are `R
 
 | Script | What it does |
 |---|---|
-| `npm start` | Development server on port 3000 (with the Design Lab at `/__lab`) |
-| `npm run build` | Production build into `build/` (`scripts/build.js`: first prints the admin login it compiles in and stops if it is missing, then stamps the build's date and commit under the admin login) |
+| `npm start` | Development server on port 3000 (with the Design Lab at `/__lab`); it answers `/api/leads.php` itself, storing in `dev-data/` |
+| `npm run build` | Production build into `build/` (`scripts/build.js`: first prints the admin login it compiles in and stops if it is missing, then stamps the build's date and commit under the admin login; it ends by saying where `build/` must be served — somewhere PHP runs, not `serve -s build`) |
 | `npm test` | Unit tests (Jest via CRA); `npm test -- --watchAll=false` runs them once |
 | `npm run build:images` | Re-cut the photographs from `in-arch images/` and `stock images/` into `public/images/inarch/` and rewrite `src/data/imageManifest.json` |
 | `npm run fetch:stock` | Re-fetch the five licensed (Unsplash) editorial photographs into `stock images/` (network needed; the files are committed) |
@@ -123,6 +125,7 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
 │   ├── build.js               # npm run build: checks the admin login, stamps the build, runs react-scripts build
 │   ├── generate-icons.js · generate-og.js · set-site-url.js
 │   ├── dev-router.php         # PHP built-in-server router (never deployed)
+│   ├── dev-leads-api.js       # the lead API that `npm start` answers with (never built or deployed)
 │   └── qa/                    # QA scripts (below)
 └── src/
     ├── App.jsx                # Route table, lazy routes, ScrollManager, the two surfaces
@@ -143,7 +146,8 @@ Static files served alongside: `/api/leads.php`, `/sitemap.xml`, `/robots.txt`, 
     ├── styles/inarch/         # Tokens, fonts, base, type, layout (the design system of both surfaces)
     ├── theme/muiTheme.js      # MUI dressed in IN-ARCH (admin only)
     ├── surfaces/              # SurfaceManager, AdminSurface (loads the admin's CSS and MUI)
-    └── utils/                 # webhookSubmit, leadPayload, validators, seo, hashScroll, track, …
+    ├── setupProxy.js          # `npm start` only: mounts scripts/dev-leads-api.js at /api/leads.php
+    └── utils/                 # webhookSubmit, leadsApiAnswer, leadPayload, validators, seo, hashScroll, track, …
 ```
 
 Every business fact — name, principal, phone, WhatsApp, address, hours, the map query, the logos — comes from `studio` in `src/data/siteConfig.js`; the services, projects, process and FAQs from their own modules in `src/data/`. No component hard-codes one. See [CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md).
@@ -152,8 +156,9 @@ Every business fact — name, principal, phone, WhatsApp, address, hours, the ma
 
 - The one form (`UnifiedLeadForm`), inline on `/contact` and in the global lead sheet that every "Start a project" button opens through `openLeadModal(source, extras)`, posts each enquiry with `submitLeadToWebhook` (`src/utils/webhookSubmit.js`) to `POST /api/leads.php?action=create` as `{ "lead": { … } }`.
 - Every lead carries these keys: `lead_id, name, mobile, email, organization, service_interest, state, message, source, status, submitted_at, updated_at, page_url, user_agent, utm_source, utm_medium, utm_campaign, utm_term, utm_content, notes, activity`. `service_interest` holds the visible service title; `source` names the button the enquiry came from (`home-hero`, `dock-cta`, `contact-page`, `expertise-e03`, `project-<slug>`, …); `state` is always empty; new leads have `status: "new"`. Extra keys (`context_label`, `project_location`, `project_area`, `budget_range`) are additive.
+- The form thanks the visitor only when `leads.php` answers with its own JSON and `success: true` (`src/utils/leadsApiAnswer.js`). Any other answer — the file's PHP source from a server that does not run PHP, a web page, an empty reply — is a failure: the visitor is offered "Try again", WhatsApp and Call, and the reason goes to the browser console. Until 1 December 2026 any 2xx counted as stored, so a host answering 200 with the file's source showed "Thank you" for an enquiry that was never saved.
 - The phone number is required and the email optional. The server treats a lead whose `lead_id` or non-empty `mobile` it already holds as a duplicate: it answers `{ success: true, duplicate: true }` and **stores nothing**, so a returning client's second enquiry is not saved — the form then offers to send the whole brief on WhatsApp.
-- The admin reads and writes only the server (`list`, `update`, `delete`, each with the admin key), polls every 15 seconds while the tab is visible and tells other tabs of the same browser over a `BroadcastChannel`. There is no copy of leads in the browser. Every write's answer is checked: a change the server refuses (or never receives) is reported on screen and the lead is read back from the server; until the first `list` has answered the admin shows a loader, and a `list` that fails shows its reason with "Try again" — never an empty inbox.
+- The admin reads and writes only the server (`list`, `update`, `delete`, each with the admin key), polls every 15 seconds while the tab is visible and tells other tabs of the same browser over a `BroadcastChannel`. There is no copy of leads in the browser. Every write's answer is checked: a change the server refuses (or never receives) is reported on screen and the lead is read back from the server; until the first `list` has answered the admin shows a loader, and a `list` that fails shows its reason with "Try again" — never an empty inbox. When the answer is not the API's JSON, the reason names the cause and the fix ("The server sent back the code of api/leads.php instead of running it: PHP is not running for the lead API. …") instead of the browser's parse error.
 - The CSV export (Dashboard: every lead; Leads page: the selection or the filtered list) carries the message and the notes, and starts with a UTF-8 byte-order mark for Excel. The import reads quoted cells (commas, quotes, line breaks), turns the notes back into notes and counts what the server answered (duplicates, refusals).
 - The store is a JSON file the endpoint creates on first use, `api/data/leads.json`, with a generated `.htaccess` that denies web access on Apache. `public/api/data/` and any real `public/api/config.php` are git-ignored.
 - `GET /api/leads.php?action=health` is a public diagnostic: where the server's key comes from, a short fingerprint, whether the caller's key matched, and whether the store is writable. It exposes no lead data.
@@ -201,6 +206,18 @@ The scripts read the admin credentials and key from `.env` at run time and never
 ## Deployment
 
 `npm run build` on a clean checkout, then upload the contents of `build/` to the web root, dotfiles included (`.htaccess`; many FTP clients hide dotfiles). Never upload a local `api/data/` folder: the live store is created on the server, with its own `.htaccess`, by the first enquiry. The host needs PHP 7.4+, `mod_rewrite`, and ideally `mod_headers`, `mod_expires` and `mod_deflate`; a host that ignores `.htaccess` needs the same rules in its virtual-host configuration. Before the first deployment: set the domain (`npm run set-site-url -- https://<domain>`), rotate the credentials, and after it run the checks listed in [`prompts/FINAL_REPORT.md`](prompts/FINAL_REPORT.md) under "Go-live blockers and owner actions".
+
+**Keep the host's PHP lines.** Uploading `build/.htaccess` replaces the one already in the web root. On cPanel that file can hold the block that makes the server run PHP (`# php -- BEGIN cPanel-generated handler, do not edit` … `# php -- END …`); without it the server sends out `leads.php`'s code instead of running it. Copy that block to the top of the new `.htaccess` before uploading, or choose the domain's PHP version again in cPanel → MultiPHP Manager afterwards, which writes it back.
+
+**Check the lead API after every upload.** Open `https://<domain>/api/leads.php?action=health`. "Your enquiry has not been sent" on the form and "Couldn't load the enquiries" in the admin both mean the request did not reach a running `leads.php`; the admin's notice says which case it is, and this page tells them apart:
+
+| What the health page shows | Cause | Fix |
+|---|---|---|
+| One line of JSON, `{"success":true,…}` | PHP runs the API | Nothing — unless `"storeWritable": false`: then PHP cannot write `api/data/`; make `api/` writable by PHP |
+| PHP code (`<?php /* ====…`), or a file download | The server does not run PHP for `.php` files | Host on Apache or LiteSpeed with PHP 7.4+. On cPanel: MultiPHP Manager → choose a PHP version for the domain (see "Keep the host's PHP lines"). Static hosts — Netlify, Vercel, GitHub Pages, `serve -s build` — cannot run PHP |
+| The website's own page | `api/leads.php` is missing, or `.htaccess` (which keeps `/api/` out of the page fallback) was not uploaded | Upload `build/api/` and `build/.htaccess` (FTP clients often hide dotfiles) |
+| 404 Not Found | `api/leads.php` was not uploaded | Upload `build/api/` |
+| A PHP error (`Parse error: syntax error, unexpected '?'`, …) | PHP older than 7.4 | Choose PHP 7.4 or newer for the domain |
 
 **Check what is live after every upload.** Open `/admin/login` and read the line under the copyright: "Built 30 Nov 2026, 09:38 pm · 5d57bc0" — the date and commit of the build the site is running. If it is not the build just made (or there is no such line), the site still serves an older build, and the admin still expects the login that build was made with: upload `build/` again — `index.html` included — and reload the page.
 

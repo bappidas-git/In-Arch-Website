@@ -13,6 +13,8 @@
    ============================================ */
 
 import { getConfig } from "../../utils/webhookSubmit";
+import { readLeadsApiAnswer } from "../../utils/leadsApiAnswer";
+import { describeNonApiAnswer } from "./leadsApiProblem";
 import { normalizeMobile } from "../../utils/validators";
 import { describeStatusChange, STATUS_OPTIONS } from "./leadStatus";
 
@@ -258,14 +260,12 @@ const callLeadsApi = (action, body) => {
   })
     .then(
       async (response) => {
-        if (response.ok) return { ok: true };
-        let detail = "";
-        try {
-          const data = await response.json();
-          detail = data && typeof data.error === "string" ? data.error : "";
-        } catch (err) {
-          /* not JSON: the status says enough */
-        }
+        // Saved only when leads.php says so: a 2xx that is not its JSON (the
+        // file's source, a page) never reached a running leads.php.
+        const answer = await readLeadsApiAnswer(response);
+        if (answer.ok) return { ok: true };
+        if (!answer.data) return { ok: false, error: describeNonApiAnswer({ ...answer, url }) };
+        const detail = typeof answer.data.error === "string" ? answer.data.error : "";
         return { ok: false, error: `Server returned ${response.status}${detail ? ` — ${detail}` : ""}` };
       },
       (err) => ({ ok: false, error: (err && err.message) || "Network error" })
@@ -309,12 +309,15 @@ const fetchLeadsHealth = async (url) => {
  * compiled with — so for auth failures we ask the health action WHY the key
  * was rejected and name the exact thing to change.
  */
-const describeSyncFailure = async (url, status) => {
+const describeSyncFailure = async (url, status, data) => {
   const base = `Server returned ${status}`;
   if (status === 503) {
     return `${base} — the server has no admin key configured. Redeploy the api/ folder from this build (its leads.php ships a built-in key).`;
   }
-  if (status !== 401) return base;
+  if (status !== 401) {
+    // leads.php's own reason ("Lead store unreadable", …) when it gave one.
+    return data && typeof data.error === "string" && data.error ? `${base} — ${data.error}` : base;
+  }
 
   const health = await fetchLeadsHealth(url);
   if (!health) {
@@ -401,15 +404,24 @@ export const syncLeadsFromServer = async () => {
       // list response would hide fresh leads until the cache expired.
       cache: "no-store",
     });
-    if (!response.ok) return failed(await describeSyncFailure(url, response.status));
-    const data = await response.json();
+    // Not leads.php's JSON — its PHP source (the server does not run PHP:
+    // the "Unexpected token '<', "<?php /* ="..." the admin used to show), a
+    // web page, an empty answer: say what came back and how to fix it.
+    const answer = await readLeadsApiAnswer(response);
+    if (!answer.data) return failed(describeNonApiAnswer({ ...answer, url }));
+    if (!response.ok) return failed(await describeSyncFailure(url, response.status, answer.data));
     // A write began while this list call was out: its answer predates that
     // write, and applying it would undo the change on screen. The sync that
     // follows the last write (endWrite) brings the server's copy instead.
     if (_pendingWrites > 0 || generation !== _writeGeneration) {
       return { synced: 0, added: 0, updated: 0, removed: 0, stale: true };
     }
-    const serverLeads = Array.isArray(data.leads) ? data.leads : [];
+    // An answer without the list is not "no enquiries": never show an empty
+    // inbox for it.
+    if (!answer.ok || !Array.isArray(answer.data.leads)) {
+      return failed(`The server answered (HTTP ${response.status}) without the list of enquiries — that is not the lead API’s answer.`);
+    }
+    const serverLeads = answer.data.leads;
     const normalized = serverLeads.map(normalizeLead);
 
     // Diff against the previous cache so the UI only refreshes on real change.
@@ -929,6 +941,9 @@ export const importLeadsCSV = async (csvText) => {
   _cache = [..._cache, ...newLeads.map(normalizeLead)];
   notifyLeadsChanged();
   beginWrite();
+  // Why the server stored nothing, when its answer was not leads.php's (the
+  // import used to count any 2xx as stored).
+  let problem = "";
   const outcomes = await Promise.all(
     newLeads.map((lead) =>
       fetch(`${url}?action=create`, {
@@ -937,9 +952,10 @@ export const importLeadsCSV = async (csvText) => {
         body: JSON.stringify({ lead }),
       })
         .then(async (response) => {
-          if (!response.ok) return "failed";
-          const data = await response.json().catch(() => ({}));
-          return data && data.duplicate ? "duplicate" : "imported";
+          const answer = await readLeadsApiAnswer(response);
+          if (!answer.data && !problem) problem = describeNonApiAnswer({ ...answer, url });
+          if (!answer.ok) return "failed";
+          return answer.data.duplicate ? "duplicate" : "imported";
         })
         .catch((err) => {
           console.error("[LeadsAPI] import create failed:", err);
@@ -947,6 +963,10 @@ export const importLeadsCSV = async (csvText) => {
         })
     )
   );
+  if (problem) {
+    console.error("[LeadsAPI] import create failed:", problem);
+    result.error = problem;
+  }
 
   // What the server did not store leaves the screen again.
   const notStored = new Set();

@@ -44,8 +44,11 @@ const lead = {
   activity: [],
 };
 
-const ok = (body) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
-const fail = (status, error) => Promise.resolve({ ok: false, status, json: () => Promise.resolve({ error }) });
+// Real responses carry their body as text (src/utils/leadsApiAnswer.js reads it so).
+const answer = (ok, status, body) =>
+  Promise.resolve({ ok, status, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
+const ok = (body) => answer(true, 200, body);
+const fail = (status, error) => answer(false, status, { error });
 
 const originalFetch = global.fetch;
 afterEach(() => {
@@ -65,11 +68,11 @@ const renderDetail = () =>
 describe('a lead’s page before and after the store loads', () => {
   test('loader while loading, the error and "Try again" when it fails, then the lead — never "Lead not found"', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    let answer;
+    let settle;
     global.fetch = jest.fn(
       () =>
         new Promise((resolve) => {
-          answer = resolve;
+          settle = resolve;
         })
     );
     const user = userEvent.setup();
@@ -80,7 +83,7 @@ describe('a lead’s page before and after the store loads', () => {
 
     // The list call fails: say so, with the reason, instead of "not found".
     await act(async () => {
-      answer({ ok: false, status: 500, json: () => Promise.resolve({ error: 'Lead store unreadable' }) });
+      settle(fail(500, 'Lead store unreadable'));
     });
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Couldn’t load the enquiries.');

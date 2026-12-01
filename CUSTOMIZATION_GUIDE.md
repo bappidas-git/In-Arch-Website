@@ -150,6 +150,8 @@ To move to a private pair:
 
 > **Do steps 1–3 together or not at all.** `config.php` (or the variable) overrides the built-in key. If the deployed build holds a different key, every admin list, update and delete returns 401 on every device while public enquiries keep saving unseen. Diagnose at `https://<domain>/api/leads.php?action=health`: it reports where the server's key comes from (`config` / `env` / `default`), a short fingerprint and whether the caller's key matched, and exposes no lead data.
 
+**When enquiries are not saved and the admin cannot load them** ("Your enquiry has not been sent" on the form, "Couldn't load the enquiries" in the admin), the request is not reaching a running `leads.php`, and the key is not the problem. The admin's notice names the cause: most often "The server sent back the code of api/leads.php instead of running it" — PHP is not running there. Under `npm start`, restart it: the development server answers `/api/leads.php` itself (`src/setupProxy.js`). On the live host, open `https://<domain>/api/leads.php?action=health` and follow the table in README → Deployment; on cPanel the usual fix is MultiPHP Manager → choose the domain's PHP version, which also restores the PHP handler block that an uploaded `.htaccess` replaces.
+
 `public/api/config.php` and `public/api/data/` are git-ignored — never commit a real key. The admin sends its key in the `list` request's query string, so it can appear in server and proxy logs; another reason to rotate it.
 
 **Guidelines tab password.** A constant at the top of `src/admin/pages/Guideline.jsx` (`scripts/qa/admin-walk.js` reads it from there at run time). Changing it is an edit to the admin's code; it is listed as an owner action in `prompts/FINAL_REPORT.md`.

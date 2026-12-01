@@ -126,7 +126,12 @@ describe('the lead service', () => {
 
   test('a sync that changes the cache tells this tab; one that changes nothing stays quiet', async () => {
     global.fetch = jest.fn(() =>
-      Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, leads: [lead] }) })
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ success: true, leads: [lead] }),
+        text: () => Promise.resolve(JSON.stringify({ success: true, leads: [lead] })),
+      })
     );
     const handler = jest.fn();
     const off = onLeadsChanged(handler);

@@ -26,6 +26,8 @@ yarn-error.log*
 /public/api/config.php
 # Runtime-generated lead store
 /public/api/data/
+# The development lead store `npm start` writes (src/setupProxy.js)
+/dev-data/
 
 # QA screenshots and diffs (scripts/qa)
 /qa-artifacts/
